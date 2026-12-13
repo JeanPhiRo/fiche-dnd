@@ -1,0 +1,65 @@
+// Le document d'un personnage (analyse technique v1.1, Modèle physique). Seules les valeurs saisies
+// ou choisies sont stockées : tout le reste est recalculé par le moteur (src/regles).
+import { z } from 'zod'
+import { Carac } from '../referentiel/schemas'
+
+export const Personnage = z.object({
+  id: z.string(),
+  versionSchema: z.literal(1),
+  nom: z.string().min(1),
+  campagne: z.string().nullable(),
+  xp: z.number().int().min(0),
+  progression: z.enum(['xp', 'jalons']),
+  caracteristiques: z.record(Carac, z.number().int().min(1).max(30)),
+  origine: z.object({
+    historique: z.string(),
+    espece: z.string(),
+    taille: z.enum(['P', 'M']),
+    bonus: z.partialRecord(Carac, z.number().int()),
+    langues: z.array(z.string()),
+  }),
+  niveaux: z.array(z.object({
+    classe: z.string(),
+    niveau: z.number().int().min(1).max(20),
+    sousClasse: z.string().nullable(),
+    pvGagnes: z.array(z.number().int().min(1)),
+  })).min(1),
+  choix: z.array(z.object({
+    niveau: z.number().int(),
+    type: z.enum(['option', 'don', 'competences']),
+    source: z.string(),
+    ref: z.string().optional(),
+    refs: z.array(z.string()).optional(),
+  })),
+  expertises: z.array(z.string()),
+  bottes: z.array(z.string()),
+  pv: z.object({ actuels: z.number().int().min(0), temporaires: z.number().int().min(0) }),
+  desDeVieDepenses: z.number().int().min(0),
+  inspiration: z.boolean(),
+  epuisement: z.number().int().min(0).max(6),
+  jetsContreLaMort: z.object({ reussites: z.number().int().min(0).max(3), echecs: z.number().int().min(0).max(3) }),
+  sorts: z.array(z.object({
+    ref: z.string(),
+    prepare: z.boolean(),
+    source: z.enum(['classe', 'domaine', 'don']),
+    toujours: z.boolean(),
+  })),
+  emplacementsDepenses: z.record(z.string(), z.number().int().min(0)),
+  sortGratuitUtilise: z.boolean(),
+  bourse: z.object({ pp: z.number().int(), po: z.number().int(), pe: z.number().int(), pa: z.number().int(), pc: z.number().int() }),
+  objets: z.array(z.object({
+    id: z.string(),
+    ref: z.string().nullable(),
+    nom: z.string(),
+    quantite: z.number().int().min(0),
+    place: z.enum(['equipe', 'sac']),
+    poidsKg: z.number().min(0),
+  })),
+  ressources: z.record(z.string(), z.number().int().min(0)),
+  etats: z.array(z.string()),
+  concentration: z.string().nullable(),
+  favoris: z.object({ epingles: z.array(z.string()), retires: z.array(z.string()) }),
+  identite: z.object({ alignement: z.string(), apparence: z.string(), histoire: z.string() }),
+  modifieLe: z.string(),
+})
+export type Personnage = z.infer<typeof Personnage>
