@@ -1,0 +1,39 @@
+// La base du téléphone (IndexedDB via Dexie) : les 7 magasins de l'analyse technique v1.1.
+// Le POC n'utilise que personnages, parametres et lanceur ; les autres existent déjà pour ne pas migrer.
+import Dexie, { type EntityTable } from 'dexie'
+import type { Personnage } from './personnage'
+
+export type Parametres = {
+  id: 'app'
+  theme: 'systeme' | 'clair' | 'sombre'
+  dernierExport: string | null
+  rappelJours: 7 | 14 | 30
+  personnageOuvert: string | null
+}
+export type Lancer = { id?: number; personnage: string; quand: string; libelle: string; des: number[]; garde: number; total: number }
+type Libre = { id: string; [cle: string]: unknown }
+
+export class Base extends Dexie {
+  personnages!: EntityTable<Personnage, 'id'>
+  campagnes!: EntityTable<Libre, 'id'>
+  mesContenus!: EntityTable<Libre, 'id'>
+  copiesNiveau!: EntityTable<Libre, 'id'>
+  lanceur!: EntityTable<Lancer, 'id'>
+  portraits!: EntityTable<Libre, 'id'>
+  parametres!: EntityTable<Parametres, 'id'>
+
+  constructor(nom = 'fiche-dnd') {
+    super(nom)
+    this.version(1).stores({
+      personnages: 'id, nom, modifieLe',
+      campagnes: 'id',
+      mesContenus: 'id, type',
+      copiesNiveau: 'id, personnage, creeLe',
+      lanceur: '++id, personnage, quand',
+      portraits: 'id',
+      parametres: 'id',
+    })
+  }
+}
+
+export const PARAMETRES_DEFAUT: Parametres = { id: 'app', theme: 'systeme', dernierExport: null, rappelJours: 14, personnageOuvert: null }

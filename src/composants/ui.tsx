@@ -1,0 +1,139 @@
+// Composants de la charte « Fiche D&D » utilisés par le POC.
+import { useEffect, type ReactNode } from 'react'
+import { Icone, type NomIcone } from './Icone'
+import './ui.css'
+
+export function Carte({ titre, droite, children, className = '' }: { titre?: ReactNode; droite?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={`carte ${className}`}>
+      {titre && (
+        <div className="carte-tete">
+          <h2>{titre}</h2>
+          {droite && <span className="carte-droite">{droite}</span>}
+        </div>
+      )}
+      {children}
+    </section>
+  )
+}
+
+export function Tuile({ libelle, valeur, onClick, alerte, modifie }: { libelle: string; valeur: ReactNode; onClick?: () => void; alerte?: boolean; modifie?: boolean }) {
+  return (
+    <button className={`tuile${alerte ? ' tuile-alerte' : ''}`} onClick={onClick} aria-label={`${libelle} ${typeof valeur === 'string' || typeof valeur === 'number' ? valeur : ''}. Toucher pour le détail`}>
+      <span className="etiquette">{libelle}</span>
+      <span className="chiffre-l">{valeur}</span>
+      {modifie && <span className="tuile-crayon" aria-hidden="true" />}
+    </button>
+  )
+}
+
+type Variante = 'plein' | 'contour' | 'danger' | 'soin' | 'discret'
+export function Bouton({ children, onClick, variante = 'contour', icone, desactive, type = 'button', large }: { children: ReactNode; onClick?: () => void; variante?: Variante; icone?: NomIcone; desactive?: boolean; type?: 'button' | 'submit'; large?: boolean }) {
+  return (
+    <button type={type} className={`bouton bouton-${variante}${large ? ' bouton-large' : ''}`} onClick={onClick} disabled={desactive}>
+      {icone && <Icone nom={icone} taille={18} />}
+      {children}
+    </button>
+  )
+}
+
+// Feuille qui monte du bas de l'écran, sur un voile. Échap ou le voile la referment.
+export function Feuille({ titre, sousTitre, onFermer, children, pied }: { titre: ReactNode; sousTitre?: ReactNode; onFermer: () => void; children: ReactNode; pied?: ReactNode }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onFermer()
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onFermer])
+  return (
+    <div className="voile" onClick={onFermer}>
+      <div className="feuille" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <div className="poignee" aria-hidden="true" />
+        <div className="feuille-tete">
+          <div>
+            <h2>{titre}</h2>
+            {sousTitre && <p className="doux">{sousTitre}</p>}
+          </div>
+          <button className="rond" aria-label="Fermer" onClick={onFermer}><Icone nom="fermer" /></button>
+        </div>
+        <div className="feuille-corps">{children}</div>
+        {pied && <div className="feuille-pied">{pied}</div>}
+      </div>
+    </div>
+  )
+}
+
+// Bloc de calcul : « d'où vient ce chiffre », ligne par ligne, puis le total.
+export function Calcul({ lignes, total }: { lignes: { libelle: ReactNode; valeur: string }[]; total?: { libelle: string; valeur: string } }) {
+  return (
+    <div className="calcul">
+      {lignes.map((l, i) => (
+        <div className="calcul-ligne" key={i}><span>{l.libelle}</span><span className="chiffre-m">{l.valeur}</span></div>
+      ))}
+      {total && <div className="calcul-ligne calcul-total"><span>{total.libelle}</span><span className="chiffre-m">{total.valeur}</span></div>}
+    </div>
+  )
+}
+
+// Pastilles de ressource : pleines = disponibles. Toucher une pastille la dépense ou la rend.
+export function Pastilles({ total, restants, couleur = 'or', onChange, libelle }: { total: number; restants: number; couleur?: 'or' | 'arcane' | 'soin'; onChange?: (restants: number) => void; libelle: string }) {
+  return (
+    <span className="pastilles" role="group" aria-label={`${libelle} : ${restants} sur ${total}`}>
+      {Array.from({ length: total }, (_, i) => {
+        const plein = i < restants
+        return (
+          <button key={i} className={`pastille pastille-${couleur}${plein ? ' pleine' : ''}`} disabled={!onChange}
+            aria-label={plein ? `Dépenser (${libelle})` : `Récupérer (${libelle})`}
+            onClick={() => onChange?.(plein ? restants - 1 : restants + 1)} />
+        )
+      })}
+    </span>
+  )
+}
+
+export function Segmente<T extends string>({ options, valeur, onChange, libelle }: { options: { id: T; libelle: string }[]; valeur: T; onChange: (v: T) => void; libelle: string }) {
+  return (
+    <div className="segmente" role="radiogroup" aria-label={libelle}>
+      {options.map((o) => (
+        <button key={o.id} role="radio" aria-checked={o.id === valeur} onClick={() => onChange(o.id)}>{o.libelle}</button>
+      ))}
+    </div>
+  )
+}
+
+export function Compteur({ valeur, onChange, min = 0, max = 9999, libelle }: { valeur: number; onChange: (v: number) => void; min?: number; max?: number; libelle: string }) {
+  return (
+    <span className="compteur" role="group" aria-label={libelle}>
+      <button className="rond" aria-label="Moins" disabled={valeur <= min} onClick={() => onChange(valeur - 1)}><Icone nom="moins" /></button>
+      <span className="chiffre-m">{valeur}</span>
+      <button className="rond" aria-label="Plus" disabled={valeur >= max} onClick={() => onChange(valeur + 1)}><Icone nom="ajout" /></button>
+    </span>
+  )
+}
+
+export function Bandeau({ titre, texte, action, onAction }: { titre: string; texte: string; action?: string; onAction?: () => void }) {
+  return (
+    <div className="bandeau" role="status">
+      <Icone nom="alerte" />
+      <div>
+        <strong>{titre}</strong>
+        <p>{texte}</p>
+        {action && <button className="lien" onClick={onAction}>{action}</button>}
+      </div>
+    </div>
+  )
+}
+
+export function Ligne({ titre, sous, droite, icone, onClick, cout }: { titre: ReactNode; sous?: ReactNode; droite?: ReactNode; icone?: NomIcone; onClick?: () => void; cout?: 'action' | 'bonus' | 'reaction' | 'autre' }) {
+  return (
+    <button className="ligne" onClick={onClick}>
+      {icone && <span className={`ligne-icone cout-${cout ?? 'autre'}`}><Icone nom={icone} /></span>}
+      <span className="ligne-texte">
+        <span className="ligne-titre">{titre}</span>
+        {sous && <span className="ligne-sous">{sous}</span>}
+      </span>
+      {droite && <span className="ligne-droite">{droite}</span>}
+    </button>
+  )
+}
+
+export const Badge = ({ children }: { children: ReactNode }) => <span className="badge">{children}</span>

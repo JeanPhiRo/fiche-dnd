@@ -1,0 +1,60 @@
+// État de l'application (Zustand) : le personnage ouvert, ses réglages, et l'enregistrement automatique.
+import { create } from 'zustand'
+import type { Parametres } from '../donnees/base'
+import { PARAMETRES_DEFAUT } from '../donnees/base'
+import { Depot } from '../donnees/depot'
+import type { Personnage } from '../donnees/personnage'
+
+export const depot = new Depot()
+
+type Etat = {
+  pret: boolean
+  erreur: string | null
+  personnage: Personnage | null
+  parametres: Parametres
+  charger: () => Promise<void>
+  ouvrir: (id: string) => Promise<void>
+  modifier: (changement: (p: Personnage) => Personnage) => void
+  regler: (modif: Partial<Omit<Parametres, 'id'>>) => Promise<void>
+}
+
+export const useMagasin = create<Etat>((set, get) => ({
+  pret: false,
+  erreur: null,
+  personnage: null,
+  parametres: PARAMETRES_DEFAUT,
+  async charger() {
+    await depot.initialiser()
+    const parametres = await depot.parametres()
+    const id = parametres.personnageOuvert ?? (await depot.liste())[0]?.id
+    const personnage = id ? ((await depot.lire(id)) ?? null) : null
+    set({ pret: true, parametres, personnage })
+  },
+  async ouvrir(id) {
+    const personnage = (await depot.lire(id)) ?? null
+    await get().regler({ personnageOuvert: id })
+    set({ personnage })
+  },
+  // Chaque changement s'affiche tout de suite, puis s'enregistre (sans bouton « Sauvegarder »).
+  modifier(changement) {
+    const avant = get().personnage
+    if (!avant) return
+    const apres = changement(avant)
+    set({ personnage: apres })
+    depot.enregistrer(apres).catch((e: unknown) => set({ erreur: `Enregistrement impossible : ${String(e)}` }))
+  },
+  async regler(modif) {
+    await depot.changerParametres(modif)
+    set({ parametres: await depot.parametres() })
+  },
+}))
+
+// Raccourci pour les écrans : le personnage ouvert, toujours présent une fois chargé.
+export const usePerso = () => useMagasin((e) => e.personnage!)
+export const useModifier = () => useMagasin((e) => e.modifier)
+
+export function lancer(faces: number): number {
+  const t = new Uint32Array(1)
+  crypto.getRandomValues(t)
+  return 1 + (t[0] % faces)
+}
