@@ -1,0 +1,14 @@
+/* Marcellus (titres) et Inter (texte) via Fontsource ; Cinzel limitée aux chiffres 0 à 9
+   (choix de la charte : le 0 de Marcellus déplaisait). */
+@import '@fontsource/marcellus/latin-400.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-600.css';
+
+@font-face {
+  font-family: 'Chiffres';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../node_modules/@fontsource/cinzel/files/cinzel-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0030-0039;
+}

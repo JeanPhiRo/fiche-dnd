@@ -1,0 +1,83 @@
+/* Fichier généré par outils/tokens.mjs : ne pas modifier à la main. */
+:root {
+  --espace-1: 4px;
+  --espace-2: 8px;
+  --espace-3: 12px;
+  --espace-4: 16px;
+  --espace-6: 24px;
+  --espace-8: 32px;
+  --cible-tactile: 44px;
+  --hauteur-controle: 48px;
+  --rayon-s: 12px;
+  --rayon-m: 14px;
+  --rayon-l: 20px;
+  --rayon-rond: 999px;
+  --police-titre: "Chiffres", "Marcellus", Georgia, serif;
+  --police-texte: "Inter", system-ui, sans-serif;
+  --fond: #F7F5F0;
+  --surface: #FFFFFF;
+  --surface-creuse: #EEE9DD;
+  --bordure: #E4E0D6;
+  --bordure-controle: #8C8676;
+  --encre: #1C1E24;
+  --encre-douce: #5A5F6B;
+  --or: #8A6A2F;
+  --sur-or: #FFFFFF;
+  --arcane: #5B4BC4;
+  --danger: #B3261E;
+  --soin: #2E7D4F;
+  --alerte: #9A6200;
+  --action: #EADBB8;
+  --action-bonus: #CFE0EE;
+  --reaction: #F1D0C3;
+  --voile: rgba(21,22,28,0.5);
+  --ombre-carte: 0 1px 2px rgba(28,30,36,0.06);
+  --ombre-lueur: 0 0 0 4px rgba(138,106,47,0.18);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='clair']) {
+  --fond: #15161C;
+  --surface: #1E2029;
+  --surface-creuse: #2A2C38;
+  --bordure: #2E313D;
+  --bordure-controle: #6E6A80;
+  --encre: #EEEAE0;
+  --encre-douce: #A8A49A;
+  --or: #D4B26A;
+  --sur-or: #1C1E24;
+  --arcane: #A99BFF;
+  --danger: #F2867E;
+  --soin: #6FCF97;
+  --alerte: #F0B35A;
+  --action: #4A3F26;
+  --action-bonus: #26394A;
+  --reaction: #4A2E26;
+  --voile: rgba(0,0,0,0.6);
+  --ombre-carte: 0 0 0 1px rgba(212,178,106,0.06);
+  --ombre-lueur: 0 0 24px rgba(212,178,106,0.30);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='sombre'] {
+  --fond: #15161C;
+  --surface: #1E2029;
+  --surface-creuse: #2A2C38;
+  --bordure: #2E313D;
+  --bordure-controle: #6E6A80;
+  --encre: #EEEAE0;
+  --encre-douce: #A8A49A;
+  --or: #D4B26A;
+  --sur-or: #1C1E24;
+  --arcane: #A99BFF;
+  --danger: #F2867E;
+  --soin: #6FCF97;
+  --alerte: #F0B35A;
+  --action: #4A3F26;
+  --action-bonus: #26394A;
+  --reaction: #4A2E26;
+  --voile: rgba(0,0,0,0.6);
+  --ombre-carte: 0 0 0 1px rgba(212,178,106,0.06);
+  --ombre-lueur: 0 0 24px rgba(212,178,106,0.30);
+  color-scheme: dark;
+}

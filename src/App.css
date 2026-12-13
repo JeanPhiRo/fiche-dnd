@@ -1,0 +1,16 @@
+.app { min-height: 100%; padding-bottom: 96px; }
+.entete { display: flex; align-items: center; gap: 12px; padding: 16px 16px 12px; padding-top: calc(16px + env(safe-area-inset-top)); }
+.entete > div:nth-child(2) { flex: 1; min-width: 0; }
+.entete h1 { font-size: 24px; line-height: 1.1; }
+.entete p { margin: 2px 0 0; font-size: 13px; color: var(--encre-douce); }
+.pastille { width: 48px; height: 48px; border-radius: var(--rayon-rond); background: var(--surface-creuse);
+  border: 1.5px solid var(--or); color: var(--or); display: grid; place-items: center; font: 22px var(--police-titre); }
+.de { width: 44px; height: 44px; border-radius: var(--rayon-rond); border: 1px solid var(--bordure-controle);
+  background: var(--surface); color: var(--or); display: grid; place-items: center; }
+.contenu { padding: 0 16px; }
+.carte { background: var(--surface); border: 1px solid var(--bordure); border-radius: var(--rayon-m);
+  box-shadow: var(--ombre-carte); padding: 16px; }
+.carte h2 { font-size: 20px; color: var(--or); margin-bottom: 8px; }
+.carte ul { margin: 0; padding-left: 18px; }
+.note { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--rayon-s); background: var(--surface-creuse); font-size: 13px; }
+.chiffres { margin: 12px 0 0; font: 32px var(--police-titre); letter-spacing: 0.04em; }
