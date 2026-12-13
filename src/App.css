@@ -14,3 +14,4 @@
 .carte ul { margin: 0; padding-left: 18px; }
 .note { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--rayon-s); background: var(--surface-creuse); font-size: 13px; }
 .chiffres { margin: 12px 0 0; font: 32px var(--police-titre); letter-spacing: 0.04em; }
+.installer { width: 100%; min-height: 48px; margin: 8px 0; border-radius: 999px; border: 1px solid var(--or); background: var(--or); color: var(--sur-or); font-weight: 600; cursor: pointer; }

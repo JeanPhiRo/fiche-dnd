@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BarreOnglets, type Onglet } from './composants/BarreOnglets'
 import { Icone } from './composants/Icone'
+import { Installer } from './composants/Installer'
 import './App.css'
 
 const TITRES: Record<Onglet, string> = { combat: 'Combat', fiche: 'Fiche', sorts: 'Sorts', sac: 'Sac', plus: 'Plus' }
@@ -40,6 +41,7 @@ export function App() {
             <li><b>Stockage persistant</b> : {persistant === null ? 'inconnu' : persistant ? 'accordé' : 'pas encore accordé'}</li>
             <li><b>Version</b> : {__VERSION__}</li>
           </ul>
+          <Installer />
           <p className="note">Installe l'app sur l'écran d'accueil, passe en mode avion et rouvre-la : cette page doit s'afficher.</p>
           <p className="chiffres" aria-label="Exemple de chiffres">0 1 2 3 4 5 6 7 8 9</p>
         </section>
