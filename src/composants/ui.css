@@ -80,3 +80,25 @@
 .ligne-droite .chiffre-m { display: block; font-size: 22px; line-height: 1.1; }
 .ligne-droite small { display: block; font-size: 13px; color: var(--encre-douce); }
 .badge { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--encre-douce); background: var(--surface-creuse); border-radius: 99px; padding: 1px 7px; }
+
+.lanceur { display: flex; flex-direction: column; gap: var(--espace-3); }
+.resultat { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: var(--rayon-m); background: var(--surface-creuse); animation: apparait .2s; }
+.resultat .des { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.resultat .total { display: flex; flex-direction: column; align-items: flex-end; }
+.resultat .total .chiffre-xl { color: var(--or); }
+.de-jete { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--police-titre); font-size: 22px;
+  border-radius: 12px; background: var(--surface); border: 1px solid var(--bordure); position: relative; animation: roule .35s cubic-bezier(.2,.8,.2,1); }
+.de-jete.petit { width: 38px; height: 38px; font-size: 18px; }
+.de-jete.garde { border: 2px solid var(--or); }
+.de-jete.ecarte { opacity: .55; }
+.de-jete.ecarte::after { content: ''; position: absolute; inset: 8px; background:
+  linear-gradient(45deg, transparent 46%, var(--danger) 46%, var(--danger) 54%, transparent 54%),
+  linear-gradient(-45deg, transparent 46%, var(--danger) 46%, var(--danger) 54%, transparent 54%); }
+.de-jete.vingt { color: var(--or); }
+@keyframes roule { from { transform: rotate(-120deg) scale(.6); opacity: 0; } }
+.saisie-nombre { width: 100%; height: 64px; text-align: center; font-family: var(--police-titre); font-size: 36px; border-radius: var(--rayon-m);
+  border: 1px solid var(--bordure-controle); background: var(--surface); color: var(--encre); }
+.saisie { width: 100%; min-height: var(--hauteur-controle); padding: 0 14px; border-radius: var(--rayon-s); border: 1px solid var(--bordure-controle); background: var(--surface); color: var(--encre); font: inherit; }
+.texte-regle { white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55; }
+.ok { color: var(--soin); font-weight: 600; margin: 0; }
+.grille-1 { display: flex; flex-direction: column; gap: var(--espace-2); }

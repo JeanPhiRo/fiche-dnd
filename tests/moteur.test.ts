@@ -84,9 +84,9 @@ describe('RM24 carte Attaques', () => {
   it('5 favoris automatiques, dans l’ordre armes puis sorts', () => {
     const { favoris } = attaques(p)
     expect(favoris.map((l) => l.nom)).toEqual(['Javeline', 'Masse d’armes', 'Flamme sacrée', 'Injonction', 'Arme spirituelle'])
-    expect(favoris[1]).toMatchObject({ genre: 'Attaque', annonce: '+3', degats: '1d6 + 1 contondants', portee: '1,50 m', cout: 'action' })
-    expect(favoris[0].portee).toBe('9 m / 36 m')
-    expect(favoris[2]).toMatchObject({ genre: 'Sauvegarde', annonce: 'DD 13', cible: 'Dextérité', degats: '1d8 radiants' })
+    expect(favoris[1]).toMatchObject({ genre: 'Attaque', annonce: '+3', degats: '1d6 + 1', typeDegats: 'contondants', sous: 'Corps à corps · 1,50 m', cout: 'action' })
+    expect(favoris[0].sous).toBe('Lancer · 9/36 m · reste 4')
+    expect(favoris[2]).toMatchObject({ genre: 'Sauvegarde', badge: 'JS Dex', annonce: 'DD 13', cible: 'Dextérité', degats: '1d8', sous: 'Sort mineur · 18 m' })
     expect(favoris[4].cout).toBe('bonus')
   })
   it('un épinglé s’affiche toujours, même au-delà de 5', () => {
@@ -133,5 +133,20 @@ describe('RM9-RM10 repos', () => {
   })
   it('l’écran avant → après ne montre que ce qui change', () => {
     expect(changementsReposLong(p).map((l) => l.libelle)).toEqual(['Points de vie', 'Emplacements de sort', 'Conduit divin'])
+  })
+})
+
+describe('Lancer de dés', () => {
+  const suite = (vals: number[]) => () => vals.shift()!
+  it('formule avec dés et bonus', async () => {
+    const { lancerFormule, formuleCritique } = await import('../src/regles/des')
+    expect(lancerFormule('2d8 + 6', suite([3, 5])).total).toBe(14)
+    expect(lancerFormule('1d6 − 1', suite([4])).total).toBe(3)
+    expect(formuleCritique('1d8 + 3')).toBe('2d8 + 3')
+  })
+  it('avantage garde le plus haut, désavantage le plus bas', async () => {
+    const { lancerD20 } = await import('../src/regles/des')
+    expect(lancerD20('avantage', suite([4, 17]))).toEqual({ des: [4, 17], garde: 1 })
+    expect(lancerD20('desavantage', suite([4, 17]))).toEqual({ des: [4, 17], garde: 0 })
   })
 })

@@ -9,12 +9,18 @@ export type LigneAttaque = {
   id: string // « arme:o4 » ou « sort:flamme-sacree »
   nom: string
   genre: 'Attaque' | 'Sauvegarde'
+  badge: string // « Attaque » ou « JS Dex »
   annonce: string // ce que le joueur annonce : « +3 » ou « DD 13 »
-  degats: string
+  bonus: number | null // bonus du d20 d'attaque, null pour une sauvegarde
+  degats: string // formule : « 1d6 + 1 »
+  typeDegats?: string
   cible?: string // pour une sauvegarde : la caractéristique visée
   portee: string
+  sous: string // « Corps à corps · 1,50 m », « Sort niv. 2 · 18 m »
   cout: Cout
   epingle: boolean
+  sort?: string
+  objet?: string
 }
 
 const NOM_JS: Record<string, string> = { for: 'Force', dex: 'Dextérité', con: 'Constitution', int: 'Intelligence', sag: 'Sagesse', cha: 'Charisme' }
@@ -32,11 +38,13 @@ export function ligneArme(p: Personnage, objetId: string, a: Arme): Omit<LigneAt
   const finesse = a.proprietes.some((x) => x.startsWith('Finesse'))
   const mod = finesse ? Math.max(fo, de) : a.distance ? de : fo
   const bonus = mod + (maitriseArme(p, a) ? bonusMaitrise(niveauTotal(p)) : 0)
-  const portee = a.portee ? `${a.portee[0]} m / ${a.portee[1]} m` : '1,50 m'
+  const portee = a.portee ? `${a.portee[0]}/${a.portee[1]} m` : '1,50 m'
+  const quantite = p.objets.find((o) => o.id === objetId)?.quantite ?? 1
+  const sous = a.distance ? `À distance · ${portee}` : a.portee ? `Lancer · ${portee}` : `Corps à corps · ${portee}`
   return {
-    id: `arme:${objetId}`, nom: a.nom, genre: 'Attaque', annonce: signe(bonus),
-    degats: `${a.degats.de}${mod ? ` ${mod > 0 ? '+' : '−'} ${Math.abs(mod)}` : ''} ${a.degats.type}`,
-    portee, cout: 'action',
+    id: `arme:${objetId}`, nom: a.nom, genre: 'Attaque', badge: 'Attaque', annonce: signe(bonus), bonus,
+    degats: `${a.degats.de}${mod ? ` ${mod > 0 ? '+' : '−'} ${Math.abs(mod)}` : ''}`, typeDegats: a.degats.type,
+    portee, sous: quantite > 1 ? `${sous} · reste ${quantite}` : sous, cout: 'action', objet: objetId,
   }
 }
 
@@ -46,12 +54,14 @@ export function ligneSort(p: Personnage, ref: string): Omit<LigneAttaque, 'eping
   const inc = incantation(p)
   const e = effetSort(p, s)
   const sauvegarde = s.calcul.type === 'sauvegarde'
+  const carac = s.calcul.carac
   return {
     id: `sort:${ref}`, nom: s.nom, genre: sauvegarde ? 'Sauvegarde' : 'Attaque',
-    annonce: sauvegarde ? `DD ${inc.dd}` : signe(inc.attaque),
-    degats: e.degats ? `${e.degats} ${e.typeDegats}` : 'Voir le sort',
-    cible: sauvegarde && s.calcul.carac ? NOM_JS[s.calcul.carac] : undefined,
-    portee: s.portee, cout: cout(s.incantation),
+    badge: sauvegarde && carac ? `JS ${carac[0].toUpperCase()}${carac.slice(1)}` : 'Attaque',
+    annonce: sauvegarde ? `DD ${inc.dd}` : signe(inc.attaque), bonus: sauvegarde ? null : inc.attaque,
+    degats: e.degats ?? '', typeDegats: e.typeDegats,
+    cible: sauvegarde && carac ? NOM_JS[carac] : undefined,
+    portee: s.portee, sous: `${s.niveau === 0 ? 'Sort mineur' : `Sort niv. ${s.niveau}`} · ${s.portee}`, cout: cout(s.incantation), sort: ref,
   }
 }
 
