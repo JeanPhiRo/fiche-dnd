@@ -1,0 +1,145 @@
+[
+  {
+    "id": "armure-matelassee",
+    "nom": "Armure matelassée",
+    "categorie": "legere",
+    "ca": 11,
+    "calculCa": "dex",
+    "force": null,
+    "discretionDesavantage": true,
+    "poids": "4 kg",
+    "prix": "5 po"
+  },
+  {
+    "id": "armure-de-cuir",
+    "nom": "Armure de cuir",
+    "categorie": "legere",
+    "ca": 11,
+    "calculCa": "dex",
+    "force": null,
+    "discretionDesavantage": false,
+    "poids": "5 kg",
+    "prix": "10 po"
+  },
+  {
+    "id": "armure-de-cuir-cloute",
+    "nom": "Armure de cuir clouté",
+    "categorie": "legere",
+    "ca": 12,
+    "calculCa": "dex",
+    "force": null,
+    "discretionDesavantage": false,
+    "poids": "6,5 kg",
+    "prix": "45 po"
+  },
+  {
+    "id": "armure-de-peaux",
+    "nom": "Armure de peaux",
+    "categorie": "intermediaire",
+    "ca": 12,
+    "calculCa": "dex-max-2",
+    "force": null,
+    "discretionDesavantage": false,
+    "poids": "6 kg",
+    "prix": "10 po"
+  },
+  {
+    "id": "chemise-de-mailles",
+    "nom": "Chemise de mailles",
+    "categorie": "intermediaire",
+    "ca": 13,
+    "calculCa": "dex-max-2",
+    "force": null,
+    "discretionDesavantage": false,
+    "poids": "10 kg",
+    "prix": "50 po"
+  },
+  {
+    "id": "armure-d-ecailles",
+    "nom": "Armure d’écailles",
+    "categorie": "intermediaire",
+    "ca": 14,
+    "calculCa": "dex-max-2",
+    "force": null,
+    "discretionDesavantage": true,
+    "poids": "22,5 kg",
+    "prix": "50 po"
+  },
+  {
+    "id": "cuirasse",
+    "nom": "Cuirasse",
+    "categorie": "intermediaire",
+    "ca": 14,
+    "calculCa": "dex-max-2",
+    "force": null,
+    "discretionDesavantage": false,
+    "poids": "10 kg",
+    "prix": "400 po"
+  },
+  {
+    "id": "demi-plate",
+    "nom": "Demi-plate",
+    "categorie": "intermediaire",
+    "ca": 15,
+    "calculCa": "dex-max-2",
+    "force": null,
+    "discretionDesavantage": true,
+    "poids": "20 kg",
+    "prix": "750 po"
+  },
+  {
+    "id": "broigne",
+    "nom": "Broigne",
+    "categorie": "lourde",
+    "ca": 14,
+    "calculCa": "fixe",
+    "force": null,
+    "discretionDesavantage": true,
+    "poids": "20 kg",
+    "prix": "30 po"
+  },
+  {
+    "id": "cotte-de-mailles",
+    "nom": "Cotte de mailles",
+    "categorie": "lourde",
+    "ca": 16,
+    "calculCa": "fixe",
+    "force": 13,
+    "discretionDesavantage": true,
+    "poids": "27,5 kg",
+    "prix": "75 po"
+  },
+  {
+    "id": "clibanion",
+    "nom": "Clibanion",
+    "categorie": "lourde",
+    "ca": 17,
+    "calculCa": "fixe",
+    "force": 15,
+    "discretionDesavantage": true,
+    "poids": "30 kg",
+    "prix": "200 po"
+  },
+  {
+    "id": "harnois",
+    "nom": "Harnois",
+    "categorie": "lourde",
+    "ca": 18,
+    "calculCa": "fixe",
+    "force": 15,
+    "discretionDesavantage": true,
+    "poids": "32,5 kg",
+    "prix": "1 500 po"
+  },
+  {
+    "id": "bouclier",
+    "nom": "Bouclier",
+    "categorie": "bouclier",
+    "ca": 2,
+    "calculCa": "bonus",
+    "force": null,
+    "discretionDesavantage": false,
+    "poids": "3 kg",
+    "prix": "10 po"
+  }
+]

@@ -1,0 +1,703 @@
+[
+  {
+    "id": "baton-de-combat",
+    "nom": "Bâton de combat",
+    "categorie": "courante",
+    "distance": false,
+    "degats": {
+      "de": "1d6",
+      "type": "contondants"
+    },
+    "proprietes": [
+      "Polyvalente (1d8)"
+    ],
+    "botte": "Renversement",
+    "poids": "2 kg",
+    "prix": "2 pa"
+  },
+  {
+    "id": "dague",
+    "nom": "Dague",
+    "categorie": "courante",
+    "distance": false,
+    "degats": {
+      "de": "1d4",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Finesse",
+      "Lancer (portée 6/18)",
+      "Légère"
+    ],
+    "portee": [
+      6,
+      18
+    ],
+    "botte": "Coup double",
+    "poids": "0,5 kg",
+    "prix": "2 po"
+  },
+  {
+    "id": "gourdin",
+    "nom": "Gourdin",
+    "categorie": "courante",
+    "distance": false,
+    "degats": {
+      "de": "1d4",
+      "type": "contondants"
+    },
+    "proprietes": [
+      "Légère"
+    ],
+    "botte": "Ralentissement",
+    "poids": "1 kg",
+    "prix": "1 pa"
+  },
+  {
+    "id": "hachette",
+    "nom": "Hachette",
+    "categorie": "courante",
+    "distance": false,
+    "degats": {
+      "de": "1d6",
+      "type": "tranchants"
+    },
+    "proprietes": [
+      "Lancer (portée 6/18)",
+      "Légère"
+    ],
+    "portee": [
+      6,
+      18
+    ],
+    "botte": "Ouverture",
+    "poids": "1 kg",
+    "prix": "5 po"
+  },
+  {
+    "id": "javeline",
+    "nom": "Javeline",
+    "categorie": "courante",
+    "distance": false,
+    "degats": {
+      "de": "1d6",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Lancer (portée 9/36)"
+    ],
+    "portee": [
+      9,
+      36
+    ],
+    "botte": "Ralentissement",
+    "poids": "1 kg",
+    "prix": "5 pa"
+  },
+  {
+    "id": "lance",
+    "nom": "Lance",
+    "categorie": "courante",
+    "distance": false,
+    "degats": {
+      "de": "1d6",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Lancer (portée 6/18)",
+      "Polyvalente (1d8)"
+    ],
+    "portee": [
+      6,
+      18
+    ],
+    "botte": "Sape",
+    "poids": "1,5 kg",
+    "prix": "1 po"
+  },
+  {
+    "id": "marteau-leger",
+    "nom": "Marteau léger",
+    "categorie": "courante",
+    "distance": false,
+    "degats": {
+      "de": "1d4",
+      "type": "contondants"
+    },
+    "proprietes": [
+      "Lancer (portée 6/18)",
+      "Légère"
+    ],
+    "portee": [
+      6,
+      18
+    ],
+    "botte": "Coup double",
+    "poids": "1 kg",
+    "prix": "2 po"
+  },
+  {
+    "id": "masse-d-armes",
+    "nom": "Masse d’armes",
+    "categorie": "courante",
+    "distance": false,
+    "degats": {
+      "de": "1d6",
+      "type": "contondants"
+    },
+    "proprietes": [],
+    "botte": "Sape",
+    "poids": "2 kg",
+    "prix": "5 po"
+  },
+  {
+    "id": "massue",
+    "nom": "Massue",
+    "categorie": "courante",
+    "distance": false,
+    "degats": {
+      "de": "1d8",
+      "type": "contondants"
+    },
+    "proprietes": [
+      "Deux mains"
+    ],
+    "botte": "Poussée",
+    "poids": "5 kg",
+    "prix": "2 pa"
+  },
+  {
+    "id": "serpe",
+    "nom": "Serpe",
+    "categorie": "courante",
+    "distance": false,
+    "degats": {
+      "de": "1d4",
+      "type": "tranchants"
+    },
+    "proprietes": [
+      "Légère"
+    ],
+    "botte": "Coup double",
+    "poids": "1 kg",
+    "prix": "1 po"
+  },
+  {
+    "id": "arbalete-legere",
+    "nom": "Arbalète légère",
+    "categorie": "courante",
+    "distance": true,
+    "degats": {
+      "de": "1d8",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Chargement",
+      "Deux mains",
+      "Munitions (portée 24/96 ; carreaux)"
+    ],
+    "portee": [
+      24,
+      96
+    ],
+    "botte": "Ralentissement",
+    "poids": "2,5 kg",
+    "prix": "25 po"
+  },
+  {
+    "id": "arc-court",
+    "nom": "Arc court",
+    "categorie": "courante",
+    "distance": true,
+    "degats": {
+      "de": "1d6",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Deux mains",
+      "Munitions (portée 24/96 ; flèches)"
+    ],
+    "portee": [
+      24,
+      96
+    ],
+    "botte": "Ouverture",
+    "poids": "1 kg",
+    "prix": "25 po"
+  },
+  {
+    "id": "flechette",
+    "nom": "Fléchette",
+    "categorie": "courante",
+    "distance": true,
+    "degats": {
+      "de": "1d4",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Finesse",
+      "Lancer (portée 6/18)"
+    ],
+    "portee": [
+      6,
+      18
+    ],
+    "botte": "Ouverture",
+    "poids": "125 g",
+    "prix": "5 pc"
+  },
+  {
+    "id": "fronde",
+    "nom": "Fronde",
+    "categorie": "courante",
+    "distance": true,
+    "degats": {
+      "de": "1d4",
+      "type": "contondants"
+    },
+    "proprietes": [
+      "Munitions (portée 9/36 ; billes)"
+    ],
+    "portee": [
+      9,
+      36
+    ],
+    "botte": "Ralentissement",
+    "poids": "—",
+    "prix": "1 pa"
+  },
+  {
+    "id": "cimeterre",
+    "nom": "Cimeterre",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d6",
+      "type": "tranchants"
+    },
+    "proprietes": [
+      "Finesse",
+      "Légère"
+    ],
+    "botte": "Coup double",
+    "poids": "1,5 kg",
+    "prix": "25 po"
+  },
+  {
+    "id": "coutille",
+    "nom": "Coutille",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d10",
+      "type": "tranchants"
+    },
+    "proprietes": [
+      "Allonge",
+      "Deux mains",
+      "Lourde"
+    ],
+    "botte": "Écorchure",
+    "poids": "3 kg",
+    "prix": "20 po"
+  },
+  {
+    "id": "epee-a-deux-mains",
+    "nom": "Épée à deux mains",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "2d6",
+      "type": "tranchants"
+    },
+    "proprietes": [
+      "Deux mains",
+      "Lourde"
+    ],
+    "botte": "Écorchure",
+    "poids": "3 kg",
+    "prix": "50 po"
+  },
+  {
+    "id": "epee-courte",
+    "nom": "Épée courte",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d6",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Finesse",
+      "Légère"
+    ],
+    "botte": "Ouverture",
+    "poids": "1 kg",
+    "prix": "10 po"
+  },
+  {
+    "id": "epee-longue",
+    "nom": "Épée longue",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d8",
+      "type": "tranchants"
+    },
+    "proprietes": [
+      "Polyvalente (1d10)"
+    ],
+    "botte": "Sape",
+    "poids": "1,5 kg",
+    "prix": "15 po"
+  },
+  {
+    "id": "fleau-d-armes",
+    "nom": "Fléau d’armes",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d8",
+      "type": "contondants"
+    },
+    "proprietes": [],
+    "botte": "Sape",
+    "poids": "1 kg",
+    "prix": "10 po"
+  },
+  {
+    "id": "fouet",
+    "nom": "Fouet",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d4",
+      "type": "tranchants"
+    },
+    "proprietes": [
+      "Allonge",
+      "Finesse"
+    ],
+    "botte": "Ralentissement",
+    "poids": "1,5 kg",
+    "prix": "2 po"
+  },
+  {
+    "id": "hache-a-deux-mains",
+    "nom": "Hache à deux mains",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d12",
+      "type": "tranchants"
+    },
+    "proprietes": [
+      "Deux mains",
+      "Lourde"
+    ],
+    "botte": "Enchaînement",
+    "poids": "3,5 kg",
+    "prix": "30 po"
+  },
+  {
+    "id": "hache-d-armes",
+    "nom": "Hache d’armes",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d8",
+      "type": "tranchants"
+    },
+    "proprietes": [
+      "Polyvalente (1d10)"
+    ],
+    "botte": "Renversement",
+    "poids": "2 kg",
+    "prix": "10 po"
+  },
+  {
+    "id": "hallebarde",
+    "nom": "Hallebarde",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d10",
+      "type": "tranchants"
+    },
+    "proprietes": [
+      "Allonge",
+      "Deux mains",
+      "Lourde"
+    ],
+    "botte": "Enchaînement",
+    "poids": "3 kg",
+    "prix": "20 po"
+  },
+  {
+    "id": "lance-d-arcon",
+    "nom": "Lance d’arçon",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d10",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Allonge",
+      "Deux mains (sauf à cheval)",
+      "Lourde"
+    ],
+    "botte": "Renversement",
+    "poids": "3 kg",
+    "prix": "10 po"
+  },
+  {
+    "id": "maillet-d-armes",
+    "nom": "Maillet d’armes",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "2d6",
+      "type": "contondants"
+    },
+    "proprietes": [
+      "Deux mains",
+      "Lourde"
+    ],
+    "botte": "Renversement",
+    "poids": "5 kg",
+    "prix": "10 po"
+  },
+  {
+    "id": "marteau-de-guerre",
+    "nom": "Marteau de guerre",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d8",
+      "type": "contondants"
+    },
+    "proprietes": [
+      "Polyvalente (1d10)"
+    ],
+    "botte": "Poussée",
+    "poids": "2,5 kg",
+    "prix": "15 po"
+  },
+  {
+    "id": "morgenstern",
+    "nom": "Morgenstern",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d8",
+      "type": "perforants"
+    },
+    "proprietes": [],
+    "botte": "Sape",
+    "poids": "2 kg",
+    "prix": "15 po"
+  },
+  {
+    "id": "pic-de-guerre",
+    "nom": "Pic de guerre",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d8",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Polyvalente (1d10)"
+    ],
+    "botte": "Sape",
+    "poids": "1 kg",
+    "prix": "5 po"
+  },
+  {
+    "id": "pique",
+    "nom": "Pique",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d10",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Allonge",
+      "Deux mains",
+      "Lourde"
+    ],
+    "botte": "Poussée",
+    "poids": "9 kg",
+    "prix": "5 po"
+  },
+  {
+    "id": "rapiere",
+    "nom": "Rapière",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d8",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Finesse"
+    ],
+    "botte": "Ouverture",
+    "poids": "1 kg",
+    "prix": "25 po"
+  },
+  {
+    "id": "trident",
+    "nom": "Trident",
+    "categorie": "guerre",
+    "distance": false,
+    "degats": {
+      "de": "1d8",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Lancer (portée 6/18)",
+      "Polyvalente (1d10)"
+    ],
+    "portee": [
+      6,
+      18
+    ],
+    "botte": "Renversement",
+    "poids": "2 kg",
+    "prix": "5 po"
+  },
+  {
+    "id": "arbalete-de-poing",
+    "nom": "Arbalète de poing",
+    "categorie": "guerre",
+    "distance": true,
+    "degats": {
+      "de": "1d6",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Chargement",
+      "Légère",
+      "Munitions (portée 9/36 ; carreaux)"
+    ],
+    "portee": [
+      9,
+      36
+    ],
+    "botte": "Ouverture",
+    "poids": "1,5 kg",
+    "prix": "75 po"
+  },
+  {
+    "id": "arbalete-lourde",
+    "nom": "Arbalète lourde",
+    "categorie": "guerre",
+    "distance": true,
+    "degats": {
+      "de": "1d10",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Chargement",
+      "Deux mains",
+      "Lourde",
+      "Munitions (portée 30/120 ; carreaux)"
+    ],
+    "portee": [
+      30,
+      120
+    ],
+    "botte": "Poussée",
+    "poids": "9 kg",
+    "prix": "50 po"
+  },
+  {
+    "id": "arc-long",
+    "nom": "Arc long",
+    "categorie": "guerre",
+    "distance": true,
+    "degats": {
+      "de": "1d8",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Deux mains",
+      "Lourde",
+      "Munitions (portée 45/180 ; flèches)"
+    ],
+    "portee": [
+      45,
+      180
+    ],
+    "botte": "Ralentissement",
+    "poids": "1 kg",
+    "prix": "50 po"
+  },
+  {
+    "id": "mousquet",
+    "nom": "Mousquet",
+    "categorie": "guerre",
+    "distance": true,
+    "degats": {
+      "de": "1d12",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Chargement",
+      "Deux mains",
+      "Munitions (portée 12/36 ; balles)"
+    ],
+    "portee": [
+      12,
+      36
+    ],
+    "botte": "Ralentissement",
+    "poids": "5 kg",
+    "prix": "500 po"
+  },
+  {
+    "id": "pistolet",
+    "nom": "Pistolet",
+    "categorie": "guerre",
+    "distance": true,
+    "degats": {
+      "de": "1d10",
+      "type": "perforants"
+    },
+    "proprietes": [
+      "Chargement",
+      "Munitions (portée 9/27 ; balles)"
+    ],
+    "portee": [
+      9,
+      27
+    ],
+    "botte": "Ouverture",
+    "poids": "1,5 kg",
+    "prix": "250 po"
+  },
+  {
+    "id": "sarbacane",
+    "nom": "Sarbacane",
+    "categorie": "guerre",
+    "distance": true,
+    "degats": {
+      "de": "1",
+      "type": "perforant"
+    },
+    "proprietes": [
+      "Chargement",
+      "Munitions (portée 7,50/30 ; dards)"
+    ],
+    "portee": [
+      7.5,
+      30
+    ],
+    "botte": "Ouverture",
+    "poids": "0,5 kg",
+    "prix": "10 po"
+  }
+]

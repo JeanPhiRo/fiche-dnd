@@ -1,0 +1,33 @@
+{
+  "historiques": {
+    "acolyte": {
+      "nom": "Acolyte",
+      "caracteristiques": ["int", "sag", "cha"],
+      "don": { "id": "initie-a-la-magie", "liste": "clerc" },
+      "competences": ["intuition", "religion"],
+      "outils": ["matériel de calligraphe"],
+      "equipement": {
+        "A": ["materiel-de-calligraphe", "livre-de-prieres", "symbole-sacre", "parchemin×10", "robe", "8 po"],
+        "B": ["50 po"]
+      }
+    }
+  },
+  "especes": {
+    "humain": {
+      "nom": "Humain",
+      "type": "Humanoïde",
+      "tailles": ["M", "P"],
+      "vitesse": 9,
+      "traits": [
+        { "id": "competent", "nom": "Compétent", "effet": { "type": "maitrise", "competences": 1 } },
+        { "id": "ingenieux", "nom": "Ingénieux", "effet": { "type": "inspiration-repos-long" } },
+        { "id": "polyvalent", "nom": "Polyvalent", "effet": { "type": "don-origine" } }
+      ]
+    }
+  },
+  "dons": {
+    "vigilant": { "nom": "Vigilant", "categorie": "origine", "effet": { "type": "initiative-maitrise" } },
+    "initie-a-la-magie": { "nom": "Initié à la magie", "categorie": "origine", "repetable": true, "effet": { "type": "sorts", "mineurs": 2, "niveau1": 1, "gratuitParReposLong": 1 } },
+    "doue": { "nom": "Doué", "categorie": "origine", "repetable": true, "effet": { "type": "maitrise", "competences": 3 } }
+  }
+}
