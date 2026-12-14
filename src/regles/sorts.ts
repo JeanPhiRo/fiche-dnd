@@ -1,5 +1,5 @@
 // RM13 à RM16 : incantation, emplacements, préparation, sorts mineurs, Disciple de la Vie.
-import { classes, sort as sortRef } from '../referentiel'
+import { classes, sort as sortRef, sorts } from '../referentiel'
 import type { Sort } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
 import { bonusMaitrise, modificateur, niveauTotal, valeurs } from './caracteristiques'
@@ -88,4 +88,28 @@ export function effetSort(p: Personnage, s: Sort, niveauEmplacement = s.niveau):
     res.soins = fmt(de, (so.modificateur ? mod : 0) + disciple)
   }
   return res
+}
+
+export type ResultatPreparation = { ok: true; perso: Personnage } | { ok: false; raison: string }
+
+// RM15 : préparer ou retirer un sort de classe. Seulement après un repos long, dans la limite de la table.
+export function basculerPreparation(p: Personnage, id: string): ResultatPreparation {
+  const s = sortRef(id)
+  if (!s || s.niveau === 0) return { ok: false, raison: 'Les sorts mineurs sont toujours prêts.' }
+  const existant = p.sorts.find((x) => x.ref === id)
+  if (existant?.toujours) return { ok: false, raison: 'Ce sort est toujours préparé : il vient de ton domaine ou d’un don.' }
+  if (!p.preparationOuverte) return { ok: false, raison: 'Tu pourras changer tes sorts préparés après ton prochain repos long.' }
+  if (existant?.prepare) return { ok: true, perso: { ...p, sorts: p.sorts.filter((x) => x.ref !== id) } }
+  const { limite, prepares } = preparation(p)
+  if (prepares >= limite) return { ok: false, raison: `Tu as déjà ${prepares} sorts préparés sur ${limite} : retires-en un d’abord.` }
+  return { ok: true, perso: { ...p, sorts: [...p.sorts.filter((x) => x.ref !== id), { ref: id, prepare: true, source: 'classe', toujours: false }] } }
+}
+
+export const estPrepare = (p: Personnage, id: string) => p.sorts.some((x) => x.ref === id && x.prepare)
+
+// Sorts de la liste de classe accessibles : jusqu'au plus haut niveau d'emplacement.
+export function sortsDeClasse(p: Personnage): Sort[] {
+  const nom = classes[classePrincipale(p).classe].nom
+  const max = emplacements(p).length
+  return sorts.filter((s) => s.classes.includes(nom) && s.niveau >= 1 && s.niveau <= max)
 }

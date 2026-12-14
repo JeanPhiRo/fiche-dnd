@@ -68,3 +68,7 @@ a { color: var(--or); }
 .carte-perso.en-cours { border-color: var(--or); }
 .carte-perso-corps { all: unset; cursor: pointer; flex: 1; display: flex; gap: 12px; align-items: center; }
 .carte-perso-corps small { display: block; font-size: 13px; color: var(--encre-douce); }
+.sort-non-prepare .ligne { opacity: .55; }
+.sort-non-prepare + .sort-prepare, .sort-prepare + .sort-non-prepare { border-top: 1px dashed var(--bordure-controle); margin-top: 4px; }
+.case.verrouille { opacity: .6; cursor: default; }
+.marque-texte { vertical-align: 1px; margin-right: 6px; }

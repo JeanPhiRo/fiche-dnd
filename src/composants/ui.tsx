@@ -38,7 +38,7 @@ export function Bouton({ children, onClick, variante = 'contour', icone, desacti
 }
 
 // Feuille qui monte du bas de l'écran, sur un voile. Échap ou le voile la referment.
-export function Feuille({ titre, sousTitre, onFermer, children, pied }: { titre: ReactNode; sousTitre?: ReactNode; onFermer: () => void; children: ReactNode; pied?: ReactNode }) {
+export function Feuille({ titre, sousTitre, onFermer, children, pied, actions }: { titre: ReactNode; sousTitre?: ReactNode; onFermer: () => void; children: ReactNode; pied?: ReactNode; actions?: ReactNode }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onFermer()
     window.addEventListener('keydown', k)
@@ -53,7 +53,10 @@ export function Feuille({ titre, sousTitre, onFermer, children, pied }: { titre:
             <h2>{titre}</h2>
             {sousTitre && <p className="doux">{sousTitre}</p>}
           </div>
-          <button className="rond" aria-label="Fermer" onClick={onFermer}><Icone nom="fermer" /></button>
+          <span className="feuille-actions">
+            {actions}
+            <button className="rond" aria-label="Fermer" onClick={onFermer}><Icone nom="fermer" /></button>
+          </span>
         </div>
         <div className="feuille-corps">{children}</div>
         {pied && <div className="feuille-pied">{pied}</div>}
@@ -137,3 +140,13 @@ export function Ligne({ titre, sous, droite, icone, onClick, cout }: { titre: Re
 }
 
 export const Badge = ({ children }: { children: ReactNode }) => <span className="badge">{children}</span>
+
+// Bouton rond à bascule (préparer un sort, épingler une attaque) : plein quand il est actif.
+export function Bascule({ actif, icone, libelleActif, libelleInactif, onClick, desactive }: { actif: boolean; icone: NomIcone; libelleActif: string; libelleInactif: string; onClick: () => void; desactive?: boolean }) {
+  return (
+    <button className={`rond bascule${actif ? ' actif' : ''}`} aria-pressed={actif} aria-label={actif ? libelleActif : libelleInactif} title={actif ? libelleActif : libelleInactif}
+      onClick={onClick} disabled={desactive}>
+      <Icone nom={icone} />
+    </button>
+  )
+}

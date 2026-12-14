@@ -87,3 +87,9 @@ export function attaques(p: Personnage): { favoris: LigneAttaque[]; autres: Lign
   const autres = reste.filter((l) => !auto.some((a) => a.id === l.id)).map((l) => ({ ...l, epingle: false }))
   return { favoris, autres }
 }
+
+// RM24 : épingler ou désépingler une ligne de la carte Attaques (« arme:o4 », « sort:injonction »).
+export function basculerEpingle(p: Personnage, id: string): Personnage {
+  const epingle = p.favoris.epingles.includes(id)
+  return { ...p, favoris: { ...p.favoris, epingles: epingle ? p.favoris.epingles.filter((x) => x !== id) : [...p.favoris.epingles, id] } }
+}

@@ -42,6 +42,7 @@ export function reposLong(p: Personnage): Personnage {
     emplacementsDepenses: {},
     ressources: {},
     sortGratuitUtilise: false,
+    preparationOuverte: true,
     epuisement: Math.max(0, p.epuisement - 1),
     inspiration: ingenieux ? true : p.inspiration,
     jetsContreLaMort: { reussites: 0, echecs: 0 },

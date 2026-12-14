@@ -6,7 +6,7 @@ import { sort } from '../src/referentiel'
 import { bonusMaitrise, competencesCalculees, perceptionPassive, sauvegardes, valeurs } from '../src/regles/caracteristiques'
 import { ajouterTemporaires, appliquerDegats, appliquerSoins, classeArmure, ddConcentration, initiative, jetContreLaMort, pvMax } from '../src/regles/defense'
 import { alertes, poids, vitesse } from '../src/regles/inventaire'
-import { effetSort, emplacements, incantation, preparation, desMineur } from '../src/regles/sorts'
+import { basculerPreparation, effetSort, emplacements, incantation, preparation, desMineur, sortsDeClasse } from '../src/regles/sorts'
 import { attaques } from '../src/regles/combat'
 import { changementsReposLong, conduitDivin, depenserDeDeVie, desDeVie, reposCourt, reposLong } from '../src/regles/repos'
 
@@ -71,6 +71,19 @@ describe('RM13-RM16 sorts', () => {
   it('DD 13 et attaque de sort +5', () => expect(incantation(p)).toMatchObject({ dd: 13, attaque: 5 }))
   it('emplacements 4 et 2, 1 dépensé au niveau 1', () => expect(emplacements(p)).toEqual([{ niveau: 1, total: 4, restants: 3 }, { niveau: 2, total: 2, restants: 2 }]))
   it('RM15 6 sorts préparés sur 6, hors domaine et don', () => expect(preparation(p)).toEqual({ limite: 6, prepares: 6, depassement: false }))
+  it('RM15 préparation fermée tant qu’il n’y a pas eu de repos long', () => {
+    expect(basculerPreparation(p, 'injonction')).toMatchObject({ ok: false, raison: expect.stringContaining('repos long') })
+    const apres = reposLong(p)
+    expect(apres.preparationOuverte).toBe(true)
+    const r = basculerPreparation(apres, 'injonction')
+    expect(r.ok && preparation(r.perso).prepares).toBe(5)
+  })
+  it('RM15 limite de 6 et sorts toujours préparés intouchables', () => {
+    const q = reposLong(p)
+    expect(basculerPreparation(q, 'rayon-tracant')).toMatchObject({ ok: false, raison: expect.stringContaining('6 sorts préparés sur 6') })
+    expect(basculerPreparation(q, 'soins')).toMatchObject({ ok: false, raison: expect.stringContaining('toujours préparé') })
+    expect(sortsDeClasse(p).length).toBe(32)
+  })
   it('sorts mineurs : dés aux niveaux 5, 11 et 17', () => expect([3, 5, 11, 17].map((n) => desMineur('1d8', n))).toEqual(['1d8', '2d8', '3d8', '4d8']))
   it('RM16 Soins avec Disciple de la Vie : 2d8 + 3 + (2 + niveau)', () => {
     expect(effetSort(p, sort('soins')!).soins).toBe('2d8 + 6')

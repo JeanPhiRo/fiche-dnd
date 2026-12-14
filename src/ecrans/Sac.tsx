@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Bandeau, Bouton, Calcul, Carte, Compteur, Feuille, Ligne, Segmente } from '../composants/ui'
+import { Bandeau, Bascule, Bouton, Calcul, Carte, Compteur, Feuille, Ligne, Segmente } from '../composants/ui'
 import { useModifier, usePerso } from '../etat/magasin'
 import { arme as armeRef, armes, armure as armureRef, armures } from '../referentiel'
 import type { Personnage } from '../donnees/personnage'
-import { ligneArme } from '../regles/combat'
+import { basculerEpingle, ligneArme } from '../regles/combat'
 import { alertes, formatKg, poids } from '../regles/inventaire'
 import { EnTete } from './EnTete'
 
@@ -79,6 +79,10 @@ export function Sac() {
       )}
       {objet && (
         <Feuille titre={objet.nom} sousTitre={description(p, objet) || 'Objet'} onFermer={fermer}
+          actions={objet.ref && armeRef(objet.ref) && objet.place === 'equipe' ? (
+            <Bascule actif={p.favoris.epingles.includes(`arme:${objet.id}`)} icone="epingle" libelleActif="Désépingler de l’écran Combat"
+              libelleInactif="Épingler sur l’écran Combat" onClick={() => modifier((q) => basculerEpingle(q, `arme:${objet.id}`))} />
+          ) : undefined}
           pied={<Bouton variante="danger" onClick={() => { changerObjet(objet.id, () => null); fermer() }}>Retirer du sac</Bouton>}>
           <Segmente libelle="Où le ranger" valeur={objet.place} onChange={(place) => changerObjet(objet.id, (o) => ({ ...o, place }))}
             options={[{ id: 'equipe', libelle: 'Équipé' }, { id: 'sac', libelle: 'Dans le sac' }]} />

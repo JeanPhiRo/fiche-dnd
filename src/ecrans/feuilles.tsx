@@ -1,6 +1,6 @@
 // Les feuilles d'info « je touche, je comprends » et les feuilles d'action du POC.
 import { useState } from 'react'
-import { Bouton, Calcul, Feuille, Segmente } from '../composants/ui'
+import { Bascule, Bouton, Calcul, Feuille, Segmente } from '../composants/ui'
 import { JetD20, JetDes } from '../composants/Lanceur'
 import { useModifier, usePerso } from '../etat/magasin'
 import { classes, competences as COMPETENCES, sort as sortRef, textes } from '../referentiel'
@@ -8,8 +8,8 @@ import type { Carac } from '../referentiel/schemas'
 import { bonusMaitrise, competencesCalculees, modificateur, niveauTotal, NOM_CARAC, sauvegardes, signe, valeurs, type LigneCompetence } from '../regles/caracteristiques'
 import { ajouterTemporaires, appliquerDegats, appliquerSoins, classeArmure, ddConcentration, initiative, pvMax } from '../regles/defense'
 import { formatKg, formatMetres, poids, vitesse } from '../regles/inventaire'
-import { depenserEmplacement, effetSort, emplacements, incantation } from '../regles/sorts'
-import type { LigneAttaque } from '../regles/combat'
+import { basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, incantation } from '../regles/sorts'
+import { basculerEpingle, type LigneAttaque } from '../regles/combat'
 
 type Fermer = { onFermer: () => void }
 const sauvegardesClasse = () => classes.clerc.sauvegardes
@@ -113,32 +113,64 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
   const modifier = useModifier()
   const s = sortRef(id)!
   const perso = p.sorts.find((x) => x.ref === id)
+  const prepare = s.niveau === 0 || estPrepare(p, id)
   const dispo = emplacements(p).filter((e) => e.niveau >= s.niveau && e.restants > 0)
   const [niv, setNiv] = useState(String(dispo[0]?.niveau ?? s.niveau))
   const [lance, setLance] = useState(false)
+  const [info, setInfo] = useState<string | null>(null)
   const inc = incantation(p)
   const e = effetSort(p, s, Number(niv))
   const gratuit = perso?.source === 'don' && s.niveau > 0 && !p.sortGratuitUtilise
+  const idLigne = `sort:${id}`
+  const epingle = p.favoris.epingles.includes(idLigne)
+  const preparer = () => {
+    const r = basculerPreparation(p, id)
+    if (r.ok) { modifier(() => r.perso); setInfo(estPrepare(r.perso, id) ? 'Sort préparé.' : 'Sort retiré de tes sorts préparés.') }
+    else setInfo(r.raison)
+  }
   const lancerSort = (avecEmplacement: boolean) => {
     modifier((q) => ({
       ...q,
       emplacementsDepenses: avecEmplacement ? (depenserEmplacement(q, Number(niv)) ?? q.emplacementsDepenses) : q.emplacementsDepenses,
       sortGratuitUtilise: avecEmplacement ? q.sortGratuitUtilise : true,
       concentration: s.concentration ? id : q.concentration,
+      // La journée commence : la liste des sorts préparés se fige jusqu'au prochain repos long.
+      preparationOuverte: false,
     }))
     setLance(true)
   }
   return (
-    <Feuille titre={s.nom} sousTitre={`${s.niveau === 0 ? 'Sort mineur' : `Niveau ${s.niveau}`} · ${s.ecole}${s.rituel ? ' · rituel' : ''}`} onFermer={onFermer}>
+    <Feuille titre={s.nom} sousTitre={`${s.niveau === 0 ? 'Sort mineur' : `Niveau ${s.niveau}`} · ${s.ecole}${s.rituel ? ' · rituel' : ''}${s.niveau > 0 ? (prepare ? (perso?.toujours ? ' · toujours préparé' : ' · préparé') : ' · non préparé') : ''}`}
+      onFermer={onFermer}
+      actions={<>
+        {s.calcul.type !== 'aucun' && prepare && (
+          <Bascule actif={epingle} icone="epingle" libelleActif="Désépingler de l’écran Combat" libelleInactif="Épingler sur l’écran Combat"
+            onClick={() => { modifier((q) => basculerEpingle(q, idLigne)); setInfo(epingle ? 'Retiré des épinglés de l’écran Combat.' : 'Épinglé sur l’écran Combat.') }} />
+        )}
+        {s.niveau > 0 && <Bascule actif={prepare} icone="livre" libelleActif="Préparé : toucher pour le retirer" libelleInactif="Préparer ce sort" onClick={preparer} />}
+      </>}>
+      {info && (
+        <div className="info-ligne" role="status">
+          <span>{info}
+            {info.includes('repos long') && (
+              <button className="lien" onClick={() => { modifier((q) => ({ ...q, preparationOuverte: true })); setInfo('Préparation ouverte : touche à nouveau le livre.') }}>
+                Le MJ l’autorise : changer quand même
+              </button>
+            )}
+          </span>
+        </div>
+      )}
       <Calcul lignes={[
         { libelle: 'Incantation', valeur: libelleCout(s.incantation) }, { libelle: 'Portée', valeur: s.portee },
         { libelle: 'Composantes', valeur: s.composantes }, { libelle: 'Durée', valeur: s.duree },
       ]} />
       {s.calcul.type === 'sauvegarde' && <p>La cible fait un jet de sauvegarde de <b>{NOM_CARAC[s.calcul.carac as Carac]}</b> contre ton <b>DD {inc.dd}</b>.</p>}
-      {s.niveau > 0 && dispo.length > 1 && (
+      {prepare && s.niveau > 0 && !lance && dispo.length > 1 && (
         <Segmente libelle="Niveau d’emplacement" valeur={niv} onChange={setNiv} options={dispo.map((d) => ({ id: String(d.niveau), libelle: `Niv. ${d.niveau}` }))} />
       )}
-      {lance || s.niveau === 0 ? (
+      {!prepare ? (
+        <p className="doux">Prépare ce sort pour pouvoir le lancer.</p>
+      ) : lance || s.niveau === 0 ? (
         <>
           {lance && <p className="ok">Sort lancé{s.niveau > 0 ? ` (emplacement niv. ${niv})` : ''}.{s.concentration ? ' Concentration en cours.' : ''}</p>}
           {s.calcul.type === 'attaque' && <JetD20 libelle="Attaque de sort" bonus={inc.attaque} />}

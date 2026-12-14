@@ -69,6 +69,12 @@ const CHEMINS = {
     </>
   ),
   epingle: <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7" />,
+  livre: (
+    <>
+      <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" />
+      <path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9.5 10.5l2 2 3.5-4" />
+    </>
+  ),
   objet: (
     <>
       <path d="M4 8l8-4 8 4v8l-8 4-8-4z" />

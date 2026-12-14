@@ -82,7 +82,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
 
         <Carte titre="Attaques" droite="Toucher pour lancer">
           {favoris.map((l) => <LigneAtt key={l.id} l={l} onClick={() => setOuvert({ ligne: l })} />)}
-          {autres.length > 0 && <button className="lien" onClick={() => setOuvert('tout')}>Tout voir ({favoris.length + autres.length})</button>}
+          <button className="lien" onClick={() => setOuvert('tout')}>Tout voir et épingler ({favoris.length + autres.length})</button>
           <p className="legende"><span className="cle cout-action" />Action <span className="cle cout-bonus" />Action bonus <span className="cle cout-reaction" />Réaction</p>
         </Carte>
 
