@@ -88,7 +88,7 @@
 .resultat .total .chiffre-xl { color: var(--or); }
 .de-jete { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--police-titre); font-size: 22px;
   border-radius: 12px; background: var(--surface); border: 1px solid var(--bordure); position: relative; }
-.de-jete.roule { animation: tourne .28s linear infinite; color: var(--encre-douce); border-color: var(--or); }
+.de-jete.roule { animation: tourne 1.2s cubic-bezier(.25,.6,.4,1) forwards; color: var(--encre-douce); border-color: var(--or); }
 .de-jete.pose { animation: pose .45s cubic-bezier(.3,1.6,.5,1); }
 .total.attente .chiffre-xl { opacity: .4; }
 .total.apparait { animation: apparait-total .35s ease-out; }
@@ -103,9 +103,9 @@
 .de-jete.vingt { color: var(--or); }
 @keyframes tourne {
   0% { transform: translateY(0) rotate(0deg) scale(1); }
-  25% { transform: translateY(-10px) rotate(90deg) scale(1.08); }
-  50% { transform: translateY(0) rotate(180deg) scale(.94); }
-  75% { transform: translateY(-6px) rotate(270deg) scale(1.05); }
+  20% { transform: translateY(-12px) rotate(160deg) scale(1.08); }
+  45% { transform: translateY(0) rotate(290deg) scale(.95); }
+  70% { transform: translateY(-5px) rotate(350deg) scale(1.03); }
   100% { transform: translateY(0) rotate(360deg) scale(1); } }
 @keyframes pose { 0% { transform: scale(1.25) rotate(-12deg); } 60% { transform: scale(.95) rotate(3deg); } 100% { transform: none; } }
 @keyframes apparait-total { from { opacity: 0; transform: translateY(6px); } }

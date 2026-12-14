@@ -5,7 +5,7 @@ import { signe } from '../regles/caracteristiques'
 import { formuleCritique, lancerD20, lancerFormule, type Mode } from '../regles/des'
 import { Bouton, Segmente } from './ui'
 
-const DUREE = 700 // durée du roulement, en ms (charte : animations marquées mais bridées)
+const DUREE = 1200 // durée du roulement, en ms (charte : animations marquées mais bridées)
 const mouvementReduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Roulement : pendant DUREE, les dés affichent des faces au hasard en tournant, puis se posent sur le vrai résultat.
@@ -22,8 +22,8 @@ function useRoulement() {
     setTour((t) => t + 1)
     if (mouvementReduit()) return
     setRoule(true)
-    const pas = 70
-    for (let t = pas; t < DUREE; t += pas) minuteur.current.push(window.setTimeout(() => setTic((x) => x + 1), t))
+    // Les faces changent de moins en moins vite, comme un dé qui ralentit avant de s'arrêter.
+    for (let t = 140, pas = 140; t < DUREE - 100; pas *= 1.18, t += pas) minuteur.current.push(window.setTimeout(() => setTic((x) => x + 1), t))
     minuteur.current.push(window.setTimeout(() => { setRoule(false); navigator.vibrate?.(25) }, DUREE))
   }
   return { roule, tour, demarrer }
