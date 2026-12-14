@@ -8,21 +8,26 @@ import { readFileSync } from 'node:fs'
 
 const paquet = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 
+// ESSAI=1 construit la version d'essai, servie sur /fiche-dnd/essai/ avec ses propres données.
+const ESSAI = process.env.ESSAI === '1'
+const BASE = ESSAI ? '/fiche-dnd/essai/' : '/fiche-dnd/'
+
 export default defineConfig({
-  base: '/fiche-dnd/',
-  define: { __VERSION__: JSON.stringify(paquet.version) },
+  base: BASE,
+  define: { __VERSION__: JSON.stringify(paquet.version), __ESSAI__: JSON.stringify(ESSAI) },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Fiche D&D',
-        short_name: 'Fiche D&D',
+        id: BASE,
+        name: ESSAI ? 'Fiche D&D (essai)' : 'Fiche D&D',
+        short_name: ESSAI ? 'D&D essai' : 'Fiche D&D',
         description: 'Fiche de personnage D&D 2024, hors ligne.',
         lang: 'fr',
-        start_url: '/fiche-dnd/',
-        scope: '/fiche-dnd/',
+        start_url: BASE,
+        scope: BASE,
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#F7F5F0',
@@ -35,6 +40,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
+        // L'app installée ne doit jamais répondre à la place de la version d'essai.
+        navigateFallbackDenylist: ESSAI ? [] : [/^\/fiche-dnd\/essai\//],
       },
     }),
   ],

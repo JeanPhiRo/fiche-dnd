@@ -27,6 +27,7 @@ export function App() {
   const changer = (o: Onglet) => { setOnglet(o); if (o === 'plus') setSousPlus('menu') }
   return (
     <div className="app">
+      {__ESSAI__ && <p className="bandeau-essai">Version d'essai · données séparées de ton app</p>}
       {erreur && <p className="erreur-globale" role="alert">{erreur}</p>}
       {onglet === 'combat' && <Combat versSac={() => setOnglet('sac')} />}
       {onglet === 'fiche' && <Fiche />}

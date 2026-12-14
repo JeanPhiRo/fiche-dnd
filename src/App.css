@@ -83,3 +83,7 @@ a { color: var(--or); }
 .place-epingle { width: var(--cible-tactile); flex: none; }
 .compteur-prepares { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--surface-creuse); font-weight: 600; flex: none; }
 .compteur-prepares.trop { color: var(--danger); }
+
+/* Version d'essai : un rappel discret mais toujours visible */
+.bandeau-essai { position: sticky; top: 0; z-index: 30; margin: 0; padding: 4px 12px; text-align: center;
+  font-size: 12px; background: var(--arcane); color: var(--fond); }

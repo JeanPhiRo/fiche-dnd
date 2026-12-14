@@ -1,0 +1,25 @@
+name: Tester l'essai
+
+# La branche « essai » porte le lot en cours. Ce flux la teste ; s'il réussit,
+# « Tester et publier » (qui tourne depuis main) reconstruit le site avec /essai/.
+on:
+  push:
+    branches: [essai]
+
+permissions:
+  contents: read
+
+jobs:
+  tester:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          ESSAI: '1'

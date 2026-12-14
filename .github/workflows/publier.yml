@@ -1,10 +1,17 @@
 name: Tester et publier
 
+# Le site contient deux apps :
+#  - /fiche-dnd/        la version publiée, construite depuis main ;
+#  - /fiche-dnd/essai/  la version d'essai, construite depuis la branche « essai » si elle existe.
+# Seul main peut publier : ce flux tourne aussi quand l'essai a été testé avec succès.
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Tester l'essai"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -17,6 +24,7 @@ concurrency:
 
 jobs:
   construire:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -28,6 +36,20 @@ jobs:
       - name: Tests du moteur (rien n'est publié s'ils échouent)
         run: npm test
       - run: npm run build
+      - name: Version d'essai (branche « essai »)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if git ls-remote --exit-code --heads origin essai > /dev/null; then
+            git fetch --depth 1 origin essai
+            git worktree add ../essai FETCH_HEAD
+            cd ../essai
+            npm ci
+            npm test
+            ESSAI=1 npm run build
+            cp -r dist "$GITHUB_WORKSPACE/dist/essai"
+          else
+            echo "Pas de branche essai : rien à ajouter."
+          fi
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:

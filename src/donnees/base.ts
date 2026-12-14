@@ -13,6 +13,9 @@ export type Parametres = {
 export type Lancer = { id?: number; personnage: string; quand: string; libelle: string; des: number[]; garde: number; total: number }
 type Libre = { id: string; [cle: string]: unknown }
 
+// La version d'essai a sa propre base : on peut tout y casser sans toucher aux vrais personnages.
+export const NOM_BASE = typeof __ESSAI__ !== 'undefined' && __ESSAI__ ? 'fiche-dnd-essai' : 'fiche-dnd'
+
 export class Base extends Dexie {
   personnages!: EntityTable<Personnage, 'id'>
   campagnes!: EntityTable<Libre, 'id'>
@@ -22,7 +25,7 @@ export class Base extends Dexie {
   portraits!: EntityTable<Libre, 'id'>
   parametres!: EntityTable<Parametres, 'id'>
 
-  constructor(nom = 'fiche-dnd') {
+  constructor(nom = NOM_BASE) {
     super(nom)
     this.version(1).stores({
       personnages: 'id, nom, modifieLe',
