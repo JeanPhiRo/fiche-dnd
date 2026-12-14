@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Bouton, Calcul, Feuille, Segmente } from '../composants/ui'
 import { JetD20, JetDes } from '../composants/Lanceur'
 import { useModifier, usePerso } from '../etat/magasin'
-import { classes, sort as sortRef, textes } from '../referentiel'
+import { classes, competences as COMPETENCES, sort as sortRef, textes } from '../referentiel'
 import type { Carac } from '../referentiel/schemas'
 import { bonusMaitrise, competencesCalculees, modificateur, niveauTotal, NOM_CARAC, sauvegardes, signe, valeurs, type LigneCompetence } from '../regles/caracteristiques'
 import { ajouterTemporaires, appliquerDegats, appliquerSoins, classeArmure, ddConcentration, initiative, pvMax } from '../regles/defense'
@@ -190,6 +190,14 @@ export function FeuilleCompetence({ c, onFermer }: Fermer & { c: LigneCompetence
       <Calcul lignes={[{ libelle: NOM_CARAC[c.carac], valeur: signe(mod) }, ...(c.maitrise ? [{ libelle: 'Maîtrise', valeur: signe(pb) }] : []),
         ...(c.expertise ? [{ libelle: 'Expertise', valeur: signe(pb) }] : [])]} total={{ libelle: 'Bonus', valeur: signe(c.bonus) }} />
       <JetD20 libelle={c.nom} bonus={c.bonus} />
+      <div className="texte-regle">
+        <p><b>À quoi elle sert.</b> {COMPETENCES.find((x) => x.id === c.id)?.description}</p>
+        <p>Quand le MJ te demande un test de {NOM_CARAC[c.carac]} ({c.nom}), lance un d20 et ajoute ton bonus. Tu réussis si tu atteins le degré de difficulté (DD) qu’il a fixé : 10 facile, 15 moyen, 20 difficile.</p>
+        <p>{c.maitrise
+          ? `Tu la maîtrises${c.source ? ` (${c.source})` : ''} : ton bonus de maîtrise ${signe(pb)} s’ajoute${c.expertise ? ' deux fois, grâce à l’Expertise' : ''}.`
+          : `Tu ne la maîtrises pas : seul ton modificateur de ${NOM_CARAC[c.carac]} compte.`}</p>
+        {c.id === 'perception' && <p>Sans même lancer de dé, ta Perception passive (10 + ce bonus) indique ce que tu remarques sans chercher.</p>}
+      </div>
     </Feuille>
   )
 }

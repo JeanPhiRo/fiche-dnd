@@ -56,7 +56,7 @@ export type Armure = z.infer<typeof Armure>
 
 export const Etat = z.object({ id: z.string(), nom: z.string(), texte: z.string().min(50) })
 export const Aptitude = z.object({ id: z.string(), niveau: z.number(), nom: z.string(), sousClasse: z.string().optional(), texte: z.string() })
-export const Competence = z.object({ id: z.string(), nom: z.string(), carac: Carac })
+export const Competence = z.object({ id: z.string(), nom: z.string(), carac: Carac, description: z.string().min(20) })
 
 const Niveau = z.object({
   niveau: z.number().int().min(1).max(20),
