@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Bandeau, Bascule, Bouton, Calcul, Carte, Compteur, Feuille, Ligne, Segmente } from '../composants/ui'
-import { useModifier, usePerso } from '../etat/magasin'
-import { arme as armeRef, armes, armure as armureRef, armures } from '../referentiel'
-import type { Personnage } from '../donnees/personnage'
-import { basculerEpingle, ligneArme } from '../regles/combat'
-import { alertes, formatKg, poids } from '../regles/inventaire'
-import { EnTete } from './EnTete'
-import { Epingle } from './Epingle'
+import { Bandeau, Bascule, Bouton, Calcul, Carte, Compteur, Feuille, Ligne, Segmente } from '../../composants/ui'
+import { useModifier, usePerso } from '../../etat/magasin'
+import { arme as armeRef, armes, armure as armureRef, armures } from '../../referentiel'
+import type { Personnage } from '../../donnees/personnage'
+import { basculerEpingle, ligneArme } from '../../regles/combat'
+import { alertes, formatKg, poids } from '../../regles/inventaire'
+import { EnTete } from '../../composants/EnTete'
+import { Epingle } from '../../composants/Epingle'
 
 type Objet = Personnage['objets'][number]
 const PIECES = [['pp', 'platine'], ['po', 'or'], ['pe', 'électrum'], ['pa', 'argent'], ['pc', 'cuivre']] as const

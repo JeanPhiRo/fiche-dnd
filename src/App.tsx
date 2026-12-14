@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { BarreOnglets, type Onglet } from './composants/BarreOnglets'
 import { useMagasin } from './etat/magasin'
-import { Combat } from './ecrans/Combat'
-import { Fiche } from './ecrans/Fiche'
-import { Plus, type SousPlus } from './ecrans/Plus'
-import { Sac } from './ecrans/Sac'
-import { Sorts } from './ecrans/Sorts'
+import { Combat } from './ecrans/combat/Combat'
+import { Fiche } from './ecrans/fiche/Fiche'
+import { Plus, type SousPlus } from './ecrans/plus/Plus'
+import { Sac } from './ecrans/sac/Sac'
+import { Sorts } from './ecrans/sorts/Sorts'
 import './App.css'
 
 export function App() {

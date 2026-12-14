@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { Icone } from '../composants/Icone'
-import { Feuille } from '../composants/ui'
-import { JetD20 } from '../composants/Lanceur'
+import { Icone } from './Icone'
+import { Feuille } from './ui'
+import { JetD20 } from './Lanceur'
 import { usePerso } from '../etat/magasin'
 
 export function EnTete({ sous, droite }: { sous?: ReactNode; droite?: ReactNode }) {

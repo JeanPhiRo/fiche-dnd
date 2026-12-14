@@ -38,6 +38,8 @@ export function Bouton({ children, onClick, variante = 'contour', icone, desacti
 }
 
 // Feuille qui monte du bas de l'écran, sur un voile. Échap ou le voile la referment.
+export type Fermer = { onFermer: () => void }
+
 export function Feuille({ titre, sousTitre, onFermer, children, pied, actions }: { titre: ReactNode; sousTitre?: ReactNode; onFermer: () => void; children: ReactNode; pied?: ReactNode; actions?: ReactNode }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onFermer()

@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { Icone } from '../composants/Icone'
-import { Carte, Feuille, Ligne } from '../composants/ui'
-import { useModifier, usePerso } from '../etat/magasin'
-import { classes } from '../referentiel'
-import type { Carac } from '../referentiel/schemas'
-import { bonusMaitrise, CARACS, competencesCalculees, modificateur, niveauTotal, perceptionPassive, sauvegardes, signe, valeurs, type LigneCompetence } from '../regles/caracteristiques'
-import { EnTete } from './EnTete'
-import { FeuilleCarac, FeuilleCompetence } from './feuilles'
+import { Icone } from '../../composants/Icone'
+import { Carte, Feuille, Ligne } from '../../composants/ui'
+import { useModifier, usePerso } from '../../etat/magasin'
+import { classes } from '../../referentiel'
+import type { Carac } from '../../referentiel/schemas'
+import { bonusMaitrise, CARACS, competencesCalculees, modificateur, niveauTotal, perceptionPassive, sauvegardes, signe, valeurs, type LigneCompetence } from '../../regles/caracteristiques'
+import { EnTete } from '../../composants/EnTete'
+import { FeuilleCarac } from './FeuilleCarac'
+import { FeuilleCompetence } from './FeuilleCompetence'
 
 // Seuils d'XP du SRD pour passer au niveau suivant.
 const XP = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000]

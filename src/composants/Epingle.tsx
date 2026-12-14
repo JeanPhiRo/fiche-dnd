@@ -1,4 +1,4 @@
-import { Bascule } from '../composants/ui'
+import { Bascule } from './ui'
 import { useModifier, usePerso } from '../etat/magasin'
 import { basculerEpingle } from '../regles/combat'
 

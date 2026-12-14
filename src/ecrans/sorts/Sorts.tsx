@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { Carte, Ligne, Segmente } from '../composants/ui'
-import { Epingle } from './Epingle'
-import { useModifier, usePerso } from '../etat/magasin'
-import { sort as sortRef } from '../referentiel'
-import type { Sort } from '../referentiel/schemas'
-import { signe } from '../regles/caracteristiques'
-import { cout, effetSort, emplacements, estPrepare, incantation, preparation, sortsDeClasse } from '../regles/sorts'
-import { EnTete } from './EnTete'
-import { FeuilleSort } from './feuilles'
+import { Carte, Ligne, Segmente } from '../../composants/ui'
+import { Epingle } from '../../composants/Epingle'
+import { useModifier, usePerso } from '../../etat/magasin'
+import { sort as sortRef } from '../../referentiel'
+import type { Sort } from '../../referentiel/schemas'
+import { signe } from '../../regles/caracteristiques'
+import { cout, effetSort, emplacements, estPrepare, incantation, preparation, sortsDeClasse } from '../../regles/sorts'
+import { EnTete } from '../../composants/EnTete'
+import { FeuilleSort } from './FeuilleSort'
 
 const SOURCE: Record<string, string> = { domaine: 'Vie', don: 'Initié' }
 const libelleCout = (t: string) => ({ action: 'Action', bonus: 'Action bonus', reaction: 'Réaction', autre: t })[cout(t)]
