@@ -93,8 +93,8 @@ describe('RM13-RM16 sorts', () => {
   it('Arme spirituelle 1d8 + 3 force', () => expect(effetSort(p, sort('arme-spirituelle')!)).toMatchObject({ degats: '1d8 + 3', typeDegats: 'force' }))
 })
 
-describe('RM24 carte Attaques', () => {
-  it('5 favoris automatiques, dans l’ordre armes puis sorts', () => {
+describe('RM24 carte Attaques = épinglés seulement', () => {
+  it('Demir : 5 épinglés, armes puis sorts, par ordre alphabétique', () => {
     const { favoris } = attaques(p)
     expect(favoris.map((l) => l.nom)).toEqual(['Javeline', 'Masse d’armes', 'Arme spirituelle', 'Flamme sacrée', 'Injonction'])
     expect(favoris[1]).toMatchObject({ genre: 'Attaque', annonce: '+3', degats: '1d6 + 1', typeDegats: 'contondants', sous: 'Corps à corps · 1,50 m', cout: 'action' })
@@ -102,15 +102,20 @@ describe('RM24 carte Attaques', () => {
     expect(favoris[3]).toMatchObject({ genre: 'Sauvegarde', badge: 'JS Dex', annonce: 'DD 13', cible: 'Dextérité', degats: '1d8', sous: 'Sort mineur · 18 m' })
     expect(favoris[2].cout).toBe('bonus')
   })
-  it('un sort de soins épinglé apparaît sur Combat', () => {
-    const q = { ...p, favoris: { epingles: ['sort:mot-de-guerison'], retires: [] } }
-    expect(attaques(q).favoris.find((l) => l.sort === 'mot-de-guerison')).toMatchObject({ nom: 'Mot de guérison', badge: 'Soins', annonce: '2d4 + 6', epingle: true })
+  it('pas de limite, et retirer l’épingle retire la ligne', () => {
+    const tous = { ...p, favoris: { ...p.favoris, epingles: [...p.favoris.epingles, 'sort:mot-de-guerison', 'sort:soins', 'sort:benediction'] } }
+    expect(attaques(tous).favoris).toHaveLength(8)
+    expect(attaques(tous).favoris.find((l) => l.sort === 'mot-de-guerison')).toMatchObject({ badge: 'Soins', annonce: '2d4 + 6' })
+    const sans = { ...p, favoris: { ...p.favoris, epingles: ['arme:o4'] } }
+    expect(attaques(sans).favoris.map((l) => l.nom)).toEqual(['Masse d’armes'])
   })
-  it('un épinglé s’affiche toujours, même au-delà de 5', () => {
-    const q = { ...p, favoris: { epingles: ['sort:flamme-sacree', 'arme:o4', 'arme:o3', 'sort:injonction', 'sort:arme-spirituelle', 'sort:bouclier-de-la-foi'], retires: [] } }
-    expect(attaques(q).favoris).toHaveLength(6)
-    const q2 = { ...q, favoris: { ...q.favoris, epingles: [...q.favoris.epingles, 'sort:assistance'] } }
-    expect(attaques(q2).favoris.every((l) => l.epingle)).toBe(true)
+  it('une arme rangée dans le sac ou un sort non préparé ne s’affiche pas', () => {
+    const q = { ...p, objets: p.objets.map((o) => (o.id === 'o4' ? { ...o, place: 'sac' as const } : o)), sorts: p.sorts.filter((s) => s.ref !== 'injonction') }
+    expect(attaques(q).favoris.map((l) => l.nom)).toEqual(['Javeline', 'Arme spirituelle', 'Flamme sacrée'])
+  })
+  it('épingles par défaut : armes équipées et sorts à jet', async () => {
+    const { epinglesParDefaut } = await import('../src/regles/combat')
+    expect(epinglesParDefaut(p).sort()).toEqual(['arme:o3', 'arme:o4', 'sort:arme-spirituelle', 'sort:flamme-sacree', 'sort:injonction'])
   })
 })
 

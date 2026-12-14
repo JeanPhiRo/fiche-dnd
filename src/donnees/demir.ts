@@ -56,7 +56,7 @@ export const DEMIR: Personnage = {
   ressources: { 'conduit-divin': 1 },
   etats: [],
   concentration: null,
-  favoris: { epingles: [], retires: [] },
+  favoris: { epingles: ['arme:o3', 'arme:o4', 'sort:flamme-sacree', 'sort:injonction', 'sort:arme-spirituelle'], retires: [], initialises: true },
   identite: { alignement: 'Neutre bon', apparence: '', histoire: '' },
   modifieLe: '2026-12-13T00:00:00.000Z',
 }

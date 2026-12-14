@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bandeau, Bouton, Carte, Feuille, Ligne, Pastilles, Tuile } from '../composants/ui'
+import { Bandeau, Bouton, Carte, Ligne, Pastilles, Tuile } from '../composants/ui'
 import { useModifier, usePerso, lancer } from '../etat/magasin'
 import { sort as sortRef } from '../referentiel'
 import { attaques, type LigneAttaque } from '../regles/combat'
@@ -11,7 +11,7 @@ import { conduitDivin, desDeVie } from '../regles/repos'
 import { EnTete } from './EnTete'
 import { FeuilleAttaque, FeuilleCA, FeuilleConduit, FeuilleInitiative, FeuillePV, FeuilleVitesse } from './feuilles'
 
-type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'tout' | 'conduit' | { ligne: LigneAttaque }
+type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | { ligne: LigneAttaque }
 
 function LigneAtt({ l, onClick }: { l: LigneAttaque; onClick: () => void }) {
   return (
@@ -28,7 +28,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
   const fermer = () => setOuvert(null)
   const max = pvMax(p)
   const v = vitesse(p)
-  const { favoris, autres } = attaques(p)
+  const { favoris } = attaques(p)
   const emp = emplacements(p)
   const cd = conduitDivin(p)
   const ddv = desDeVie(p)
@@ -82,7 +82,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
 
         <Carte titre="Attaques" droite="Toucher pour lancer">
           {favoris.map((l) => <LigneAtt key={l.id} l={l} onClick={() => setOuvert({ ligne: l })} />)}
-          {autres.length > 0 && <button className="lien" onClick={() => setOuvert('tout')}>Tout voir ({favoris.length + autres.length})</button>}
+          {favoris.length === 0 && <p className="doux">Rien d’épinglé. Épingle tes sorts préparés dans Sorts et tes armes équipées dans le Sac pour les retrouver ici.</p>}
           <p className="legende"><span className="cle cout-action" />Action <span className="cle cout-bonus" />Action bonus <span className="cle cout-reaction" />Réaction</p>
         </Carte>
 
@@ -112,11 +112,6 @@ export function Combat({ versSac }: { versSac: () => void }) {
       {ouvert === 'ini' && <FeuilleInitiative onFermer={fermer} />}
       {ouvert === 'vit' && <FeuilleVitesse onFermer={fermer} />}
       {(ouvert === 'degats' || ouvert === 'soins') && <FeuillePV mode={ouvert} onFermer={fermer} />}
-      {ouvert === 'tout' && (
-        <Feuille titre="Toutes les attaques" sousTitre="Pour en garder une ici, épingle-la dans Sorts ou dans le Sac." onFermer={fermer}>
-          {[...favoris, ...autres].map((l) => <LigneAtt key={l.id} l={l} onClick={() => setOuvert({ ligne: l })} />)}
-        </Feuille>
-      )}
       {ouvert && typeof ouvert === 'object' && <FeuilleAttaque ligne={ouvert.ligne} onFermer={fermer} />}
     </>
   )

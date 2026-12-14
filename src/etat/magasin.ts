@@ -4,6 +4,15 @@ import type { Parametres } from '../donnees/base'
 import { PARAMETRES_DEFAUT } from '../donnees/base'
 import { Depot } from '../donnees/depot'
 import type { Personnage } from '../donnees/personnage'
+import { epinglesParDefaut } from '../regles/combat'
+
+// Fiche d'avant la règle « Combat = épinglés seulement » : on épingle ce qu'elle affichait d'office.
+function initialiserEpingles(p: Personnage | null): Personnage | null {
+  if (!p || p.favoris.initialises) return p
+  const q = { ...p, favoris: { ...p.favoris, epingles: [...new Set([...p.favoris.epingles, ...epinglesParDefaut(p)])], initialises: true } }
+  void depot.enregistrer(q)
+  return q
+}
 
 export const depot = new Depot()
 
@@ -27,11 +36,11 @@ export const useMagasin = create<Etat>((set, get) => ({
     await depot.initialiser()
     const parametres = await depot.parametres()
     const id = parametres.personnageOuvert ?? (await depot.liste())[0]?.id
-    const personnage = id ? ((await depot.lire(id)) ?? null) : null
+    const personnage = initialiserEpingles(id ? ((await depot.lire(id)) ?? null) : null)
     set({ pret: true, parametres, personnage })
   },
   async ouvrir(id) {
-    const personnage = (await depot.lire(id)) ?? null
+    const personnage = initialiserEpingles((await depot.lire(id)) ?? null)
     await get().regler({ personnageOuvert: id })
     set({ personnage })
   },

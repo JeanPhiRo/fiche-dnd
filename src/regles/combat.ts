@@ -71,29 +71,32 @@ export function ligneSort(p: Personnage, ref: string, memeSansJet = false): Omit
   }
 }
 
-export const MAX_AUTO = 5
-
-// RM24 : épinglés toujours affichés ; le remplissage automatique (armes équipées, sorts mineurs,
-// sorts préparés à attaque ou sauvegarde) complète jusqu'à 5 lignes. « Tout voir » montre le reste.
-export function attaques(p: Personnage): { favoris: LigneAttaque[]; autres: LigneAttaque[] } {
-  const toutes: Omit<LigneAttaque, 'epingle'>[] = []
-  for (const o of p.objets) {
-    const a = o.place === 'equipe' && o.ref ? armeRef(o.ref) : undefined
-    if (a) toutes.push(ligneArme(p, o.id, a))
+// RM24 (revue par JeanPhi le 2026-12-14) : l'écran Combat montre exactement les lignes épinglées,
+// sans limite ni remplissage automatique. Une épingle n'apparaît que si l'arme est équipée ou le sort préparé.
+export function attaques(p: Personnage): { favoris: LigneAttaque[] } {
+  const favoris: LigneAttaque[] = []
+  for (const id of p.favoris.epingles) {
+    const [genre, ref] = id.split(':')
+    if (genre === 'arme') {
+      const o = p.objets.find((x) => x.id === ref && x.place === 'equipe')
+      const a = o?.ref ? armeRef(o.ref) : undefined
+      if (a) favoris.push({ ...ligneArme(p, o!.id, a), epingle: true })
+    } else if (genre === 'sort' && p.sorts.some((s) => s.ref === ref && s.prepare)) {
+      const l = ligneSort(p, ref, true)
+      if (l) favoris.push({ ...l, epingle: true })
+    }
   }
-  const sortsTries = p.sorts.filter((s) => s.prepare)
-    .map((s) => ({ s, ref: sortRef(s.ref) })).filter((x) => x.ref)
-    .sort((a, b) => a.ref!.niveau - b.ref!.niveau || a.ref!.nom.localeCompare(b.ref!.nom, 'fr'))
-  for (const { s } of sortsTries) { const l = ligneSort(p, s.ref, p.favoris.epingles.includes(`sort:${s.ref}`)); if (l) toutes.push(l) }
+  // Les armes d'abord, puis les sorts, chaque groupe par ordre alphabétique.
+  favoris.sort((a, b) => Number(!!a.sort) - Number(!!b.sort) || a.nom.localeCompare(b.nom, 'fr'))
+  return { favoris }
+}
 
-  const epingles = p.favoris.epingles.map((id) => toutes.find((l) => l.id === id)).filter((l) => !!l).map((l) => ({ ...l, epingle: true }))
-  const reste = toutes.filter((l) => !p.favoris.epingles.includes(l.id))
-  const auto = reste.filter((l) => !p.favoris.retires.includes(l.id)).slice(0, Math.max(0, MAX_AUTO - epingles.length)).map((l) => ({ ...l, epingle: false }))
-  // Affichage : les armes d'abord, puis les sorts, chaque groupe par ordre alphabétique.
-  const ordre = (a: LigneAttaque, b: LigneAttaque) => Number(!!a.sort) - Number(!!b.sort) || a.nom.localeCompare(b.nom, 'fr')
-  const favoris = [...epingles, ...auto].sort(ordre)
-  const autres = reste.filter((l) => !auto.some((a) => a.id === l.id)).map((l) => ({ ...l, epingle: false })).sort(ordre)
-  return { favoris, autres }
+// Épingles proposées à la création (et aux fiches d'avant cette règle) : armes équipées,
+// sorts mineurs et sorts préparés à attaque ou sauvegarde.
+export function epinglesParDefaut(p: Personnage): string[] {
+  const armes = p.objets.filter((o) => o.place === 'equipe' && o.ref && armeRef(o.ref)).map((o) => `arme:${o.id}`)
+  const sorts = p.sorts.filter((s) => s.prepare && sortRef(s.ref) && sortRef(s.ref)!.calcul.type !== 'aucun').map((s) => `sort:${s.ref}`)
+  return [...armes, ...sorts]
 }
 
 // RM24 : épingler ou désépingler une ligne de la carte Attaques (« arme:o4 », « sort:injonction »).

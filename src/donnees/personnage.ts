@@ -60,7 +60,7 @@ export const Personnage = z.object({
   ressources: z.record(z.string(), z.number().int().min(0)),
   etats: z.array(z.string()),
   concentration: z.string().nullable(),
-  favoris: z.object({ epingles: z.array(z.string()), retires: z.array(z.string()) }),
+  favoris: z.object({ epingles: z.array(z.string()), retires: z.array(z.string()), initialises: z.boolean().optional() }),
   identite: z.object({ alignement: z.string(), apparence: z.string(), histoire: z.string() }),
   modifieLe: z.string(),
 })
