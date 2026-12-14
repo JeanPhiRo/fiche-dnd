@@ -1,0 +1,102 @@
+// Composants de formulaire du design system : Champ, ListeDeroulante, Interrupteur,
+// PuceChoix, LienAjout, CarteOption. Prêts pour la création de personnage et Mes contenus.
+import { useId, type ReactNode } from 'react'
+import { Icone } from './Icone'
+import './composants.css'
+
+type Base = { libelle: string; aide?: ReactNode; erreur?: string }
+
+export function Champ({ libelle, aide, erreur, valeur, onChange, unite, exemple, long, type = 'text' }: Base & {
+  valeur: string; onChange: (v: string) => void; unite?: string; exemple?: string; long?: boolean; type?: 'text' | 'number'
+}) {
+  const id = useId()
+  return (
+    <div className={`champ${erreur ? ' champ-erreur' : ''}`}>
+      <label htmlFor={id}>{libelle}</label>
+      <div className="champ-boite">
+        {long
+          ? <textarea id={id} value={valeur} placeholder={exemple} onChange={(e) => onChange(e.target.value)} aria-invalid={!!erreur} />
+          : <input id={id} type={type} inputMode={type === 'number' ? 'decimal' : undefined} value={valeur} placeholder={exemple} onChange={(e) => onChange(e.target.value)} aria-invalid={!!erreur} />}
+        {unite && <span className="champ-unite">{unite}</span>}
+      </div>
+      {erreur ? <p className="champ-message" role="alert">{erreur}</p> : aide && <p className="champ-aide">{aide}</p>}
+    </div>
+  )
+}
+
+// Au-delà de 7 choix, la maquette prévoit une feuille avec recherche : ce sera fait avec la création (lot 3).
+export function ListeDeroulante<T extends string>({ libelle, aide, erreur, valeur, onChange, options }: Base & {
+  valeur: T | ''; onChange: (v: T) => void; options: { id: T; libelle: string }[]
+}) {
+  const id = useId()
+  return (
+    <div className={`champ${erreur ? ' champ-erreur' : ''}`}>
+      <label htmlFor={id}>{libelle}</label>
+      <div className="champ-boite">
+        <select id={id} value={valeur} onChange={(e) => onChange(e.target.value as T)}>
+          {valeur === '' && <option value="" disabled>Choisir…</option>}
+          {options.map((o) => <option key={o.id} value={o.id}>{o.libelle}</option>)}
+        </select>
+        <span className="champ-chevron"><Icone nom="chevron" taille={18} /></span>
+      </div>
+      {erreur ? <p className="champ-message" role="alert">{erreur}</p> : aide && <p className="champ-aide">{aide}</p>}
+    </div>
+  )
+}
+
+export function Interrupteur({ titre, consequence, actif, onChange, children }: {
+  titre: string; consequence?: ReactNode; actif: boolean; onChange: (v: boolean) => void; children?: ReactNode
+}) {
+  return (
+    <div className="interrupteur-bloc">
+      <button className="interrupteur" role="switch" aria-checked={actif} onClick={() => onChange(!actif)}>
+        <span className="interrupteur-texte"><b>{titre}</b>{consequence && <small>{consequence}</small>}</span>
+        <span className="interrupteur-bouton" aria-hidden="true"><span /></span>
+      </button>
+      {actif && children && <div className="interrupteur-zone">{children}</div>}
+    </div>
+  )
+}
+
+export type EtatPuce = 'libre' | 'cochee' | 'acquise'
+export function PuceChoix({ libelle, etat, raison, onClick }: { libelle: string; etat: EtatPuce; raison?: string; onClick?: () => void }) {
+  return (
+    <button className={`puce-choix puce-${etat}`} aria-pressed={etat === 'cochee'} disabled={etat === 'acquise'} onClick={onClick}>
+      {etat === 'cochee' && <Icone nom="coche" taille={16} />}
+      {libelle}{etat === 'acquise' && raison && <span> · {raison}</span>}
+    </button>
+  )
+}
+
+export function BlocChoix({ titre, choisis, max, children }: { titre: string; choisis: number; max: number; children: ReactNode }) {
+  const complet = choisis >= max
+  return (
+    <fieldset className="bloc-choix">
+      <legend><span>{titre}</span><span className={complet ? 'complet' : ''}>{complet && <Icone nom="coche" taille={14} />}{choisis} / {max}</span></legend>
+      <div className="puces-choix">{children}</div>
+    </fieldset>
+  )
+}
+
+export function LienAjout({ libelle, onClick, bloc }: { libelle: string; onClick: () => void; bloc?: boolean }) {
+  return (
+    <button className={bloc ? 'ajout-bloc' : 'ajout-lien'} onClick={onClick}>
+      <Icone nom="ajout" taille={18} />{libelle}
+    </button>
+  )
+}
+
+export function CarteOption({ nom, resume, choisie, onClick, donne, mesContenus }: {
+  nom: string; resume: ReactNode; choisie: boolean; onClick: () => void; donne?: string[]; mesContenus?: boolean
+}) {
+  return (
+    <button className={`carte-option${choisie ? ' choisie' : ''}`} role="radio" aria-checked={choisie} onClick={onClick}>
+      <span className="carte-option-rond" aria-hidden="true" />
+      <span className="carte-option-texte">
+        <span className="carte-option-nom">{nom}{mesContenus && <span className="badge">Mes contenus</span>}</span>
+        <small>{resume}</small>
+        {donne && <ul>{donne.map((d) => <li key={d}>{d}</li>)}</ul>}
+      </span>
+    </button>
+  )
+}

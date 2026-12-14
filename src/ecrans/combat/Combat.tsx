@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Bandeau, Bouton, Carte, Ligne, Pastilles, Tuile } from '../../composants/ui'
+import { Bandeau, Bouton, Carte, Pastilles, Tuile } from '../../composants/ui'
 import { useModifier, usePerso, lancer } from '../../etat/magasin'
 import { sort as sortRef } from '../../referentiel'
-import { attaques, type LigneAttaque } from '../../regles/combat'
+import { attaques, type LigneAttaque as TypeLigne } from '../../regles/combat'
+import { JaugePV, LegendeCouts, LigneAttaque, PastillesSort, PuceEtat } from '../../composants/jeu'
 import { classeArmure, initiative, jetContreLaMort, pvMax } from '../../regles/defense'
 import { alertes, formatMetres, vitesse } from '../../regles/inventaire'
 import { signe } from '../../regles/caracteristiques'
@@ -16,15 +17,7 @@ import { FeuilleInitiative } from './FeuilleInitiative'
 import { FeuillePV } from './FeuillePV'
 import { FeuilleVitesse } from './FeuilleVitesse'
 
-type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | { ligne: LigneAttaque }
-
-function LigneAtt({ l, onClick }: { l: LigneAttaque; onClick: () => void }) {
-  return (
-    <Ligne icone={l.sort ? (l.badge === 'Soins' ? 'coeur' : l.typeDegats === 'radiants' || l.typeDegats === 'feu' ? 'flamme' : 'etincelle') : 'epee'} cout={l.cout} onClick={onClick}
-      titre={<>{l.nom}<span className="badge">{l.badge}</span></>} sous={l.sous}
-      droite={<><span className="chiffre-m">{l.annonce}</span><small>{l.degats ? `${l.degats}${l.sort && l.typeDegats ? ` ${l.typeDegats.replace(/s$/, '')}` : ''}` : l.badge === 'Soins' ? 'soins' : 'voir le sort'}</small></>} />
-  )
-}
+type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | { ligne: TypeLigne }
 
 export function Combat({ versSac }: { versSac: () => void }) {
   const p = usePerso()
@@ -46,21 +39,14 @@ export function Combat({ versSac }: { versSac: () => void }) {
       <main className="contenu pile">
         {al.map((a) => <Bandeau key={a.id} titre={a.titre} texte={a.texte} action="Voir le sac" onAction={versSac} />)}
         <Carte>
-          <button className="pv" onClick={() => setOuvert('degats')} aria-label={`Points de vie : ${p.pv.actuels} sur ${max}. Toucher pour modifier`}>
-            <span className="pv-tete"><span className="etiquette">Points de vie</span>{p.pv.temporaires > 0 && <span className="badge badge-arcane">+{p.pv.temporaires} temporaires</span>}</span>
-            <span className="pv-chiffres"><span className="chiffre-xl">{p.pv.actuels}</span><span className="chiffre-m doux">/ {max}</span></span>
-            <span className="jauge">
-              <span style={{ width: `${(Math.min(p.pv.actuels, max) / (max + p.pv.temporaires)) * 100}%`, background: p.pv.actuels <= max / 4 ? 'var(--danger)' : 'var(--soin)' }} />
-              {p.pv.temporaires > 0 && <span style={{ width: `${(p.pv.temporaires / (max + p.pv.temporaires)) * 100}%`, background: 'var(--arcane)' }} />}
-            </span>
-          </button>
+          <JaugePV actuels={p.pv.actuels} max={max} temporaires={p.pv.temporaires} onClick={() => setOuvert('degats')} />
           <div className="grille-2 espace-haut">
             <Bouton variante="danger" icone="moins" onClick={() => setOuvert('degats')}>Dégâts</Bouton>
             <Bouton variante="soin" icone="ajout" onClick={() => setOuvert('soins')}>Soins</Bouton>
           </div>
           {conc && (
             <div className="puces espace-haut">
-              <span className="puce puce-arcane">Concentration : {conc.nom}</span>
+              <PuceEtat concentration libelle={`Concentration : ${conc.nom}`} />
               <button className="lien" onClick={() => modifier((q) => ({ ...q, concentration: null }))}>Arrêter</button>
             </div>
           )}
@@ -86,18 +72,13 @@ export function Combat({ versSac }: { versSac: () => void }) {
         </div>
 
         <Carte titre="Attaques" droite="Toucher pour lancer">
-          {favoris.map((l) => <LigneAtt key={l.id} l={l} onClick={() => setOuvert({ ligne: l })} />)}
+          {favoris.map((l) => <LigneAttaque key={l.id} l={l} onClick={() => setOuvert({ ligne: l })} />)}
           {favoris.length === 0 && <p className="doux">Rien d’épinglé. Épingle tes sorts préparés dans Sorts et tes armes équipées dans le Sac pour les retrouver ici.</p>}
-          <p className="legende"><span className="cle cout-action" />Action <span className="cle cout-bonus" />Action bonus <span className="cle cout-reaction" />Réaction</p>
+          <LegendeCouts />
         </Carte>
 
         <Carte titre="Ressources">
-          {emp.map((e) => (
-            <div className="ressource" key={e.niveau}>
-              <span><b>Emplacements niv. {e.niveau}</b><small>Repos long</small></span>
-              <Pastilles libelle={`Emplacements niveau ${e.niveau}`} total={e.total} restants={e.restants} couleur="arcane" />
-            </div>
-          ))}
+          {emp.map((e) => <PastillesSort key={e.niveau} niveau={e.niveau} total={e.total} restants={e.restants} />)}
           {cd.total > 0 && (
             <div className="ressource">
               <button className="ressource-lien" onClick={() => setOuvert('conduit')}><b>Conduit divin</b><small>Toucher pour voir et utiliser</small></button>

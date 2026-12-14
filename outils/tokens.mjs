@@ -23,9 +23,14 @@ ${theme('sombre')}
     color-scheme: dark;
   }
 }
-:root[data-theme='sombre'] {
+:root[data-theme='sombre'], .theme-sombre {
 ${theme('sombre')}
   color-scheme: dark;
+}
+/* Pour montrer les deux thèmes côte à côte (page Composants). */
+.theme-clair {
+${theme('clair')}
+  color-scheme: light;
 }
 `
 writeFileSync(new URL('../src/styles/tokens.css', import.meta.url), css)

@@ -18,37 +18,15 @@
 .liste { margin: 0 0 12px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 a { color: var(--or); }
 
-.pv { all: unset; display: block; width: 100%; cursor: pointer; }
-.pv-tete { display: flex; justify-content: space-between; align-items: center; }
-.pv-chiffres { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 10px; }
-.jauge { height: 10px; border-radius: 999px; background: var(--surface-creuse); overflow: hidden; display: flex; gap: 2px; }
-.jauge > span { height: 100%; border-radius: 999px; transition: width .4s cubic-bezier(.2,.8,.2,1); }
-.badge-arcane { color: var(--arcane); }
 .badge-or { color: var(--or); margin-left: 6px; }
-.puces { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.puce { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 99px; border: 1px solid currentColor; }
-.puce-arcane { color: var(--arcane); }
 .mort { display: flex; justify-content: space-between; margin-bottom: 12px; gap: 12px; flex-wrap: wrap; }
 .mort > span { display: flex; align-items: center; gap: 8px; }
 
-.legende { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--encre-douce); margin: 10px 0 0; flex-wrap: wrap; }
-.cle { width: 12px; height: 12px; border-radius: 4px; display: inline-block; margin-left: 6px; }
-.ressource { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--bordure); }
-.ressource:last-child { border-bottom: 0; }
-.ressource small { display: block; font-size: 13px; color: var(--encre-douce); }
 .avec-epingle { display: flex; align-items: center; gap: 8px; }
 .avec-epingle .ligne { flex: 1; }
 .rond.actif { background: var(--or); color: var(--sur-or); border-color: var(--or); }
 
-.carac { background: var(--surface-creuse); border: 1px solid transparent; border-radius: var(--rayon-s); padding: 10px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.carac .etiquette { text-transform: uppercase; }
-.carac-valeur { font-family: var(--police-titre); font-size: 14px; color: var(--encre-douce); }
-.carac-js { font-size: 12px; color: var(--encre-douce); display: flex; align-items: center; gap: 4px; }
-.marque { width: 10px; height: 10px; border-radius: 99px; border: 1.5px solid var(--or); display: inline-block; flex: none; }
-.marque.plein { background: var(--or); }
 .comp-droite { display: flex; align-items: center; gap: 10px; }
-.etoile { color: var(--or); line-height: 0; margin-top: 4px; }
-.etoile.pleine svg { fill: var(--or); }
 .chiffre-xp { font-family: var(--police-titre); }
 
 .bandeau-arcane { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; border-radius: var(--rayon-m); border: 1px solid var(--arcane); color: var(--arcane); }

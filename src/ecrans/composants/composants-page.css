@@ -1,0 +1,16 @@
+.page-composants { padding: 16px; max-width: 1200px; margin: 0 auto; }
+.page-composants > header { margin-bottom: 16px; }
+.composants-colonnes { display: grid; gap: 16px; }
+@media (min-width: 840px) { .composants-colonnes.deux { grid-template-columns: 1fr 1fr; } }
+.colonne { background: var(--fond); color: var(--encre); border-radius: var(--rayon-l); padding: 16px; border: 1px solid var(--bordure); }
+.theme-sombre .bandeau { background: #33291A; }
+.theme-clair .bandeau { background: #FBF1E0; }
+.demo { border-bottom: 1px solid var(--bordure); padding-bottom: 16px; }
+.demo h2 { font-size: 18px; color: var(--or); margin: 0; }
+.demo > .doux { margin: 2px 0 10px; }
+.demo-zone { display: flex; flex-direction: column; gap: 10px; }
+.demo-rangee { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.demo-rangee > span { display: inline-flex; align-items: center; gap: 6px; }
+.demo-cadre { border: 1px dashed var(--bordure-controle); border-radius: var(--rayon-m); overflow: hidden; position: relative; }
+.demo-cadre .barre-action { position: static; }
+.demo-onglets { height: 88px; transform: translateZ(0); }

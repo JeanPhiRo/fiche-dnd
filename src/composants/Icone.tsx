@@ -1,5 +1,8 @@
 // Icônes au trait (1,5 px), reprises des maquettes.
 const CHEMINS = {
+  crayon: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
+  chevron: <path d="M6 9l6 6 6-6" />,
+  coche: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   bouclier: <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />,
   parchemin: (
     <>

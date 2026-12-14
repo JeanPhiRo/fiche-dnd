@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BarreOnglets, type Onglet } from './composants/BarreOnglets'
 import { useMagasin } from './etat/magasin'
 import { Combat } from './ecrans/combat/Combat'
@@ -7,6 +7,14 @@ import { Plus, type SousPlus } from './ecrans/plus/Plus'
 import { Sac } from './ecrans/sac/Sac'
 import { Sorts } from './ecrans/sorts/Sorts'
 import './App.css'
+
+// Page cachée du design system, chargée seulement si on ouvre …/#composants.
+const Composants = lazy(() => import('./ecrans/composants/Composants'))
+const useAncre = () => {
+  const [h, setH] = useState(location.hash)
+  useEffect(() => { const f = () => setH(location.hash); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
+  return h
+}
 
 export function App() {
   const { pret, personnage, parametres, erreur, charger } = useMagasin()
@@ -20,9 +28,12 @@ export function App() {
     else r.dataset.theme = parametres.theme
   }, [parametres.theme])
   useEffect(() => { window.scrollTo(0, 0) }, [onglet, sousPlus])
+  const ancre = useAncre()
 
   if (!pret) return <div className="chargement" aria-busy="true">Fiche D&amp;D</div>
   if (!personnage) return <div className="chargement">Aucun personnage.</div>
+
+  if (ancre === '#composants') return <Suspense fallback={<div className="chargement">Composants…</div>}><Composants /></Suspense>
 
   const changer = (o: Onglet) => { setOnglet(o); if (o === 'plus') setSousPlus('menu') }
   return (
