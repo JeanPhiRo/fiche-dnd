@@ -2,6 +2,7 @@
 // ou choisies sont stockées : tout le reste est recalculé par le moteur (src/regles).
 import { z } from 'zod'
 import { Carac } from '../referentiel/schemas'
+import { FORMAT } from './format'
 
 export const Personnage = z.object({
   id: z.string(),
@@ -65,3 +66,17 @@ export const Personnage = z.object({
   modifieLe: z.string(),
 })
 export type Personnage = z.infer<typeof Personnage>
+
+export { FORMAT }
+
+// Format d'export v1.1 : le même pour un personnage ou pour tout (Réglages).
+export const Sauvegarde = z.object({
+  format: z.literal(FORMAT),
+  versionSchema: z.literal(1),
+  exporteLe: z.string(),
+  personnages: z.array(Personnage),
+  campagnes: z.array(z.object({ id: z.string() }).passthrough()).default([]),
+  mesContenus: z.array(z.object({ id: z.string() }).passthrough()).default([]),
+  portraits: z.array(z.object({ id: z.string() }).passthrough()).default([]),
+})
+export type Sauvegarde = z.infer<typeof Sauvegarde>

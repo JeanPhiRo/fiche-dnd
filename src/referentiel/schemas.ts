@@ -15,17 +15,24 @@ export const Sort = z.object({
   duree: z.string(),
   concentration: z.boolean(),
   rituel: z.boolean(),
-  texte: z.string().min(20),
-  niveauSuperieur: z.string().optional(),
-  ameliorationMineure: z.string().optional(),
   calcul: z.object({
     type: z.enum(['attaque', 'sauvegarde', 'aucun']),
     carac: Carac.optional(),
     degats: z.object({ de: z.string(), type: z.string(), modificateur: z.boolean() }).optional(),
     soins: z.object({ de: z.string(), modificateur: z.boolean() }).optional(),
+    // Dés en plus par niveau d'emplacement au-dessus du niveau du sort (lu dans « Emplacement de niveau supérieur »).
+    parNiveau: z.string().optional(),
   }),
 })
 export type Sort = z.infer<typeof Sort>
+
+// Le texte d'un sort, dans un fichier à part chargé à la demande.
+export const TexteSort = z.object({
+  texte: z.string().min(20),
+  niveauSuperieur: z.string().optional(),
+  ameliorationMineure: z.string().optional(),
+})
+export type TexteSort = z.infer<typeof TexteSort>
 
 export const Arme = z.object({
   id: z.string(),

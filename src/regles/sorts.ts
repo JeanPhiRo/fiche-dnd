@@ -48,8 +48,7 @@ export function desMineur(de: string, niveau: number): string {
 
 // Dés en plus par niveau d'emplacement, lus dans « Emplacement de niveau supérieur ».
 export function desNiveauSuperieur(s: Sort): string | null {
-  const m = s.niveauSuperieur?.match(/augmentent de (\d+d\d+) par niveau d’emplacement/)
-  return m ? m[1] : null
+  return s.calcul.parNiveau ?? null
 }
 
 function ajouterDes(de: string, plus: string | null, fois: number): string {

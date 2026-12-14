@@ -1,9 +1,10 @@
 // Les feuilles d'info « je touche, je comprends » et les feuilles d'action du POC.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Bascule, Bouton, Calcul, Feuille, Pastilles, Segmente } from '../composants/ui'
 import { JetD20, JetDes } from '../composants/Lanceur'
 import { useModifier, usePerso } from '../etat/magasin'
-import { classes, competences as COMPETENCES, sort as sortRef, textes } from '../referentiel'
+import { classes, competences as COMPETENCES, sort as sortRef, texteSort, textes } from '../referentiel'
+import type { TexteSort } from '../referentiel/schemas'
 import type { Carac } from '../referentiel/schemas'
 import { bonusMaitrise, competencesCalculees, modificateur, niveauTotal, NOM_CARAC, sauvegardes, signe, valeurs, type LigneCompetence } from '../regles/caracteristiques'
 import { ajouterTemporaires, appliquerDegats, appliquerSoins, classeArmure, ddConcentration, initiative, pvMax } from '../regles/defense'
@@ -111,6 +112,24 @@ export function FeuilleAttaque({ ligne, onFermer }: Fermer & { ligne: LigneAttaq
 const materiel = (c: string) => c.match(/M \((.*)\)\s*$/)?.[1] ?? null
 const libelleCout = (t: string) => t.replace(/^action Bonus/i, 'Action bonus').replace(/^action/i, 'Action').replace(/^réaction/i, 'Réaction')
 
+// Le texte arrive un instant après l'ouverture (fichier chargé à la demande, puis gardé en mémoire).
+function TexteDuSort({ id }: { id: string }) {
+  const [t, setT] = useState<TexteSort | null>(null)
+  useEffect(() => {
+    let actif = true
+    texteSort(id).then((x) => { if (actif) setT(x ?? null) })
+    return () => { actif = false }
+  }, [id])
+  if (!t) return <div className="texte-regle doux" aria-busy="true">Chargement du texte…</div>
+  return (
+    <>
+      <div className="texte-regle">{t.texte}</div>
+      {t.niveauSuperieur && <div className="texte-regle"><b>Emplacement de niveau supérieur.</b> {t.niveauSuperieur}</div>}
+      {t.ameliorationMineure && <div className="texte-regle"><b>Amélioration de sort mineur.</b> {t.ameliorationMineure}</div>}
+    </>
+  )
+}
+
 export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
   const p = usePerso()
   const modifier = useModifier()
@@ -191,9 +210,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
           {(e.soins || e.degats) && <p className="doux">Effet au niveau {niv} : {e.soins ? `${e.soins} PV` : `${e.degats} ${e.typeDegats}`}{e.soins && p.niveaux[0].sousClasse ? ' (Disciple de la Vie compris)' : ''}.</p>}
         </div>
       )}
-      <div className="texte-regle">{s.texte}</div>
-      {s.niveauSuperieur && <div className="texte-regle"><b>Emplacement de niveau supérieur.</b> {s.niveauSuperieur}</div>}
-      {s.ameliorationMineure && <div className="texte-regle"><b>Amélioration de sort mineur.</b> {s.ameliorationMineure}</div>}
+      <TexteDuSort id={s.id} />
     </Feuille>
   )
 }

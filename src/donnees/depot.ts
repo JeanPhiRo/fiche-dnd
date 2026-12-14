@@ -1,22 +1,15 @@
 // Accès aux données : le seul endroit qui lit et écrit la base, et qui contrôle les imports.
-import { z } from 'zod'
 import { Base, PARAMETRES_DEFAUT, type Parametres } from './base'
 import { DEMIR } from './demir'
-import { Personnage } from './personnage'
+import { FORMAT } from './format'
+import type { Personnage, Sauvegarde } from './personnage'
 
-export const FORMAT = 'fiche-dnd'
+export { FORMAT } from './format'
+export type { Sauvegarde } from './personnage'
 
-// Format d'export v1.1 : le même pour un personnage ou pour tout (Réglages).
-export const Sauvegarde = z.object({
-  format: z.literal(FORMAT),
-  versionSchema: z.literal(1),
-  exporteLe: z.string(),
-  personnages: z.array(Personnage),
-  campagnes: z.array(z.object({ id: z.string() }).passthrough()).default([]),
-  mesContenus: z.array(z.object({ id: z.string() }).passthrough()).default([]),
-  portraits: z.array(z.object({ id: z.string() }).passthrough()).default([]),
-})
-export type Sauvegarde = z.infer<typeof Sauvegarde>
+// Les schémas de contrôle (zod) ne sont chargés qu'au premier enregistrement ou import :
+// ils ne pèsent pas sur le démarrage.
+const schemas = () => import('./personnage')
 
 export class Depot {
   constructor(readonly base = new Base()) {}
@@ -44,7 +37,7 @@ export class Depot {
   }
   // Enregistrement automatique : chaque changement est vérifié puis écrit.
   async enregistrer(p: Personnage) {
-    const ok = Personnage.parse({ ...p, modifieLe: new Date().toISOString() })
+    const ok = (await schemas()).Personnage.parse({ ...p, modifieLe: new Date().toISOString() })
     await this.base.personnages.put(ok)
     return ok
   }
@@ -77,7 +70,7 @@ export class Depot {
   async importer(texte: string): Promise<{ ok: true; ajoutes: string[] } | { ok: false; erreur: string }> {
     let brut: unknown
     try { brut = JSON.parse(texte) } catch { return { ok: false, erreur: 'Ce fichier n’est pas un fichier .json lisible.' } }
-    const r = Sauvegarde.safeParse(brut)
+    const r = (await schemas()).Sauvegarde.safeParse(brut)
     if (!r.success) {
       const f = (brut as { format?: string })?.format
       return { ok: false, erreur: f === FORMAT ? 'Ce fichier Fiche D&D est abîmé ou incomplet.' : 'Ce fichier ne vient pas de Fiche D&D.' }
