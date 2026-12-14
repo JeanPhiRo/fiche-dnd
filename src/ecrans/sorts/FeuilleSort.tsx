@@ -1,4 +1,4 @@
-// Feuille d'un sort : préparation (RM15), lancement, texte chargé à la demande.
+// Feuille d'un sort : préparation (RM14), lancement, texte chargé à la demande.
 import { useEffect, useState } from 'react'
 import { Bascule, Bouton, Calcul, Feuille, Segmente, type Fermer } from '../../composants/ui'
 import { JetD20, JetDes } from '../../composants/Lanceur'

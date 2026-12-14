@@ -47,7 +47,7 @@ export const Personnage = z.object({
   })),
   emplacementsDepenses: z.record(z.string(), z.number().int().min(0)),
   sortGratuitUtilise: z.boolean(),
-  // RM15 : la liste des sorts préparés ne change qu'après un repos long (absent = fermée).
+  // RM14 : la liste des sorts préparés ne change qu'après un repos long (absent = fermée).
   preparationOuverte: z.boolean().optional(),
   bourse: z.object({ pp: z.number().int(), po: z.number().int(), pe: z.number().int(), pa: z.number().int(), pc: z.number().int() }),
   objets: z.array(z.object({
