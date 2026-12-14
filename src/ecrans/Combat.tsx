@@ -15,9 +15,9 @@ type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'tout' | 'condu
 
 function LigneAtt({ l, onClick }: { l: LigneAttaque; onClick: () => void }) {
   return (
-    <Ligne icone={l.sort ? (l.typeDegats === 'radiants' || l.typeDegats === 'feu' ? 'flamme' : 'etincelle') : 'epee'} cout={l.cout} onClick={onClick}
+    <Ligne icone={l.sort ? (l.badge === 'Soins' ? 'coeur' : l.typeDegats === 'radiants' || l.typeDegats === 'feu' ? 'flamme' : 'etincelle') : 'epee'} cout={l.cout} onClick={onClick}
       titre={<>{l.nom}<span className="badge">{l.badge}</span></>} sous={l.sous}
-      droite={<><span className="chiffre-m">{l.annonce}</span><small>{l.degats ? `${l.degats}${l.sort && l.typeDegats ? ` ${l.typeDegats.replace(/s$/, '')}` : ''}` : 'voir le sort'}</small></>} />
+      droite={<><span className="chiffre-m">{l.annonce}</span><small>{l.degats ? `${l.degats}${l.sort && l.typeDegats ? ` ${l.typeDegats.replace(/s$/, '')}` : ''}` : l.badge === 'Soins' ? 'soins' : 'voir le sort'}</small></>} />
   )
 }
 
@@ -82,7 +82,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
 
         <Carte titre="Attaques" droite="Toucher pour lancer">
           {favoris.map((l) => <LigneAtt key={l.id} l={l} onClick={() => setOuvert({ ligne: l })} />)}
-          <button className="lien" onClick={() => setOuvert('tout')}>Tout voir et épingler ({favoris.length + autres.length})</button>
+          {autres.length > 0 && <button className="lien" onClick={() => setOuvert('tout')}>Tout voir ({favoris.length + autres.length})</button>}
           <p className="legende"><span className="cle cout-action" />Action <span className="cle cout-bonus" />Action bonus <span className="cle cout-reaction" />Réaction</p>
         </Carte>
 
@@ -90,8 +90,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
           {emp.map((e) => (
             <div className="ressource" key={e.niveau}>
               <span><b>Emplacements niv. {e.niveau}</b><small>Repos long</small></span>
-              <Pastilles libelle={`Emplacements niveau ${e.niveau}`} total={e.total} restants={e.restants} couleur="arcane"
-                onChange={(r) => modifier((q) => ({ ...q, emplacementsDepenses: { ...q.emplacementsDepenses, [e.niveau]: e.total - r } }))} />
+              <Pastilles libelle={`Emplacements niveau ${e.niveau}`} total={e.total} restants={e.restants} couleur="arcane" />
             </div>
           ))}
           {cd.total > 0 && (
@@ -114,19 +113,8 @@ export function Combat({ versSac }: { versSac: () => void }) {
       {ouvert === 'vit' && <FeuilleVitesse onFermer={fermer} />}
       {(ouvert === 'degats' || ouvert === 'soins') && <FeuillePV mode={ouvert} onFermer={fermer} />}
       {ouvert === 'tout' && (
-        <Feuille titre="Toutes les attaques" sousTitre="Épingle une ligne pour la garder sur l’écran Combat." onFermer={fermer}>
-          {[...favoris, ...autres].map((l) => {
-            const epingle = p.favoris.epingles.includes(l.id)
-            return (
-              <div className="avec-epingle" key={l.id}>
-                <LigneAtt l={l} onClick={() => setOuvert({ ligne: l })} />
-                <button className={`rond${epingle ? ' actif' : ''}`} aria-pressed={epingle} aria-label={epingle ? `Désépingler ${l.nom}` : `Épingler ${l.nom}`}
-                  onClick={() => modifier((q) => ({ ...q, favoris: { ...q.favoris, epingles: epingle ? q.favoris.epingles.filter((x) => x !== l.id) : [...q.favoris.epingles, l.id] } }))}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill={epingle ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7" /></svg>
-                </button>
-              </div>
-            )
-          })}
+        <Feuille titre="Toutes les attaques" sousTitre="Pour en garder une ici, épingle-la dans Sorts ou dans le Sac." onFermer={fermer}>
+          {[...favoris, ...autres].map((l) => <LigneAtt key={l.id} l={l} onClick={() => setOuvert({ ligne: l })} />)}
         </Feuille>
       )}
       {ouvert && typeof ouvert === 'object' && <FeuilleAttaque ligne={ouvert.ligne} onFermer={fermer} />}

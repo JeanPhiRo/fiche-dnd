@@ -34,7 +34,9 @@ export function depenserEmplacement(p: Personnage, niveau: number): Personnage['
 export function preparation(p: Personnage) {
   const limite = progression(p).prepares
   const prepares = p.sorts.filter((s) => s.prepare && !s.toujours && (sortRef(s.ref)?.niveau ?? 0) > 0).length
-  return { limite, prepares, depassement: prepares > limite }
+  // Sorts de niveau 1+ toujours préparés (domaine, don) : hors limite, mais comptés dans l'affichage.
+  const toujours = p.sorts.filter((s) => s.toujours && (sortRef(s.ref)?.niveau ?? 0) > 0).length
+  return { limite, prepares, depassement: prepares > limite, toujours, affiche: `${prepares + toujours}/${limite + toujours}` }
 }
 
 // Dés d'un sort mineur selon le niveau du personnage (5, 11, 17).

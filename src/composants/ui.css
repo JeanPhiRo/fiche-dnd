@@ -121,3 +121,8 @@
 .info-ligne { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: var(--rayon-s); background: var(--surface-creuse); font-size: 14px; }
 .info-ligne .lien { padding: 0; min-height: 0; display: block; margin-top: 4px; }
 .calcul-texte { align-items: flex-start; gap: 16px; padding: 10px 0; } .calcul-texte > span:last-child { text-align: right; font-size: 14px; }
+/* Épingle : pas de cercle ; épinglée = l'intérieur de l'épingle rempli en or. */
+.bascule-nu { width: var(--cible-tactile); height: var(--cible-tactile); border: 0; background: none; padding: 0; cursor: pointer; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--encre-douce); }
+.bascule-nu.actif { color: var(--or); }
+.bascule-nu.actif svg { fill: var(--or); }

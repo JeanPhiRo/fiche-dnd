@@ -70,7 +70,7 @@ describe('RM4-RM8 défense', () => {
 describe('RM13-RM16 sorts', () => {
   it('DD 13 et attaque de sort +5', () => expect(incantation(p)).toMatchObject({ dd: 13, attaque: 5 }))
   it('emplacements 4 et 2, 1 dépensé au niveau 1', () => expect(emplacements(p)).toEqual([{ niveau: 1, total: 4, restants: 3 }, { niveau: 2, total: 2, restants: 2 }]))
-  it('RM15 6 sorts préparés sur 6, hors domaine et don', () => expect(preparation(p)).toEqual({ limite: 6, prepares: 6, depassement: false }))
+  it('RM15 6 sorts préparés sur 6, hors domaine et don', () => expect(preparation(p)).toEqual({ limite: 6, prepares: 6, depassement: false, toujours: 5, affiche: '11/11' }))
   it('RM15 préparation fermée tant qu’il n’y a pas eu de repos long', () => {
     expect(basculerPreparation(p, 'injonction')).toMatchObject({ ok: false, raison: expect.stringContaining('repos long') })
     const apres = reposLong(p)
@@ -96,15 +96,15 @@ describe('RM13-RM16 sorts', () => {
 describe('RM24 carte Attaques', () => {
   it('5 favoris automatiques, dans l’ordre armes puis sorts', () => {
     const { favoris } = attaques(p)
-    expect(favoris.map((l) => l.nom)).toEqual(['Javeline', 'Masse d’armes', 'Flamme sacrée', 'Injonction', 'Arme spirituelle'])
+    expect(favoris.map((l) => l.nom)).toEqual(['Javeline', 'Masse d’armes', 'Arme spirituelle', 'Flamme sacrée', 'Injonction'])
     expect(favoris[1]).toMatchObject({ genre: 'Attaque', annonce: '+3', degats: '1d6 + 1', typeDegats: 'contondants', sous: 'Corps à corps · 1,50 m', cout: 'action' })
     expect(favoris[0].sous).toBe('Lancer · 9/36 m · reste 4')
-    expect(favoris[2]).toMatchObject({ genre: 'Sauvegarde', badge: 'JS Dex', annonce: 'DD 13', cible: 'Dextérité', degats: '1d8', sous: 'Sort mineur · 18 m' })
-    expect(favoris[4].cout).toBe('bonus')
+    expect(favoris[3]).toMatchObject({ genre: 'Sauvegarde', badge: 'JS Dex', annonce: 'DD 13', cible: 'Dextérité', degats: '1d8', sous: 'Sort mineur · 18 m' })
+    expect(favoris[2].cout).toBe('bonus')
   })
   it('un sort de soins épinglé apparaît sur Combat', () => {
     const q = { ...p, favoris: { epingles: ['sort:mot-de-guerison'], retires: [] } }
-    expect(attaques(q).favoris[0]).toMatchObject({ nom: 'Mot de guérison', badge: 'Soins', annonce: '2d4 + 6', epingle: true })
+    expect(attaques(q).favoris.find((l) => l.sort === 'mot-de-guerison')).toMatchObject({ nom: 'Mot de guérison', badge: 'Soins', annonce: '2d4 + 6', epingle: true })
   })
   it('un épinglé s’affiche toujours, même au-delà de 5', () => {
     const q = { ...p, favoris: { epingles: ['sort:flamme-sacree', 'arme:o4', 'arme:o3', 'sort:injonction', 'sort:arme-spirituelle', 'sort:bouclier-de-la-foi'], retires: [] } }

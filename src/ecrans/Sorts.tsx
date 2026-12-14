@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Bouton, Carte, Feuille, Ligne, Segmente } from '../composants/ui'
+import { Carte, Ligne, Segmente } from '../composants/ui'
 import { Epingle } from './Epingle'
 import { useModifier, usePerso } from '../etat/magasin'
 import { sort as sortRef } from '../referentiel'
 import type { Sort } from '../referentiel/schemas'
 import { signe } from '../regles/caracteristiques'
-import { basculerPreparation, cout, effetSort, emplacements, estPrepare, incantation, preparation, sortsDeClasse } from '../regles/sorts'
+import { cout, effetSort, emplacements, estPrepare, incantation, preparation, sortsDeClasse } from '../regles/sorts'
 import { EnTete } from './EnTete'
 import { FeuilleSort } from './feuilles'
 
@@ -16,7 +16,6 @@ export function Sorts() {
   const p = usePerso()
   const modifier = useModifier()
   const [ouvert, setOuvert] = useState<string | null>(null)
-  const [preparer, setPreparer] = useState(false)
   const [niveauVu, setNiveauVu] = useState(0)
   const inc = incantation(p)
   const prep = preparation(p)
@@ -49,19 +48,10 @@ export function Sorts() {
     )
   }
 
-  const candidats = sortsDeClasse(p).filter((s) => !p.sorts.some((x) => x.ref === s.id && x.toujours))
-    .sort((a, b) => a.niveau - b.niveau || a.nom.localeCompare(b.nom, 'fr'))
-  const [refus, setRefus] = useState<string | null>(null)
-  const basculer = (id: string) => {
-    const r = basculerPreparation(p, id)
-    if (r.ok) { modifier(() => r.perso); setRefus(null) } else setRefus(r.raison)
-  }
-  const ouvrirPreparation = () => modifier((q) => ({ ...q, preparationOuverte: true }))
-
   return (
     <>
       <EnTete sous={`Sagesse · DD ${inc.dd} · attaque ${signe(inc.attaque)}`}
-        droite={<Bouton onClick={() => { setRefus(null); setPreparer(true) }}>Préparés <span className="chiffre-m">{prep.prepares}/{prep.limite}</span></Bouton>} />
+        droite={<span className={`compteur-prepares${prep.depassement ? ' trop' : ''}`} aria-label={`Sorts préparés : ${prep.affiche}`}>Préparés <span className="chiffre-m">{prep.affiche}</span></span>} />
       <main className="contenu pile">
         {conc && (
           <div className="bandeau-arcane">
@@ -80,28 +70,6 @@ export function Sorts() {
         <p className="legende"><span className="cle cout-action" />Action <span className="cle cout-bonus" />Action bonus <span className="cle cout-reaction" />Réaction</p>
       </main>
       {ouvert && <FeuilleSort id={ouvert} onFermer={() => setOuvert(null)} />}
-      {preparer && (
-        <Feuille titre="Préparer mes sorts" sousTitre={`${prep.prepares} sur ${prep.limite} · les sorts de domaine et d’Initié sont toujours préparés et ne comptent pas`} onFermer={() => setPreparer(false)}
-          pied={<Bouton variante="plein" large onClick={() => setPreparer(false)}>Terminé</Bouton>}>
-          {!p.preparationOuverte ? (
-            <div className="info-ligne">
-              <span>Tu pourras changer tes sorts préparés après ton prochain repos long.
-                <button className="lien" onClick={ouvrirPreparation}>Le MJ l’autorise : changer quand même</button></span>
-            </div>
-          ) : <p className="doux">La liste se fige quand tu lances ton premier sort avec un emplacement, jusqu’au prochain repos long.</p>}
-          {refus && <p className="erreur" role="status">{refus}</p>}
-          {prep.depassement && <p className="erreur">Tu as préparé {prep.prepares - prep.limite} sort{prep.prepares - prep.limite > 1 ? 's' : ''} de trop.</p>}
-          {candidats.map((s) => {
-            const on = estPrepare(p, s.id)
-            return (
-              <label key={s.id} className={`case${!p.preparationOuverte ? ' verrouille' : ''}`}>
-                <input type="checkbox" checked={on} disabled={!p.preparationOuverte} onChange={() => basculer(s.id)} />
-                <span><b>{s.nom}</b><small>Niveau {s.niveau} · {libelleCout(s.incantation)} · {s.portee}{s.concentration ? ' · concentration' : ''}</small></span>
-              </label>
-            )
-          })}
-        </Feuille>
-      )}
     </>
   )
 }

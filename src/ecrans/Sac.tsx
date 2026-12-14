@@ -87,7 +87,7 @@ export function Sac() {
       {objet && (
         <Feuille titre={objet.nom} sousTitre={description(p, objet) || 'Objet'} onFermer={fermer}
           actions={objet.ref && armeRef(objet.ref) && objet.place === 'equipe' ? (
-            <Bascule actif={p.favoris.epingles.includes(`arme:${objet.id}`)} icone="epingle" libelleActif="Désépingler de l’écran Combat"
+            <Bascule nu actif={p.favoris.epingles.includes(`arme:${objet.id}`)} icone="epingle" libelleActif="Désépingler de l’écran Combat"
               libelleInactif="Épingler sur l’écran Combat" onClick={() => modifier((q) => basculerEpingle(q, `arme:${objet.id}`))} />
           ) : undefined}
           pied={<Bouton variante="danger" onClick={() => { changerObjet(objet.id, () => null); fermer() }}>Retirer du sac</Bouton>}>

@@ -147,7 +147,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
       onFermer={onFermer}
       actions={<>
         {prepare && (
-          <Bascule actif={epingle} icone="epingle" libelleActif="Désépingler de l’écran Combat" libelleInactif="Épingler sur l’écran Combat"
+          <Bascule nu actif={epingle} icone="epingle" libelleActif="Désépingler de l’écran Combat" libelleInactif="Épingler sur l’écran Combat"
             onClick={() => { modifier((q) => basculerEpingle(q, idLigne)); setInfo(epingle ? 'Retiré des épinglés de l’écran Combat.' : 'Épinglé sur l’écran Combat.') }} />
         )}
         {s.niveau > 0 && <Bascule actif={prepare} icone="livre" libelleActif="Préparé : toucher pour le retirer" libelleInactif="Préparer ce sort" onClick={preparer} />}

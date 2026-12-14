@@ -8,7 +8,7 @@ export function Epingle({ id, nom }: { id: string; nom: string }) {
   const modifier = useModifier()
   const actif = p.favoris.epingles.includes(id)
   return (
-    <Bascule actif={actif} icone="epingle" libelleActif={`Désépingler ${nom} de l’écran Combat`} libelleInactif={`Épingler ${nom} sur l’écran Combat`}
+    <Bascule nu actif={actif} icone="epingle" libelleActif={`Désépingler ${nom} de l’écran Combat`} libelleInactif={`Épingler ${nom} sur l’écran Combat`}
       onClick={() => modifier((q) => basculerEpingle(q, id))} />
   )
 }

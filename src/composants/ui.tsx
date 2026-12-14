@@ -142,9 +142,9 @@ export function Ligne({ titre, sous, droite, icone, onClick, cout }: { titre: Re
 export const Badge = ({ children }: { children: ReactNode }) => <span className="badge">{children}</span>
 
 // Bouton rond à bascule (préparer un sort, épingler une attaque) : plein quand il est actif.
-export function Bascule({ actif, icone, libelleActif, libelleInactif, onClick, desactive }: { actif: boolean; icone: NomIcone; libelleActif: string; libelleInactif: string; onClick: () => void; desactive?: boolean }) {
+export function Bascule({ actif, icone, libelleActif, libelleInactif, onClick, desactive, nu }: { actif: boolean; icone: NomIcone; libelleActif: string; libelleInactif: string; onClick: () => void; desactive?: boolean; nu?: boolean }) {
   return (
-    <button className={`rond bascule${actif ? ' actif' : ''}`} aria-pressed={actif} aria-label={actif ? libelleActif : libelleInactif} title={actif ? libelleActif : libelleInactif}
+    <button className={`${nu ? 'bascule-nu' : 'rond bascule'}${actif ? ' actif' : ''}`} aria-pressed={actif} aria-label={actif ? libelleActif : libelleInactif} title={actif ? libelleActif : libelleInactif}
       onClick={onClick} disabled={desactive}>
       <Icone nom={icone} />
     </button>

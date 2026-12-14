@@ -81,4 +81,5 @@ a { color: var(--or); }
 .option-tete small { display: block; font-size: 13px; color: var(--encre-douce); }
 .option-conduit .lien { align-self: flex-start; min-height: 36px; padding: 0; }
 .place-epingle { width: var(--cible-tactile); flex: none; }
-.avec-epingle .bascule:not(.actif) { border-color: transparent; background: transparent; color: var(--encre-douce); }
+.compteur-prepares { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--surface-creuse); font-weight: 600; flex: none; }
+.compteur-prepares.trop { color: var(--danger); }

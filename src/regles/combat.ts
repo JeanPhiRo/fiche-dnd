@@ -89,8 +89,10 @@ export function attaques(p: Personnage): { favoris: LigneAttaque[]; autres: Lign
   const epingles = p.favoris.epingles.map((id) => toutes.find((l) => l.id === id)).filter((l) => !!l).map((l) => ({ ...l, epingle: true }))
   const reste = toutes.filter((l) => !p.favoris.epingles.includes(l.id))
   const auto = reste.filter((l) => !p.favoris.retires.includes(l.id)).slice(0, Math.max(0, MAX_AUTO - epingles.length)).map((l) => ({ ...l, epingle: false }))
-  const favoris = [...epingles, ...auto]
-  const autres = reste.filter((l) => !auto.some((a) => a.id === l.id)).map((l) => ({ ...l, epingle: false }))
+  // Affichage : les armes d'abord, puis les sorts, chaque groupe par ordre alphabétique.
+  const ordre = (a: LigneAttaque, b: LigneAttaque) => Number(!!a.sort) - Number(!!b.sort) || a.nom.localeCompare(b.nom, 'fr')
+  const favoris = [...epingles, ...auto].sort(ordre)
+  const autres = reste.filter((l) => !auto.some((a) => a.id === l.id)).map((l) => ({ ...l, epingle: false })).sort(ordre)
   return { favoris, autres }
 }
 
