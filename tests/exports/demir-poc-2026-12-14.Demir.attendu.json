@@ -1,0 +1,88 @@
+{
+  "nom": "Demir",
+  "pv": {
+    "actuels": 10,
+    "temporaires": 0,
+    "max": 24
+  },
+  "ca": 18,
+  "initiative": 2,
+  "vitesse": 9,
+  "caracteristiques": {
+    "for": 13,
+    "dex": 10,
+    "con": 14,
+    "int": 8,
+    "sag": 17,
+    "cha": 13
+  },
+  "sauvegardes": {
+    "for": 1,
+    "dex": 0,
+    "con": 2,
+    "int": -1,
+    "sag": 5,
+    "cha": 3
+  },
+  "competences": {
+    "acrobaties": 0,
+    "arcanes": -1,
+    "athletisme": 1,
+    "discretion": 0,
+    "dressage": 3,
+    "escamotage": 0,
+    "histoire": -1,
+    "intimidation": 1,
+    "intuition": 5,
+    "investigation": -1,
+    "medecine": 5,
+    "nature": -1,
+    "perception": 5,
+    "persuasion": 3,
+    "religion": 1,
+    "representation": 1,
+    "survie": 3,
+    "tromperie": 1
+  },
+  "perceptionPassive": 15,
+  "incantation": {
+    "dd": 13,
+    "attaque": 5
+  },
+  "emplacements": [
+    "1:2/4",
+    "2:2/2"
+  ],
+  "preparation": "11/11",
+  "conduitDivin": {
+    "total": 2,
+    "restants": 1
+  },
+  "conduitOptions": [
+    "etincelle-divine 1d8 + 3 1d8 + 3 : soigne une créature, ou la blesse (JS Con, DD 13, moitié si réussi).",
+    "renvoi-des-morts-vivants  Les morts-vivants qui ratent un JS Sag (DD 13) fuient, effrayés et neutralisés, pendant 1 minute.",
+    "survivance  15 PV à répartir entre les alliés en péril, sans dépasser la moitié de leurs PV max."
+  ],
+  "desDeVie": {
+    "faces": 8,
+    "total": 3,
+    "restants": 3,
+    "modCon": 2
+  },
+  "poids": {
+    "equipe": 37,
+    "sac": 21.5,
+    "total": 58.5,
+    "capacite": 97.5,
+    "surcharge": false
+  },
+  "alertes": [],
+  "combat": [
+    "Javeline | Attaque | +3 | 1d6 + 1 | Lancer · 9/36 m · reste 4",
+    "Masse d’armes | Attaque | +3 | 1d6 + 1 | Corps à corps · 1,50 m",
+    "Arme spirituelle | Attaque | +5 | 1d8 + 3 | Sort niv. 2 · 18 m",
+    "Bénédiction | Sort |  |  | Sort niv. 1 · 9 m",
+    "Flamme sacrée | JS Dex | DD 13 | 1d8 | Sort mineur · 18 m",
+    "Injonction | JS Sag | DD 13 |  | Sort niv. 1 · 18 m"
+  ]
+}

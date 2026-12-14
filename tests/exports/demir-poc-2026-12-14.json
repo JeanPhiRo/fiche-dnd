@@ -1,0 +1,357 @@
+{
+  "format": "fiche-dnd",
+  "versionSchema": 1,
+  "exporteLe": "2026-12-14T22:08:55.236Z",
+  "personnages": [
+    {
+      "id": "p_demir",
+      "versionSchema": 1,
+      "nom": "Demir",
+      "campagne": null,
+      "xp": 900,
+      "progression": "xp",
+      "caracteristiques": {
+        "for": 13,
+        "dex": 10,
+        "con": 14,
+        "int": 8,
+        "sag": 15,
+        "cha": 12
+      },
+      "origine": {
+        "historique": "acolyte",
+        "espece": "humain",
+        "taille": "M",
+        "bonus": {
+          "sag": 2,
+          "cha": 1
+        },
+        "langues": [
+          "commun",
+          "elfique",
+          "nain"
+        ]
+      },
+      "niveaux": [
+        {
+          "classe": "clerc",
+          "niveau": 3,
+          "sousClasse": "domaine-de-la-vie",
+          "pvGagnes": [
+            8,
+            5,
+            5
+          ]
+        }
+      ],
+      "choix": [
+        {
+          "niveau": 1,
+          "type": "option",
+          "source": "ordre-divin",
+          "ref": "protecteur"
+        },
+        {
+          "niveau": 1,
+          "type": "competences",
+          "source": "clerc",
+          "refs": [
+            "medecine",
+            "persuasion"
+          ]
+        },
+        {
+          "niveau": 1,
+          "type": "competences",
+          "source": "humain",
+          "refs": [
+            "perception"
+          ]
+        },
+        {
+          "niveau": 1,
+          "type": "don",
+          "source": "humain",
+          "ref": "vigilant"
+        },
+        {
+          "niveau": 1,
+          "type": "don",
+          "source": "acolyte",
+          "ref": "initie-a-la-magie"
+        }
+      ],
+      "expertises": [],
+      "bottes": [],
+      "pv": {
+        "actuels": 10,
+        "temporaires": 0
+      },
+      "desDeVieDepenses": 0,
+      "inspiration": true,
+      "epuisement": 0,
+      "jetsContreLaMort": {
+        "reussites": 0,
+        "echecs": 0
+      },
+      "sorts": [
+        {
+          "ref": "assistance",
+          "prepare": true,
+          "source": "classe",
+          "toujours": true
+        },
+        {
+          "ref": "flamme-sacree",
+          "prepare": true,
+          "source": "classe",
+          "toujours": true
+        },
+        {
+          "ref": "thaumaturgie",
+          "prepare": true,
+          "source": "classe",
+          "toujours": true
+        },
+        {
+          "ref": "lumiere",
+          "prepare": true,
+          "source": "don",
+          "toujours": true
+        },
+        {
+          "ref": "stabilisation",
+          "prepare": true,
+          "source": "don",
+          "toujours": true
+        },
+        {
+          "ref": "sanctuaire",
+          "prepare": true,
+          "source": "don",
+          "toujours": true
+        },
+        {
+          "ref": "aide",
+          "prepare": true,
+          "source": "domaine",
+          "toujours": true
+        },
+        {
+          "ref": "benediction",
+          "prepare": true,
+          "source": "domaine",
+          "toujours": true
+        },
+        {
+          "ref": "restauration-partielle",
+          "prepare": true,
+          "source": "domaine",
+          "toujours": true
+        },
+        {
+          "ref": "soins",
+          "prepare": true,
+          "source": "domaine",
+          "toujours": true
+        },
+        {
+          "ref": "arme-spirituelle",
+          "prepare": true,
+          "source": "classe",
+          "toujours": false
+        },
+        {
+          "ref": "bouclier-de-la-foi",
+          "prepare": true,
+          "source": "classe",
+          "toujours": false
+        },
+        {
+          "ref": "detection-de-la-magie",
+          "prepare": true,
+          "source": "classe",
+          "toujours": false
+        },
+        {
+          "ref": "injonction",
+          "prepare": true,
+          "source": "classe",
+          "toujours": false
+        },
+        {
+          "ref": "mot-de-guerison",
+          "prepare": true,
+          "source": "classe",
+          "toujours": false
+        },
+        {
+          "ref": "priere-de-guerison",
+          "prepare": true,
+          "source": "classe",
+          "toujours": false
+        }
+      ],
+      "emplacementsDepenses": {
+        "1": 2
+      },
+      "sortGratuitUtilise": false,
+      "preparationOuverte": false,
+      "bourse": {
+        "pp": 0,
+        "po": 42,
+        "pe": 0,
+        "pa": 6,
+        "pc": 0
+      },
+      "objets": [
+        {
+          "id": "o1",
+          "ref": "bouclier",
+          "nom": "Bouclier",
+          "quantite": 1,
+          "place": "equipe",
+          "poidsKg": 3
+        },
+        {
+          "id": "o2",
+          "ref": "cotte-de-mailles",
+          "nom": "Cotte de mailles",
+          "quantite": 1,
+          "place": "equipe",
+          "poidsKg": 27.5
+        },
+        {
+          "id": "o3",
+          "ref": "javeline",
+          "nom": "Javeline",
+          "quantite": 4,
+          "place": "equipe",
+          "poidsKg": 1
+        },
+        {
+          "id": "o4",
+          "ref": "masse-d-armes",
+          "nom": "Masse d’armes",
+          "quantite": 1,
+          "place": "equipe",
+          "poidsKg": 2
+        },
+        {
+          "id": "o5",
+          "ref": null,
+          "nom": "Symbole sacré (amulette)",
+          "quantite": 1,
+          "place": "equipe",
+          "poidsKg": 0.5
+        },
+        {
+          "id": "o6",
+          "ref": null,
+          "nom": "Boîte à amadou",
+          "quantite": 1,
+          "place": "sac",
+          "poidsKg": 0.5
+        },
+        {
+          "id": "o7",
+          "ref": null,
+          "nom": "Couverture",
+          "quantite": 1,
+          "place": "sac",
+          "poidsKg": 1.5
+        },
+        {
+          "id": "o8",
+          "ref": null,
+          "nom": "Eau bénite",
+          "quantite": 1,
+          "place": "sac",
+          "poidsKg": 0.5
+        },
+        {
+          "id": "o9",
+          "ref": null,
+          "nom": "Lampe",
+          "quantite": 1,
+          "place": "sac",
+          "poidsKg": 0.5
+        },
+        {
+          "id": "o10",
+          "ref": null,
+          "nom": "Livre de prières",
+          "quantite": 1,
+          "place": "sac",
+          "poidsKg": 2.5
+        },
+        {
+          "id": "o11",
+          "ref": null,
+          "nom": "Matériel de calligraphe",
+          "quantite": 1,
+          "place": "sac",
+          "poidsKg": 2.5
+        },
+        {
+          "id": "o12",
+          "ref": null,
+          "nom": "Parchemin",
+          "quantite": 10,
+          "place": "sac",
+          "poidsKg": 0
+        },
+        {
+          "id": "o13",
+          "ref": null,
+          "nom": "Rations",
+          "quantite": 7,
+          "place": "sac",
+          "poidsKg": 1
+        },
+        {
+          "id": "o14",
+          "ref": null,
+          "nom": "Robe",
+          "quantite": 2,
+          "place": "sac",
+          "poidsKg": 2
+        },
+        {
+          "id": "o15",
+          "ref": null,
+          "nom": "Sac à dos",
+          "quantite": 1,
+          "place": "sac",
+          "poidsKg": 2.5
+        }
+      ],
+      "ressources": {
+        "conduit-divin": 1
+      },
+      "etats": [],
+      "concentration": null,
+      "favoris": {
+        "epingles": [
+          "arme:o3",
+          "arme:o4",
+          "sort:flamme-sacree",
+          "sort:injonction",
+          "sort:arme-spirituelle",
+          "sort:benediction"
+        ],
+        "retires": [],
+        "initialises": true
+      },
+      "identite": {
+        "alignement": "Neutre bon",
+        "apparence": "",
+        "histoire": ""
+      },
+      "modifieLe": "2026-12-14T22:08:54.437Z"
+    }
+  ],
+  "campagnes": [],
+  "mesContenus": [],
+  "portraits": []
+}
