@@ -80,3 +80,5 @@ a { color: var(--or); }
 .option-tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .option-tete small { display: block; font-size: 13px; color: var(--encre-douce); }
 .option-conduit .lien { align-self: flex-start; min-height: 36px; padding: 0; }
+.place-epingle { width: var(--cible-tactile); flex: none; }
+.avec-epingle .bascule:not(.actif) { border-color: transparent; background: transparent; color: var(--encre-douce); }

@@ -102,9 +102,13 @@ describe('RM24 carte Attaques', () => {
     expect(favoris[2]).toMatchObject({ genre: 'Sauvegarde', badge: 'JS Dex', annonce: 'DD 13', cible: 'Dextérité', degats: '1d8', sous: 'Sort mineur · 18 m' })
     expect(favoris[4].cout).toBe('bonus')
   })
+  it('un sort de soins épinglé apparaît sur Combat', () => {
+    const q = { ...p, favoris: { epingles: ['sort:mot-de-guerison'], retires: [] } }
+    expect(attaques(q).favoris[0]).toMatchObject({ nom: 'Mot de guérison', badge: 'Soins', annonce: '2d4 + 6', epingle: true })
+  })
   it('un épinglé s’affiche toujours, même au-delà de 5', () => {
     const q = { ...p, favoris: { epingles: ['sort:flamme-sacree', 'arme:o4', 'arme:o3', 'sort:injonction', 'sort:arme-spirituelle', 'sort:bouclier-de-la-foi'], retires: [] } }
-    expect(attaques(q).favoris).toHaveLength(5)
+    expect(attaques(q).favoris).toHaveLength(6)
     const q2 = { ...q, favoris: { ...q.favoris, epingles: [...q.favoris.epingles, 'sort:assistance'] } }
     expect(attaques(q2).favoris.every((l) => l.epingle)).toBe(true)
   })

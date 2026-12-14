@@ -107,6 +107,8 @@ export function FeuilleAttaque({ ligne, onFermer }: Fermer & { ligne: LigneAttaq
   )
 }
 
+// « V, S, M (un symbole sacré…) » → le matériel entre parenthèses.
+const materiel = (c: string) => c.match(/M \((.*)\)\s*$/)?.[1] ?? null
 const libelleCout = (t: string) => t.replace(/^action Bonus/i, 'Action bonus').replace(/^action/i, 'Action').replace(/^réaction/i, 'Réaction')
 
 export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
@@ -144,7 +146,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
     <Feuille titre={s.nom} sousTitre={`${s.niveau === 0 ? 'Sort mineur' : `Niveau ${s.niveau}`} · ${s.ecole}${s.rituel ? ' · rituel' : ''}${s.niveau > 0 ? (prepare ? (perso?.toujours ? ' · toujours préparé' : ' · préparé') : ' · non préparé') : ''}`}
       onFermer={onFermer}
       actions={<>
-        {s.calcul.type !== 'aucun' && prepare && (
+        {prepare && (
           <Bascule actif={epingle} icone="epingle" libelleActif="Désépingler de l’écran Combat" libelleInactif="Épingler sur l’écran Combat"
             onClick={() => { modifier((q) => basculerEpingle(q, idLigne)); setInfo(epingle ? 'Retiré des épinglés de l’écran Combat.' : 'Épinglé sur l’écran Combat.') }} />
         )}
@@ -163,7 +165,9 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
       )}
       <Calcul lignes={[
         { libelle: 'Incantation', valeur: libelleCout(s.incantation) }, { libelle: 'Portée', valeur: s.portee },
-        { libelle: 'Composantes', valeur: s.composantes }, { libelle: 'Durée', valeur: s.duree },
+        { libelle: 'Composantes', valeur: s.composantes.replace(/\s*\(.*$/, '') },
+        ...(materiel(s.composantes) ? [{ libelle: 'Matériel', valeur: materiel(s.composantes)!, texte: true }] : []),
+        { libelle: 'Durée', valeur: s.duree },
       ]} />
       {s.calcul.type === 'sauvegarde' && <p>La cible fait un jet de sauvegarde de <b>{NOM_CARAC[s.calcul.carac as Carac]}</b> contre ton <b>DD {inc.dd}</b>.</p>}
       {prepare && s.niveau > 0 && !lance && dispo.length > 1 && (

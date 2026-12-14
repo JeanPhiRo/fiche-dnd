@@ -48,11 +48,17 @@ export function ligneArme(p: Personnage, objetId: string, a: Arme): Omit<LigneAt
   }
 }
 
-export function ligneSort(p: Personnage, ref: string): Omit<LigneAttaque, 'epingle'> | null {
+export function ligneSort(p: Personnage, ref: string, memeSansJet = false): Omit<LigneAttaque, 'epingle'> | null {
   const s = sortRef(ref)
-  if (!s || s.calcul.type === 'aucun') return null
+  if (!s || (s.calcul.type === 'aucun' && !memeSansJet)) return null
   const inc = incantation(p)
   const e = effetSort(p, s)
+  // Sort sans attaque ni sauvegarde (soins, Bénédiction…), affiché seulement s'il est épinglé.
+  if (s.calcul.type === 'aucun')
+    return {
+      id: `sort:${ref}`, nom: s.nom, genre: 'Attaque', badge: e.soins ? 'Soins' : 'Sort', annonce: e.soins ?? '', bonus: null, degats: '',
+      portee: s.portee, sous: `${s.niveau === 0 ? 'Sort mineur' : `Sort niv. ${s.niveau}`} · ${s.portee}`, cout: cout(s.incantation), sort: ref,
+    }
   const sauvegarde = s.calcul.type === 'sauvegarde'
   const carac = s.calcul.carac
   return {
@@ -78,7 +84,7 @@ export function attaques(p: Personnage): { favoris: LigneAttaque[]; autres: Lign
   const sortsTries = p.sorts.filter((s) => s.prepare)
     .map((s) => ({ s, ref: sortRef(s.ref) })).filter((x) => x.ref)
     .sort((a, b) => a.ref!.niveau - b.ref!.niveau || a.ref!.nom.localeCompare(b.ref!.nom, 'fr'))
-  for (const { s } of sortsTries) { const l = ligneSort(p, s.ref); if (l) toutes.push(l) }
+  for (const { s } of sortsTries) { const l = ligneSort(p, s.ref, p.favoris.epingles.includes(`sort:${s.ref}`)); if (l) toutes.push(l) }
 
   const epingles = p.favoris.epingles.map((id) => toutes.find((l) => l.id === id)).filter((l) => !!l).map((l) => ({ ...l, epingle: true }))
   const reste = toutes.filter((l) => !p.favoris.epingles.includes(l.id))

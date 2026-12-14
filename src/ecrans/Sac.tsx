@@ -6,6 +6,7 @@ import type { Personnage } from '../donnees/personnage'
 import { basculerEpingle, ligneArme } from '../regles/combat'
 import { alertes, formatKg, poids } from '../regles/inventaire'
 import { EnTete } from './EnTete'
+import { Epingle } from './Epingle'
 
 type Objet = Personnage['objets'][number]
 const PIECES = [['pp', 'platine'], ['po', 'or'], ['pe', 'électrum'], ['pa', 'argent'], ['pc', 'cuivre']] as const
@@ -28,11 +29,17 @@ export function Sac() {
   const w = poids(p)
   const surcharge = alertes(p).find((a) => a.id === 'surcharge')
   const liste = (place: 'equipe' | 'sac') =>
-    p.objets.filter((o) => o.place === place).sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map((o) => (
-      <Ligne key={o.id} onClick={() => setOuvert({ objet: o.id })}
-        titre={<>{o.nom}{o.quantite > 1 && <span className="doux">× {o.quantite}</span>}</>} sous={description(p, o) || undefined}
-        droite={<small>{o.poidsKg * o.quantite ? formatKg(o.poidsKg * o.quantite) : '—'}</small>} />
-    ))
+    p.objets.filter((o) => o.place === place).sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map((o) => {
+      const ligne = (
+        <Ligne key={o.id} onClick={() => setOuvert({ objet: o.id })}
+          titre={<>{o.nom}{o.quantite > 1 && <span className="doux">× {o.quantite}</span>}</>} sous={description(p, o) || undefined}
+          droite={<small>{o.poidsKg * o.quantite ? formatKg(o.poidsKg * o.quantite) : '—'}</small>} />
+      )
+      // Arme équipée : épingle pour la garder sur l'écran Combat.
+      return place === 'equipe' && o.ref && armeRef(o.ref)
+        ? <div key={o.id} className="avec-epingle">{ligne}<Epingle id={`arme:${o.id}`} nom={o.nom} /></div>
+        : ligne
+    })
   const objet = ouvert && typeof ouvert === 'object' ? p.objets.find((o) => o.id === ouvert.objet) : undefined
   const changerObjet = (id: string, f: (o: Objet) => Objet | null) =>
     modifier((q) => ({ ...q, objets: q.objets.flatMap((o) => (o.id === id ? [f(o)].filter((x) => !!x) : [o])) }))
