@@ -1,6 +1,6 @@
 // Les feuilles d'info « je touche, je comprends » et les feuilles d'action du POC.
 import { useState } from 'react'
-import { Bascule, Bouton, Calcul, Feuille, Segmente } from '../composants/ui'
+import { Bascule, Bouton, Calcul, Feuille, Pastilles, Segmente } from '../composants/ui'
 import { JetD20, JetDes } from '../composants/Lanceur'
 import { useModifier, usePerso } from '../etat/magasin'
 import { classes, competences as COMPETENCES, sort as sortRef, textes } from '../referentiel'
@@ -8,6 +8,7 @@ import type { Carac } from '../referentiel/schemas'
 import { bonusMaitrise, competencesCalculees, modificateur, niveauTotal, NOM_CARAC, sauvegardes, signe, valeurs, type LigneCompetence } from '../regles/caracteristiques'
 import { ajouterTemporaires, appliquerDegats, appliquerSoins, classeArmure, ddConcentration, initiative, pvMax } from '../regles/defense'
 import { formatKg, formatMetres, poids, vitesse } from '../regles/inventaire'
+import { conduitDivin, optionsConduit } from '../regles/repos'
 import { basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, incantation } from '../regles/sorts'
 import { basculerEpingle, type LigneAttaque } from '../regles/combat'
 
@@ -239,3 +240,32 @@ export function FeuilleTexte({ titre, cle, onFermer }: Fermer & { titre: string;
 }
 
 export { competencesCalculees }
+
+export function FeuilleConduit({ onFermer }: Fermer) {
+  const p = usePerso()
+  const modifier = useModifier()
+  const cd = conduitDivin(p)
+  const inc = incantation(p)
+  const [utilise, setUtilise] = useState<string | null>(null)
+  const [lire, setLire] = useState<string | null>(null)
+  const changer = (restants: number) => modifier((q) => ({ ...q, ressources: { ...q.ressources, 'conduit-divin': cd.total - restants } }))
+  return (
+    <Feuille titre="Conduit divin" sousTitre={`${cd.restants} sur ${cd.total} · +1 au repos court, tout au repos long`} onFermer={onFermer}>
+      <div className="champ-ligne"><span className="etiquette">Charges</span><Pastilles libelle="Conduit divin" total={cd.total} restants={cd.restants} onChange={changer} /></div>
+      {optionsConduit(p, inc.dd, inc.mod).map((o) => (
+        <div key={o.id} className="option-conduit">
+          <div className="option-tete">
+            <span><b>{o.nom}</b><small>{o.sous}</small></span>
+            <Bouton variante={utilise === o.id ? 'discret' : 'contour'} desactive={cd.restants === 0 && utilise !== o.id}
+              onClick={() => { if (utilise !== o.id) { changer(cd.restants - 1); setUtilise(o.id) } }}>{utilise === o.id ? 'Utilisé' : 'Utiliser'}</Bouton>
+          </div>
+          <p>{o.resume}</p>
+          {utilise === o.id && o.des && <JetDes formule={o.des} libelle="Soins ou dégâts" />}
+          <button className="lien" onClick={() => setLire(lire === o.id ? null : o.id)}>{lire === o.id ? 'Masquer la règle' : 'Lire la règle'}</button>
+          {lire === o.id && <div className="texte-regle">{o.texte}</div>}
+        </div>
+      ))}
+      <p className="doux">Tu choisis l’effet à chaque utilisation. « Utiliser » dépense une charge.{cd.restants === 0 ? ' Plus de charge : repos court ou long.' : ''}</p>
+    </Feuille>
+  )
+}

@@ -1,5 +1,5 @@
 // RM9 (repos court), RM10 (repos long), dés de vie et ressources.
-import { classes } from '../referentiel'
+import { aptitudes, classes } from '../referentiel'
 import type { Personnage } from '../donnees/personnage'
 import { modificateur, niveauTotal, valeurs } from './caracteristiques'
 import { pvMax } from './defense'
@@ -63,4 +63,24 @@ export function changementsReposLong(p: Personnage): { libelle: string; avant: s
   if (!p.inspiration && apres.inspiration) lignes.push({ libelle: 'Inspiration héroïque', avant: 'non', apres: 'oui' })
   if (p.epuisement) lignes.push({ libelle: 'Épuisement', avant: `${p.epuisement}`, apres: `${apres.epuisement}` })
   return lignes
+}
+
+// Options du Conduit divin du clerc (SRD 5.2.1) avec les valeurs calculées pour ce personnage.
+export type OptionConduit = { id: string; nom: string; sous: string; resume: string; texte: string; des?: string }
+export function optionsConduit(p: Personnage, dd: number, modSag: number): OptionConduit[] {
+  const niv = p.niveaux.find((n) => n.classe === 'clerc')?.niveau ?? 0
+  const texte = (id: string) => aptitudes.find((a) => a.id === id)?.texte ?? ''
+  const general = texte('conduit-divin')
+  const partie = (debut: string, fin?: string) => { const i = general.indexOf(debut); const j = fin ? general.indexOf(fin) : -1; return general.slice(i, j > i ? j : undefined).trim() }
+  const nbDes = 1 + [7, 13, 18].filter((x) => niv >= x).length
+  const res: OptionConduit[] = [
+    { id: 'etincelle-divine', nom: 'Étincelle divine', sous: 'Action · 9 m', des: `${nbDes}d8 + ${modSag}`,
+      resume: `${nbDes}d8 + ${modSag} : soigne une créature, ou la blesse (JS Con, DD ${dd}, moitié si réussi).`, texte: partie('Étincelle divine.', 'Renvoi des morts-vivants.') },
+    { id: 'renvoi-des-morts-vivants', nom: 'Renvoi des morts-vivants', sous: 'Action · 9 m',
+      resume: `Les morts-vivants qui ratent un JS Sag (DD ${dd}) fuient, effrayés et neutralisés, pendant 1 minute.`, texte: partie('Renvoi des morts-vivants.') },
+  ]
+  if (p.niveaux.some((n) => n.sousClasse === 'domaine-de-la-vie') && niv >= 3)
+    res.push({ id: 'survivance', nom: 'Survivance (Vie)', sous: 'Action · 9 m',
+      resume: `${5 * niv} PV à répartir entre les alliés en péril, sans dépasser la moitié de leurs PV max.`, texte: texte('survivance') })
+  return res
 }

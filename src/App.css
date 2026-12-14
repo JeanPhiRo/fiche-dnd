@@ -72,3 +72,11 @@ a { color: var(--or); }
 .sort-non-prepare + .sort-prepare, .sort-prepare + .sort-non-prepare { border-top: 1px dashed var(--bordure-controle); margin-top: 4px; }
 .case.verrouille { opacity: .6; cursor: default; }
 .marque-texte { vertical-align: 1px; margin-right: 6px; }
+.ressource-lien { all: unset; cursor: pointer; flex: 1; min-height: 48px; display: flex; flex-direction: column; justify-content: center; }
+.ressource-lien b { color: var(--or); }
+.ressource-lien small { display: block; font-size: 13px; color: var(--encre-douce); }
+.option-conduit { border: 1px solid var(--bordure); border-radius: var(--rayon-m); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.option-conduit p { margin: 0; }
+.option-tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.option-tete small { display: block; font-size: 13px; color: var(--encre-douce); }
+.option-conduit .lien { align-self: flex-start; min-height: 36px; padding: 0; }

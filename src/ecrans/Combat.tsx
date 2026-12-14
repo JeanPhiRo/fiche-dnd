@@ -9,9 +9,9 @@ import { signe } from '../regles/caracteristiques'
 import { emplacements } from '../regles/sorts'
 import { conduitDivin, desDeVie } from '../regles/repos'
 import { EnTete } from './EnTete'
-import { FeuilleAttaque, FeuilleCA, FeuilleInitiative, FeuillePV, FeuilleVitesse } from './feuilles'
+import { FeuilleAttaque, FeuilleCA, FeuilleConduit, FeuilleInitiative, FeuillePV, FeuilleVitesse } from './feuilles'
 
-type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'tout' | { ligne: LigneAttaque }
+type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'tout' | 'conduit' | { ligne: LigneAttaque }
 
 function LigneAtt({ l, onClick }: { l: LigneAttaque; onClick: () => void }) {
   return (
@@ -96,7 +96,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
           ))}
           {cd.total > 0 && (
             <div className="ressource">
-              <span><b>Conduit divin</b><small>Récupère 1 charge au repos court</small></span>
+              <button className="ressource-lien" onClick={() => setOuvert('conduit')}><b>Conduit divin</b><small>Toucher pour voir et utiliser</small></button>
               <Pastilles libelle="Conduit divin" total={cd.total} restants={cd.restants}
                 onChange={(r) => modifier((q) => ({ ...q, ressources: { ...q.ressources, 'conduit-divin': cd.total - r } }))} />
             </div>
@@ -109,6 +109,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
       </main>
 
       {ouvert === 'ca' && <FeuilleCA onFermer={fermer} />}
+      {ouvert === 'conduit' && <FeuilleConduit onFermer={fermer} />}
       {ouvert === 'ini' && <FeuilleInitiative onFermer={fermer} />}
       {ouvert === 'vit' && <FeuilleVitesse onFermer={fermer} />}
       {(ouvert === 'degats' || ouvert === 'soins') && <FeuillePV mode={ouvert} onFermer={fermer} />}

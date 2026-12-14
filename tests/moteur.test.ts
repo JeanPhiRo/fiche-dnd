@@ -163,3 +163,14 @@ describe('Lancer de dés', () => {
     expect(lancerD20('desavantage', suite([4, 17]))).toEqual({ des: [4, 17], garde: 0 })
   })
 })
+
+describe('Conduit divin', () => {
+  it('3 options pour Demir, avec DD 13 et les valeurs du niveau 3', async () => {
+    const { optionsConduit } = await import('../src/regles/repos')
+    const o = optionsConduit(p, 13, 3)
+    expect(o.map((x) => x.id)).toEqual(['etincelle-divine', 'renvoi-des-morts-vivants', 'survivance'])
+    expect(o[0].des).toBe('1d8 + 3')
+    expect(o[2].resume).toMatch(/^15 PV/)
+    expect(o.every((x) => x.texte.length > 100)).toBe(true)
+  })
+})
