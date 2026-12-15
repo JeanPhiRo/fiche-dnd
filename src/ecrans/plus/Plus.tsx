@@ -1,0 +1,27 @@
+// Onglet Plus : le menu et ses sous-écrans.
+import { Carte, Ligne } from '../../composants/ui'
+import { EnTete } from '../../composants/EnTete'
+import { Repos } from './repos/Repos'
+import { Personnages } from './personnages/Personnages'
+import { Reglages } from './reglages/Reglages'
+
+export type SousPlus = 'menu' | 'repos' | 'persos' | 'reglages'
+
+export function Plus({ ecran, aller }: { ecran: SousPlus; aller: (e: SousPlus) => void }) {
+  if (ecran === 'repos') return <Repos retour={() => aller('menu')} />
+  if (ecran === 'persos') return <Personnages retour={() => aller('menu')} />
+  if (ecran === 'reglages') return <Reglages retour={() => aller('menu')} />
+  return (
+    <>
+      <EnTete />
+      <main className="contenu pile">
+        <Carte>
+          <Ligne icone="lune" titre="Repos" sous="Court ou long, avec ce que tu récupères" onClick={() => aller('repos')} />
+          <Ligne icone="personnes" titre="Mes personnages" sous="Changer de fiche, exporter, importer" onClick={() => aller('persos')} />
+          <Ligne icone="reglages" titre="Réglages" sous="Apparence, sauvegarde, à propos" onClick={() => aller('reglages')} />
+        </Carte>
+        <p className="doux centre">Capacités, notes, journal et lanceur libre arrivent après le POC.</p>
+      </main>
+    </>
+  )
+}

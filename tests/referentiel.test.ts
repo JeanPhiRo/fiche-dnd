@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { Arme, Armure, Aptitude, Classe, Competence, Etat, Sort } from '../src/referentiel/schemas'
-import { aptitudes, armes, armure, armures, arme, classes, competences, etats, sort, sorts } from '../src/referentiel'
+import { Arme, Armure, Aptitude, Classe, Competence, Etat, Sort, TexteSort } from '../src/referentiel/schemas'
+import { aptitudes, armes, armure, armures, arme, chargerTextesSorts, classes, competences, etats, sort, sorts, texteSort } from '../src/referentiel'
 
 describe('Référentiel SRD 5.2.1 FR', () => {
   it('chaque fichier respecte son schéma', () => {
@@ -12,6 +12,14 @@ describe('Référentiel SRD 5.2.1 FR', () => {
     expect(() => z.array(Aptitude).parse(aptitudes)).not.toThrow()
     expect(() => z.array(Competence).parse(competences)).not.toThrow()
     expect(() => Classe.parse(classes.clerc)).not.toThrow()
+  })
+
+  it('chaque sort a son texte, chargé à la demande', async () => {
+    const t = await chargerTextesSorts()
+    expect(() => z.record(z.string(), TexteSort).parse(t)).not.toThrow()
+    expect(Object.keys(t).sort()).toEqual(sorts.map((s) => s.id).sort())
+    expect((await texteSort('soins'))!.niveauSuperieur).toMatch(/2d8/)
+    expect(sort('soins')!.calcul.parNiveau).toBe('2d8')
   })
 
   it('les identifiants sont uniques', () => {

@@ -59,7 +59,7 @@
     color-scheme: dark;
   }
 }
-:root[data-theme='sombre'] {
+:root[data-theme='sombre'], .theme-sombre {
   --fond: #15161C;
   --surface: #1E2029;
   --surface-creuse: #2A2C38;
@@ -80,4 +80,27 @@
   --ombre-carte: 0 0 0 1px rgba(212,178,106,0.06);
   --ombre-lueur: 0 0 24px rgba(212,178,106,0.30);
   color-scheme: dark;
+}
+/* Pour montrer les deux thèmes côte à côte (page Composants). */
+.theme-clair {
+  --fond: #F7F5F0;
+  --surface: #FFFFFF;
+  --surface-creuse: #EEE9DD;
+  --bordure: #E4E0D6;
+  --bordure-controle: #8C8676;
+  --encre: #1C1E24;
+  --encre-douce: #5A5F6B;
+  --or: #8A6A2F;
+  --sur-or: #FFFFFF;
+  --arcane: #5B4BC4;
+  --danger: #B3261E;
+  --soin: #2E7D4F;
+  --alerte: #9A6200;
+  --action: #EADBB8;
+  --action-bonus: #CFE0EE;
+  --reaction: #F1D0C3;
+  --voile: rgba(21,22,28,0.5);
+  --ombre-carte: 0 1px 2px rgba(28,30,36,0.06);
+  --ombre-lueur: 0 0 0 4px rgba(138,106,47,0.18);
+  color-scheme: light;
 }

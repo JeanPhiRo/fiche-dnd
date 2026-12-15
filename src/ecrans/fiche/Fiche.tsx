@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { Icone } from '../composants/Icone'
-import { Carte, Feuille, Ligne } from '../composants/ui'
-import { useModifier, usePerso } from '../etat/magasin'
-import { classes } from '../referentiel'
-import type { Carac } from '../referentiel/schemas'
-import { bonusMaitrise, CARACS, competencesCalculees, modificateur, niveauTotal, perceptionPassive, sauvegardes, signe, valeurs, type LigneCompetence } from '../regles/caracteristiques'
-import { EnTete } from './EnTete'
-import { FeuilleCarac, FeuilleCompetence } from './feuilles'
+import { Carte, Feuille, Ligne } from '../../composants/ui'
+import { useModifier, usePerso } from '../../etat/magasin'
+import { classes } from '../../referentiel'
+import type { Carac } from '../../referentiel/schemas'
+import { bonusMaitrise, CARACS, competencesCalculees, modificateur, niveauTotal, perceptionPassive, sauvegardes, signe, valeurs, type LigneCompetence } from '../../regles/caracteristiques'
+import { EtoileInspiration, MarqueurMaitrise, TuileCaracteristique } from '../../composants/jeu'
+import { EnTete } from '../../composants/EnTete'
+import { FeuilleCarac } from './FeuilleCarac'
+import { FeuilleCompetence } from './FeuilleCompetence'
 
 // Seuils d'XP du SRD pour passer au niveau suivant.
 const XP = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000]
@@ -27,7 +28,7 @@ export function Fiche() {
 
   const ligneComp = (c: LigneCompetence) => (
     <Ligne key={c.id} onClick={() => setOuvert({ comp: c })}
-      titre={<><span className={`marque${c.maitrise ? ' plein' : ''}`} aria-label={c.maitrise ? 'maîtrisée' : 'non maîtrisée'} />{c.nom}{c.source && <span className="doux">({c.source})</span>}</>}
+      titre={<><MarqueurMaitrise niveau={c.maitrise ? 'maitrise' : 'aucune'} />{c.nom}{c.source && <span className="doux">({c.source})</span>}</>}
       droite={<span className="comp-droite"><span className="badge">{c.carac.toUpperCase()}</span><span className="chiffre-m">{signe(c.bonus)}</span></span>} />
   )
 
@@ -35,15 +36,11 @@ export function Fiche() {
     <>
       <EnTete sous={<>{p.progression === 'xp' ? <span className="chiffre-xp">{nb(p.xp)} / {nb(XP[niv] ?? p.xp)} XP · </span> : null}Clerc {niv} · Humain · Acolyte</>} />
       <main className="contenu pile">
-        <Carte titre="Caractéristiques" droite={<><span className="marque plein" /> Sauvegarde maîtrisée</>}>
+        <Carte titre="Caractéristiques" droite={<><MarqueurMaitrise niveau="maitrise" /> Sauvegarde maîtrisée</>}>
           <div className="grille-3">
             {CARACS.map((c) => (
-              <button key={c} className="carac" onClick={() => setOuvert({ carac: c })} aria-label={`${c}, modificateur ${signe(modificateur(v[c]))}, valeur ${v[c]}`}>
-                <span className="etiquette">{c}</span>
-                <span className="chiffre-l">{signe(modificateur(v[c]))}</span>
-                <span className="carac-valeur">{v[c]}</span>
-                <span className="carac-js">{js[c].maitrise && <span className="marque plein" />}JS {signe(js[c].bonus)}</span>
-              </button>
+              <TuileCaracteristique key={c} carac={c} mod={signe(modificateur(v[c]))} valeur={v[c]} js={{ bonus: signe(js[c].bonus), maitrise: js[c].maitrise }}
+                principale={c === classes.clerc.incantation?.caracteristique} onClick={() => setOuvert({ carac: c })} />
             ))}
           </div>
         </Carte>
@@ -52,7 +49,7 @@ export function Fiche() {
           <button className="tuile" onClick={() => setOuvert('passive')}><span className="etiquette">Perception passive</span><span className="chiffre-l">{perceptionPassive(p)}</span></button>
           <button className="tuile" onClick={() => setOuvert('inspiration')} aria-label={`Inspiration héroïque : ${p.inspiration ? 'disponible' : 'non'}`}>
             <span className="etiquette">Inspiration</span>
-            <span className={`etoile${p.inspiration ? ' pleine' : ''}`}><Icone nom="etoile" taille={30} /></span>
+            <EtoileInspiration disponible={p.inspiration} />
           </button>
         </div>
         <Carte titre="Compétences maîtrisées">

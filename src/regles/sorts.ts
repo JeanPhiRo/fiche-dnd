@@ -30,7 +30,7 @@ export function depenserEmplacement(p: Personnage, niveau: number): Personnage['
   return { ...p.emplacementsDepenses, [niveau]: (p.emplacementsDepenses[String(niveau)] ?? 0) + 1 }
 }
 
-// RM15 : les sorts « toujours préparés » (domaine, don) ne comptent pas dans la limite.
+// RM14 : les sorts « toujours préparés » (domaine, don) ne comptent pas dans la limite.
 export function preparation(p: Personnage) {
   const limite = progression(p).prepares
   const prepares = p.sorts.filter((s) => s.prepare && !s.toujours && (sortRef(s.ref)?.niveau ?? 0) > 0).length
@@ -48,8 +48,7 @@ export function desMineur(de: string, niveau: number): string {
 
 // Dés en plus par niveau d'emplacement, lus dans « Emplacement de niveau supérieur ».
 export function desNiveauSuperieur(s: Sort): string | null {
-  const m = s.niveauSuperieur?.match(/augmentent de (\d+d\d+) par niveau d’emplacement/)
-  return m ? m[1] : null
+  return s.calcul.parNiveau ?? null
 }
 
 function ajouterDes(de: string, plus: string | null, fois: number): string {
@@ -94,7 +93,7 @@ export function effetSort(p: Personnage, s: Sort, niveauEmplacement = s.niveau):
 
 export type ResultatPreparation = { ok: true; perso: Personnage } | { ok: false; raison: string }
 
-// RM15 : préparer ou retirer un sort de classe. Seulement après un repos long, dans la limite de la table.
+// RM14 : préparer ou retirer un sort de classe. Seulement après un repos long, dans la limite de la table.
 export function basculerPreparation(p: Personnage, id: string): ResultatPreparation {
   const s = sortRef(id)
   if (!s || s.niveau === 0) return { ok: false, raison: 'Les sorts mineurs sont toujours prêts.' }

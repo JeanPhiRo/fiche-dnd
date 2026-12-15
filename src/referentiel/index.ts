@@ -8,7 +8,7 @@ import competencesJson from '../../referentiel/competences.json'
 import textesJson from '../../referentiel/textes.json'
 import originesJson from '../../referentiel/origines.json'
 import clercJson from '../../referentiel/classes/clerc.json'
-import type { Arme, Armure, Classe, Sort } from './schemas'
+import type { Arme, Armure, Classe, Sort, TexteSort } from './schemas'
 
 export const sorts = sortsJson as Sort[]
 export const armes = armesJson as Arme[]
@@ -25,3 +25,9 @@ const parId = { sorts: index(sorts), armes: index(armes), armures: index(armures
 export const sort = (id: string) => parId.sorts.get(id)
 export const arme = (id: string) => parId.armes.get(id)
 export const armure = (id: string) => parId.armures.get(id)
+
+// Le texte des sorts (60 % du référentiel) n'est chargé qu'à la première ouverture d'un sort.
+let textesSorts: Promise<Record<string, TexteSort>> | null = null
+export const chargerTextesSorts = () =>
+  (textesSorts ??= import('../../referentiel/sorts-textes.json').then((m) => m.default as Record<string, TexteSort>))
+export const texteSort = async (id: string) => (await chargerTextesSorts())[id]

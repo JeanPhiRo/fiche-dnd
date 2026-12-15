@@ -1,0 +1,23 @@
+// Feuille d'une ligne d'attaque de Combat (une ligne de sort ouvre la feuille du sort).
+import { Calcul, Feuille, type Fermer } from '../../composants/ui'
+import { FeuilleSort } from '../sorts/FeuilleSort'
+import { JetD20, JetDes } from '../../composants/Lanceur'
+import { usePerso } from '../../etat/magasin'
+import { bonusMaitrise, niveauTotal, signe } from '../../regles/caracteristiques'
+import { type LigneAttaque } from '../../regles/combat'
+
+export function FeuilleAttaque({ ligne, onFermer }: Fermer & { ligne: LigneAttaque }) {
+  const p = usePerso()
+  if (ligne.sort) return <FeuilleSort id={ligne.sort} onFermer={onFermer} />
+  const a = ligne
+  return (
+    <Feuille titre={a.nom} sousTitre={a.sous} onFermer={onFermer}>
+      <Calcul lignes={[{ libelle: 'Attaque', valeur: a.annonce }, { libelle: 'Dégâts', valeur: `${a.degats} ${a.typeDegats ?? ''}` }]} />
+      <JetD20 libelle="Pour toucher" bonus={a.bonus ?? 0} />
+      <JetDes formule={a.degats} libelle={`Dégâts ${a.typeDegats ?? ''}`} critique />
+      <p className="doux">Bonus de maîtrise {signe(bonusMaitrise(niveauTotal(p)))} compris si tu maîtrises l’arme.</p>
+    </Feuille>
+  )
+}
+
+// « V, S, M (un symbole sacré…) » → le matériel entre parenthèses.

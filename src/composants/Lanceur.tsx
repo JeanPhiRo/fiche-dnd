@@ -29,7 +29,7 @@ function useRoulement() {
   return { roule, tour, demarrer }
 }
 
-function De({ valeur, faces, roule, className = '' }: { valeur: number; faces: number; roule: boolean; className?: string }) {
+export function De({ valeur, faces, roule, className = '' }: { valeur: number; faces: number; roule: boolean; className?: string }) {
   return (
     <span className={`de-jete ${roule ? 'roule' : 'pose'} ${className}`} aria-hidden={roule}>
       {roule ? lancer(faces) : valeur}

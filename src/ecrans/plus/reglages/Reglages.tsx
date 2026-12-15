@@ -1,0 +1,46 @@
+// Réglages : apparence, sauvegarde, installation, à propos.
+import { useEffect, useState } from 'react'
+import { Bouton, Carte, Segmente } from '../../../composants/ui'
+import { Installer } from '../../../composants/Installer'
+import { depot, useMagasin } from '../../../etat/magasin'
+import { SousEcran } from '../../../composants/EnTete'
+import { ilYa, partager, useImport } from '../sauvegarde'
+
+export function Reglages({ retour }: { retour: () => void }) {
+  const prm = useMagasin((e) => e.parametres)
+  const regler = useMagasin((e) => e.regler)
+  const [persistant, setPersistant] = useState<boolean | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
+  const [nb, setNb] = useState(0)
+  useEffect(() => { void navigator.storage?.persisted?.().then(setPersistant); void depot.liste().then((l) => setNb(l.length)) }, [])
+  const imp = useImport(setMessage)
+  return (
+    <SousEcran titre="Réglages et sauvegarde" onRetour={retour}>
+      <div className="pile">
+        <Carte titre="Apparence">
+          <p className="etiquette">Thème</p>
+          <Segmente libelle="Thème" valeur={prm.theme} onChange={(theme) => void regler({ theme })}
+            options={[{ id: 'systeme', libelle: 'Automatique' }, { id: 'clair', libelle: 'Clair' }, { id: 'sombre', libelle: 'Sombre' }]} />
+        </Carte>
+        <Carte titre="Sauvegarde">
+          <p className="doux">{prm.dernierExport ? `Dernier export ${ilYa(prm.dernierExport)}.` : 'Jamais exporté.'} Tes fiches ne vivent que sur ce téléphone. Si tu le perds ou vides le navigateur, seul un export permet de les retrouver.</p>
+          <div className="grille-1">
+            <Bouton variante="plein" large icone="exporter" onClick={async () => { await partager(await depot.exporter()); await regler({}) }}>{nb > 1 ? `Exporter mes ${nb} personnages` : 'Exporter mon personnage'} (.json)</Bouton>
+            <Bouton large icone="importer" onClick={imp.ouvrir}>Importer un fichier .json</Bouton>
+            {imp.champ}
+            {message && <p className="ok" role="status">{message}</p>}
+          </div>
+          <p className="etiquette espace-haut">Me rappeler d’exporter</p>
+          <Segmente libelle="Rappel" valeur={String(prm.rappelJours)} onChange={(v) => void regler({ rappelJours: Number(v) as 7 | 14 | 30 })}
+            options={[{ id: '7', libelle: '7 jours' }, { id: '14', libelle: '14 jours' }, { id: '30', libelle: '30 jours' }]} />
+          <p className="doux espace-haut"><b>Stockage protégé</b> : {persistant ? 'activé, le navigateur ne supprimera pas tes données pour faire de la place.' : 'pas encore accordé par le navigateur. Installer l’app aide à l’obtenir.'}</p>
+          <Installer />
+        </Carte>
+        <Carte titre="À propos">
+          <p className="texte-regle">Cette œuvre inclut du matériel issu du System Reference Document 5.2.1 (« SRD 5.2.1 ») de Wizards of the Coast LLC, disponible à l’adresse https://www.dndbeyond.com/srd. Le SRD 5.2.1 est régi par la Licence Creative Commons Attribution 4.0 International, disponible à l’adresse https://creativecommons.org/licenses/by/4.0/legalcode.</p>
+          <p className="doux">Compatible avec la cinquième édition. Fiche D&amp;D · version {__VERSION__} (POC) · <a href="https://github.com/JeanPhiRo/fiche-dnd">code source sur GitHub</a></p>
+        </Carte>
+      </div>
+    </SousEcran>
+  )
+}

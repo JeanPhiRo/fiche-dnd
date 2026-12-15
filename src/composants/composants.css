@@ -1,0 +1,107 @@
+/* Composants du design system qui ne sont pas dans ui.css (jeu, formulaires, structure). */
+
+/* — Jeu — */
+.pv { all: unset; display: block; width: 100%; cursor: pointer; }
+.pv-tete { display: flex; justify-content: space-between; align-items: center; }
+.pv-chiffres { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 10px; }
+.jauge { height: 10px; border-radius: 999px; background: var(--surface-creuse); overflow: hidden; display: flex; gap: 2px; }
+.jauge > span { height: 100%; border-radius: 999px; transition: width .4s cubic-bezier(.2,.8,.2,1); }
+.badge-arcane { color: var(--arcane); }
+.puces { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.puce { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 99px; border: 1px solid currentColor; }
+.puce-arcane { color: var(--arcane); }
+.legende { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--encre-douce); margin: 10px 0 0; flex-wrap: wrap; }
+.cle { width: 12px; height: 12px; border-radius: 4px; display: inline-block; margin-left: 6px; }
+.ressource { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--bordure); }
+.ressource:last-child { border-bottom: 0; }
+.ressource small { display: block; font-size: 13px; color: var(--encre-douce); }
+.carac { background: var(--surface-creuse); border: 1px solid transparent; border-radius: var(--rayon-s); padding: 10px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.carac .etiquette { text-transform: uppercase; }
+.carac-valeur { font-family: var(--police-titre); font-size: 14px; color: var(--encre-douce); }
+.carac-js { font-size: 12px; color: var(--encre-douce); display: flex; align-items: center; gap: 4px; }
+.marque { width: 10px; height: 10px; border-radius: 99px; border: 1.5px solid var(--or); display: inline-block; flex: none; }
+.marque.plein { background: var(--or); }
+.etoile { color: var(--or); line-height: 0; margin-top: 4px; }
+.etoile.pleine svg { fill: var(--or); }
+.puce-danger { color: var(--danger); border-width: 1.5px; }
+.puce:disabled { cursor: default; }
+button.puce { background: transparent; cursor: pointer; min-height: 32px; }
+.marque.expertise { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--or); }
+.carac-principale { border-color: var(--or); }
+.puce-effet { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 4px 0 12px; border-radius: 99px;
+  border: 1px solid var(--or); background: var(--surface-creuse); font-size: 13px; font-weight: 600; }
+.puce-effet button { all: unset; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--encre-douce); }
+.avec-badge-modifie { position: relative; display: block; }
+.badge-modifie { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 99px; background: var(--or); color: var(--sur-or);
+  display: flex; align-items: center; justify-content: center; }
+
+/* — Formulaires — */
+.champ { display: flex; flex-direction: column; gap: 6px; }
+.champ label { font-size: 13px; font-weight: 600; }
+.champ-boite { position: relative; display: flex; align-items: center; }
+.champ input, .champ select, .champ textarea { width: 100%; min-height: var(--hauteur-controle); border-radius: var(--rayon-s); border: 1px solid var(--bordure-controle);
+  background: var(--surface); color: var(--encre); font: inherit; padding: 0 14px; appearance: none; }
+.champ textarea { min-height: 88px; padding: 12px 14px; resize: vertical; }
+.champ input::placeholder, .champ textarea::placeholder { color: var(--encre-douce); }
+.champ input:focus, .champ select:focus, .champ textarea:focus { outline: none; border-color: var(--or); box-shadow: var(--ombre-lueur); }
+.champ-unite { position: absolute; right: 14px; color: var(--encre-douce); pointer-events: none; }
+.champ-chevron { position: absolute; right: 12px; color: var(--encre-douce); pointer-events: none; line-height: 0; }
+.champ select { padding-right: 40px; }
+.champ-aide { font-size: 13px; color: var(--encre-douce); margin: 0; }
+.champ-erreur input, .champ-erreur select, .champ-erreur textarea { border-color: var(--danger); }
+.champ-message { font-size: 13px; color: var(--danger); margin: 0; font-weight: 600; }
+
+.interrupteur { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; align-items: center; gap: 12px;
+  background: var(--surface-creuse); border-radius: var(--rayon-m); padding: 12px 14px; min-height: 56px; }
+.interrupteur:focus-visible { outline: 2px solid var(--or); }
+.interrupteur-texte { flex: 1; }
+.interrupteur-texte small { display: block; font-size: 13px; color: var(--encre-douce); }
+.interrupteur-bouton { width: 52px; height: 32px; border-radius: 99px; border: 1.5px solid var(--bordure-controle); position: relative; flex: none; transition: background .2s; }
+.interrupteur-bouton span { position: absolute; top: 4px; left: 4px; width: 21px; height: 21px; border-radius: 99px; background: var(--bordure-controle); transition: transform .2s, background .2s; }
+.interrupteur[aria-checked='true'] .interrupteur-bouton { background: var(--or); border-color: var(--or); }
+.interrupteur[aria-checked='true'] .interrupteur-bouton span { transform: translateX(20px); background: var(--sur-or); }
+.interrupteur-zone { padding: 12px 4px 0; display: flex; flex-direction: column; gap: 12px; }
+
+.bloc-choix { border: 0; padding: 0; margin: 0; }
+.bloc-choix legend { display: flex; justify-content: space-between; width: 100%; font-weight: 600; margin-bottom: 8px; padding: 0; }
+.bloc-choix legend .complet { color: var(--soin); display: inline-flex; align-items: center; gap: 4px; }
+.puces-choix { display: flex; flex-wrap: wrap; gap: 6px; }
+.puce-choix { min-height: 38px; margin: 3px 0; padding: 0 14px; border-radius: 99px; border: 1px solid var(--bordure-controle); background: var(--surface);
+  color: var(--encre); font: inherit; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.puce-cochee { border: 2px solid var(--or); background: var(--surface-creuse); }
+.puce-cochee svg { color: var(--or); }
+.puce-acquise { border-style: dashed; color: var(--encre-douce); cursor: default; }
+
+.ajout-lien { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: var(--cible-tactile); color: var(--or); font-weight: 600; font-size: 14px; }
+.ajout-bloc { width: 100%; min-height: var(--hauteur-controle); border-radius: var(--rayon-m); border: 1.5px dashed var(--bordure-controle); background: transparent;
+  color: var(--or); font: inherit; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+
+.carte-option { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; gap: 12px; align-items: flex-start; padding: 14px;
+  border-radius: var(--rayon-m); border: 1px solid var(--bordure); background: var(--surface); }
+.carte-option:focus-visible { outline: 2px solid var(--or); }
+.carte-option.choisie { border: 2px solid var(--or); background: var(--surface-creuse); padding: 13px; }
+.carte-option-rond { width: 20px; height: 20px; border-radius: 99px; border: 1.5px solid var(--bordure-controle); flex: none; margin-top: 3px; }
+.carte-option.choisie .carte-option-rond { border-color: var(--or); background: radial-gradient(var(--or) 0 5px, transparent 6px); }
+.carte-option-texte { flex: 1; }
+.carte-option-nom { font-family: var(--police-titre); font-size: 18px; display: flex; align-items: center; gap: 8px; }
+.carte-option-texte small { display: block; font-size: 13px; color: var(--encre-douce); margin-top: 2px; }
+.carte-option-texte ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
+
+/* — Structure — */
+.assistant-etapes p { font-size: 12px; color: var(--encre-douce); margin: 6px 0 0; }
+.assistant-segments { display: flex; gap: 4px; }
+.assistant-segments span { flex: 1; height: 4px; border-radius: 99px; background: var(--surface-creuse); }
+.assistant-segments span.fait { background: var(--or); }
+.barre-action { position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--bordure); padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 6px; }
+.barre-action-boutons { display: flex; gap: 8px; }
+.barre-action-boutons > :last-child { flex: 1; }
+.avant-apres h2 { font-size: 17px; margin-bottom: 8px; }
+.avant-apres-ligne { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--bordure); }
+.avant-apres-ligne:last-child { border-bottom: 0; }
+.avant-apres-ligne small { display: block; font-size: 13px; color: var(--encre-douce); }
+.avant-apres-valeurs { font-family: var(--police-titre); font-size: 18px; white-space: nowrap; }
+.avant-apres-valeurs .avant { color: var(--encre-douce); }
+.avant-apres-valeurs .apres { color: var(--or); }
+.avec-badge-modifie > :first-child { width: 100%; }
+.marque.expertise { margin: 0 3px; }
+.avant-apres { display: block; }

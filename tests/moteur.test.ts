@@ -70,15 +70,15 @@ describe('RM4-RM8 défense', () => {
 describe('RM13-RM16 sorts', () => {
   it('DD 13 et attaque de sort +5', () => expect(incantation(p)).toMatchObject({ dd: 13, attaque: 5 }))
   it('emplacements 4 et 2, 1 dépensé au niveau 1', () => expect(emplacements(p)).toEqual([{ niveau: 1, total: 4, restants: 3 }, { niveau: 2, total: 2, restants: 2 }]))
-  it('RM15 6 sorts préparés sur 6, hors domaine et don', () => expect(preparation(p)).toEqual({ limite: 6, prepares: 6, depassement: false, toujours: 5, affiche: '11/11' }))
-  it('RM15 préparation fermée tant qu’il n’y a pas eu de repos long', () => {
+  it('RM14 6 sorts préparés sur 6, hors domaine et don', () => expect(preparation(p)).toEqual({ limite: 6, prepares: 6, depassement: false, toujours: 5, affiche: '11/11' }))
+  it('RM14 préparation fermée tant qu’il n’y a pas eu de repos long', () => {
     expect(basculerPreparation(p, 'injonction')).toMatchObject({ ok: false, raison: expect.stringContaining('repos long') })
     const apres = reposLong(p)
     expect(apres.preparationOuverte).toBe(true)
     const r = basculerPreparation(apres, 'injonction')
     expect(r.ok && preparation(r.perso).prepares).toBe(5)
   })
-  it('RM15 limite de 6 et sorts toujours préparés intouchables', () => {
+  it('RM14 limite de 6 et sorts toujours préparés intouchables', () => {
     const q = reposLong(p)
     expect(basculerPreparation(q, 'rayon-tracant')).toMatchObject({ ok: false, raison: expect.stringContaining('6 sorts préparés sur 6') })
     expect(basculerPreparation(q, 'soins')).toMatchObject({ ok: false, raison: expect.stringContaining('toujours préparé') })

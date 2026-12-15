@@ -124,7 +124,16 @@ const corrections = (() => {
   try { return JSON.parse(readFileSync(new URL('sorts-corrections.json', SORTIE), 'utf8')) } catch { return {} }
 })()
 for (const s of sorts) if (corrections[s.id]) Object.assign(s, corrections[s.id])
+// Le texte des sorts part dans un fichier à part, chargé seulement quand on ouvre un sort (démarrage plus rapide).
+const textesSorts = {}
+for (const s of sorts) {
+  const plus = s.niveauSuperieur?.match(/augmentent de (\d+d\d+) par niveau d’emplacement/)
+  if (plus) s.calcul.parNiveau = plus[1]
+  textesSorts[s.id] = { texte: s.texte, ...(s.niveauSuperieur ? { niveauSuperieur: s.niveauSuperieur } : {}), ...(s.ameliorationMineure ? { ameliorationMineure: s.ameliorationMineure } : {}) }
+  delete s.texte; delete s.niveauSuperieur; delete s.ameliorationMineure
+}
 ecrire('sorts.json', sorts)
+ecrire('sorts-textes.json', textesSorts)
 
 // 3. Armes : « Nom Dégâts Propriétés Botte Poids Prix », ligne éventuellement coupée.
 const BOTTES = 'Coup double|Écorchure|Enchaînement|Ouverture|Poussée|Ralentissement|Renversement|Sape'
