@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Bouton, Feuille, Pastilles, type Fermer } from '../../composants/ui'
 import { JetDes } from '../../composants/Lanceur'
+import { TexteRegle } from '../../composants/TexteRegle'
 import { useModifier, usePerso } from '../../etat/magasin'
 import { conduitDivin, optionsConduit } from '../../regles/repos'
 import { incantation } from '../../regles/sorts'
@@ -27,7 +28,7 @@ export function FeuilleConduit({ onFermer }: Fermer) {
           <p>{o.resume}</p>
           {utilise === o.id && o.des && <JetDes formule={o.des} libelle="Soins ou dégâts" />}
           <button className="lien" onClick={() => setLire(lire === o.id ? null : o.id)}>{lire === o.id ? 'Masquer la règle' : 'Lire la règle'}</button>
-          {lire === o.id && <div className="texte-regle">{o.texte}</div>}
+          {lire === o.id && <TexteRegle regle={o.regle} />}
         </div>
       ))}
       <p className="doux">Tu choisis l’effet à chaque utilisation. « Utiliser » dépense une charge.{cd.restants === 0 ? ' Plus de charge : repos court ou long.' : ''}</p>

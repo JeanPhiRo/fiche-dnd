@@ -1,6 +1,6 @@
 // RM1 à RM3, formules de base, RM31 (expertise).
 import type { Carac } from '../referentiel/schemas'
-import { competences as COMPETENCES, origines } from '../referentiel'
+import { competences as COMPETENCES, historiques } from '../referentiel'
 import type { Personnage } from '../donnees/personnage'
 
 export const CARACS: Carac[] = ['for', 'dex', 'con', 'int', 'sag', 'cha']
@@ -31,7 +31,7 @@ export type SourceMaitrise = { competence: string; source: string }
 // D'où vient chaque maîtrise de compétence : historique, classe, espèce, don.
 export function maitrisesCompetences(p: Personnage): SourceMaitrise[] {
   const res: SourceMaitrise[] = []
-  const hist = origines.historiques[p.origine.historique as keyof typeof origines.historiques]
+  const hist = historiques[p.origine.historique]
   for (const c of hist?.competences ?? []) res.push({ competence: c, source: p.origine.historique })
   for (const ch of p.choix) if (ch.type === 'competences') for (const c of ch.refs ?? []) res.push({ competence: c, source: ch.source })
   return res

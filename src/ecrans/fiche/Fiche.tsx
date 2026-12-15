@@ -21,7 +21,7 @@ export function Fiche() {
   const [ouvert, setOuvert] = useState<Ouvert>(null)
   const fermer = () => setOuvert(null)
   const v = valeurs(p)
-  const js = sauvegardes(p, classes.clerc.sauvegardes)
+  const js = sauvegardes(p, classes[p.niveaux[0].classe].sauvegardes)
   const comps = competencesCalculees(p)
   const niv = niveauTotal(p)
   const pb = bonusMaitrise(niv)
@@ -40,7 +40,7 @@ export function Fiche() {
           <div className="grille-3">
             {CARACS.map((c) => (
               <TuileCaracteristique key={c} carac={c} mod={signe(modificateur(v[c]))} valeur={v[c]} js={{ bonus: signe(js[c].bonus), maitrise: js[c].maitrise }}
-                principale={c === classes.clerc.incantation?.caracteristique} onClick={() => setOuvert({ carac: c })} />
+                principale={c === classes[p.niveaux[0].classe].incantation?.caracteristique} onClick={() => setOuvert({ carac: c })} />
             ))}
           </div>
         </Carte>

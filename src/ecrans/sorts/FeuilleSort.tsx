@@ -10,19 +10,22 @@ import { NOM_CARAC } from '../../regles/caracteristiques'
 import { basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, incantation } from '../../regles/sorts'
 import { basculerEpingle } from '../../regles/combat'
 
-const materiel = (c: string) => c.match(/M \((.*)\)\s*$/)?.[1] ?? null
 
 const libelleCout = (t: string) => t.replace(/^action Bonus/i, 'Action bonus').replace(/^action/i, 'Action').replace(/^réaction/i, 'Réaction')
 
 // Le texte arrive un instant après l'ouverture (fichier chargé à la demande, puis gardé en mémoire).
 
-function TexteDuSort({ id }: { id: string }) {
+function useTexteSort(id: string) {
   const [t, setT] = useState<TexteSort | null>(null)
   useEffect(() => {
     let actif = true
     texteSort(id).then((x) => { if (actif) setT(x ?? null) })
     return () => { actif = false }
   }, [id])
+  return t
+}
+
+function TexteDuSort({ t }: { t: TexteSort | null }) {
   if (!t) return <div className="texte-regle doux" aria-busy="true">Chargement du texte…</div>
   return (
     <>
@@ -37,6 +40,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
   const p = usePerso()
   const modifier = useModifier()
   const s = sortRef(id)!
+  const texte = useTexteSort(id)
   const perso = p.sorts.find((x) => x.ref === id)
   const prepare = s.niveau === 0 || estPrepare(p, id)
   const dispo = emplacements(p).filter((e) => e.niveau >= s.niveau && e.restants > 0)
@@ -87,8 +91,8 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
       )}
       <Calcul lignes={[
         { libelle: 'Incantation', valeur: libelleCout(s.incantation) }, { libelle: 'Portée', valeur: s.portee },
-        { libelle: 'Composantes', valeur: s.composantes.replace(/\s*\(.*$/, '') },
-        ...(materiel(s.composantes) ? [{ libelle: 'Matériel', valeur: materiel(s.composantes)!, texte: true }] : []),
+        { libelle: 'Composantes', valeur: s.composantes },
+        ...(texte?.materiel ? [{ libelle: 'Matériel', valeur: texte.materiel, texte: true }] : []),
         { libelle: 'Durée', valeur: s.duree },
       ]} />
       {s.calcul.type === 'sauvegarde' && <p>La cible fait un jet de sauvegarde de <b>{NOM_CARAC[s.calcul.carac as Carac]}</b> contre ton <b>DD {inc.dd}</b>.</p>}
@@ -113,7 +117,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
           {(e.soins || e.degats) && <p className="doux">Effet au niveau {niv} : {e.soins ? `${e.soins} PV` : `${e.degats} ${e.typeDegats}`}{e.soins && p.niveaux[0].sousClasse ? ' (Disciple de la Vie compris)' : ''}.</p>}
         </div>
       )}
-      <TexteDuSort id={s.id} />
+      <TexteDuSort t={texte} />
     </Feuille>
   )
 }

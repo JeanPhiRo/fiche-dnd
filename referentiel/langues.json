@@ -1,0 +1,97 @@
+[
+  {
+    "id": "commun",
+    "nom": "Commun",
+    "rarete": "courante"
+  },
+  {
+    "id": "draconique",
+    "nom": "Draconique",
+    "rarete": "courante"
+  },
+  {
+    "id": "elfique",
+    "nom": "Elfique",
+    "rarete": "courante"
+  },
+  {
+    "id": "gigant",
+    "nom": "Gigant",
+    "rarete": "courante"
+  },
+  {
+    "id": "gnome",
+    "nom": "Gnome",
+    "rarete": "courante"
+  },
+  {
+    "id": "gobelin",
+    "nom": "Gobelin",
+    "rarete": "courante"
+  },
+  {
+    "id": "halfelin",
+    "nom": "Halfelin",
+    "rarete": "courante"
+  },
+  {
+    "id": "langue-multiverselle-des-signes",
+    "nom": "Langue multiverselle des signes",
+    "rarete": "courante"
+  },
+  {
+    "id": "nain",
+    "nom": "Nain",
+    "rarete": "courante"
+  },
+  {
+    "id": "orc",
+    "nom": "Orc",
+    "rarete": "courante"
+  },
+  {
+    "id": "abyssal",
+    "nom": "Abyssal",
+    "rarete": "rare"
+  },
+  {
+    "id": "primordial",
+    "nom": "Primordial",
+    "rarete": "rare"
+  },
+  {
+    "id": "celeste",
+    "nom": "Céleste",
+    "rarete": "rare"
+  },
+  {
+    "id": "sylvestre",
+    "nom": "Sylvestre",
+    "rarete": "rare"
+  },
+  {
+    "id": "druidique",
+    "nom": "Druidique",
+    "rarete": "rare"
+  },
+  {
+    "id": "commun-des-profondeurs",
+    "nom": "Commun des profondeurs",
+    "rarete": "rare"
+  },
+  {
+    "id": "infernal",
+    "nom": "Infernal",
+    "rarete": "rare"
+  },
+  {
+    "id": "profond",
+    "nom": "Profond",
+    "rarete": "rare"
+  },
+  {
+    "id": "argot-des-voleurs",
+    "nom": "Argot des voleurs",
+    "rarete": "rare"
+  }
+]

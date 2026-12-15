@@ -1,0 +1,310 @@
+[
+  {
+    "id": "doue",
+    "nom": "Doué",
+    "categorie": "origine",
+    "prerequis": [],
+    "repetable": true,
+    "effets": [
+      {
+        "type": "maitrise",
+        "domaine": "competence-ou-outil",
+        "choix": 3
+      }
+    ]
+  },
+  {
+    "id": "initie-a-la-magie",
+    "nom": "Initié à la magie",
+    "categorie": "origine",
+    "prerequis": [],
+    "repetable": true,
+    "effets": [
+      {
+        "type": "special",
+        "code": "initie-a-la-magie"
+      }
+    ]
+  },
+  {
+    "id": "sauvagerie-martiale",
+    "nom": "Sauvagerie martiale",
+    "categorie": "origine",
+    "prerequis": [],
+    "repetable": false,
+    "effets": []
+  },
+  {
+    "id": "vigilant",
+    "nom": "Vigilant",
+    "categorie": "origine",
+    "prerequis": [],
+    "repetable": false,
+    "effets": [
+      {
+        "type": "special",
+        "code": "initiative-maitrise"
+      }
+    ]
+  },
+  {
+    "id": "amelioration-de-caracteristique",
+    "nom": "Amélioration de caractéristique",
+    "categorie": "general",
+    "prerequis": [
+      "niveau 4 ou supérieur"
+    ],
+    "repetable": true,
+    "effets": [
+      {
+        "type": "caracteristique",
+        "choix": [
+          "for",
+          "dex",
+          "con",
+          "int",
+          "sag",
+          "cha"
+        ],
+        "valeur": 2,
+        "repartir": true,
+        "max": 20
+      }
+    ]
+  },
+  {
+    "id": "empoigneur",
+    "nom": "Empoigneur",
+    "categorie": "general",
+    "prerequis": [
+      "niveau 4 ou supérieur",
+      "Force ou Dextérité 13 ou plus"
+    ],
+    "repetable": false,
+    "effets": [
+      {
+        "type": "caracteristique",
+        "choix": [
+          "for",
+          "dex"
+        ],
+        "valeur": 1,
+        "max": 20
+      }
+    ]
+  },
+  {
+    "id": "archerie",
+    "nom": "Archerie",
+    "categorie": "style",
+    "prerequis": [
+      "aptitude Style de combat"
+    ],
+    "repetable": false,
+    "effets": [
+      {
+        "type": "bonus",
+        "cible": "attaque-distance",
+        "valeur": 2
+      }
+    ]
+  },
+  {
+    "id": "armes-a-deux-mains",
+    "nom": "Armes à deux mains",
+    "categorie": "style",
+    "prerequis": [
+      "aptitude Style de combat"
+    ],
+    "repetable": false,
+    "effets": []
+  },
+  {
+    "id": "combat-a-deux-armes",
+    "nom": "Combat à deux armes",
+    "categorie": "style",
+    "prerequis": [
+      "aptitude Style de combat"
+    ],
+    "repetable": false,
+    "effets": []
+  },
+  {
+    "id": "defense",
+    "nom": "Défense",
+    "categorie": "style",
+    "prerequis": [
+      "aptitude Style de combat"
+    ],
+    "repetable": false,
+    "effets": [
+      {
+        "type": "bonus",
+        "cible": "ca-en-armure",
+        "valeur": 1
+      }
+    ]
+  },
+  {
+    "id": "faveur-d-attaque-irresistible",
+    "nom": "Faveur d’attaque irrésistible",
+    "categorie": "epique",
+    "prerequis": [
+      "niveau 19 ou supérieur"
+    ],
+    "repetable": false,
+    "effets": [
+      {
+        "type": "caracteristique",
+        "choix": [
+          "for",
+          "dex"
+        ],
+        "valeur": 1,
+        "max": 30
+      }
+    ]
+  },
+  {
+    "id": "faveur-de-deplacement-dimensionnel",
+    "nom": "Faveur de déplacement dimensionnel",
+    "categorie": "epique",
+    "prerequis": [
+      "niveau 19 ou supérieur"
+    ],
+    "repetable": false,
+    "effets": [
+      {
+        "type": "caracteristique",
+        "choix": [
+          "for",
+          "dex",
+          "con",
+          "int",
+          "sag",
+          "cha"
+        ],
+        "valeur": 1,
+        "max": 30
+      }
+    ]
+  },
+  {
+    "id": "faveur-de-l-esprit-nocturne",
+    "nom": "Faveur de l’esprit nocturne",
+    "categorie": "epique",
+    "prerequis": [
+      "niveau 19 ou supérieur"
+    ],
+    "repetable": false,
+    "effets": [
+      {
+        "type": "caracteristique",
+        "choix": [
+          "for",
+          "dex",
+          "con",
+          "int",
+          "sag",
+          "cha"
+        ],
+        "valeur": 1,
+        "max": 30
+      }
+    ]
+  },
+  {
+    "id": "faveur-de-prouesse-martiale",
+    "nom": "Faveur de prouesse martiale",
+    "categorie": "epique",
+    "prerequis": [
+      "niveau 19 ou supérieur"
+    ],
+    "repetable": false,
+    "effets": [
+      {
+        "type": "caracteristique",
+        "choix": [
+          "for",
+          "dex",
+          "con",
+          "int",
+          "sag",
+          "cha"
+        ],
+        "valeur": 1,
+        "max": 30
+      }
+    ]
+  },
+  {
+    "id": "faveur-de-memoire-magique",
+    "nom": "Faveur de mémoire magique",
+    "categorie": "epique",
+    "prerequis": [
+      "niveau 19 ou supérieur",
+      "aptitude Sorts"
+    ],
+    "repetable": false,
+    "effets": [
+      {
+        "type": "caracteristique",
+        "choix": [
+          "int",
+          "sag",
+          "cha"
+        ],
+        "valeur": 1,
+        "max": 30
+      }
+    ]
+  },
+  {
+    "id": "faveur-de-vision-lucide",
+    "nom": "Faveur de Vision lucide",
+    "categorie": "epique",
+    "prerequis": [
+      "niveau 19 ou supérieur"
+    ],
+    "repetable": false,
+    "effets": [
+      {
+        "type": "caracteristique",
+        "choix": [
+          "for",
+          "dex",
+          "con",
+          "int",
+          "sag",
+          "cha"
+        ],
+        "valeur": 1,
+        "max": 30
+      }
+    ]
+  },
+  {
+    "id": "faveur-du-destin",
+    "nom": "Faveur du destin",
+    "categorie": "epique",
+    "prerequis": [
+      "niveau 19 ou supérieur"
+    ],
+    "repetable": false,
+    "effets": [
+      {
+        "type": "caracteristique",
+        "choix": [
+          "for",
+          "dex",
+          "con",
+          "int",
+          "sag",
+          "cha"
+        ],
+        "valeur": 1,
+        "max": 30
+      }
+    ]
+  }
+]

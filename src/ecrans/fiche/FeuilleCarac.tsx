@@ -13,7 +13,7 @@ export function FeuilleCarac({ carac, onFermer }: Fermer & { carac: Carac }) {
   const p = usePerso()
   const v = valeurs(p)[carac]
   const bonus = p.origine.bonus[carac] ?? 0
-  const js = sauvegardes(p, classes.clerc.sauvegardes)[carac]
+  const js = sauvegardes(p, classes[p.niveaux[0].classe].sauvegardes)[carac]
   const [jet, setJet] = useState<'test' | 'js'>('test')
   return (
     <Feuille titre={NOM_CARAC[carac]} onFermer={onFermer}>

@@ -1,0 +1,228 @@
+[
+  {
+    "id": "acolyte",
+    "nom": "Acolyte",
+    "caracteristiques": [
+      "int",
+      "sag",
+      "cha"
+    ],
+    "don": {
+      "id": "initie-a-la-magie",
+      "liste": "clerc"
+    },
+    "competences": [
+      "intuition",
+      "religion"
+    ],
+    "outil": {
+      "ref": "materiel-de-calligraphe"
+    },
+    "equipement": {
+      "A": [
+        {
+          "ref": "materiel-de-calligraphe",
+          "quantite": 1
+        },
+        {
+          "ref": "livre",
+          "quantite": 1,
+          "precision": "de prières"
+        },
+        {
+          "ref": "symbole-sacre",
+          "quantite": 1
+        },
+        {
+          "ref": "parchemin",
+          "quantite": 10
+        },
+        {
+          "ref": "robe",
+          "quantite": 1
+        },
+        {
+          "pieces": 8,
+          "piece": "po"
+        }
+      ],
+      "B": [
+        {
+          "pieces": 50,
+          "piece": "po"
+        }
+      ]
+    }
+  },
+  {
+    "id": "criminel",
+    "nom": "Criminel",
+    "caracteristiques": [
+      "dex",
+      "con",
+      "int"
+    ],
+    "don": {
+      "id": "vigilant"
+    },
+    "competences": [
+      "discretion",
+      "escamotage"
+    ],
+    "outil": {
+      "ref": "outils-de-voleur"
+    },
+    "equipement": {
+      "A": [
+        {
+          "ref": "dague",
+          "quantite": 2
+        },
+        {
+          "ref": "outils-de-voleur",
+          "quantite": 1
+        },
+        {
+          "nom": "Bourses",
+          "quantite": 2
+        },
+        {
+          "ref": "pied-de-biche",
+          "quantite": 1
+        },
+        {
+          "ref": "tenue-de-voyage",
+          "quantite": 1
+        },
+        {
+          "pieces": 16,
+          "piece": "po"
+        }
+      ],
+      "B": [
+        {
+          "pieces": 50,
+          "piece": "po"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sage",
+    "nom": "Sage",
+    "caracteristiques": [
+      "con",
+      "int",
+      "sag"
+    ],
+    "don": {
+      "id": "initie-a-la-magie",
+      "liste": "magicien"
+    },
+    "competences": [
+      "arcanes",
+      "histoire"
+    ],
+    "outil": {
+      "ref": "materiel-de-calligraphe"
+    },
+    "equipement": {
+      "A": [
+        {
+          "ref": "baton-de-combat",
+          "quantite": 1
+        },
+        {
+          "ref": "materiel-de-calligraphe",
+          "quantite": 1
+        },
+        {
+          "ref": "livre",
+          "quantite": 1,
+          "precision": "d’histoire"
+        },
+        {
+          "ref": "parchemin",
+          "quantite": 8
+        },
+        {
+          "ref": "robe",
+          "quantite": 1
+        },
+        {
+          "pieces": 8,
+          "piece": "po"
+        }
+      ],
+      "B": [
+        {
+          "pieces": 50,
+          "piece": "po"
+        }
+      ]
+    }
+  },
+  {
+    "id": "soldat",
+    "nom": "Soldat",
+    "caracteristiques": [
+      "for",
+      "dex",
+      "con"
+    ],
+    "don": {
+      "id": "sauvagerie-martiale"
+    },
+    "competences": [
+      "athletisme",
+      "intimidation"
+    ],
+    "outil": {
+      "choix": "boite-de-jeux"
+    },
+    "equipement": {
+      "A": [
+        {
+          "ref": "arc-court",
+          "quantite": 1
+        },
+        {
+          "ref": "munitions",
+          "variante": "fleches",
+          "quantite": 20
+        },
+        {
+          "ref": "carquois",
+          "quantite": 1
+        },
+        {
+          "ref": "lance",
+          "quantite": 1
+        },
+        {
+          "ref": "boite-de-jeux",
+          "quantite": 1,
+          "precision": "du même type que ci-dessus"
+        },
+        {
+          "ref": "trousse-de-soins",
+          "quantite": 1
+        },
+        {
+          "ref": "tenue-de-voyage",
+          "quantite": 1
+        },
+        {
+          "pieces": 14,
+          "piece": "po"
+        }
+      ],
+      "B": [
+        {
+          "pieces": 50,
+          "piece": "po"
+        }
+      ]
+    }
+  }
+]

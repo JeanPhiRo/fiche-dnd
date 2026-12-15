@@ -1,0 +1,1782 @@
+[
+  {
+    "id": "materiel-d-alchimiste",
+    "nom": "Matériel d’alchimiste",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "int",
+    "poidsKg": 4,
+    "prix": {
+      "valeur": 50,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "materiel-de-brasseur",
+    "nom": "Matériel de brasseur",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "int",
+    "poidsKg": 4.5,
+    "prix": {
+      "valeur": 20,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "materiel-de-calligraphe",
+    "nom": "Matériel de calligraphe",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "dex",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 10,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "materiel-de-peintre",
+    "nom": "Matériel de peintre",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "sag",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 10,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "outils-de-bricoleur",
+    "nom": "Outils de bricoleur",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "dex",
+    "poidsKg": 5,
+    "prix": {
+      "valeur": 50,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "outils-de-cartographe",
+    "nom": "Outils de cartographe",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "sag",
+    "poidsKg": 3,
+    "prix": {
+      "valeur": 15,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "outils-de-charpentier",
+    "nom": "Outils de charpentier",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "for",
+    "poidsKg": 3,
+    "prix": {
+      "valeur": 8,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "outils-de-cordonnier",
+    "nom": "Outils de cordonnier",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "dex",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 5,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "outils-de-forgeron",
+    "nom": "Outils de forgeron",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "for",
+    "poidsKg": 4,
+    "prix": {
+      "valeur": 20,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "outils-de-joaillier",
+    "nom": "Outils de joaillier",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "int",
+    "poidsKg": 1,
+    "prix": {
+      "valeur": 25,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "outils-de-macon",
+    "nom": "Outils de maçon",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "for",
+    "poidsKg": 4,
+    "prix": {
+      "valeur": 10,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "outils-de-menuisier",
+    "nom": "Outils de menuisier",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "dex",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "outils-de-potier",
+    "nom": "Outils de potier",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "int",
+    "poidsKg": 1.5,
+    "prix": {
+      "valeur": 10,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "outils-de-souffleur-de-verre",
+    "nom": "Outils de souffleur de verre",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "int",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 30,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "outils-de-tanneur",
+    "nom": "Outils de tanneur",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "dex",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 5,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "outils-de-tisserand",
+    "nom": "Outils de tisserand",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "dex",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "ustensiles-de-cuisinier",
+    "nom": "Ustensiles de cuisinier",
+    "type": "outil",
+    "categorie": "artisan",
+    "caracteristique": "sag",
+    "poidsKg": 4,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "accessoires-de-deguisement",
+    "nom": "Accessoires de déguisement",
+    "type": "outil",
+    "categorie": "autre",
+    "caracteristique": "cha",
+    "poidsKg": 1.5,
+    "prix": {
+      "valeur": 25,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "boite-de-jeux",
+    "nom": "Boîte de jeux",
+    "type": "outil",
+    "categorie": "autre",
+    "caracteristique": "sag",
+    "poidsKg": 0,
+    "prix": null,
+    "variantes": [
+      {
+        "id": "cartes-a-jouer",
+        "nom": "Cartes à jouer",
+        "prix": {
+          "valeur": 5,
+          "piece": "pa"
+        }
+      },
+      {
+        "id": "des",
+        "nom": "Dés",
+        "prix": {
+          "valeur": 1,
+          "piece": "pa"
+        }
+      },
+      {
+        "id": "echecs-draconiques",
+        "nom": "Échecs draconiques",
+        "prix": {
+          "valeur": 1,
+          "piece": "po"
+        }
+      },
+      {
+        "id": "jeu-des-dragons",
+        "nom": "Jeu des dragons",
+        "prix": {
+          "valeur": 1,
+          "piece": "po"
+        }
+      }
+    ]
+  },
+  {
+    "id": "instrument-de-musique",
+    "nom": "Instrument de musique",
+    "type": "outil",
+    "categorie": "autre",
+    "caracteristique": "cha",
+    "poidsKg": null,
+    "prix": null,
+    "variantes": [
+      {
+        "id": "chalemie",
+        "nom": "Chalemie",
+        "prix": {
+          "valeur": 2,
+          "piece": "po"
+        },
+        "poidsKg": 0.5
+      },
+      {
+        "id": "cor",
+        "nom": "Cor",
+        "prix": {
+          "valeur": 3,
+          "piece": "po"
+        },
+        "poidsKg": 1
+      },
+      {
+        "id": "cornemuse",
+        "nom": "Cornemuse",
+        "prix": {
+          "valeur": 30,
+          "piece": "po"
+        },
+        "poidsKg": 3
+      },
+      {
+        "id": "flute",
+        "nom": "Flûte",
+        "prix": {
+          "valeur": 2,
+          "piece": "po"
+        },
+        "poidsKg": 0.5
+      },
+      {
+        "id": "flute-de-pan",
+        "nom": "Flûte de pan",
+        "prix": {
+          "valeur": 12,
+          "piece": "po"
+        },
+        "poidsKg": 1
+      },
+      {
+        "id": "luth",
+        "nom": "Luth",
+        "prix": {
+          "valeur": 35,
+          "piece": "po"
+        },
+        "poidsKg": 1
+      },
+      {
+        "id": "lyre",
+        "nom": "Lyre",
+        "prix": {
+          "valeur": 30,
+          "piece": "po"
+        },
+        "poidsKg": 1
+      },
+      {
+        "id": "tambour",
+        "nom": "Tambour",
+        "prix": {
+          "valeur": 6,
+          "piece": "po"
+        },
+        "poidsKg": 1.5
+      },
+      {
+        "id": "tympanon",
+        "nom": "Tympanon",
+        "prix": {
+          "valeur": 25,
+          "piece": "po"
+        },
+        "poidsKg": 5
+      },
+      {
+        "id": "viole",
+        "nom": "Viole",
+        "prix": {
+          "valeur": 30,
+          "piece": "po"
+        },
+        "poidsKg": 0.5
+      }
+    ]
+  },
+  {
+    "id": "instruments-de-navigateur",
+    "nom": "Instruments de navigateur",
+    "type": "outil",
+    "categorie": "autre",
+    "caracteristique": "sag",
+    "poidsKg": 1,
+    "prix": {
+      "valeur": 25,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "materiel-d-empoisonneur",
+    "nom": "Matériel d’empoisonneur",
+    "type": "outil",
+    "categorie": "autre",
+    "caracteristique": "int",
+    "poidsKg": 1,
+    "prix": {
+      "valeur": 50,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "materiel-d-herboriste",
+    "nom": "Matériel d’herboriste",
+    "type": "outil",
+    "categorie": "autre",
+    "caracteristique": "int",
+    "poidsKg": 1.5,
+    "prix": {
+      "valeur": 5,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "materiel-de-contrefacon",
+    "nom": "Matériel de contrefaçon",
+    "type": "outil",
+    "categorie": "autre",
+    "caracteristique": "dex",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 15,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "outils-de-voleur",
+    "nom": "Outils de voleur",
+    "type": "outil",
+    "categorie": "autre",
+    "caracteristique": "dex",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 25,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "acide",
+    "nom": "Acide",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 25,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "antidote",
+    "nom": "Antidote",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 50,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "beaux-habits",
+    "nom": "Beaux habits",
+    "type": "materiel",
+    "poidsKg": 3,
+    "prix": {
+      "valeur": 15,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "belier-portable",
+    "nom": "Bélier portable",
+    "type": "materiel",
+    "poidsKg": 17.5,
+    "prix": {
+      "valeur": 4,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "billes",
+    "nom": "Billes",
+    "type": "materiel",
+    "poidsKg": 1,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "boite-a-amadou",
+    "nom": "Boîte à amadou",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 5,
+      "piece": "pa"
+    }
+  },
+  {
+    "id": "bougie",
+    "nom": "Bougie",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 1,
+      "piece": "pc"
+    }
+  },
+  {
+    "id": "bouteille-verre",
+    "nom": "Bouteille en verre",
+    "type": "materiel",
+    "poidsKg": 1,
+    "prix": {
+      "valeur": 2,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "cadenas",
+    "nom": "Cadenas",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 10,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "carquois",
+    "nom": "Carquois",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "carte",
+    "nom": "Carte",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "chaine",
+    "nom": "Chaîne",
+    "type": "materiel",
+    "poidsKg": 5,
+    "prix": {
+      "valeur": 5,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "chausse-trappes",
+    "nom": "Chausse-trappes",
+    "type": "materiel",
+    "poidsKg": 1,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "cloche",
+    "nom": "Cloche",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "coffre",
+    "nom": "Coffre",
+    "type": "materiel",
+    "poidsKg": 12.5,
+    "prix": {
+      "valeur": 5,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "corde",
+    "nom": "Corde",
+    "type": "materiel",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "costume",
+    "nom": "Costume",
+    "type": "materiel",
+    "poidsKg": 2,
+    "prix": {
+      "valeur": 5,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "couverture",
+    "nom": "Couverture",
+    "type": "materiel",
+    "poidsKg": 1.5,
+    "prix": {
+      "valeur": 5,
+      "piece": "pa"
+    }
+  },
+  {
+    "id": "cruche",
+    "nom": "Cruche",
+    "type": "materiel",
+    "poidsKg": 2,
+    "prix": {
+      "valeur": 2,
+      "piece": "pc"
+    }
+  },
+  {
+    "id": "eau-benite",
+    "nom": "Eau bénite",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 25,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "echelle",
+    "nom": "Échelle",
+    "type": "materiel",
+    "poidsKg": 12.5,
+    "prix": {
+      "valeur": 1,
+      "piece": "pa"
+    }
+  },
+  {
+    "id": "encre",
+    "nom": "Encre",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 10,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "etui-a-cartes-ou-a-parchemins",
+    "nom": "Étui à cartes ou à parchemins",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "etui-pour-carreaux-d-arbalete",
+    "nom": "Étui pour carreaux d’arbalète",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "feu-gregeois",
+    "nom": "Feu grégeois",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 50,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "ficelle",
+    "nom": "Ficelle",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 1,
+      "piece": "pa"
+    }
+  },
+  {
+    "id": "filet",
+    "nom": "Filet",
+    "type": "materiel",
+    "poidsKg": 1.5,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "fiole",
+    "nom": "Fiole",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "flasque",
+    "nom": "Flasque",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 2,
+      "piece": "pc"
+    }
+  },
+  {
+    "id": "focaliseur-arcanique",
+    "nom": "Focaliseur arcanique",
+    "type": "materiel",
+    "poidsKg": null,
+    "prix": null,
+    "variantes": [
+      {
+        "id": "baguette",
+        "nom": "Baguette",
+        "poidsKg": 0.5,
+        "prix": {
+          "valeur": 10,
+          "piece": "po"
+        }
+      },
+      {
+        "id": "baton",
+        "nom": "Bâton (également bâton de combat)",
+        "poidsKg": 2,
+        "prix": {
+          "valeur": 5,
+          "piece": "po"
+        }
+      },
+      {
+        "id": "cristal",
+        "nom": "Cristal",
+        "poidsKg": 0.5,
+        "prix": {
+          "valeur": 10,
+          "piece": "po"
+        }
+      },
+      {
+        "id": "orbe",
+        "nom": "Orbe",
+        "poidsKg": 1.5,
+        "prix": {
+          "valeur": 20,
+          "piece": "po"
+        }
+      },
+      {
+        "id": "sceptre",
+        "nom": "Sceptre",
+        "poidsKg": 1,
+        "prix": {
+          "valeur": 10,
+          "piece": "po"
+        }
+      }
+    ]
+  },
+  {
+    "id": "focaliseur-druidique",
+    "nom": "Focaliseur druidique",
+    "type": "materiel",
+    "poidsKg": null,
+    "prix": null,
+    "variantes": [
+      {
+        "id": "baguette-d-if",
+        "nom": "Baguette d’if",
+        "poidsKg": 0.5,
+        "prix": {
+          "valeur": 10,
+          "piece": "po"
+        }
+      },
+      {
+        "id": "baton-en-bois",
+        "nom": "Bâton en bois (également bâton de combat)",
+        "poidsKg": 2,
+        "prix": {
+          "valeur": 5,
+          "piece": "po"
+        }
+      },
+      {
+        "id": "branche-de-houx",
+        "nom": "Branche de houx",
+        "poidsKg": 0,
+        "prix": {
+          "valeur": 1,
+          "piece": "po"
+        }
+      }
+    ]
+  },
+  {
+    "id": "grappin",
+    "nom": "Grappin",
+    "type": "materiel",
+    "poidsKg": 2,
+    "prix": {
+      "valeur": 2,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "huile",
+    "nom": "Huile",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 1,
+      "piece": "pa"
+    }
+  },
+  {
+    "id": "lampe",
+    "nom": "Lampe",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 5,
+      "piece": "pa"
+    }
+  },
+  {
+    "id": "lanterne-a-capote",
+    "nom": "Lanterne à capote",
+    "type": "materiel",
+    "poidsKg": 1,
+    "prix": {
+      "valeur": 5,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "lanterne-sourde",
+    "nom": "Lanterne sourde",
+    "type": "materiel",
+    "poidsKg": 1,
+    "prix": {
+      "valeur": 10,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "livre",
+    "nom": "Livre",
+    "type": "materiel",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 25,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "longue-vue",
+    "nom": "Longue-vue",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 1000,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "loupe",
+    "nom": "Loupe",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 100,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "materiel-d-escalade",
+    "nom": "Matériel d’escalade",
+    "type": "materiel",
+    "poidsKg": 6,
+    "prix": {
+      "valeur": 25,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "menottes",
+    "nom": "Menottes",
+    "type": "materiel",
+    "poidsKg": 3,
+    "prix": {
+      "valeur": 2,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "miroir",
+    "nom": "Miroir",
+    "type": "materiel",
+    "poidsKg": 0.25,
+    "prix": {
+      "valeur": 5,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "munitions",
+    "nom": "Munitions",
+    "type": "materiel",
+    "poidsKg": null,
+    "prix": null,
+    "variantes": [
+      {
+        "id": "balles-d-arme-a-feu",
+        "nom": "Balles d’arme à feu",
+        "quantite": 10,
+        "rangement": "sacoche",
+        "poidsKg": 1,
+        "prix": {
+          "valeur": 3,
+          "piece": "po"
+        }
+      },
+      {
+        "id": "billes-de-fronde",
+        "nom": "Billes de fronde",
+        "quantite": 20,
+        "rangement": "sacoche",
+        "poidsKg": 0.75,
+        "prix": {
+          "valeur": 4,
+          "piece": "pc"
+        }
+      },
+      {
+        "id": "carreaux",
+        "nom": "Carreaux",
+        "quantite": 20,
+        "rangement": "etui-pour-carreaux-d-arbalete",
+        "poidsKg": 0.75,
+        "prix": {
+          "valeur": 1,
+          "piece": "po"
+        }
+      },
+      {
+        "id": "dards",
+        "nom": "Dards",
+        "quantite": 50,
+        "rangement": "sacoche",
+        "poidsKg": 0.5,
+        "prix": {
+          "valeur": 1,
+          "piece": "po"
+        }
+      },
+      {
+        "id": "fleches",
+        "nom": "Flèches",
+        "quantite": 20,
+        "rangement": "carquois",
+        "poidsKg": 0.5,
+        "prix": {
+          "valeur": 1,
+          "piece": "po"
+        }
+      }
+    ]
+  },
+  {
+    "id": "outre",
+    "nom": "Outre (pleine)",
+    "type": "materiel",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 2,
+      "piece": "pa"
+    }
+  },
+  {
+    "id": "palan",
+    "nom": "Palan",
+    "type": "materiel",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "panier",
+    "nom": "Panier",
+    "type": "materiel",
+    "poidsKg": 1,
+    "prix": {
+      "valeur": 4,
+      "piece": "pa"
+    }
+  },
+  {
+    "id": "papier",
+    "nom": "Papier",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 2,
+      "piece": "pa"
+    }
+  },
+  {
+    "id": "paquetage-d-artiste",
+    "nom": "Paquetage d’artiste",
+    "type": "materiel",
+    "poidsKg": 29,
+    "prix": {
+      "valeur": 40,
+      "piece": "po"
+    },
+    "contenu": [
+      {
+        "ref": "sac-a-dos",
+        "quantite": 1
+      },
+      {
+        "ref": "boite-a-amadou",
+        "quantite": 1
+      },
+      {
+        "ref": "cloche",
+        "quantite": 1
+      },
+      {
+        "ref": "costume",
+        "quantite": 3
+      },
+      {
+        "ref": "huile",
+        "quantite": 8
+      },
+      {
+        "ref": "rations",
+        "quantite": 9
+      },
+      {
+        "ref": "lanterne-sourde",
+        "quantite": 1
+      },
+      {
+        "ref": "miroir",
+        "quantite": 1
+      },
+      {
+        "ref": "outre",
+        "quantite": 1
+      },
+      {
+        "ref": "sac-de-couchage",
+        "quantite": 1
+      }
+    ]
+  },
+  {
+    "id": "paquetage-d-ecclesiastique",
+    "nom": "Paquetage d’ecclésiastique",
+    "type": "materiel",
+    "poidsKg": 14.5,
+    "prix": {
+      "valeur": 33,
+      "piece": "po"
+    },
+    "contenu": [
+      {
+        "ref": "sac-a-dos",
+        "quantite": 1
+      },
+      {
+        "ref": "boite-a-amadou",
+        "quantite": 1
+      },
+      {
+        "ref": "couverture",
+        "quantite": 1
+      },
+      {
+        "ref": "eau-benite",
+        "quantite": 1
+      },
+      {
+        "ref": "lampe",
+        "quantite": 1
+      },
+      {
+        "ref": "rations",
+        "quantite": 7
+      },
+      {
+        "ref": "robe",
+        "quantite": 1
+      }
+    ]
+  },
+  {
+    "id": "paquetage-d-erudit",
+    "nom": "Paquetage d’érudit",
+    "type": "materiel",
+    "poidsKg": 11,
+    "prix": {
+      "valeur": 40,
+      "piece": "po"
+    },
+    "contenu": [
+      {
+        "ref": "sac-a-dos",
+        "quantite": 1
+      },
+      {
+        "ref": "boite-a-amadou",
+        "quantite": 1
+      },
+      {
+        "ref": "encre",
+        "quantite": 1
+      },
+      {
+        "ref": "lampe",
+        "quantite": 1
+      },
+      {
+        "ref": "livre",
+        "quantite": 1
+      },
+      {
+        "ref": "porte-plume",
+        "quantite": 1
+      },
+      {
+        "ref": "huile",
+        "quantite": 10
+      },
+      {
+        "ref": "parchemin",
+        "quantite": 10
+      }
+    ]
+  },
+  {
+    "id": "paquetage-d-explorateur",
+    "nom": "Paquetage d’explorateur",
+    "type": "materiel",
+    "poidsKg": 27.5,
+    "prix": {
+      "valeur": 10,
+      "piece": "po"
+    },
+    "contenu": [
+      {
+        "ref": "sac-a-dos",
+        "quantite": 1
+      },
+      {
+        "ref": "sac-de-couchage",
+        "quantite": 1
+      },
+      {
+        "ref": "boite-a-amadou",
+        "quantite": 1
+      },
+      {
+        "ref": "corde",
+        "quantite": 1
+      },
+      {
+        "ref": "huile",
+        "quantite": 2
+      },
+      {
+        "ref": "rations",
+        "quantite": 10
+      },
+      {
+        "ref": "outre",
+        "quantite": 1
+      },
+      {
+        "ref": "torche",
+        "quantite": 10
+      }
+    ]
+  },
+  {
+    "id": "paquetage-d-exploration-souterraine",
+    "nom": "Paquetage d’exploration souterraine",
+    "type": "materiel",
+    "poidsKg": 27.5,
+    "prix": {
+      "valeur": 12,
+      "piece": "po"
+    },
+    "contenu": [
+      {
+        "ref": "sac-a-dos",
+        "quantite": 1
+      },
+      {
+        "ref": "boite-a-amadou",
+        "quantite": 1
+      },
+      {
+        "ref": "chausse-trappes",
+        "quantite": 1
+      },
+      {
+        "ref": "corde",
+        "quantite": 1
+      },
+      {
+        "ref": "huile",
+        "quantite": 2
+      },
+      {
+        "ref": "rations",
+        "quantite": 10
+      },
+      {
+        "ref": "outre",
+        "quantite": 1
+      },
+      {
+        "ref": "pied-de-biche",
+        "quantite": 1
+      },
+      {
+        "ref": "torche",
+        "quantite": 10
+      }
+    ]
+  },
+  {
+    "id": "paquetage-de-cambrioleur",
+    "nom": "Paquetage de cambrioleur",
+    "type": "materiel",
+    "poidsKg": 21,
+    "prix": {
+      "valeur": 16,
+      "piece": "po"
+    },
+    "contenu": [
+      {
+        "ref": "sac-a-dos",
+        "quantite": 1
+      },
+      {
+        "ref": "billes",
+        "quantite": 1
+      },
+      {
+        "ref": "boite-a-amadou",
+        "quantite": 1
+      },
+      {
+        "ref": "bougie",
+        "quantite": 10
+      },
+      {
+        "ref": "cloche",
+        "quantite": 1
+      },
+      {
+        "ref": "corde",
+        "quantite": 1
+      },
+      {
+        "ref": "huile",
+        "quantite": 7
+      },
+      {
+        "ref": "lanterne-a-capote",
+        "quantite": 1
+      },
+      {
+        "ref": "outre",
+        "quantite": 1
+      },
+      {
+        "ref": "pied-de-biche",
+        "quantite": 1
+      },
+      {
+        "ref": "rations",
+        "quantite": 5
+      }
+    ]
+  },
+  {
+    "id": "paquetage-de-diplomate",
+    "nom": "Paquetage de diplomate",
+    "type": "materiel",
+    "poidsKg": 19.5,
+    "prix": {
+      "valeur": 39,
+      "piece": "po"
+    },
+    "contenu": [
+      {
+        "ref": "beaux-habits",
+        "quantite": 1
+      },
+      {
+        "ref": "boite-a-amadou",
+        "quantite": 1
+      },
+      {
+        "ref": "coffre",
+        "quantite": 1
+      },
+      {
+        "ref": "encre",
+        "quantite": 1
+      },
+      {
+        "ref": "etui-a-cartes-ou-a-parchemins",
+        "quantite": 2
+      },
+      {
+        "ref": "papier",
+        "quantite": 5
+      },
+      {
+        "ref": "parchemin",
+        "quantite": 5
+      },
+      {
+        "ref": "huile",
+        "quantite": 4
+      },
+      {
+        "ref": "lampe",
+        "quantite": 1
+      },
+      {
+        "ref": "porte-plume",
+        "quantite": 5
+      },
+      {
+        "ref": "parfum",
+        "quantite": 1
+      }
+    ]
+  },
+  {
+    "id": "parchemin",
+    "nom": "Parchemin",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 1,
+      "piece": "pa"
+    }
+  },
+  {
+    "id": "parchemin-de-sort-1er-niveau",
+    "nom": "Parchemin de sort (1er niveau)",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 50,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "parchemin-de-sort-sort-mineur",
+    "nom": "Parchemin de sort (sort mineur)",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 30,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "parfum",
+    "nom": "Parfum",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 5,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "pelle",
+    "nom": "Pelle",
+    "type": "materiel",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 2,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "perche",
+    "nom": "Perche",
+    "type": "materiel",
+    "poidsKg": 3.5,
+    "prix": {
+      "valeur": 5,
+      "piece": "pc"
+    }
+  },
+  {
+    "id": "pied-de-biche",
+    "nom": "Pied-de-biche",
+    "type": "materiel",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 2,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "piege-a-machoires",
+    "nom": "Piège à mâchoires",
+    "type": "materiel",
+    "poidsKg": 12.5,
+    "prix": {
+      "valeur": 5,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "pointes-en-fer",
+    "nom": "Pointes en fer",
+    "type": "materiel",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "poison-standard",
+    "nom": "Poison standard",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 100,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "porte-plume",
+    "nom": "Porte-plume",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 2,
+      "piece": "pc"
+    }
+  },
+  {
+    "id": "pot-en-fer",
+    "nom": "Pot en fer",
+    "type": "materiel",
+    "poidsKg": 5,
+    "prix": {
+      "valeur": 2,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "potion-de-guerison",
+    "nom": "Potion de guérison",
+    "type": "materiel",
+    "poidsKg": 0.25,
+    "prix": {
+      "valeur": 50,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "rations",
+    "nom": "Rations",
+    "type": "materiel",
+    "poidsKg": 1,
+    "prix": {
+      "valeur": 5,
+      "piece": "pa"
+    }
+  },
+  {
+    "id": "robe",
+    "nom": "Robe",
+    "type": "materiel",
+    "poidsKg": 2,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "sac",
+    "nom": "Sac",
+    "type": "materiel",
+    "poidsKg": 0.25,
+    "prix": {
+      "valeur": 1,
+      "piece": "pc"
+    }
+  },
+  {
+    "id": "sac-a-dos",
+    "nom": "Sac à dos",
+    "type": "materiel",
+    "poidsKg": 2.5,
+    "prix": {
+      "valeur": 2,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "sac-de-couchage",
+    "nom": "Sac de couchage",
+    "type": "materiel",
+    "poidsKg": 3.5,
+    "prix": {
+      "valeur": 1,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "sacoche",
+    "nom": "Sacoche",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 5,
+      "piece": "pa"
+    }
+  },
+  {
+    "id": "sacoche-a-composantes",
+    "nom": "Sacoche à composantes",
+    "type": "materiel",
+    "poidsKg": 1,
+    "prix": {
+      "valeur": 25,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "seau",
+    "nom": "Seau",
+    "type": "materiel",
+    "poidsKg": 1,
+    "prix": {
+      "valeur": 5,
+      "piece": "pc"
+    }
+  },
+  {
+    "id": "sifflet",
+    "nom": "Sifflet",
+    "type": "materiel",
+    "poidsKg": 0,
+    "prix": {
+      "valeur": 5,
+      "piece": "pc"
+    }
+  },
+  {
+    "id": "symbole-sacre",
+    "nom": "Symbole sacré",
+    "type": "materiel",
+    "poidsKg": null,
+    "prix": null,
+    "variantes": [
+      {
+        "id": "amulette",
+        "nom": "Amulette (portée ou tenue)",
+        "poidsKg": 0.5,
+        "prix": {
+          "valeur": 5,
+          "piece": "po"
+        }
+      },
+      {
+        "id": "embleme",
+        "nom": "Emblème (cousu sur une étoffe ou fixé un bouclier)",
+        "poidsKg": 0,
+        "prix": {
+          "valeur": 5,
+          "piece": "po"
+        }
+      },
+      {
+        "id": "reliquaire",
+        "nom": "Reliquaire (tenu)",
+        "poidsKg": 1,
+        "prix": {
+          "valeur": 5,
+          "piece": "po"
+        }
+      }
+    ]
+  },
+  {
+    "id": "tente",
+    "nom": "Tente",
+    "type": "materiel",
+    "poidsKg": 10,
+    "prix": {
+      "valeur": 2,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "tenue-de-voyage",
+    "nom": "Tenue de voyage",
+    "type": "materiel",
+    "poidsKg": 2,
+    "prix": {
+      "valeur": 2,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "tonneau",
+    "nom": "Tonneau",
+    "type": "materiel",
+    "poidsKg": 35,
+    "prix": {
+      "valeur": 2,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "torche",
+    "nom": "Torche",
+    "type": "materiel",
+    "poidsKg": 0.5,
+    "prix": {
+      "valeur": 1,
+      "piece": "pc"
+    }
+  },
+  {
+    "id": "trousse-de-soins",
+    "nom": "Trousse de soins",
+    "type": "materiel",
+    "poidsKg": 1.5,
+    "prix": {
+      "valeur": 5,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "fourrage",
+    "nom": "Fourrage (par jour)",
+    "type": "materiel",
+    "poidsKg": 5,
+    "prix": {
+      "valeur": 5,
+      "piece": "pc"
+    }
+  },
+  {
+    "id": "selle-d-equitation",
+    "nom": "Selle d’équitation",
+    "type": "materiel",
+    "poidsKg": 12.5,
+    "prix": {
+      "valeur": 10,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "selle-exotique",
+    "nom": "Selle exotique",
+    "type": "materiel",
+    "poidsKg": 20,
+    "prix": {
+      "valeur": 60,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "selle-militaire",
+    "nom": "Selle militaire",
+    "type": "materiel",
+    "poidsKg": 15,
+    "prix": {
+      "valeur": 20,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "chameau",
+    "nom": "Chameau",
+    "type": "monture",
+    "chargeKg": 225,
+    "prix": {
+      "valeur": 50,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "cheval-de-selle",
+    "nom": "Cheval de selle",
+    "type": "monture",
+    "chargeKg": 240,
+    "prix": {
+      "valeur": 75,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "cheval-de-trait",
+    "nom": "Cheval de trait",
+    "type": "monture",
+    "chargeKg": 270,
+    "prix": {
+      "valeur": 50,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "destrier",
+    "nom": "Destrier",
+    "type": "monture",
+    "chargeKg": 270,
+    "prix": {
+      "valeur": 400,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "elephant",
+    "nom": "Éléphant",
+    "type": "monture",
+    "chargeKg": 660,
+    "prix": {
+      "valeur": 200,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "molosse",
+    "nom": "Molosse",
+    "type": "monture",
+    "chargeKg": 97.5,
+    "prix": {
+      "valeur": 25,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "mule",
+    "nom": "Mule",
+    "type": "monture",
+    "chargeKg": 210,
+    "prix": {
+      "valeur": 8,
+      "piece": "po"
+    }
+  },
+  {
+    "id": "poney",
+    "nom": "Poney",
+    "type": "monture",
+    "chargeKg": 112.5,
+    "prix": {
+      "valeur": 30,
+      "piece": "po"
+    }
+  }
+]

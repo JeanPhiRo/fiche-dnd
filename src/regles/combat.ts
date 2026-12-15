@@ -1,9 +1,10 @@
 // RM24 (favoris de la carte Attaques) et lignes d'attaque des armes et des sorts.
-import { arme as armeRef, classes, sort as sortRef } from '../referentiel'
+import { arme as armeRef, sort as sortRef } from '../referentiel'
 import type { Arme } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
 import { bonusMaitrise, modificateur, niveauTotal, signe, valeurs } from './caracteristiques'
 import { cout, effetSort, incantation, type Cout } from './sorts'
+import { maitrisesEquipement } from './defense'
 
 export type LigneAttaque = {
   id: string // « arme:o4 » ou « sort:flamme-sacree »
@@ -26,8 +27,7 @@ export type LigneAttaque = {
 const NOM_JS: Record<string, string> = { for: 'Force', dex: 'Dextérité', con: 'Constitution', int: 'Intelligence', sag: 'Sagesse', cha: 'Charisme' }
 
 export function maitriseArme(p: Personnage, a: Arme): boolean {
-  const cats = new Set(p.niveaux.flatMap((n) => classes[n.classe]?.armes ?? []))
-  if (p.choix.some((c) => c.type === 'option' && c.ref === 'protecteur')) cats.add('guerre')
+  const cats = new Set(maitrisesEquipement(p, 'armes'))
   return cats.has(a.categorie === 'courante' ? 'courantes' : 'guerre')
 }
 

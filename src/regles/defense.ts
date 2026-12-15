@@ -11,12 +11,21 @@ export function pvMax(p: Personnage): number {
 
 export const moyenneDe = (faces: number) => faces / 2 + 1
 
-export function formationArmures(p: Personnage): string[] {
+// Maîtrises d'armes ou d'armures : celles des classes, plus celles des options choisies (ex. Ordre divin : Protecteur).
+export function maitrisesEquipement(p: Personnage, domaine: 'armes' | 'armures'): string[] {
   const f = new Set<string>()
-  for (const n of p.niveaux) for (const a of classes[n.classe]?.armures ?? []) f.add(a)
-  if (p.choix.some((c) => c.type === 'option' && c.ref === 'protecteur')) f.add('lourde')
+  const choisies = new Set(p.choix.filter((c) => c.type === 'option').map((c) => c.ref))
+  for (const n of p.niveaux) {
+    const c = classes[n.classe]
+    if (!c) continue
+    for (const x of c.maitrises[domaine]) f.add(x)
+    for (const a of c.aptitudes) if (a.niveau <= n.niveau) for (const o of a.options ?? []) if (choisies.has(o.id))
+      for (const e of o.effets ?? []) if (e.type === 'maitrise' && e.domaine === domaine) for (const v of e.valeurs ?? []) f.add(v)
+  }
   return [...f]
 }
+
+export const formationArmures = (p: Personnage) => maitrisesEquipement(p, 'armures')
 
 export type DetailCa = { total: number; lignes: { libelle: string; valeur: number }[]; armureNonMaitrisee: string | null }
 

@@ -10,6 +10,8 @@ import './App.css'
 
 // Page cachée du design system, chargée seulement si on ouvre …/#composants.
 const Composants = lazy(() => import('./ecrans/composants/Composants'))
+// Page cachée du référentiel SRD (…/#referentiel), pour vérifier l'extraction.
+const Referentiel = lazy(() => import('./ecrans/referentiel/Referentiel'))
 const useAncre = () => {
   const [h, setH] = useState(location.hash)
   useEffect(() => { const f = () => setH(location.hash); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
@@ -34,6 +36,7 @@ export function App() {
   if (!personnage) return <div className="chargement">Aucun personnage.</div>
 
   if (ancre === '#composants') return <Suspense fallback={<div className="chargement">Composants…</div>}><Composants /></Suspense>
+  if (ancre === '#referentiel') return <Suspense fallback={<div className="chargement">Référentiel…</div>}><Referentiel /></Suspense>
 
   const changer = (o: Onglet) => { setOnglet(o); if (o === 'plus') setSousPlus('menu') }
   return (

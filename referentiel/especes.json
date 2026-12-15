@@ -1,0 +1,660 @@
+[
+  {
+    "id": "drakeide",
+    "nom": "Drakéide",
+    "type": "Humanoïde",
+    "tailles": [
+      "M"
+    ],
+    "vitesse": 9,
+    "visionDansLeNoir": 18,
+    "traits": [
+      {
+        "id": "ascendance-draconique",
+        "nom": "Ascendance draconique",
+        "options": [
+          {
+            "id": "airain",
+            "nom": "Dragon airain",
+            "degats": "feu"
+          },
+          {
+            "id": "argent",
+            "nom": "Dragon argent",
+            "degats": "froid"
+          },
+          {
+            "id": "blanc",
+            "nom": "Dragon blanc",
+            "degats": "froid"
+          },
+          {
+            "id": "bleu",
+            "nom": "Dragon bleu",
+            "degats": "foudre"
+          },
+          {
+            "id": "bronze",
+            "nom": "Dragon bronze",
+            "degats": "foudre"
+          },
+          {
+            "id": "cuivre",
+            "nom": "Dragon cuivre",
+            "degats": "acide"
+          },
+          {
+            "id": "noir",
+            "nom": "Dragon noir",
+            "degats": "acide"
+          },
+          {
+            "id": "or",
+            "nom": "Dragon or",
+            "degats": "feu"
+          },
+          {
+            "id": "rouge",
+            "nom": "Dragon rouge",
+            "degats": "feu"
+          },
+          {
+            "id": "vert",
+            "nom": "Dragon vert",
+            "degats": "poison"
+          }
+        ]
+      },
+      {
+        "id": "resistance-aux-degats",
+        "nom": "Résistance aux dégâts",
+        "effets": [
+          {
+            "type": "resistance",
+            "degats": "ascendance"
+          }
+        ]
+      },
+      {
+        "id": "souffle",
+        "nom": "Souffle",
+        "effets": [
+          {
+            "type": "utilisations",
+            "nombre": "maitrise",
+            "recharge": "repos-long"
+          }
+        ]
+      },
+      {
+        "id": "vision-dans-le-noir",
+        "nom": "Vision dans le noir"
+      },
+      {
+        "id": "vol-draconique",
+        "nom": "Vol draconique",
+        "niveau": 5,
+        "effets": [
+          {
+            "type": "utilisations",
+            "nombre": 1,
+            "recharge": "repos-long"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "elfe",
+    "nom": "Elfe",
+    "type": "Humanoïde",
+    "tailles": [
+      "M"
+    ],
+    "vitesse": 9,
+    "visionDansLeNoir": 18,
+    "traits": [
+      {
+        "id": "ascendance-feerique",
+        "nom": "Ascendance féerique"
+      },
+      {
+        "id": "lignage-elfique",
+        "nom": "Lignage elfique",
+        "options": [
+          {
+            "id": "drow",
+            "nom": "Drow",
+            "effets": [
+              {
+                "type": "bonus",
+                "cible": "vision-dans-le-noir",
+                "valeur": 36
+              },
+              {
+                "type": "sort",
+                "sort": "lumieres-dansantes",
+                "toujoursPrepare": true
+              },
+              {
+                "type": "sort",
+                "sort": "lueurs-feeriques",
+                "niveau": 3,
+                "toujoursPrepare": true,
+                "gratuit": "repos-long"
+              },
+              {
+                "type": "sort",
+                "sort": "tenebres",
+                "niveau": 5,
+                "toujoursPrepare": true,
+                "gratuit": "repos-long"
+              }
+            ]
+          },
+          {
+            "id": "elfe-sylvestre",
+            "nom": "Elfe sylvestre",
+            "effets": [
+              {
+                "type": "bonus",
+                "cible": "vitesse",
+                "valeur": 10.5
+              },
+              {
+                "type": "sort",
+                "sort": "druidisme",
+                "toujoursPrepare": true
+              },
+              {
+                "type": "sort",
+                "sort": "grande-foulee",
+                "niveau": 3,
+                "toujoursPrepare": true,
+                "gratuit": "repos-long"
+              },
+              {
+                "type": "sort",
+                "sort": "passage-sans-trace",
+                "niveau": 5,
+                "toujoursPrepare": true,
+                "gratuit": "repos-long"
+              }
+            ]
+          },
+          {
+            "id": "haut-elfe",
+            "nom": "Haut-elfe",
+            "effets": [
+              {
+                "type": "sort",
+                "sort": "prestidigitation",
+                "toujoursPrepare": true
+              },
+              {
+                "type": "sort",
+                "sort": "detection-de-la-magie",
+                "niveau": 3,
+                "toujoursPrepare": true,
+                "gratuit": "repos-long"
+              },
+              {
+                "type": "sort",
+                "sort": "foulee-brumeuse",
+                "niveau": 5,
+                "toujoursPrepare": true,
+                "gratuit": "repos-long"
+              }
+            ]
+          }
+        ],
+        "caracteristiqueIncantation": [
+          "int",
+          "sag",
+          "cha"
+        ]
+      },
+      {
+        "id": "sens-aiguises",
+        "nom": "Sens aiguisés",
+        "effets": [
+          {
+            "type": "maitrise",
+            "domaine": "competence",
+            "choix": 1,
+            "parmi": [
+              "intuition",
+              "perception",
+              "survie"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "transe",
+        "nom": "Transe"
+      },
+      {
+        "id": "vision-dans-le-noir",
+        "nom": "Vision dans le noir"
+      }
+    ]
+  },
+  {
+    "id": "gnome",
+    "nom": "Gnome",
+    "type": "Humanoïde",
+    "tailles": [
+      "P"
+    ],
+    "vitesse": 9,
+    "visionDansLeNoir": 18,
+    "traits": [
+      {
+        "id": "lignage-gnome",
+        "nom": "Lignage gnome",
+        "options": [
+          {
+            "id": "gnome-des-forets",
+            "nom": "Gnome des forêts",
+            "effets": [
+              {
+                "type": "sort",
+                "sort": "illusion-mineure",
+                "toujoursPrepare": true
+              },
+              {
+                "type": "sort",
+                "sort": "communication-avec-les-animaux",
+                "toujoursPrepare": true
+              },
+              {
+                "type": "utilisations",
+                "nombre": "maitrise",
+                "recharge": "repos-long"
+              }
+            ]
+          },
+          {
+            "id": "gnome-des-roches",
+            "nom": "Gnome des roches",
+            "effets": [
+              {
+                "type": "sort",
+                "sort": "prestidigitation",
+                "toujoursPrepare": true
+              },
+              {
+                "type": "sort",
+                "sort": "reparation",
+                "toujoursPrepare": true
+              }
+            ]
+          }
+        ],
+        "caracteristiqueIncantation": [
+          "int",
+          "sag",
+          "cha"
+        ]
+      },
+      {
+        "id": "ruse-gnome",
+        "nom": "Ruse gnome"
+      },
+      {
+        "id": "vision-dans-le-noir",
+        "nom": "Vision dans le noir"
+      }
+    ]
+  },
+  {
+    "id": "goliath",
+    "nom": "Goliath",
+    "type": "Humanoïde",
+    "tailles": [
+      "M"
+    ],
+    "vitesse": 10.5,
+    "visionDansLeNoir": 0,
+    "traits": [
+      {
+        "id": "ascendance-gigante",
+        "nom": "Ascendance gigante",
+        "effets": [
+          {
+            "type": "utilisations",
+            "nombre": "maitrise",
+            "recharge": "repos-long"
+          }
+        ],
+        "options": [
+          {
+            "id": "brulure-ignee",
+            "nom": "Brûlure ignée"
+          },
+          {
+            "id": "endurance-de-la-pierre",
+            "nom": "Endurance de la pierre"
+          },
+          {
+            "id": "froid-mordant",
+            "nom": "Froid mordant"
+          },
+          {
+            "id": "renversement-des-coteaux",
+            "nom": "Renversement des coteaux"
+          },
+          {
+            "id": "saut-des-nuees",
+            "nom": "Saut des nuées"
+          },
+          {
+            "id": "tonnerre-des-cieux",
+            "nom": "Tonnerre des cieux"
+          }
+        ]
+      },
+      {
+        "id": "forme-de-geant",
+        "nom": "Forme de géant",
+        "niveau": 5,
+        "effets": [
+          {
+            "type": "utilisations",
+            "nombre": 1,
+            "recharge": "repos-long"
+          }
+        ]
+      },
+      {
+        "id": "forte-carrure",
+        "nom": "Forte carrure"
+      }
+    ]
+  },
+  {
+    "id": "halfelin",
+    "nom": "Halfelin",
+    "type": "Humanoïde",
+    "tailles": [
+      "P"
+    ],
+    "vitesse": 9,
+    "visionDansLeNoir": 0,
+    "traits": [
+      {
+        "id": "agilite-halfeline",
+        "nom": "Agilité halfeline"
+      },
+      {
+        "id": "brave",
+        "nom": "Brave"
+      },
+      {
+        "id": "chance",
+        "nom": "Chance"
+      },
+      {
+        "id": "discretion-naturelle",
+        "nom": "Discrétion naturelle"
+      }
+    ]
+  },
+  {
+    "id": "humain",
+    "nom": "Humain",
+    "type": "Humanoïde",
+    "tailles": [
+      "M",
+      "P"
+    ],
+    "vitesse": 9,
+    "visionDansLeNoir": 0,
+    "traits": [
+      {
+        "id": "competent",
+        "nom": "Compétent",
+        "effets": [
+          {
+            "type": "maitrise",
+            "domaine": "competence",
+            "choix": 1
+          }
+        ]
+      },
+      {
+        "id": "ingenieux",
+        "nom": "Ingénieux",
+        "effets": [
+          {
+            "type": "special",
+            "code": "inspiration-repos-long"
+          }
+        ]
+      },
+      {
+        "id": "polyvalent",
+        "nom": "Polyvalent",
+        "effets": [
+          {
+            "type": "special",
+            "code": "don-origine"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nain",
+    "nom": "Nain",
+    "type": "Humanoïde",
+    "tailles": [
+      "M"
+    ],
+    "vitesse": 9,
+    "visionDansLeNoir": 36,
+    "traits": [
+      {
+        "id": "connaissance-de-la-pierre",
+        "nom": "Connaissance de la pierre",
+        "effets": [
+          {
+            "type": "utilisations",
+            "nombre": "maitrise",
+            "recharge": "repos-long"
+          }
+        ]
+      },
+      {
+        "id": "resistance-naine",
+        "nom": "Résistance naine",
+        "effets": [
+          {
+            "type": "resistance",
+            "degats": "poison"
+          }
+        ]
+      },
+      {
+        "id": "tenacite-naine",
+        "nom": "Ténacité naine",
+        "effets": [
+          {
+            "type": "bonus",
+            "cible": "pv-max-par-niveau",
+            "valeur": 1
+          }
+        ]
+      },
+      {
+        "id": "vision-dans-le-noir",
+        "nom": "Vision dans le noir"
+      }
+    ]
+  },
+  {
+    "id": "orc",
+    "nom": "Orc",
+    "type": "Humanoïde",
+    "tailles": [
+      "M"
+    ],
+    "vitesse": 9,
+    "visionDansLeNoir": 36,
+    "traits": [
+      {
+        "id": "acharnement",
+        "nom": "Acharnement",
+        "effets": [
+          {
+            "type": "utilisations",
+            "nombre": 1,
+            "recharge": "repos-long"
+          }
+        ]
+      },
+      {
+        "id": "poussee-d-adrenaline",
+        "nom": "Poussée d’adrénaline",
+        "effets": [
+          {
+            "type": "utilisations",
+            "nombre": "maitrise",
+            "recharge": "repos-court"
+          }
+        ]
+      },
+      {
+        "id": "vision-dans-le-noir",
+        "nom": "Vision dans le noir"
+      }
+    ]
+  },
+  {
+    "id": "tieffelin",
+    "nom": "Tieffelin",
+    "type": "Humanoïde",
+    "tailles": [
+      "M",
+      "P"
+    ],
+    "vitesse": 9,
+    "visionDansLeNoir": 18,
+    "traits": [
+      {
+        "id": "heritage-fielon",
+        "nom": "Héritage fiélon",
+        "options": [
+          {
+            "id": "abyssal",
+            "nom": "Abyssal",
+            "effets": [
+              {
+                "type": "resistance",
+                "degats": "poison"
+              },
+              {
+                "type": "sort",
+                "sort": "bouffee-de-poison",
+                "toujoursPrepare": true
+              },
+              {
+                "type": "sort",
+                "sort": "rayon-empoisonne",
+                "niveau": 3,
+                "toujoursPrepare": true,
+                "gratuit": "repos-long"
+              },
+              {
+                "type": "sort",
+                "sort": "immobilisation-de-personne",
+                "niveau": 5,
+                "toujoursPrepare": true,
+                "gratuit": "repos-long"
+              }
+            ]
+          },
+          {
+            "id": "chtonien",
+            "nom": "Chtonien",
+            "effets": [
+              {
+                "type": "resistance",
+                "degats": "nécrotiques"
+              },
+              {
+                "type": "sort",
+                "sort": "contact-glacial",
+                "toujoursPrepare": true
+              },
+              {
+                "type": "sort",
+                "sort": "simulacre-de-vie",
+                "niveau": 3,
+                "toujoursPrepare": true,
+                "gratuit": "repos-long"
+              },
+              {
+                "type": "sort",
+                "sort": "rayon-affaiblissant",
+                "niveau": 5,
+                "toujoursPrepare": true,
+                "gratuit": "repos-long"
+              }
+            ]
+          },
+          {
+            "id": "infernal",
+            "nom": "Infernal",
+            "effets": [
+              {
+                "type": "resistance",
+                "degats": "feu"
+              },
+              {
+                "type": "sort",
+                "sort": "trait-de-feu",
+                "toujoursPrepare": true
+              },
+              {
+                "type": "sort",
+                "sort": "represailles-infernales",
+                "niveau": 3,
+                "toujoursPrepare": true,
+                "gratuit": "repos-long"
+              },
+              {
+                "type": "sort",
+                "sort": "tenebres",
+                "niveau": 5,
+                "toujoursPrepare": true,
+                "gratuit": "repos-long"
+              }
+            ]
+          }
+        ],
+        "caracteristiqueIncantation": [
+          "int",
+          "sag",
+          "cha"
+        ]
+      },
+      {
+        "id": "presence-d-outre-monde",
+        "nom": "Présence d’outre-monde",
+        "effets": [
+          {
+            "type": "sort",
+            "sort": "thaumaturgie",
+            "toujoursPrepare": true
+          }
+        ]
+      },
+      {
+        "id": "vision-dans-le-noir",
+        "nom": "Vision dans le noir"
+      }
+    ]
+  }
+]

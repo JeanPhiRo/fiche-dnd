@@ -1,0 +1,63 @@
+{
+  "id": "champion",
+  "classe": "guerrier",
+  "nom": "Champion",
+  "aptitudes": [
+    {
+      "id": "critique-ameliore",
+      "niveau": 3,
+      "nom": "Critique amélioré",
+      "effets": [
+        {
+          "type": "special",
+          "code": "critique",
+          "valeur": 19
+        }
+      ]
+    },
+    {
+      "id": "athlete-accompli",
+      "niveau": 3,
+      "nom": "Athlète accompli"
+    },
+    {
+      "id": "style-de-combat-supplementaire",
+      "niveau": 7,
+      "nom": "Style de combat supplémentaire",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-style"
+        }
+      ]
+    },
+    {
+      "id": "heros-du-champ-d-honneur",
+      "niveau": 10,
+      "nom": "Héros du champ d’honneur",
+      "effets": [
+        {
+          "type": "special",
+          "code": "inspiration-debut-de-tour"
+        }
+      ]
+    },
+    {
+      "id": "critique-superieur",
+      "niveau": 15,
+      "nom": "Critique supérieur",
+      "effets": [
+        {
+          "type": "special",
+          "code": "critique",
+          "valeur": 18
+        }
+      ]
+    },
+    {
+      "id": "survivant",
+      "niveau": 18,
+      "nom": "Survivant"
+    }
+  ]
+}
