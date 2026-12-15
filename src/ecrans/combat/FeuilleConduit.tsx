@@ -29,7 +29,7 @@ export function FeuilleConduit({ onFermer }: Fermer) {
           </div>
           <p>{o.resume}</p>
           {utilise === o.id && a.possible && <p className="resultat-usage">Une charge dépensée. <button className="lien" onClick={() => { a.annuler(); setUtilise(null) }}>Annuler</button></p>}
-          {utilise === o.id && o.des && <JetDes formule={o.des} libelle="Soins ou dégâts" />}
+          {utilise === o.id && o.des && <JetDes nom={o.nom} formule={o.des} libelle="Soins ou dégâts" />}
           <button className="lien" onClick={() => setLire(lire === o.id ? null : o.id)}>{lire === o.id ? 'Masquer la règle' : 'Lire la règle'}</button>
           {lire === o.id && <TexteRegle regle={o.regle} />}
         </div>

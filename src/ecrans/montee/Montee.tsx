@@ -6,7 +6,7 @@ import { AssistantEtapes, BarreAction, CarteAvantApres } from '../../composants/
 import { BlocChoix, CarteOption, PuceChoix } from '../../composants/formulaires'
 import { SousEcran } from '../../composants/EnTete'
 import { TexteRegle } from '../../composants/TexteRegle'
-import { depot, lancer, useMagasin, useModifier, usePerso } from '../../etat/magasin'
+import { depot, lancer, noterLancer, useMagasin, useModifier, usePerso } from '../../etat/magasin'
 import type { Personnage } from '../../donnees/personnage'
 import { arme, classes, dons, sort, sousClasses } from '../../referentiel'
 import type { Carac } from '../../referentiel/schemas'
@@ -108,7 +108,7 @@ function EtapePV({ p, b, ch, changer }: Props) {
     setMode(m)
     changer({ pv: m === 'moyenne' ? { mode: m, valeur: b.moyenne } : m === 'vrai-de' ? { mode: m, valeur: b.moyenne } : jet !== null ? { mode: m, valeur: jet } : null })
   }
-  const lancerDe = () => { const r = lancer(b.de); setJet(r); changer({ pv: { mode: 'jet', valeur: r } }) }
+  const lancerDe = () => { const r = lancer(b.de); noterLancer(`PV de la montée de niveau : d${b.de}`, [r], r); setJet(r); changer({ pv: { mode: 'jet', valeur: r } }) }
   const con = modificateur(valeurs(p).con)
   const gain = ch.pv ? pvDuNiveau(p, ch.pv.valeur) : null
   return (

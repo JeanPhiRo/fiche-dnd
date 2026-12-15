@@ -115,9 +115,9 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
       ) : lance || s.niveau === 0 ? (
         <>
           {lance && <p className="ok">Sort lancé{lance === 'gratuit' ? ' gratuitement (revient au prochain repos long)' : s.niveau > 0 ? ` (emplacement niv. ${niv})` : ''}.{s.concentration ? ' Concentration en cours.' : ''}</p>}
-          {s.calcul.type === 'attaque' && <JetD20 libelle="Attaque de sort" bonus={inc.attaque} jet="attaque" />}
-          {e.degats && <JetDes formule={e.degats} libelle={`Dégâts ${e.typeDegats}`} critique={s.calcul.type === 'attaque'} />}
-          {e.soins && <JetDes formule={e.soins} libelle="PV rendus" />}
+          {s.calcul.type === 'attaque' && <JetD20 nom={s.nom} libelle="Attaque de sort" bonus={inc.attaque} jet="attaque" />}
+          {e.degats && <JetDes nom={s.nom} formule={e.degats} libelle={`Dégâts ${e.typeDegats}`} critique={s.calcul.type === 'attaque'} />}
+          {e.soins && <JetDes nom={s.nom} formule={e.soins} libelle="PV rendus" />}
         </>
       ) : (
         <div className="grille-1">

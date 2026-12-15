@@ -73,6 +73,13 @@ export const useMagasin = create<Etat>((set, get) => ({
 export const usePerso = () => useMagasin((e) => e.personnage!)
 export const useModifier = () => useMagasin((e) => e.modifier)
 
+// Tout lancer fait par l'app (feuilles, repos, montée, jets contre la mort) va dans l'historique du lanceur.
+export function noterLancer(libelle: string, des: number[], total: number, garde = -1) {
+  const p = useMagasin.getState().personnage
+  if (!p) return
+  depot.ajouterLancer({ personnage: p.id, quand: new Date().toISOString(), libelle, des, garde, total }).catch(() => undefined)
+}
+
 export function lancer(faces: number): number {
   const t = new Uint32Array(1)
   crypto.getRandomValues(t)
