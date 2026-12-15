@@ -603,7 +603,29 @@
     {
       "id": "impacts-benis",
       "niveau": 7,
-      "nom": "Impacts bénis"
+      "nom": "Impacts bénis",
+      "options": [
+        {
+          "id": "impact-divin",
+          "nom": "Impact divin",
+          "effets": [
+            {
+              "type": "special",
+              "code": "impact-divin"
+            }
+          ]
+        },
+        {
+          "id": "incantation-puissante",
+          "nom": "Incantation puissante",
+          "effets": [
+            {
+              "type": "special",
+              "code": "incantation-puissante"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "intervention-divine",
