@@ -9,6 +9,8 @@ export type Parametres = {
   dernierExport: string | null
   rappelJours: 7 | 14 | 30
   personnageOuvert: string | null
+  // Lot 3 : le brouillon de l'assistant de création, repris à la réouverture.
+  brouillonCreation?: unknown
 }
 export type Lancer = { id?: number; personnage: string; quand: string; libelle: string; des: number[]; garde: number; total: number }
 type Libre = { id: string; [cle: string]: unknown }

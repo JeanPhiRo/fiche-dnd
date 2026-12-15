@@ -45,8 +45,11 @@ export const codeActif = (p: Personnage, code: string) => effetsSpeciaux(p, code
 export const bonus = (p: Personnage, cible: string) =>
   effetsActifs(p).reduce((s, x) => s + (x.effet.type === 'bonus' && x.effet.cible === cible ? x.effet.valeur : 0), 0)
 
+// Drakéide : la résistance suit l'ascendance draconique choisie (table du SRD).
+const ASCENDANCE: Record<string, string> = { airain: 'feu', argent: 'froid', blanc: 'froid', bleu: 'foudre', bronze: 'foudre', cuivre: 'acide', noir: 'acide', or: 'feu', rouge: 'feu', vert: 'poison' }
+export const degatsAscendance = (p: Personnage) => ASCENDANCE[p.choix.find((c) => c.type === 'option' && c.source === 'ascendance-draconique')?.ref ?? '']
 export const resistances = (p: Personnage) =>
-  [...new Set(effetsActifs(p).flatMap((x) => (x.effet.type === 'resistance' ? [x.effet.degats] : [])))]
+  [...new Set(effetsActifs(p).flatMap((x) => (x.effet.type !== 'resistance' ? [] : x.effet.degats === 'ascendance' ? [degatsAscendance(p) ?? 'selon ton ascendance'] : [x.effet.degats])))]
 
 export const niveauDeClasse = (p: Personnage, classe: string) => p.niveaux.find((n) => n.classe === classe)?.niveau ?? 0
 

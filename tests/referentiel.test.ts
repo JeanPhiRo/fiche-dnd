@@ -173,7 +173,7 @@ describe('Référentiel : contrôles ponctuels', () => {
     expect(especes.nain).toMatchObject({ vitesse: 9, visionDansLeNoir: 36 })
     expect(especes.nain.traits.flatMap((t) => t.effets ?? [])).toContainEqual({ type: 'resistance', degats: 'poison' })
     const drow = especes.elfe.traits.find((t) => t.id === 'lignage-elfique')!.options!.find((o) => o.id === 'drow')!
-    expect(drow.effets).toContainEqual({ type: 'bonus', cible: 'vision-dans-le-noir', valeur: 36 })
+    expect(drow.effets).toContainEqual({ type: 'bonus', cible: 'vision-dans-le-noir', valeur: 18 }) // 18 m de l'elfe + 18 = 36 m
     expect(especes.drakeide.traits.find((t) => t.id === 'ascendance-draconique')!.options!.length).toBe(10)
   })
 

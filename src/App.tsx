@@ -47,7 +47,7 @@ export function App() {
       {onglet === 'fiche' && <Fiche />}
       {onglet === 'sorts' && <Sorts />}
       {onglet === 'sac' && <Sac />}
-      {onglet === 'plus' && <Plus ecran={sousPlus} aller={setSousPlus} />}
+      {onglet === 'plus' && <Plus ecran={sousPlus} aller={setSousPlus} versCombat={() => setOnglet('combat')} />}
       <BarreOnglets actif={onglet} onChange={changer} />
     </div>
   )
