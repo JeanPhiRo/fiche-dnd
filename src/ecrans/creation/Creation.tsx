@@ -1,0 +1,376 @@
+// Lot 3 : l'assistant de création (maquettes 10a à 10n). Chargé seulement quand on l'ouvre.
+// Le brouillon est enregistré à chaque changement : on peut fermer l'app et reprendre plus tard.
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Bouton, Carte, Compteur, Segmente } from '../../composants/ui'
+import { AssistantEtapes, BarreAction } from '../../composants/structure'
+import { BlocChoix, CarteOption, Champ, Interrupteur, ListeDeroulante, PuceChoix } from '../../composants/formulaires'
+import { SousEcran } from '../../composants/EnTete'
+import { depot, lancer, useMagasin } from '../../etat/magasin'
+import { arme, armure, chargerEquipement, classes, competences, dons, especes, historiques, langues, sort } from '../../referentiel'
+import type { Carac, LigneEquipement, Objet } from '../../referentiel/schemas'
+import { CARACS, competencesCalculees, modificateur, NOM_CARAC, sauvegardes, signe, valeurs } from '../../regles/caracteristiques'
+import { attaques, epinglesParDefaut } from '../../regles/combat'
+import { classeArmure, initiative, pvMax } from '../../regles/defense'
+import { formatMetres, vitesse } from '../../regles/inventaire'
+import { incantation } from '../../regles/sorts'
+import {
+  BUDGET_POINTS, blocsDeChoix, bloquant, brouillonVide, COUT_POINTS, competencesAcquises, creerPersonnage, lancer4d6, LISTES_INITIE, manque,
+  pointsDepenses, sortsDeListe, valeurFinale, valeursAPlacer, type BlocDeChoix, type Brouillon,
+} from '../../regles/creation'
+import './creation.css'
+
+const ETAPES = ['Classe', 'Origine', 'Caractéristiques', 'Choix', 'Détails']
+const AUTRES_CLASSES = ['Barbare', 'Barde', 'Druide', 'Ensorceleur', 'Magicien', 'Moine', 'Occultiste', 'Paladin', 'Rôdeur', 'Roublard']
+const ALIGNEMENTS = ['Loyal bon', 'Neutre bon', 'Chaotique bon', 'Loyal neutre', 'Neutre', 'Chaotique neutre', 'Loyal mauvais', 'Neutre mauvais', 'Chaotique mauvais']
+const TAILLES = { TP: 'Très petite', P: 'Petite', M: 'Moyenne', G: 'Grande' }
+
+const nomComp = (id: string) => competences.find((c) => c.id === id)?.nom ?? id
+const nomLangue = (id: string) => langues.find((l) => l.id === id)?.nom ?? id
+const nomSort = (id: string) => sort(id)?.nom ?? id
+const parNom = (nom: (id: string) => string) => (a: string, b: string) => nom(a).localeCompare(nom(b), 'fr')
+const basculer = (liste: string[], id: string, max: number) => (liste.includes(id) ? liste.filter((x) => x !== id) : liste.length < max ? [...liste, id] : liste)
+
+export function Creation({ retour, versCombat }: { retour: () => void; versCombat: () => void }) {
+  const ouvrir = useMagasin((e) => e.ouvrir)
+  const [b, setB] = useState<Brouillon | null>(null)
+  const [catalogue, setCatalogue] = useState<Objet[]>([])
+  useEffect(() => {
+    void depot.parametres().then((p) => setB({ ...brouillonVide(), ...((p.brouillonCreation as Brouillon | undefined) ?? {}) }))
+    void chargerEquipement().then(setCatalogue)
+  }, [])
+  const changer = (m: Partial<Brouillon>) => setB((x) => {
+    const n = { ...x!, ...m }
+    void depot.changerParametres({ brouillonCreation: n })
+    return n
+  })
+  const outilsConnus = useMemo(() => catalogue.filter((o) => o.type === 'outil').map((o) => o.id), [catalogue])
+  const nomObjet = (id: string) => arme(id)?.nom ?? armure(id)?.nom ?? catalogue.find((o) => o.id === id)?.nom ?? id
+  if (!b) return null
+
+  const etape = b.etape
+  const raison = etape < 5 ? bloquant(b, etape, outilsConnus) : null
+  const suivant = () => { changer({ etape: etape + 1 }); window.scrollTo(0, 0) }
+  const precedent = () => { changer({ etape: etape - 1 }); window.scrollTo(0, 0) }
+  const creer = async () => {
+    const p = creerPersonnage(b, catalogue, `p_${Date.now().toString(36)}`, new Date().toISOString())
+    await depot.enregistrer(p)
+    await depot.changerParametres({ brouillonCreation: null })
+    await ouvrir(p.id)
+    versCombat()
+  }
+  const recommencer = () => { const n = brouillonVide(); setB(n); void depot.changerParametres({ brouillonCreation: null }) }
+
+  return (
+    <SousEcran titre="Nouveau personnage" onRetour={retour}>
+      <div className="pile creation">
+        <AssistantEtapes etapes={ETAPES} actuelle={etape === 5 ? 'recap' : etape} />
+        {etape === 0 && <EtapeClasse b={b} changer={changer} />}
+        {etape === 1 && <EtapeOrigine b={b} changer={changer} />}
+        {etape === 2 && <EtapeCaracteristiques b={b} changer={changer} />}
+        {etape === 3 && <EtapeChoix b={b} changer={changer} outilsConnus={outilsConnus} nomObjet={nomObjet} />}
+        {etape === 4 && <EtapeDetails b={b} changer={changer} />}
+        {etape === 5 && catalogue.length > 0 && <Recapitulatif b={b} catalogue={catalogue} />}
+        <BarreAction libelle={etape === 5 ? `Créer ${b.nom.trim()}` : 'Continuer'} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison ?? undefined}
+          onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
+        {(b.classe || b.nom) && <button className="lien centre" onClick={recommencer}>Tout recommencer</button>}
+      </div>
+    </SousEcran>
+  )
+}
+
+type Etape = { b: Brouillon; changer: (m: Partial<Brouillon>) => void }
+
+// ---------- 10a Classe ----------
+function EtapeClasse({ b, changer }: Etape) {
+  return (
+    <>
+      <p className="doux">Ta classe décide de ce que tu fais le mieux en aventure.</p>
+      {Object.values(classes).map((c) => (
+        <CarteOption key={c.id} nom={c.nom} choisie={b.classe === c.id}
+          onClick={() => changer({ classe: c.id, options: {}, competences: {}, bottes: [], mineurs: [], prepares: [], donStyle: null, equipementClasse: null })}
+          resume={`Dé de vie d${c.deDeVie} · ${c.caracteristiquePrincipale.map((x) => NOM_CARAC[x]).join(c.principaleAuChoix ? ' ou ' : ' et ')} · sauvegardes ${c.sauvegardes.map((x) => NOM_CARAC[x]).join(' et ')}`}
+          donne={[`Armures : ${c.maitrises.armures.map((a) => ({ legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' })[a] ?? a).join(', ')}`,
+            `Armes : ${c.maitrises.armes.map((a) => (a === 'guerre' ? 'de guerre' : a)).join(', ')}`, ...(c.incantation ? [`Sorts (${NOM_CARAC[c.incantation.caracteristique]})`] : [])]} />
+      ))}
+      <Carte titre="Bientôt">
+        <p className="doux">{AUTRES_CLASSES.join(', ')} : ces classes arrivent avec les prochaines versions.</p>
+      </Carte>
+    </>
+  )
+}
+
+// ---------- 10b / 10e Origine ----------
+function EtapeOrigine({ b, changer }: Etape) {
+  const [onglet, setOnglet] = useState<'historique' | 'espece'>(b.historique && !b.espece ? 'espece' : 'historique')
+  const h = b.historique ? historiques[b.historique] : undefined
+  const e = b.espece ? especes[b.espece] : undefined
+  const deux = Object.entries(b.bonus).find(([, x]) => x === 2)?.[0]
+  const mode: '21' | '111' = Object.values(b.bonus).filter((x) => x === 1).length === 3 ? '111' : '21'
+  return (
+    <>
+      <Segmente libelle="Origine" valeur={onglet} onChange={setOnglet} options={[{ id: 'historique', libelle: `Historique${b.historique ? ' ✓' : ''}` }, { id: 'espece', libelle: `Espèce${b.espece ? ' ✓' : ''}` }]} />
+      {onglet === 'historique' && (
+        <>
+          {Object.values(historiques).map((x) => (
+            <CarteOption key={x.id} nom={x.nom} choisie={b.historique === x.id}
+              onClick={() => changer({ historique: x.id, bonus: {}, equipementHistorique: null, initie: {}, outils: {} })}
+              resume={`${x.caracteristiques.map((c) => NOM_CARAC[c]).join(', ')}`}
+              donne={[`Compétences : ${x.competences.map(nomComp).join(', ')}`, `Don : ${dons[x.don.id]?.nom ?? x.don.id}${x.don.liste ? ` (${x.don.liste})` : ''}`]} />
+          ))}
+          {h && (
+            <Carte titre="Bonus de caractéristiques">
+              <Segmente libelle="Répartition" valeur={mode} onChange={(m) => changer({ bonus: m === '111' ? Object.fromEntries(h.caracteristiques.map((c) => [c, 1])) : {} })}
+                options={[{ id: '21', libelle: '+2 et +1' }, { id: '111', libelle: '+1, +1, +1' }]} />
+              {mode === '21' && (
+                <>
+                  <p className="etiquette">+2 sur</p>
+                  <div className="puces-choix">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'cochee' : 'libre'}
+                    onClick={() => changer({ bonus: { ...Object.fromEntries(Object.entries(b.bonus).filter(([k, v]) => v === 1 && k !== c)), [c]: 2 } })} />)}</div>
+                  <p className="etiquette">+1 sur</p>
+                  <div className="puces-choix">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'acquise' : b.bonus[c] === 1 ? 'cochee' : 'libre'}
+                    raison="+2" onClick={() => changer({ bonus: { ...Object.fromEntries(Object.entries(b.bonus).filter(([, v]) => v === 2)), [c]: 1 } })} />)}</div>
+                </>
+              )}
+            </Carte>
+          )}
+        </>
+      )}
+      {onglet === 'espece' && (
+        <>
+          {Object.values(especes).map((x) => (
+            <CarteOption key={x.id} nom={x.nom} choisie={b.espece === x.id}
+              onClick={() => changer({ espece: x.id, taille: x.tailles.length === 1 ? (x.tailles[0] as 'P' | 'M') : null, options: Object.fromEntries(Object.entries(b.options).filter(([k]) => !especes[b.espece ?? '']?.traits.some((t) => t.id === k))), donEspece: null, competences: Object.fromEntries(Object.entries(b.competences).filter(([k]) => k === b.classe)) })}
+              resume={`${x.tailles.map((t) => TAILLES[t]).join(' ou ')} · ${formatMetres(x.vitesse)}${x.visionDansLeNoir ? ` · vision dans le noir ${formatMetres(x.visionDansLeNoir)}` : ''}`}
+              donne={[x.traits.map((t) => t.nom).join(', ')]} />
+          ))}
+          {e && e.tailles.length > 1 && (
+            <Carte titre="Taille">
+              <Segmente libelle="Taille" valeur={b.taille ?? ''} onChange={(t) => changer({ taille: t as 'P' | 'M' })} options={e.tailles.map((t) => ({ id: t, libelle: TAILLES[t] }))} />
+            </Carte>
+          )}
+        </>
+      )}
+      {onglet === 'historique' && h && !b.espece && <Bouton large onClick={() => setOnglet('espece')}>Choisir l’espèce</Bouton>}
+    </>
+  )
+}
+
+// ---------- 10g à 10j Caractéristiques ----------
+function EtapeCaracteristiques({ b, changer }: Etape) {
+  const valeurs = valeursAPlacer(b)
+  const restePoints = BUDGET_POINTS - pointsDepenses(b.base)
+  const libres = (c: Carac) => {
+    const prises = CARACS.filter((x) => x !== c).map((x) => b.base[x])
+    const reste = [...valeurs]
+    for (const x of prises) { const i = reste.indexOf(x!); if (i >= 0) reste.splice(i, 1) }
+    return [...new Set(reste)].sort((x, y) => y - x)
+  }
+  const lancerTout = () => changer({ tirages: Array.from({ length: 6 }, () => lancer4d6(lancer).total).sort((x, y) => y - x), base: {} })
+  return (
+    <>
+      <Segmente libelle="Méthode" valeur={b.methode} onChange={(m) => changer({ methode: m, base: m === 'points' ? Object.fromEntries(CARACS.map((c) => [c, 8])) : {} })}
+        options={[{ id: 'standard', libelle: 'Tableau' }, { id: 'points', libelle: '27 points' }, { id: 'des', libelle: '4d6' }]} />
+      {b.methode === 'standard' && <p className="doux">Place les valeurs 15, 14, 13, 12, 10 et 8, une par caractéristique.</p>}
+      {b.methode === 'points' && <p className={restePoints < 0 ? 'alerte-texte' : 'doux'}>Il te reste <b>{restePoints}</b> point{Math.abs(restePoints) > 1 ? 's' : ''} sur {BUDGET_POINTS}. Chaque valeur va de 8 à 15 ; 14 coûte 7 points et 15 en coûte 9.</p>}
+      {b.methode === 'des' && (
+        <Carte titre="Lancer 4d6">
+          <Interrupteur titre="J’ai lancé mes vrais dés" consequence="Saisis tes 6 totaux (3 à 18). Pas de relance." actif={b.vraisDes} onChange={(v) => changer({ vraisDes: v, tirages: [], base: {} })} />
+          {!b.vraisDes && (b.tirages.length === 6
+            ? <p>Tes 6 totaux : <b>{b.tirages.join(', ')}</b>. Pas de relance : place-les ci-dessous.</p>
+            : <Bouton variante="plein" large icone="d20" onClick={lancerTout}>Lancer les dés (6 × 4d6)</Bouton>)}
+          {b.vraisDes && (
+            <div className="grille-3">
+              {Array.from({ length: 6 }, (_, i) => (
+                <Champ key={i} libelle={`Total ${i + 1}`} type="number" valeur={b.tirages[i]?.toString() ?? ''}
+                  onChange={(v) => { const t = [...b.tirages]; const n = Math.round(Number(v)); t[i] = n >= 3 && n <= 18 ? n : NaN; changer({ tirages: t.filter((x) => !Number.isNaN(x)), base: {} }) }} />
+              ))}
+            </div>
+          )}
+        </Carte>
+      )}
+      <Carte>
+        {CARACS.map((c) => {
+          const final = valeurFinale(b, c)
+          return (
+            <div key={c} className="ligne-carac">
+              <span><b>{NOM_CARAC[c]}</b><small>{b.bonus[c] ? `${b.base[c] ?? '–'} + ${b.bonus[c]} (historique) = ${final}` : b.base[c] ?? 'à placer'}</small></span>
+              {b.methode === 'points'
+                ? <Compteur libelle={NOM_CARAC[c]} valeur={b.base[c] ?? 8} min={8} max={15} onChange={(v) => changer({ base: { ...b.base, [c]: v } })} />
+                : (
+                  <select className="choix-valeur" aria-label={NOM_CARAC[c]} value={b.base[c] ?? ''} disabled={!valeurs.length}
+                    onChange={(e) => changer({ base: { ...b.base, [c]: Number(e.target.value) } })}>
+                    <option value="" disabled>–</option>
+                    {libres(c).map((v) => <option key={v} value={v}>{v}</option>)}
+                  </select>
+                )}
+              <span className="chiffre-m mod">{b.base[c] !== undefined ? signe(modificateur(final)) : ''}</span>
+            </div>
+          )
+        })}
+      </Carte>
+      {b.methode === 'points' && <p className="doux">Coûts : {Object.entries(COUT_POINTS).map(([v, n]) => `${v} = ${n}`).join(' · ')}</p>}
+    </>
+  )
+}
+
+// ---------- 10k / 10l Choix ----------
+function EtapeChoix({ b, changer, outilsConnus, nomObjet }: Etape & { outilsConnus: string[]; nomObjet: (id: string) => string }) {
+  const blocs = blocsDeChoix(b, outilsConnus)
+  return (
+    <>
+      <p className="doux">Seuls les choix permis sont proposés. Ce que ton historique donne déjà est grisé.</p>
+      {blocs.map((bloc) => <Bloc key={`${bloc.type}-${'source' in bloc ? bloc.source : 'id' in bloc ? bloc.id : ''}`} b={b} bloc={bloc} changer={changer} nomObjet={nomObjet} outilsConnus={outilsConnus} />)}
+    </>
+  )
+}
+
+function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: BlocDeChoix; nomObjet: (id: string) => string; outilsConnus: string[] }) {
+  const n = manque(b, bloc)
+  switch (bloc.type) {
+    case 'option':
+      return (
+        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1}>
+          {bloc.options.map((o) => <PuceChoix key={o.id} libelle={o.nom} etat={b.options[bloc.id] === o.id ? 'cochee' : 'libre'} onClick={() => changer({ options: { ...b.options, [bloc.id]: o.id } })} />)}
+        </BlocChoix>
+      )
+    case 'competences': {
+      const acquises = competencesAcquises(b, bloc.source)
+      const comps = b.competences[bloc.source] ?? [], outs = b.outils[bloc.source] ?? []
+      const pris = comps.length + outs.length
+      return (
+        <BlocChoix titre={bloc.titre} choisis={pris} max={bloc.nombre}>
+          {bloc.parmi.filter((x) => !outilsConnus.includes(x)).sort(parNom(nomComp)).map((x) => (
+            <PuceChoix key={x} libelle={nomComp(x)} etat={acquises.has(x) ? 'acquise' : comps.includes(x) ? 'cochee' : 'libre'} raison={acquises.get(x)}
+              onClick={() => changer({ competences: { ...b.competences, [bloc.source]: comps.includes(x) ? comps.filter((y) => y !== x) : pris < bloc.nombre ? [...comps, x] : comps } })} />
+          ))}
+          {bloc.outils && bloc.parmi.filter((x) => outilsConnus.includes(x)).sort(parNom(nomObjet)).map((x) => (
+            <PuceChoix key={x} libelle={nomObjet(x)} etat={outs.includes(x) ? 'cochee' : 'libre'}
+              onClick={() => changer({ outils: { ...b.outils, [bloc.source]: outs.includes(x) ? outs.filter((y) => y !== x) : pris < bloc.nombre ? [...outs, x] : outs } })} />
+          ))}
+        </BlocChoix>
+      )
+    }
+    case 'outil':
+      return (
+        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1}>
+          {bloc.parmi.map((x) => <PuceChoix key={x} libelle={nomObjet(x)} etat={b.outils[bloc.source]?.includes(x) ? 'cochee' : 'libre'} onClick={() => changer({ outils: { ...b.outils, [bloc.source]: [x] } })} />)}
+        </BlocChoix>
+      )
+    case 'don': {
+      const valeur = bloc.source === 'espece' ? b.donEspece : b.donStyle
+      return (
+        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1}>
+          {bloc.parmi.map((x) => <PuceChoix key={x} libelle={dons[x]?.nom ?? x} etat={valeur === x ? 'cochee' : 'libre'}
+            onClick={() => changer(bloc.source === 'espece' ? { donEspece: x, initie: Object.fromEntries(Object.entries(b.initie).filter(([k]) => k !== 'espece')), outils: Object.fromEntries(Object.entries(b.outils).filter(([k]) => k !== 'doue-espece')) } : { donStyle: x })} />)}
+        </BlocChoix>
+      )
+    }
+    case 'bottes':
+      return (
+        <BlocChoix titre={bloc.titre} choisis={b.bottes.length} max={bloc.nombre}>
+          {bloc.parmi.sort(parNom(nomObjet)).map((x) => <PuceChoix key={x} libelle={`${nomObjet(x)} · ${arme(x)?.botte ?? ''}`} etat={b.bottes.includes(x) ? 'cochee' : 'libre'}
+            onClick={() => changer({ bottes: basculer(b.bottes, x, bloc.nombre) })} />)}
+        </BlocChoix>
+      )
+    case 'mineurs':
+    case 'prepares': {
+      const cle = bloc.type
+      return (
+        <BlocChoix titre={bloc.titre} choisis={b[cle].length} max={bloc.nombre}>
+          {bloc.parmi.sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={b[cle].includes(x) ? 'cochee' : 'libre'}
+            onClick={() => changer({ [cle]: basculer(b[cle], x, bloc.nombre) })} />)}
+        </BlocChoix>
+      )
+    }
+    case 'initie': {
+      const i = b.initie[bloc.source] ?? { liste: bloc.liste ?? '', mineurs: [], sort: null }
+      const maj = (m: Partial<typeof i>) => changer({ initie: { ...b.initie, [bloc.source]: { ...i, ...m } } })
+      const deja = [...b.mineurs, ...Object.entries(b.initie).filter(([k]) => k !== bloc.source).flatMap(([, x]) => x.mineurs)]
+      return (
+        <Carte titre={bloc.titre}>
+          {!bloc.liste && (
+            <BlocChoix titre="Liste de sorts" choisis={i.liste ? 1 : 0} max={1}>
+              {LISTES_INITIE.map((l) => <PuceChoix key={l} libelle={classes[l]?.nom ?? l[0].toUpperCase() + l.slice(1)} etat={i.liste === l ? 'cochee' : 'libre'} onClick={() => maj({ liste: l, mineurs: [], sort: null })} />)}
+            </BlocChoix>
+          )}
+          {i.liste && (
+            <>
+              <BlocChoix titre="2 sorts mineurs" choisis={i.mineurs.length} max={2}>
+                {sortsDeListe(i.liste, 0).sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={deja.includes(x) ? 'acquise' : i.mineurs.includes(x) ? 'cochee' : 'libre'} raison="déjà choisi"
+                  onClick={() => maj({ mineurs: basculer(i.mineurs, x, 2) })} />)}
+              </BlocChoix>
+              <BlocChoix titre="1 sort de niveau 1, gratuit une fois par repos long" choisis={i.sort ? 1 : 0} max={1}>
+                {sortsDeListe(i.liste, 1).sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={i.sort === x ? 'cochee' : b.prepares.includes(x) ? 'acquise' : 'libre'} raison="déjà préparé"
+                  onClick={() => maj({ sort: i.sort === x ? null : x })} />)}
+              </BlocChoix>
+            </>
+          )}
+        </Carte>
+      )
+    }
+    case 'langues':
+      return (
+        <BlocChoix titre="Langues : le commun, plus 2 au choix" choisis={b.langues.length} max={2}>
+          {bloc.parmi.map((x) => <PuceChoix key={x} libelle={nomLangue(x)} etat={b.langues.includes(x) ? 'cochee' : 'libre'} onClick={() => changer({ langues: basculer(b.langues, x, 2) })} />)}
+        </BlocChoix>
+      )
+    case 'equipement': {
+      const cle = bloc.source === 'classe' ? 'equipementClasse' : 'equipementHistorique'
+      return (
+        <Carte titre={bloc.titre}>
+          {bloc.options.map((o) => <CarteOption key={o.id} nom={`Option ${o.id}`} choisie={b[cle] === o.id} onClick={() => changer({ [cle]: o.id })}
+            resume={o.lignes.map((l) => texteLigne(l, nomObjet)).join(', ')} />)}
+        </Carte>
+      )
+    }
+  }
+}
+
+function texteLigne(l: LigneEquipement, nomObjet: (id: string) => string): string {
+  if ('pieces' in l) return `${l.pieces} ${l.piece}`
+  if ('nom' in l) return `${l.quantite > 1 ? `${l.quantite} ` : ''}${l.nom}`
+  return `${l.quantite > 1 ? `${l.quantite} ` : ''}${l.variante ? l.variante.replace(/-/g, ' ') : nomObjet(l.ref)}${l.precision && !/ci-dessus/.test(l.precision) ? ` ${l.precision}` : ''}`
+}
+
+// ---------- 10m Détails ----------
+function EtapeDetails({ b, changer }: Etape) {
+  return (
+    <>
+      <Champ libelle="Nom" valeur={b.nom} onChange={(v) => changer({ nom: v })} exemple="Demir" />
+      <ListeDeroulante libelle="Alignement" valeur={b.alignement} onChange={(v) => changer({ alignement: v })} options={ALIGNEMENTS.map((a) => ({ id: a, libelle: a }))} aide="Facultatif" />
+      <Champ libelle="Apparence" long valeur={b.apparence} onChange={(v) => changer({ apparence: v })} exemple="Cheveux, yeux, signes particuliers…" aide="Facultatif" />
+      <p className="doux">Le portrait et la campagne viendront avec le journal de campagne.</p>
+    </>
+  )
+}
+
+// ---------- 10n Récapitulatif ----------
+function Recapitulatif({ b, catalogue }: { b: Brouillon; catalogue: Objet[] }) {
+  const p0 = creerPersonnage(b, catalogue, 'apercu', '')
+  const p = { ...p0, favoris: { ...p0.favoris, epingles: epinglesParDefaut(p0), initialises: true } }
+  const v = valeurs(p), js = sauvegardes(p), inc = incantation(p)
+  const ligne = (titre: string, contenu: ReactNode) => <div className="recap-ligne"><span className="etiquette">{titre}</span><span>{contenu}</span></div>
+  return (
+    <>
+      <Carte titre={b.nom || 'Ton personnage'} droite={`${classes[b.classe!]?.nom} 1`}>
+        <div className="grille-3 recap-tuiles">
+          <div><span className="etiquette">PV</span><span className="chiffre-l">{pvMax(p)}</span></div>
+          <div><span className="etiquette">CA</span><span className="chiffre-l">{classeArmure(p).total}</span></div>
+          <div><span className="etiquette">Initiative</span><span className="chiffre-l">{signe(initiative(p).total)}</span></div>
+        </div>
+        {ligne('Origine', `${historiques[b.historique!]?.nom} · ${especes[b.espece!]?.nom} · ${formatMetres(vitesse(p).metres)}`)}
+        {ligne('Caractéristiques', CARACS.map((c) => `${c.toUpperCase()} ${v[c]} (${signe(modificateur(v[c]))})`).join(' · '))}
+        {ligne('Sauvegardes', CARACS.filter((c) => js[c].maitrise).map((c) => `${NOM_CARAC[c]} ${signe(js[c].bonus)}`).join(', '))}
+        {ligne('Compétences', competencesCalculees(p).filter((c) => c.maitrise).map((c) => `${nomComp(c.id)} ${signe(c.bonus)}`).join(', '))}
+        {inc.lanceur && ligne('Sorts', `DD ${inc.dd} · attaque ${signe(inc.attaque)} · ${p.sorts.map((s) => nomSort(s.ref)).join(', ')}`)}
+        {ligne('Langues', p.origine.langues.map(nomLangue).join(', '))}
+      </Carte>
+      <Carte titre="Sur l’écran Combat">
+        {attaques(p).favoris.map((l) => <div key={l.id} className="recap-ligne"><span><b>{l.nom}</b> <small>{l.sous}</small></span><span className="chiffre-m">{l.annonce}</span></div>)}
+      </Carte>
+      <Carte titre="Dans le sac">
+        <p className="doux">{p.objets.map((o) => `${o.quantite > 1 ? `${o.quantite} ` : ''}${o.nom}`).join(', ')} · {p.bourse.po} po</p>
+      </Carte>
+    </>
+  )
+}

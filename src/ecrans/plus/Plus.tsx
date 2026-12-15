@@ -4,12 +4,15 @@ import { EnTete } from '../../composants/EnTete'
 import { Repos } from './repos/Repos'
 import { Personnages } from './personnages/Personnages'
 import { Reglages } from './reglages/Reglages'
+import { lazy, Suspense } from 'react'
+const Creation = lazy(() => import('../creation/Creation').then((m) => ({ default: m.Creation })))
 
-export type SousPlus = 'menu' | 'repos' | 'persos' | 'reglages'
+export type SousPlus = 'menu' | 'repos' | 'persos' | 'reglages' | 'creation'
 
-export function Plus({ ecran, aller }: { ecran: SousPlus; aller: (e: SousPlus) => void }) {
+export function Plus({ ecran, aller, versCombat }: { ecran: SousPlus; aller: (e: SousPlus) => void; versCombat: () => void }) {
+  if (ecran === 'creation') return <Suspense fallback={null}><Creation retour={() => aller('persos')} versCombat={() => { aller('menu'); versCombat() }} /></Suspense>
   if (ecran === 'repos') return <Repos retour={() => aller('menu')} />
-  if (ecran === 'persos') return <Personnages retour={() => aller('menu')} />
+  if (ecran === 'persos') return <Personnages retour={() => aller('menu')} creer={() => aller('creation')} />
   if (ecran === 'reglages') return <Reglages retour={() => aller('menu')} />
   return (
     <>

@@ -7,7 +7,7 @@ import { SousEcran } from '../../../composants/EnTete'
 import { ilYa, partager, useImport } from '../sauvegarde'
 import { libelleClasses, libelleEspece } from '../../../regles/identite'
 
-export function Personnages({ retour }: { retour: () => void }) {
+export function Personnages({ retour, creer }: { retour: () => void; creer: () => void }) {
   const ouvert = usePerso()
   const ouvrir = useMagasin((e) => e.ouvrir)
   const charger = useMagasin((e) => e.charger)
@@ -40,9 +40,9 @@ export function Personnages({ retour }: { retour: () => void }) {
             <button className="rond" aria-label={`Actions pour ${q.nom}`} onClick={() => { setMenu(q); setSupprimer(false) }}>⋯</button>
           </div>
         ))}
+        <Bouton variante="plein" large icone="ajout" onClick={creer}>Créer un personnage</Bouton>
         <Bouton large icone="importer" onClick={imp.ouvrir}>Importer un fichier .json</Bouton>
         {imp.champ}
-        <p className="doux centre">La création de personnage arrive après le POC.</p>
       </div>
       {menu && (
         <Feuille titre={menu.nom} onFermer={() => setMenu(null)}>

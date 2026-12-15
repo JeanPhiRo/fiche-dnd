@@ -129,7 +129,7 @@
               {
                 "type": "bonus",
                 "cible": "vision-dans-le-noir",
-                "valeur": 36
+                "valeur": 18
               },
               {
                 "type": "sort",
@@ -159,7 +159,7 @@
               {
                 "type": "bonus",
                 "cible": "vitesse",
-                "valeur": 10.5
+                "valeur": 1.5
               },
               {
                 "type": "sort",

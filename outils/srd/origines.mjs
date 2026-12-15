@@ -52,8 +52,8 @@ const ESPECES = [
   { nom: 'Elfe', vision: 18, traits: {
     'Ascendance féerique': {},
     'Lignage elfique': { options: [
-      { id: 'drow', nom: 'Drow', effets: [{ type: 'bonus', cible: 'vision-dans-le-noir', valeur: 36 }, ...sorts(1, 'lumieres-dansantes'), ...sorts(3, 'lueurs-feeriques'), ...sorts(5, 'tenebres')] },
-      { id: 'elfe-sylvestre', nom: 'Elfe sylvestre', effets: [{ type: 'bonus', cible: 'vitesse', valeur: 10.5 }, ...sorts(1, 'druidisme'), ...sorts(3, 'grande-foulee'), ...sorts(5, 'passage-sans-trace')] },
+      { id: 'drow', nom: 'Drow', effets: [{ type: 'bonus', cible: 'vision-dans-le-noir', valeur: 18 }, ...sorts(1, 'lumieres-dansantes'), ...sorts(3, 'lueurs-feeriques'), ...sorts(5, 'tenebres')] },
+      { id: 'elfe-sylvestre', nom: 'Elfe sylvestre', effets: [{ type: 'bonus', cible: 'vitesse', valeur: 1.5 }, ...sorts(1, 'druidisme'), ...sorts(3, 'grande-foulee'), ...sorts(5, 'passage-sans-trace')] },
       { id: 'haut-elfe', nom: 'Haut-elfe', effets: [...sorts(1, 'prestidigitation'), ...sorts(3, 'detection-de-la-magie'), ...sorts(5, 'foulee-brumeuse')] },
     ], caracteristiqueIncantation: ['int', 'sag', 'cha'] },
     'Sens aiguisés': { effets: [{ type: 'maitrise', domaine: 'competence', choix: 1, parmi: ['intuition', 'perception', 'survie'] }] },
