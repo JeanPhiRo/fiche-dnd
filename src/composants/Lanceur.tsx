@@ -1,8 +1,9 @@
 // Lancer depuis une feuille d'info : d20 (normal, avantage, désavantage) et dés de dégâts ou de soins.
 import { useEffect, useRef, useState } from 'react'
-import { lancer } from '../etat/magasin'
+import { lancer, usePerso } from '../etat/magasin'
 import { signe } from '../regles/caracteristiques'
 import { formuleCritique, lancerD20, lancerFormule, type Mode } from '../regles/des'
+import { contrainteJet, type TypeJet } from '../regles/etats'
 import { Bouton, Segmente } from './ui'
 
 const DUREE = 1200 // durée du roulement, en ms (charte : animations marquées mais bridées)
@@ -37,8 +38,11 @@ export function De({ valeur, faces, roule, className = '' }: { valeur: number; f
   )
 }
 
-export function JetD20({ libelle, bonus }: { libelle: string; bonus: number }) {
-  const [mode, setMode] = useState<Mode>('normal')
+// Lot 5 (point 4 de l'analyse) : un état qui impose le désavantage règle le lanceur tout seul ; l'avantage reste à choisir.
+export function JetD20({ libelle, bonus, jet = 'libre', carac }: { libelle: string; bonus: number; jet?: TypeJet; carac?: string }) {
+  const p = usePerso()
+  const contrainte = contrainteJet(p, jet, carac)
+  const [mode, setMode] = useState<Mode>(contrainte.desavantage.length ? 'desavantage' : 'normal')
   const [res, setRes] = useState<{ des: number[]; garde: number } | null>(null)
   const { roule, tour, demarrer } = useRoulement()
   const garde = res ? res.des[res.garde] : 0
@@ -46,6 +50,8 @@ export function JetD20({ libelle, bonus }: { libelle: string; bonus: number }) {
     <div className="lanceur">
       <Segmente libelle="Mode du jet" valeur={mode} onChange={(m) => { setMode(m); setRes(null) }}
         options={[{ id: 'normal', libelle: 'Normal' }, { id: 'avantage', libelle: 'Avantage' }, { id: 'desavantage', libelle: 'Désavantage' }]} />
+      {contrainte.desavantage.length > 0 && <p className="note-etat">Désavantage : {contrainte.desavantage.join(', ')}.</p>}
+      {contrainte.echec.length > 0 && <p className="note-etat">Échec d’office : {contrainte.echec.join(', ')}. Pas besoin de lancer.</p>}
       {res && (
         <div className="resultat" aria-live="polite" key={tour}>
           <div className="des">

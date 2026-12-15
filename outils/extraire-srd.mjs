@@ -243,3 +243,9 @@ ecrire('langues.json', langues())
 ecrire('textes/origines.json', { ...h.textes, ...e.textes, ...d.textes })
 ecrire('equipement.json', [...ou.outils, ...mat.objets, ...mat.montures])
 ecrire('textes/equipement.json', { ...ou.textes, ...mat.textes })
+
+// 7. Objets magiques (lot 5) : catalogue chargé à la demande, texte à part.
+const { objetsMagiques } = await import('./srd/objets-magiques.mjs')
+const om = objetsMagiques()
+ecrire('objets-magiques.json', om.objets)
+ecrire('textes/objets-magiques.json', om.textes)

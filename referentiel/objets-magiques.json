@@ -1,0 +1,2093 @@
+[
+  {
+    "id": "amulette-d-antidetection",
+    "nom": "Amulette d’antidétection",
+    "texte": "amulette-d-antidetection",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "amulette-de-bonne-sante",
+    "nom": "Amulette de bonne santé",
+    "texte": "amulette-de-bonne-sante",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "amulette-de-cicatrisation",
+    "nom": "Amulette de cicatrisation",
+    "texte": "amulette-de-cicatrisation",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "amulette-de-protection-contre-le-poison",
+    "nom": "Amulette de protection contre le poison",
+    "texte": "amulette-de-protection-contre-le-poison",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "amulette-de-sante",
+    "nom": "Amulette de santé",
+    "texte": "amulette-de-sante",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "amulette-des-plans",
+    "nom": "Amulette des plans",
+    "texte": "amulette-des-plans",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-d-action-libre",
+    "nom": "Anneau d’action libre",
+    "texte": "anneau-d-action-libre",
+    "type": "anneau",
+    "categorie": "Anneau, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-d-esquive-totale",
+    "nom": "Anneau d’esquive totale",
+    "texte": "anneau-d-esquive-totale",
+    "type": "anneau",
+    "categorie": "Anneau, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-d-influence-animale",
+    "nom": "Anneau d’influence animale",
+    "texte": "anneau-d-influence-animale",
+    "type": "anneau",
+    "categorie": "Anneau, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "anneau-d-invisibilite",
+    "nom": "Anneau d’invisibilité",
+    "texte": "anneau-d-invisibilite",
+    "type": "anneau",
+    "categorie": "Anneau, légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-de-barriere-mentale",
+    "nom": "Anneau de barrière mentale",
+    "texte": "anneau-de-barriere-mentale",
+    "type": "anneau",
+    "categorie": "Anneau, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-de-chaleur-constante",
+    "nom": "Anneau de chaleur constante",
+    "texte": "anneau-de-chaleur-constante",
+    "type": "anneau",
+    "categorie": "Anneau, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-de-convocation-de-djinn",
+    "nom": "Anneau de convocation de djinn",
+    "texte": "anneau-de-convocation-de-djinn",
+    "type": "anneau",
+    "categorie": "Anneau, légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-de-feu-d-etoiles",
+    "nom": "Anneau de feu d’étoiles",
+    "texte": "anneau-de-feu-d-etoiles",
+    "type": "anneau",
+    "categorie": "Anneau, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-de-feuille-morte",
+    "nom": "Anneau de feuille morte",
+    "texte": "anneau-de-feuille-morte",
+    "type": "anneau",
+    "categorie": "Anneau, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-de-maitrise-elementaire",
+    "nom": "Anneau de maîtrise élémentaire",
+    "texte": "anneau-de-maitrise-elementaire",
+    "type": "anneau",
+    "categorie": "Anneau, légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-de-marche-sur-l-eau",
+    "nom": "Anneau de marche sur l’eau",
+    "texte": "anneau-de-marche-sur-l-eau",
+    "type": "anneau",
+    "categorie": "Anneau, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "anneau-de-nage",
+    "nom": "Anneau de nage",
+    "texte": "anneau-de-nage",
+    "type": "anneau",
+    "categorie": "Anneau, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "anneau-de-protection",
+    "nom": "Anneau de protection",
+    "texte": "anneau-de-protection",
+    "type": "anneau",
+    "categorie": "Anneau, rare",
+    "harmonisation": true,
+    "magie": {
+      "ca": 1,
+      "sauvegardes": {
+        "for": 1,
+        "dex": 1,
+        "con": 1,
+        "int": 1,
+        "sag": 1,
+        "cha": 1
+      }
+    }
+  },
+  {
+    "id": "anneau-de-rayons-x",
+    "nom": "Anneau de rayons X",
+    "texte": "anneau-de-rayons-x",
+    "type": "anneau",
+    "categorie": "Anneau, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-de-regeneration",
+    "nom": "Anneau de régénération",
+    "texte": "anneau-de-regeneration",
+    "type": "anneau",
+    "categorie": "Anneau, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-de-renvoi-des-sorts",
+    "nom": "Anneau de renvoi des sorts",
+    "texte": "anneau-de-renvoi-des-sorts",
+    "type": "anneau",
+    "categorie": "Anneau, légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-de-resistance",
+    "nom": "Anneau de résistance",
+    "texte": "anneau-de-resistance",
+    "type": "anneau",
+    "categorie": "Anneau, rare",
+    "harmonisation": false,
+    "resistanceAuChoix": true
+  },
+  {
+    "id": "anneau-de-saut",
+    "nom": "Anneau de saut",
+    "texte": "anneau-de-saut",
+    "type": "anneau",
+    "categorie": "Anneau, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-de-stockage-de-sorts",
+    "nom": "Anneau de stockage de sorts",
+    "texte": "anneau-de-stockage-de-sorts",
+    "type": "anneau",
+    "categorie": "Anneau, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-de-telekinesie",
+    "nom": "Anneau de télékinésie",
+    "texte": "anneau-de-telekinesie",
+    "type": "anneau",
+    "categorie": "Anneau, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "anneau-de-triple-souhait",
+    "nom": "Anneau de triple souhait",
+    "texte": "anneau-de-triple-souhait",
+    "type": "anneau",
+    "categorie": "Anneau, légendaire",
+    "harmonisation": false
+  },
+  {
+    "id": "anneau-du-belier",
+    "nom": "Anneau du bélier",
+    "texte": "anneau-du-belier",
+    "type": "anneau",
+    "categorie": "Anneau, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "arc-a-energie",
+    "nom": "Arc à énergie",
+    "texte": "arc-a-energie",
+    "type": "arme",
+    "categorie": "Arme (arc court ou arc long), très rare (Harmonisation",
+    "harmonisation": true
+  },
+  {
+    "id": "arc-du-serment",
+    "nom": "Arc du serment",
+    "texte": "arc-du-serment",
+    "type": "arme",
+    "categorie": "Arme (arc court ou arc long), très rare (Harmonisation",
+    "harmonisation": true
+  },
+  {
+    "id": "arme-1",
+    "nom": "Arme +1",
+    "texte": "arme-1-2-ou-3",
+    "type": "arme",
+    "categorie": "Arme (courante ou de guerre), peu courante (+1), rare (+2) ou très rare (+3)",
+    "harmonisation": false,
+    "magie": {
+      "attaque": 1,
+      "degats": 1
+    }
+  },
+  {
+    "id": "arme-2",
+    "nom": "Arme +2",
+    "texte": "arme-1-2-ou-3",
+    "type": "arme",
+    "categorie": "Arme (courante ou de guerre), peu courante (+1), rare (+2) ou très rare (+3)",
+    "harmonisation": false,
+    "magie": {
+      "attaque": 2,
+      "degats": 2
+    }
+  },
+  {
+    "id": "arme-3",
+    "nom": "Arme +3",
+    "texte": "arme-1-2-ou-3",
+    "type": "arme",
+    "categorie": "Arme (courante ou de guerre), peu courante (+1), rare (+2) ou très rare (+3)",
+    "harmonisation": false,
+    "magie": {
+      "attaque": 3,
+      "degats": 3
+    }
+  },
+  {
+    "id": "arme-ardente",
+    "nom": "Arme ardente",
+    "texte": "arme-ardente",
+    "type": "arme",
+    "categorie": "Arme (toute arme de corps à corps), rare",
+    "harmonisation": true
+  },
+  {
+    "id": "arme-brutale",
+    "nom": "Arme brutale",
+    "texte": "arme-brutale",
+    "type": "arme",
+    "categorie": "Arme (courante ou de guerre), rare",
+    "harmonisation": false
+  },
+  {
+    "id": "arme-vigilante",
+    "nom": "Arme vigilante",
+    "texte": "arme-vigilante",
+    "type": "arme",
+    "categorie": "Arme (courante ou de guerre), peu courante",
+    "harmonisation": true
+  },
+  {
+    "id": "armure-1",
+    "nom": "Armure +1",
+    "texte": "armure-1-2-ou-3",
+    "type": "armure",
+    "categorie": "Armure (légère, intermédiaire ou lourde), rare (+1), très rare (+2) ou légendaire (+3)",
+    "harmonisation": false,
+    "magie": {
+      "ca": 1
+    }
+  },
+  {
+    "id": "armure-2",
+    "nom": "Armure +2",
+    "texte": "armure-1-2-ou-3",
+    "type": "armure",
+    "categorie": "Armure (légère, intermédiaire ou lourde), rare (+1), très rare (+2) ou légendaire (+3)",
+    "harmonisation": false,
+    "magie": {
+      "ca": 2
+    }
+  },
+  {
+    "id": "armure-3",
+    "nom": "Armure +3",
+    "texte": "armure-1-2-ou-3",
+    "type": "armure",
+    "categorie": "Armure (légère, intermédiaire ou lourde), rare (+1), très rare (+2) ou légendaire (+3)",
+    "harmonisation": false,
+    "magie": {
+      "ca": 3
+    }
+  },
+  {
+    "id": "armure-d-ecailles-de-dragon",
+    "nom": "Armure d’écailles de dragon",
+    "texte": "armure-d-ecailles-de-dragon",
+    "type": "armure",
+    "categorie": "Armure (armure d’écailles), très rare (Harmonisation",
+    "harmonisation": true
+  },
+  {
+    "id": "armure-d-invulnerabilite",
+    "nom": "Armure d’invulnérabilité",
+    "texte": "armure-d-invulnerabilite",
+    "type": "armure",
+    "categorie": "Armure (harnois), légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "armure-de-cuir-cloute-enchantee",
+    "nom": "Armure de cuir clouté enchantée",
+    "texte": "armure-de-cuir-cloute-enchantee",
+    "type": "armure",
+    "categorie": "Armure (armure de cuir clouté) rare",
+    "harmonisation": false
+  },
+  {
+    "id": "armure-de-mailles-elfique",
+    "nom": "Armure de mailles elfique",
+    "texte": "armure-de-mailles-elfique",
+    "type": "armure",
+    "categorie": "Armure (chemise de mailles ou cotte de mailles), rare",
+    "harmonisation": false
+  },
+  {
+    "id": "armure-de-resistance",
+    "nom": "Armure de résistance",
+    "texte": "armure-de-resistance",
+    "type": "armure",
+    "categorie": "Armure (légère, intermédiaire ou lourde), rare",
+    "harmonisation": true,
+    "resistanceAuChoix": true
+  },
+  {
+    "id": "armure-demoniaque",
+    "nom": "Armure démoniaque",
+    "texte": "armure-demoniaque",
+    "type": "armure",
+    "categorie": "Armure (légère, intermédiaire ou lourde), très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "baguette-d-eclairs",
+    "nom": "Baguette d’éclairs",
+    "texte": "baguette-d-eclairs",
+    "type": "baguette",
+    "categorie": "Baguette, rare (Harmonisation requise avec un",
+    "harmonisation": true
+  },
+  {
+    "id": "baguette-de-boules-de-feu",
+    "nom": "Baguette de boules de feu",
+    "texte": "baguette-de-boules-de-feu",
+    "type": "baguette",
+    "categorie": "Baguette, rare (Harmonisation requise avec un",
+    "harmonisation": true
+  },
+  {
+    "id": "baguette-de-detection-de-l-ennemi",
+    "nom": "Baguette de détection de l’ennemi",
+    "texte": "baguette-de-detection-de-l-ennemi",
+    "type": "baguette",
+    "categorie": "Baguette, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "baguette-de-detection-de-la-magie",
+    "nom": "Baguette de détection de la magie",
+    "texte": "baguette-de-detection-de-la-magie",
+    "type": "baguette",
+    "categorie": "Baguette, peu courante",
+    "harmonisation": false
+  },
+  {
+    "id": "baguette-de-metamorphose",
+    "nom": "Baguette de métamorphose",
+    "texte": "baguette-de-metamorphose",
+    "type": "baguette",
+    "categorie": "Baguette, très rare (Harmonisation requise avec",
+    "harmonisation": true
+  },
+  {
+    "id": "baguette-de-paralysie",
+    "nom": "Baguette de paralysie",
+    "texte": "baguette-de-paralysie",
+    "type": "baguette",
+    "categorie": "Baguette, rare (Harmonisation requise avec un",
+    "harmonisation": true
+  },
+  {
+    "id": "baguette-de-projectiles-magiques",
+    "nom": "Baguette de projectiles magiques",
+    "texte": "baguette-de-projectiles-magiques",
+    "type": "baguette",
+    "categorie": "Baguette, peu courante",
+    "harmonisation": false
+  },
+  {
+    "id": "baguette-de-terreur",
+    "nom": "Baguette de terreur",
+    "texte": "baguette-de-terreur",
+    "type": "baguette",
+    "categorie": "Baguette, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "baguette-des-entraves",
+    "nom": "Baguette des entraves",
+    "texte": "baguette-des-entraves",
+    "type": "baguette",
+    "categorie": "Baguette, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "baguette-des-merveilles",
+    "nom": "Baguette des merveilles",
+    "texte": "baguette-des-merveilles",
+    "type": "baguette",
+    "categorie": "Baguette, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "baguette-des-secrets",
+    "nom": "Baguette des secrets",
+    "texte": "baguette-des-secrets",
+    "type": "baguette",
+    "categorie": "Baguette, peu courante",
+    "harmonisation": false
+  },
+  {
+    "id": "baguette-des-toiles",
+    "nom": "Baguette des toiles",
+    "texte": "baguette-des-toiles",
+    "type": "baguette",
+    "categorie": "Baguette, peu courante (Harmonisation requise avec",
+    "harmonisation": true
+  },
+  {
+    "id": "baguette-du-mage-de-guerre-1-2-ou-3",
+    "nom": "Baguette du mage de guerre +1, +2 ou +3",
+    "texte": "baguette-du-mage-de-guerre-1-2-ou-3",
+    "type": "baguette",
+    "categorie": "Baguette, peu courante (+1), rare (+2) ou très rare (+3)",
+    "harmonisation": true
+  },
+  {
+    "id": "balai-volant",
+    "nom": "Balai volant",
+    "texte": "balai-volant",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "bandeau-d-intelligence",
+    "nom": "Bandeau d’intelligence",
+    "texte": "bandeau-d-intelligence",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "bateau-pliable",
+    "nom": "Bateau pliable",
+    "texte": "bateau-pliable",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "baton-d-envoutement",
+    "nom": "Bâton d’envoûtement",
+    "texte": "baton-d-envoutement",
+    "type": "baton",
+    "categorie": "Bâton, rare (Harmonisation requise avec un Barde,",
+    "harmonisation": true
+  },
+  {
+    "id": "baton-de-feu",
+    "nom": "Bâton de feu",
+    "texte": "baton-de-feu",
+    "type": "baton",
+    "categorie": "Bâton, très rare (Harmonisation requise avec un",
+    "harmonisation": true
+  },
+  {
+    "id": "baton-de-fletrissement",
+    "nom": "Bâton de flétrissement",
+    "texte": "baton-de-fletrissement",
+    "type": "baton",
+    "categorie": "Bâton, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "baton-de-givre",
+    "nom": "Bâton de givre",
+    "texte": "baton-de-givre",
+    "type": "baton",
+    "categorie": "Bâton, très rare (Harmonisation requise avec un",
+    "harmonisation": true
+  },
+  {
+    "id": "baton-de-guerison",
+    "nom": "Bâton de guérison",
+    "texte": "baton-de-guerison",
+    "type": "baton",
+    "categorie": "Bâton, rare (Harmonisation requise avec un Barde,",
+    "harmonisation": true
+  },
+  {
+    "id": "baton-de-l-acrobate",
+    "nom": "Bâton de l’acrobate",
+    "texte": "baton-de-l-acrobate",
+    "type": "arme",
+    "categorie": "Arme (bâton de combat), très rare (Harmonisation",
+    "harmonisation": true
+  },
+  {
+    "id": "baton-de-surpuissance",
+    "nom": "Bâton de surpuissance",
+    "texte": "baton-de-surpuissance",
+    "type": "baton",
+    "categorie": "Bâton, très rare (Harmonisation requise avec un",
+    "harmonisation": true
+  },
+  {
+    "id": "baton-de-tonnerre-et-de-foudre",
+    "nom": "Bâton de tonnerre et de foudre",
+    "texte": "baton-de-tonnerre-et-de-foudre",
+    "type": "baton",
+    "categorie": "Bâton, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "baton-des-forets",
+    "nom": "Bâton des forêts",
+    "texte": "baton-des-forets",
+    "type": "baton",
+    "categorie": "Bâton, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "baton-du-grand-essaim",
+    "nom": "Bâton du grand essaim",
+    "texte": "baton-du-grand-essaim",
+    "type": "baton",
+    "categorie": "Bâton, rare (Harmonisation requise avec un Barde,",
+    "harmonisation": true
+  },
+  {
+    "id": "baton-du-python",
+    "nom": "Bâton du python",
+    "texte": "baton-du-python",
+    "type": "baton",
+    "categorie": "Bâton, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "baton-du-thaumaturge",
+    "nom": "Bâton du thaumaturge",
+    "texte": "baton-du-thaumaturge",
+    "type": "baton",
+    "categorie": "Bâton, légendaire (Harmonisation requise avec un",
+    "harmonisation": true
+  },
+  {
+    "id": "baton-percussif",
+    "nom": "Bâton percussif",
+    "texte": "baton-percussif",
+    "type": "baton",
+    "categorie": "Bâton, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "bottes-ailees",
+    "nom": "Bottes ailées",
+    "texte": "bottes-ailees",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "bottes-elfiques",
+    "nom": "Bottes elfiques",
+    "texte": "bottes-elfiques",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "bottes-de-levitation",
+    "nom": "Bottes de lévitation",
+    "texte": "bottes-de-levitation",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "bottes-de-rapidite",
+    "nom": "Bottes de rapidité",
+    "texte": "bottes-de-rapidite",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "bottes-de-sept-lieues",
+    "nom": "Bottes de sept lieues",
+    "texte": "bottes-de-sept-lieues",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "bottes-des-terres-gelees",
+    "nom": "Bottes des terres gelées",
+    "texte": "bottes-des-terres-gelees",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "bouclier-1",
+    "nom": "Bouclier +1",
+    "texte": "bouclier-1-2-ou-3",
+    "type": "bouclier",
+    "categorie": "Armure (bouclier), peu courante (+1), rare (+2) ou très rare (+3)",
+    "harmonisation": false,
+    "magie": {
+      "ca": 1
+    }
+  },
+  {
+    "id": "bouclier-2",
+    "nom": "Bouclier +2",
+    "texte": "bouclier-1-2-ou-3",
+    "type": "bouclier",
+    "categorie": "Armure (bouclier), peu courante (+1), rare (+2) ou très rare (+3)",
+    "harmonisation": false,
+    "magie": {
+      "ca": 2
+    }
+  },
+  {
+    "id": "bouclier-3",
+    "nom": "Bouclier +3",
+    "texte": "bouclier-1-2-ou-3",
+    "type": "bouclier",
+    "categorie": "Armure (bouclier), peu courante (+1), rare (+2) ou très rare (+3)",
+    "harmonisation": false,
+    "magie": {
+      "ca": 3
+    }
+  },
+  {
+    "id": "bouclier-anime",
+    "nom": "Bouclier animé",
+    "texte": "bouclier-anime",
+    "type": "bouclier",
+    "categorie": "Armure (bouclier), très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "bouclier-antiprojectiles",
+    "nom": "Bouclier antiprojectiles",
+    "texte": "bouclier-antiprojectiles",
+    "type": "bouclier",
+    "categorie": "Armure (bouclier), rare",
+    "harmonisation": true
+  },
+  {
+    "id": "bouclier-d-attraction-des-projectiles",
+    "nom": "Bouclier d’attraction des projectiles",
+    "texte": "bouclier-d-attraction-des-projectiles",
+    "type": "bouclier",
+    "categorie": "Armure (bouclier), rare",
+    "harmonisation": true
+  },
+  {
+    "id": "bouclier-du-hussard",
+    "nom": "Bouclier du hussard",
+    "texte": "bouclier-du-hussard",
+    "type": "bouclier",
+    "categorie": "Armure (bouclier), très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "bouclier-gardesort",
+    "nom": "Bouclier gardesort",
+    "texte": "bouclier-gardesort",
+    "type": "bouclier",
+    "categorie": "Armure (bouclier), très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "bouclier-sentinelle",
+    "nom": "Bouclier sentinelle",
+    "texte": "bouclier-sentinelle",
+    "type": "bouclier",
+    "categorie": "Armure (bouclier), peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "boule-de-cristal",
+    "nom": "Boule de cristal",
+    "texte": "boule-de-cristal",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "boule-de-cristal-de-lecture-des-pensees",
+    "nom": "Boule de cristal de lecture des pensées",
+    "texte": "boule-de-cristal-de-lecture-des-pensees",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "boule-de-cristal-de-telepathie",
+    "nom": "Boule de cristal de télépathie",
+    "texte": "boule-de-cristal-de-telepathie",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "boule-de-cristal-de-vision-supreme",
+    "nom": "Boule de cristal de vision suprême",
+    "texte": "boule-de-cristal-de-vision-supreme",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "bouteille-du-mauvais-genie",
+    "nom": "Bouteille du mauvais génie",
+    "texte": "bouteille-du-mauvais-genie",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "bracelets-d-archer",
+    "nom": "Bracelets d’archer",
+    "texte": "bracelets-d-archer",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "bracelets-de-defense",
+    "nom": "Bracelets de défense",
+    "texte": "bracelets-de-defense",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true,
+    "magie": {
+      "ca": 2
+    }
+  },
+  {
+    "id": "brasero-de-controle-des-elementaires-du-feu",
+    "nom": "Brasero de contrôle des élémentaires du feu",
+    "texte": "brasero-de-controle-des-elementaires-du-feu",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "broche-de-defense",
+    "nom": "Broche de défense",
+    "texte": "broche-de-defense",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "cape-d-invisibilite",
+    "nom": "Cape d’invisibilité",
+    "texte": "cape-d-invisibilite",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "cape-de-deplacement",
+    "nom": "Cape de déplacement",
+    "texte": "cape-de-deplacement",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "cape-de-l-arachnide",
+    "nom": "Cape de l’arachnide",
+    "texte": "cape-de-l-arachnide",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "cape-de-la-chauve-souris",
+    "nom": "Cape de la chauve-souris",
+    "texte": "cape-de-la-chauve-souris",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "cape-de-la-raie-manta",
+    "nom": "Cape de la raie manta",
+    "texte": "cape-de-la-raie-manta",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "cape-de-protection",
+    "nom": "Cape de protection",
+    "texte": "cape-de-protection",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true,
+    "magie": {
+      "ca": 1,
+      "sauvegardes": {
+        "for": 1,
+        "dex": 1,
+        "con": 1,
+        "int": 1,
+        "sag": 1,
+        "cha": 1
+      }
+    }
+  },
+  {
+    "id": "cape-de-vol",
+    "nom": "Cape de vol",
+    "texte": "cape-de-vol",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "cape-du-prestidigitateur",
+    "nom": "Cape du prestidigitateur",
+    "texte": "cape-du-prestidigitateur",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "cape-elfique",
+    "nom": "Cape elfique",
+    "texte": "cape-elfique",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "carafe-intarissable",
+    "nom": "Carafe intarissable",
+    "texte": "carafe-intarissable",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "carillon-d-ouverture",
+    "nom": "Carillon d’ouverture",
+    "texte": "carillon-d-ouverture",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "carquois-efficace",
+    "nom": "Carquois efficace",
+    "texte": "carquois-efficace",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "ceinturon-de-force-de-geant",
+    "nom": "Ceinturon de force de géant",
+    "texte": "ceinturon-de-force-de-geant",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rareté variable (Harmonisation",
+    "harmonisation": true
+  },
+  {
+    "id": "ceinturon-des-nains",
+    "nom": "Ceinturon des nains",
+    "texte": "ceinturon-des-nains",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "chapeau-de-deguisement",
+    "nom": "Chapeau de déguisement",
+    "texte": "chapeau-de-deguisement",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "chapeau-mille-sorts",
+    "nom": "Chapeau mille-sorts",
+    "texte": "chapeau-mille-sorts",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare (Harmonisation requise",
+    "harmonisation": true
+  },
+  {
+    "id": "chapelet-mystique",
+    "nom": "Chapelet mystique",
+    "texte": "chapelet-mystique",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare (Harmonisation requise avec",
+    "harmonisation": true
+  },
+  {
+    "id": "chaussons-de-l-araignee",
+    "nom": "Chaussons de l’araignée",
+    "texte": "chaussons-de-l-araignee",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "cierge-d-invocation",
+    "nom": "Cierge d’invocation",
+    "texte": "cierge-d-invocation",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "cimeterre-de-celerite",
+    "nom": "Cimeterre de célérité",
+    "texte": "cimeterre-de-celerite",
+    "type": "arme",
+    "categorie": "Arme (cimeterre), très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "colle-universelle",
+    "nom": "Colle universelle",
+    "texte": "colle-universelle",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": false
+  },
+  {
+    "id": "collier-d-adaptation",
+    "nom": "Collier d’adaptation",
+    "texte": "collier-d-adaptation",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "collier-de-boules-de-feu",
+    "nom": "Collier de boules de feu",
+    "texte": "collier-de-boules-de-feu",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "cor-de-devastation",
+    "nom": "Cor de dévastation",
+    "texte": "cor-de-devastation",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "cor-du-valhalla",
+    "nom": "Cor du Valhalla",
+    "texte": "cor-du-valhalla",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare (argent ou airain), très rare (bronze) ou légendaire (fer)",
+    "harmonisation": false
+  },
+  {
+    "id": "corde-d-ascension",
+    "nom": "Corde d’ascension",
+    "texte": "corde-d-ascension",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "corde-d-enchevetrement",
+    "nom": "Corde d’enchevêtrement",
+    "texte": "corde-d-enchevetrement",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "cube-de-force",
+    "nom": "Cube de force",
+    "texte": "cube-de-force",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "cube-des-plans",
+    "nom": "Cube des plans",
+    "texte": "cube-des-plans",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": false
+  },
+  {
+    "id": "dague-venimeuse",
+    "nom": "Dague venimeuse",
+    "texte": "dague-venimeuse",
+    "type": "arme",
+    "categorie": "Arme (dague), rare",
+    "harmonisation": false
+  },
+  {
+    "id": "diademe-de-destruction",
+    "nom": "Diadème de destruction",
+    "texte": "diademe-de-destruction",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "elixir-de-jouvence",
+    "nom": "Élixir de jouvence",
+    "texte": "elixir-de-jouvence",
+    "type": "potion",
+    "categorie": "Potion, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "elixir-de-sante",
+    "nom": "Élixir de santé",
+    "texte": "elixir-de-sante",
+    "type": "potion",
+    "categorie": "Potion, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "encensoir-de-controle-des-elementaires-de-l-air",
+    "nom": "Encensoir de contrôle des élémentaires de l’air",
+    "texte": "encensoir-de-controle-des-elementaires-de-l-air",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "epee-radieuse",
+    "nom": "Épée radieuse",
+    "texte": "epee-radieuse",
+    "type": "arme",
+    "categorie": "Arme (épée longue), rare",
+    "harmonisation": true
+  },
+  {
+    "id": "eventail-enchante",
+    "nom": "Éventail enchanté",
+    "texte": "eventail-enchante",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "fers-de-rapidite",
+    "nom": "Fers de rapidité",
+    "texte": "fers-de-rapidite",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "fers-du-zephyr",
+    "nom": "Fers du zéphyr",
+    "texte": "fers-du-zephyr",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "figurine-merveilleuse",
+    "nom": "Figurine merveilleuse",
+    "texte": "figurine-merveilleuse",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rareté variable",
+    "harmonisation": false
+  },
+  {
+    "id": "flasque-de-fer",
+    "nom": "Flasque de fer",
+    "texte": "flasque-de-fer",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": false
+  },
+  {
+    "id": "flute-des-egouts",
+    "nom": "Flûte des égouts",
+    "texte": "flute-des-egouts",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "flute-terrifiante",
+    "nom": "Flûte terrifiante",
+    "texte": "flute-terrifiante",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "forteresse-instantanee",
+    "nom": "Forteresse instantanée",
+    "texte": "forteresse-instantanee",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "gantelets-de-puissance-d-ogre",
+    "nom": "Gantelets de puissance d’ogre",
+    "texte": "gantelets-de-puissance-d-ogre",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "gants-de-chapardeur",
+    "nom": "Gants de chapardeur",
+    "texte": "gants-de-chapardeur",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "gants-de-nage-et-d-escalade",
+    "nom": "Gants de nage et d’escalade",
+    "texte": "gants-de-nage-et-d-escalade",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "gants-piegeurs-de-projectiles",
+    "nom": "Gants piégeurs de projectiles",
+    "texte": "gants-piegeurs-de-projectiles",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "gardienne",
+    "nom": "Gardienne",
+    "texte": "gardienne",
+    "type": "arme",
+    "categorie": "Arme (toute arme de corps à corps), légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "gemme-d-illumination",
+    "nom": "Gemme d’illumination",
+    "texte": "gemme-d-illumination",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "gemme-de-vision",
+    "nom": "Gemme de vision",
+    "texte": "gemme-de-vision",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "gemme-elementaire",
+    "nom": "Gemme élémentaire",
+    "texte": "gemme-elementaire",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "harnois-ethere",
+    "nom": "Harnois éthéré",
+    "texte": "harnois-ethere",
+    "type": "armure",
+    "categorie": "Armure (demi-plate ou harnois), légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "harnois-nain",
+    "nom": "Harnois nain",
+    "texte": "harnois-nain",
+    "type": "armure",
+    "categorie": "Armure (demi-plate ou harnois), très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "havresac-magique",
+    "nom": "Havresac magique",
+    "texte": "havresac-magique",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "heaume-de-comprehension-des-langues",
+    "nom": "Heaume de compréhension des langues",
+    "texte": "heaume-de-comprehension-des-langues",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "heaume-de-telepathie",
+    "nom": "Heaume de télépathie",
+    "texte": "heaume-de-telepathie",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "heaume-de-teleportation",
+    "nom": "Heaume de téléportation",
+    "texte": "heaume-de-teleportation",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "heaume-scintillant",
+    "nom": "Heaume scintillant",
+    "texte": "heaume-scintillant",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "huile-etheree",
+    "nom": "Huile éthérée",
+    "texte": "huile-etheree",
+    "type": "potion",
+    "categorie": "Potion, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "huile-d-affutage",
+    "nom": "Huile d’affûtage",
+    "texte": "huile-d-affutage",
+    "type": "potion",
+    "categorie": "Potion, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "huile-d-insaisissabilite",
+    "nom": "Huile d’insaisissabilité",
+    "texte": "huile-d-insaisissabilite",
+    "type": "potion",
+    "categorie": "Potion, peu courante",
+    "harmonisation": false
+  },
+  {
+    "id": "jatte-de-controle-des-elementaires-de-l-eau",
+    "nom": "Jatte de contrôle des élémentaires de l’eau",
+    "texte": "jatte-de-controle-des-elementaires-de-l-eau",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "javeline-de-foudre",
+    "nom": "Javeline de foudre",
+    "texte": "javeline-de-foudre",
+    "type": "arme",
+    "categorie": "Arme (javeline), peu courante",
+    "harmonisation": false
+  },
+  {
+    "id": "lanterne-de-revelation",
+    "nom": "Lanterne de révélation",
+    "texte": "lanterne-de-revelation",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "lentilles-de-nettete",
+    "nom": "Lentilles de netteté",
+    "texte": "lentilles-de-nettete",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "liens-de-fer",
+    "nom": "Liens de fer",
+    "texte": "liens-de-fer",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "lunettes-du-nyctalope",
+    "nom": "Lunettes du nyctalope",
+    "texte": "lunettes-du-nyctalope",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "manteau-de-resistance-aux-sorts",
+    "nom": "Manteau de résistance aux sorts",
+    "texte": "manteau-de-resistance-aux-sorts",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "manuel-d-exercices-physiques",
+    "nom": "Manuel d’exercices physiques",
+    "texte": "manuel-d-exercices-physiques",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "manuel-de-vitalite",
+    "nom": "Manuel de vitalité",
+    "texte": "manuel-de-vitalite",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "manuel-de-vivacite",
+    "nom": "Manuel de vivacité",
+    "texte": "manuel-de-vivacite",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "manuel-des-golems",
+    "nom": "Manuel des golems",
+    "texte": "manuel-des-golems",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "marteau-volant-des-nains",
+    "nom": "Marteau volant des nains",
+    "texte": "marteau-volant-des-nains",
+    "type": "arme",
+    "categorie": "Arme (marteau de guerre), très rare (Harmonisation",
+    "harmonisation": true
+  },
+  {
+    "id": "masse-d-aneantissement",
+    "nom": "Masse d’anéantissement",
+    "texte": "masse-d-aneantissement",
+    "type": "arme",
+    "categorie": "Arme (masse d’armes), rare",
+    "harmonisation": true
+  },
+  {
+    "id": "masse-destructrice",
+    "nom": "Masse destructrice",
+    "texte": "masse-destructrice",
+    "type": "arme",
+    "categorie": "Arme (masse d’armes), rare",
+    "harmonisation": false
+  },
+  {
+    "id": "masse-terrifiante",
+    "nom": "Masse terrifiante",
+    "texte": "masse-terrifiante",
+    "type": "arme",
+    "categorie": "Arme (masse d’armes), rare",
+    "harmonisation": true
+  },
+  {
+    "id": "massue-tonnante",
+    "nom": "Massue tonnante",
+    "texte": "massue-tonnante",
+    "type": "arme",
+    "categorie": "Arme (massue), très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "medaillon-des-pensees",
+    "nom": "Médaillon des pensées",
+    "texte": "medaillon-des-pensees",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "menottes-dimensionnelles",
+    "nom": "Menottes dimensionnelles",
+    "texte": "menottes-dimensionnelles",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "miroir-d-emprisonnement",
+    "nom": "Miroir d’emprisonnement",
+    "texte": "miroir-d-emprisonnement",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "parchemin-de-sort",
+    "nom": "Parchemin de sort",
+    "texte": "parchemin-de-sort",
+    "type": "parchemin",
+    "categorie": "Parchemin, rareté variable",
+    "harmonisation": false
+  },
+  {
+    "id": "perle-de-force",
+    "nom": "Perle de force",
+    "texte": "perle-de-force",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "perle-de-thaumaturgie",
+    "nom": "Perle de thaumaturgie",
+    "texte": "perle-de-thaumaturgie",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant (Harmonisation",
+    "harmonisation": true
+  },
+  {
+    "id": "perle-nutritive",
+    "nom": "Perle nutritive",
+    "texte": "perle-nutritive",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, courant",
+    "harmonisation": false
+  },
+  {
+    "id": "philtre-d-amour",
+    "nom": "Philtre d’amour",
+    "texte": "philtre-d-amour",
+    "type": "potion",
+    "categorie": "Potion, peu courante",
+    "harmonisation": false
+  },
+  {
+    "id": "pierre-de-controle-des-elementaires-de-la-terre",
+    "nom": "Pierre de contrôle des élémentaires de la terre",
+    "texte": "pierre-de-controle-des-elementaires-de-la-terre",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "pierre-de-ioun",
+    "nom": "Pierre de Ioun",
+    "texte": "pierre-de-ioun",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rareté variable (Harmonisation",
+    "harmonisation": true
+  },
+  {
+    "id": "pierre-porte-bonheur",
+    "nom": "Pierre porte-bonheur",
+    "texte": "pierre-porte-bonheur",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true,
+    "magie": {
+      "sauvegardes": {
+        "for": 1,
+        "dex": 1,
+        "con": 1,
+        "int": 1,
+        "sag": 1,
+        "cha": 1
+      }
+    }
+  },
+  {
+    "id": "pierres-messageres",
+    "nom": "Pierres messagères",
+    "texte": "pierres-messageres",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "pigments-merveilleux",
+    "nom": "Pigments merveilleux",
+    "texte": "pigments-merveilleux",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "plume-magique",
+    "nom": "Plume magique",
+    "texte": "plume-magique",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rareté variable",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-d-agrandissement",
+    "nom": "Potion d’agrandissement",
+    "texte": "potion-d-agrandissement",
+    "type": "potion",
+    "categorie": "Potion, peu courante",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-d-amitie-avec-les-animaux",
+    "nom": "Potion d’amitié avec les animaux",
+    "texte": "potion-d-amitie-avec-les-animaux",
+    "type": "potion",
+    "categorie": "Potion, peu courante",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-d-escalade",
+    "nom": "Potion d’escalade",
+    "texte": "potion-d-escalade",
+    "type": "potion",
+    "categorie": "Potion, courante",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-d-heroisme",
+    "nom": "Potion d’héroïsme",
+    "texte": "potion-d-heroisme",
+    "type": "potion",
+    "categorie": "Potion, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-d-invisibilite",
+    "nom": "Potion d’invisibilité",
+    "texte": "potion-d-invisibilite",
+    "type": "potion",
+    "categorie": "Potion, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-d-invulnerabilite",
+    "nom": "Potion d’invulnérabilité",
+    "texte": "potion-d-invulnerabilite",
+    "type": "potion",
+    "categorie": "Potion, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-de-clairvoyance",
+    "nom": "Potion de clairvoyance",
+    "texte": "potion-de-clairvoyance",
+    "type": "potion",
+    "categorie": "Potion, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-de-diminution",
+    "nom": "Potion de diminution",
+    "texte": "potion-de-diminution",
+    "type": "potion",
+    "categorie": "Potion, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-de-force-de-geant",
+    "nom": "Potion de force de géant",
+    "texte": "potion-de-force-de-geant",
+    "type": "potion",
+    "categorie": "Potion, rareté variable",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-de-forme-gazeuse",
+    "nom": "Potion de forme gazeuse",
+    "texte": "potion-de-forme-gazeuse",
+    "type": "potion",
+    "categorie": "Potion, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-de-lecture-des-pensees",
+    "nom": "Potion de lecture des pensées",
+    "texte": "potion-de-lecture-des-pensees",
+    "type": "potion",
+    "categorie": "Potion, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-de-resistance",
+    "nom": "Potion de résistance",
+    "texte": "potion-de-resistance",
+    "type": "potion",
+    "categorie": "Potion, peu courante",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-de-respiration-aquatique",
+    "nom": "Potion de respiration aquatique",
+    "texte": "potion-de-respiration-aquatique",
+    "type": "potion",
+    "categorie": "Potion, peu courante",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-de-vitalite",
+    "nom": "Potion de vitalité",
+    "texte": "potion-de-vitalite",
+    "type": "potion",
+    "categorie": "Potion, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-de-vitesse",
+    "nom": "Potion de vitesse",
+    "texte": "potion-de-vitesse",
+    "type": "potion",
+    "categorie": "Potion, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-de-vol",
+    "nom": "Potion de vol",
+    "texte": "potion-de-vol",
+    "type": "potion",
+    "categorie": "Potion, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "potion-toxique",
+    "nom": "Potion toxique",
+    "texte": "potion-toxique",
+    "type": "potion",
+    "categorie": "Potion, peu courante",
+    "harmonisation": false
+  },
+  {
+    "id": "potions-de-guerison",
+    "nom": "Potions de guérison",
+    "texte": "potions-de-guerison",
+    "type": "potion",
+    "categorie": "Potion, rareté variable",
+    "harmonisation": false
+  },
+  {
+    "id": "poudre-a-eternuer",
+    "nom": "Poudre à éternuer",
+    "texte": "poudre-a-eternuer",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "poudre-dessiccative",
+    "nom": "Poudre dessiccative",
+    "texte": "poudre-dessiccative",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "poussiere-de-disparition",
+    "nom": "Poussière de disparition",
+    "texte": "poussiere-de-disparition",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "projectile-1",
+    "nom": "Projectile +1",
+    "texte": "projectile-1-2-ou-3",
+    "type": "munitions",
+    "categorie": "Arme (tout type de projectile), peu courante (+1), rare (+2) ou très rare (+3)",
+    "harmonisation": false
+  },
+  {
+    "id": "projectile-2",
+    "nom": "Projectile +2",
+    "texte": "projectile-1-2-ou-3",
+    "type": "munitions",
+    "categorie": "Arme (tout type de projectile), peu courante (+1), rare (+2) ou très rare (+3)",
+    "harmonisation": false
+  },
+  {
+    "id": "projectile-3",
+    "nom": "Projectile +3",
+    "texte": "projectile-1-2-ou-3",
+    "type": "munitions",
+    "categorie": "Arme (tout type de projectile), peu courante (+1), rare (+2) ou très rare (+3)",
+    "harmonisation": false
+  },
+  {
+    "id": "projectile-tueur",
+    "nom": "Projectile tueur",
+    "texte": "projectile-tueur",
+    "type": "munitions",
+    "categorie": "Arme (tout type de munitions), très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "puits-des-mondes",
+    "nom": "Puits des mondes",
+    "texte": "puits-des-mondes",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": false
+  },
+  {
+    "id": "puits-portable",
+    "nom": "Puits portable",
+    "texte": "puits-portable",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "regard-charmeur",
+    "nom": "Regard charmeur",
+    "texte": "regard-charmeur",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": true
+  },
+  {
+    "id": "robe-aux-etoiles",
+    "nom": "Robe aux étoiles",
+    "texte": "robe-aux-etoiles",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "robe-de-l-archimage",
+    "nom": "Robe de l’archimage",
+    "texte": "robe-de-l-archimage",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire (Harmonisation requise",
+    "harmonisation": true
+  },
+  {
+    "id": "robe-de-vision-totale",
+    "nom": "Robe de vision totale",
+    "texte": "robe-de-vision-totale",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "robe-du-camelot",
+    "nom": "Robe du camelot",
+    "texte": "robe-du-camelot",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "robe-prismatique",
+    "nom": "Robe prismatique",
+    "texte": "robe-prismatique",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "sac-a-malices",
+    "nom": "Sac à malices",
+    "texte": "sac-a-malices",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "sac-de-haricots-magiques",
+    "nom": "Sac de haricots magiques",
+    "texte": "sac-de-haricots-magiques",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, rare",
+    "harmonisation": false
+  },
+  {
+    "id": "sac-devoreur",
+    "nom": "Sac dévoreur",
+    "texte": "sac-devoreur",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "sac-sans-fond",
+    "nom": "Sac sans fond",
+    "texte": "sac-sans-fond",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "scarabee-de-protection",
+    "nom": "Scarabée de protection",
+    "texte": "scarabee-de-protection",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "sceptre-d-absorption",
+    "nom": "Sceptre d’absorption",
+    "texte": "sceptre-d-absorption",
+    "type": "sceptre",
+    "categorie": "Sceptre, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "sceptre-de-puissance-seigneuriale",
+    "nom": "Sceptre de puissance seigneuriale",
+    "texte": "sceptre-de-puissance-seigneuriale",
+    "type": "sceptre",
+    "categorie": "Sceptre, légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "sceptre-de-resurrection",
+    "nom": "Sceptre de résurrection",
+    "texte": "sceptre-de-resurrection",
+    "type": "sceptre",
+    "categorie": "Sceptre, légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "sceptre-de-securite",
+    "nom": "Sceptre de sécurité",
+    "texte": "sceptre-de-securite",
+    "type": "sceptre",
+    "categorie": "Sceptre, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "sceptre-de-suzerainete",
+    "nom": "Sceptre de suzeraineté",
+    "texte": "sceptre-de-suzerainete",
+    "type": "sceptre",
+    "categorie": "Sceptre, rare",
+    "harmonisation": true
+  },
+  {
+    "id": "sceptre-de-vigilance",
+    "nom": "Sceptre de vigilance",
+    "texte": "sceptre-de-vigilance",
+    "type": "sceptre",
+    "categorie": "Sceptre, très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "sceptre-inamovible",
+    "nom": "Sceptre inamovible",
+    "texte": "sceptre-inamovible",
+    "type": "sceptre",
+    "categorie": "Sceptre, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "solvant-universel",
+    "nom": "Solvant universel",
+    "texte": "solvant-universel",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": false
+  },
+  {
+    "id": "sphere-d-annihilation",
+    "nom": "Sphère d’annihilation",
+    "texte": "sphere-d-annihilation",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": false
+  },
+  {
+    "id": "submersible-du-crabe",
+    "nom": "Submersible du Crabe",
+    "texte": "submersible-du-crabe",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": false
+  },
+  {
+    "id": "talisman-du-bien-ultime",
+    "nom": "Talisman du bien ultime",
+    "texte": "talisman-du-bien-ultime",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire (Harmonisation requise",
+    "harmonisation": true
+  },
+  {
+    "id": "talisman-de-la-sphere",
+    "nom": "Talisman de la sphère",
+    "texte": "talisman-de-la-sphere",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "talisman-du-mal-absolu",
+    "nom": "Talisman du mal absolu",
+    "texte": "talisman-du-mal-absolu",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "tapis-volant",
+    "nom": "Tapis volant",
+    "texte": "tapis-volant",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "tarot-fantasmagorique",
+    "nom": "Tarot fantasmagorique",
+    "texte": "tarot-fantasmagorique",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "tarot-mysterieux",
+    "nom": "Tarot mystérieux",
+    "texte": "tarot-mysterieux",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, légendaire",
+    "harmonisation": false
+  },
+  {
+    "id": "traite-de-perspicacite",
+    "nom": "Traité de perspicacité",
+    "texte": "traite-de-perspicacite",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "traite-d-autorite-et-d-influence",
+    "nom": "Traité d’autorité et d’influence",
+    "texte": "traite-d-autorite-et-d-influence",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "traite-de-comprehension",
+    "nom": "Traité de compréhension",
+    "texte": "traite-de-comprehension",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, très rare",
+    "harmonisation": false
+  },
+  {
+    "id": "trident-de-domination-aquatique",
+    "nom": "Trident de domination aquatique",
+    "texte": "trident-de-domination-aquatique",
+    "type": "arme",
+    "categorie": "Arme (trident), peu courante",
+    "harmonisation": true
+  },
+  {
+    "id": "tueuse-de-dragons",
+    "nom": "Tueuse de dragons",
+    "texte": "tueuse-de-dragons",
+    "type": "arme",
+    "categorie": "Arme (courante ou de guerre), rare",
+    "harmonisation": false
+  },
+  {
+    "id": "tueuse-de-geants",
+    "nom": "Tueuse de géants",
+    "texte": "tueuse-de-geants",
+    "type": "arme",
+    "categorie": "Arme (courante ou de guerre), rare",
+    "harmonisation": false
+  },
+  {
+    "id": "urne-fumigene",
+    "nom": "Urne fumigène",
+    "texte": "urne-fumigene",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  },
+  {
+    "id": "vengeresse-sacree",
+    "nom": "Vengeresse sacrée",
+    "texte": "vengeresse-sacree",
+    "type": "arme",
+    "categorie": "Arme (courante ou de guerre), légendaire",
+    "harmonisation": true
+  },
+  {
+    "id": "voleuse-de-vie",
+    "nom": "Voleuse de vie",
+    "texte": "voleuse-de-vie",
+    "type": "arme",
+    "categorie": "Arme (courante ou de guerre), très rare",
+    "harmonisation": true
+  },
+  {
+    "id": "yeux-de-lynx",
+    "nom": "Yeux de lynx",
+    "texte": "yeux-de-lynx",
+    "type": "merveilleux",
+    "categorie": "Objet merveilleux, peu courant",
+    "harmonisation": false
+  }
+]

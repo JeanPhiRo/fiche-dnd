@@ -73,6 +73,10 @@ export const Personnage = z.object({
     quantite: z.number().int().min(0),
     place: z.enum(['equipe', 'sac']),
     poidsKg: z.number().min(0),
+    prix: z.string().optional(),
+    description: z.string().optional(),
+    // Objet magique du SRD d'où vient cet objet (pour en lire le texte).
+    objetMagique: z.string().optional(),
     // RM32 : propriétés magiques, comptées dès que l'objet est équipé.
     magie: Magie.optional(),
   })),

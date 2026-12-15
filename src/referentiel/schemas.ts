@@ -202,3 +202,14 @@ export const Objet = z.discriminatedUnion('type', [
   z.object({ id: z.string(), nom: z.string(), type: z.literal('monture'), chargeKg: z.number(), prix: Prix }),
 ])
 export type Objet = z.infer<typeof Objet>
+
+// Objet magique du SRD : nom, catégorie (« Anneau, rare »), texte à la demande (textes/objets-magiques.json).
+// `magie` : bonus fixes préremplis (armes, armures, boucliers +N, protection…). Le reste se règle à la main.
+export const ObjetMagique = z.object({
+  id: z.string(), nom: z.string(), texte: z.string(),
+  type: z.enum(['anneau', 'arme', 'armure', 'bouclier', 'munitions', 'baguette', 'baton', 'merveilleux', 'parchemin', 'potion', 'sceptre']),
+  categorie: z.string(), harmonisation: z.boolean(), resistanceAuChoix: z.boolean().optional(),
+  magie: z.object({ attaque: z.number().optional(), degats: z.number().optional(), ca: z.number().optional(),
+    sauvegardes: z.partialRecord(Carac, z.number()).optional() }).optional(),
+})
+export type ObjetMagique = z.infer<typeof ObjetMagique>

@@ -22,7 +22,7 @@ export function Tuile({ libelle, valeur, onClick, alerte, modifie }: { libelle: 
     <button className={`tuile${alerte ? ' tuile-alerte' : ''}`} onClick={onClick} aria-label={`${libelle} ${typeof valeur === 'string' || typeof valeur === 'number' ? valeur : ''}. Toucher pour le détail`}>
       <span className="etiquette">{libelle}</span>
       <span className="chiffre-l">{valeur}</span>
-      {modifie && <span className="tuile-crayon" aria-hidden="true" />}
+      {modifie && <span className="tuile-crayon" role="img" aria-label="modifiée à la main"><Icone nom="crayon" taille={12} /></span>}
     </button>
   )
 }
@@ -105,12 +105,13 @@ export function Segmente<T extends string>({ options, valeur, onChange, libelle 
   )
 }
 
-export function Compteur({ valeur, onChange, min = 0, max = 9999, libelle }: { valeur: number; onChange: (v: number) => void; min?: number; max?: number; libelle: string }) {
+export function Compteur({ valeur, onChange, min = 0, max = 9999, libelle, pas = 1, format }: { valeur: number; onChange: (v: number) => void; min?: number; max?: number; libelle: string; pas?: number; format?: (v: number) => string }) {
+  const arrondi = (v: number) => Math.round(v * 100) / 100
   return (
     <span className="compteur" role="group" aria-label={libelle}>
-      <button className="rond" aria-label="Moins" disabled={valeur <= min} onClick={() => onChange(valeur - 1)}><Icone nom="moins" /></button>
-      <span className="chiffre-m">{valeur}</span>
-      <button className="rond" aria-label="Plus" disabled={valeur >= max} onClick={() => onChange(valeur + 1)}><Icone nom="ajout" /></button>
+      <button className="rond" aria-label="Moins" disabled={valeur <= min} onClick={() => onChange(arrondi(valeur - pas))}><Icone nom="moins" /></button>
+      <span className="chiffre-m">{format ? format(valeur) : valeur}</span>
+      <button className="rond" aria-label="Plus" disabled={valeur >= max} onClick={() => onChange(arrondi(valeur + pas))}><Icone nom="ajout" /></button>
     </span>
   )
 }

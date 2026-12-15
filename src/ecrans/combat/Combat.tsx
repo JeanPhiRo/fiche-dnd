@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { Bandeau, Bouton, Carte, Pastilles, Tuile } from '../../composants/ui'
+import { estModifie } from '../../regles/effets'
 import { useModifier, usePerso, lancer } from '../../etat/magasin'
 import { sort as sortRef } from '../../referentiel'
 import { attaques, type LigneAttaque as TypeLigne } from '../../regles/combat'
@@ -10,8 +11,11 @@ import { signe } from '../../regles/caracteristiques'
 import { emplacements } from '../../regles/sorts'
 import { desDeVie, ressources } from '../../regles/repos'
 import { rappelCapacite, rechargeTexte } from '../../regles/capacites'
+import { contrainteJet, EPUISEMENT_MORTEL, nomEtat } from '../../regles/etats'
 const FeuilleCapacite = lazy(() => import('./FeuilleCapacite').then((m) => ({ default: m.FeuilleCapacite })))
 const FeuilleInspiration = lazy(() => import('./FeuilleCapacite').then((m) => ({ default: m.FeuilleInspiration })))
+const FeuilleAjouterEtat = lazy(() => import('./FeuilleEtats').then((m) => ({ default: m.FeuilleAjouterEtat })))
+const FeuilleEtat = lazy(() => import('./FeuilleEtats').then((m) => ({ default: m.FeuilleEtat })))
 const FeuilleConduit = lazy(() => import('./FeuilleConduit').then((m) => ({ default: m.FeuilleConduit })))
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleAttaque } from './FeuilleAttaque'
@@ -20,7 +24,7 @@ import { FeuilleInitiative } from './FeuilleInitiative'
 import { FeuillePV } from './FeuillePV'
 import { FeuilleVitesse } from './FeuilleVitesse'
 
-type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | 'inspiration' | { capacite: string } | { ligne: TypeLigne }
+type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | 'inspiration' | 'etats' | { etat: string } | { capacite: string } | { ligne: TypeLigne }
 
 export function Combat({ versSac }: { versSac: () => void }) {
   const p = usePerso()
@@ -35,11 +39,13 @@ export function Combat({ versSac }: { versSac: () => void }) {
   const ddv = desDeVie(p)
   const al = alertes(p)
   const conc = p.concentration ? sortRef(p.concentration) : null
+  const desavAttaque = contrainteJet(p, 'attaque').desavantage.length > 0
 
   return (
     <>
       <EnTete />
       <main className="contenu pile">
+        {p.epuisement >= EPUISEMENT_MORTEL && <Bandeau titre="Épuisement 6" texte="À ce niveau, ton personnage meurt. Seule une magie puissante peut le ramener." action="Voir l’épuisement" onAction={() => setOuvert({ etat: 'epuisement' })} />}
         {al.map((a) => <Bandeau key={a.id} titre={a.titre} texte={a.texte} action="Voir le sac" onAction={versSac} />)}
         <Carte>
           <JaugePV actuels={p.pv.actuels} max={max} temporaires={p.pv.temporaires} onClick={() => setOuvert('degats')} />
@@ -47,12 +53,14 @@ export function Combat({ versSac }: { versSac: () => void }) {
             <Bouton variante="danger" icone="moins" onClick={() => setOuvert('degats')}>Dégâts</Bouton>
             <Bouton variante="soin" icone="ajout" onClick={() => setOuvert('soins')}>Soins</Bouton>
           </div>
-          {conc && (
-            <div className="puces espace-haut">
-              <PuceEtat concentration libelle={`Concentration : ${conc.nom}`} />
-              <button className="lien" onClick={() => modifier((q) => ({ ...q, concentration: null }))}>Arrêter</button>
-            </div>
-          )}
+          {/* Lot 5 (14a) : états en rouge, concentration en arcane, et de quoi en ajouter. */}
+          <div className="puces espace-haut">
+            {conc && <><PuceEtat concentration libelle={`Concentration : ${conc.nom}`} />
+              <button className="lien" onClick={() => modifier((q) => ({ ...q, concentration: null }))}>Arrêter</button></>}
+            {p.epuisement > 0 && <PuceEtat libelle={`Épuisement ${p.epuisement}`} onClick={() => setOuvert({ etat: 'epuisement' })} />}
+            {p.etats.map((e) => <PuceEtat key={e} libelle={nomEtat(e)} onClick={() => setOuvert({ etat: e })} />)}
+            <button className="puce puce-ajout" onClick={() => setOuvert('etats')}>+ État</button>
+          </div>
         </Carte>
 
         {p.pv.actuels === 0 && (
@@ -69,13 +77,13 @@ export function Combat({ versSac }: { versSac: () => void }) {
         )}
 
         <div className="grille-3">
-          <Tuile libelle="CA" valeur={classeArmure(p).total} onClick={() => setOuvert('ca')} />
-          <Tuile libelle="Initiative" valeur={signe(initiative(p).total)} onClick={() => setOuvert('ini')} />
-          <Tuile libelle="Vitesse" valeur={formatMetres(v.metres)} alerte={v.metres < 9} onClick={() => setOuvert('vit')} />
+          <Tuile libelle="CA" valeur={classeArmure(p).total} modifie={estModifie(p, 'ca')} onClick={() => setOuvert('ca')} />
+          <Tuile libelle="Initiative" valeur={signe(initiative(p).total)} modifie={estModifie(p, 'initiative')} onClick={() => setOuvert('ini')} />
+          <Tuile libelle="Vitesse" valeur={formatMetres(v.metres)} alerte={v.metres < 9} modifie={estModifie(p, 'vitesse')} onClick={() => setOuvert('vit')} />
         </div>
 
         <Carte titre="Attaques" droite="Toucher pour lancer">
-          {favoris.map((l) => <LigneAttaque key={l.id} l={l} onClick={() => setOuvert({ ligne: l })} />)}
+          {favoris.map((l) => <LigneAttaque key={l.id} l={l} desavantage={desavAttaque && l.genre === 'Attaque'} onClick={() => setOuvert({ ligne: l })} />)}
           {favoris.length === 0 && <p className="doux">Rien d’épinglé. Épingle tes sorts préparés dans Sorts et tes armes équipées dans le Sac pour les retrouver ici.</p>}
           <LegendeCouts />
         </Carte>
@@ -103,6 +111,8 @@ export function Combat({ versSac }: { versSac: () => void }) {
       <Suspense fallback={null}>
         {ouvert === 'conduit' && <FeuilleConduit onFermer={fermer} />}
         {ouvert === 'inspiration' && <FeuilleInspiration onFermer={fermer} />}
+        {ouvert === 'etats' && <FeuilleAjouterEtat onFermer={fermer} />}
+        {ouvert && typeof ouvert === 'object' && 'etat' in ouvert && <FeuilleEtat id={ouvert.etat} onFermer={fermer} />}
         {ouvert && typeof ouvert === 'object' && 'capacite' in ouvert && <FeuilleCapacite id={ouvert.capacite} onFermer={fermer} />}
       </Suspense>
       {ouvert === 'ini' && <FeuilleInitiative onFermer={fermer} />}

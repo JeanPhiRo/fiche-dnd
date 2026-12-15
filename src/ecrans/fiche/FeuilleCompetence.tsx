@@ -3,10 +3,12 @@ import { Calcul, Feuille, type Fermer } from '../../composants/ui'
 import { JetD20 } from '../../composants/Lanceur'
 import { usePerso } from '../../etat/magasin'
 import { useTexte } from '../../composants/TexteRegle'
-import { bonusMaitrise, modificateur, niveauTotal, NOM_CARAC, signe, valeurs, type LigneCompetence } from '../../regles/caracteristiques'
+import { ModifierValeur } from '../../composants/ModifierValeur'
+import { bonusMaitrise, competencesCalculees, modificateur, niveauTotal, NOM_CARAC, signe, valeurs, type LigneCompetence } from '../../regles/caracteristiques'
 
-export function FeuilleCompetence({ c, onFermer }: Fermer & { c: LigneCompetence }) {
+export function FeuilleCompetence({ c: c0, onFermer }: Fermer & { c: LigneCompetence }) {
   const p = usePerso()
+  const c = competencesCalculees(p).find((x) => x.id === c0.id) ?? c0
   const mod = modificateur(valeurs(p)[c.carac])
   const pb = bonusMaitrise(niveauTotal(p))
   const description = useTexte('competences', c.id)
@@ -14,7 +16,8 @@ export function FeuilleCompetence({ c, onFermer }: Fermer & { c: LigneCompetence
     <Feuille titre={c.nom} sousTitre={`${c.carac.toUpperCase()}${c.maitrise ? ` · maîtrisée (${c.source})` : ''}`} onFermer={onFermer}>
       <Calcul lignes={[{ libelle: NOM_CARAC[c.carac], valeur: signe(mod) }, ...(c.maitrise ? [{ libelle: 'Maîtrise', valeur: signe(pb) }] : []),
         ...(c.expertise ? [{ libelle: 'Expertise', valeur: signe(pb) }] : [])]} total={{ libelle: 'Bonus', valeur: signe(c.bonus) }} />
-      <JetD20 libelle={c.nom} bonus={c.bonus} />
+      <JetD20 libelle={c.nom} bonus={c.bonus} jet="test" />
+      <ModifierValeur cle={`competence:${c.id}`} libelle={c.nom} lire={(q) => competencesCalculees(q).find((x) => x.id === c.id)!.bonus} min={-10} max={30} />
       <div className="texte-regle">
         <p><b>À quoi elle sert.</b> {description ?? '…'}</p>
         <p>Quand le MJ te demande un test de {NOM_CARAC[c.carac]} ({c.nom}), lance un d20 et ajoute ton bonus. Tu réussis si tu atteins le degré de difficulté (DD) qu’il a fixé : 10 facile, 15 moyen, 20 difficile.</p>

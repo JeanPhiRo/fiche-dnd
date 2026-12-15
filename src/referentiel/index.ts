@@ -13,7 +13,7 @@ import historiquesJson from '../../referentiel/historiques.json'
 import especesJson from '../../referentiel/especes.json'
 import donsJson from '../../referentiel/dons.json'
 import languesJson from '../../referentiel/langues.json'
-import type { Arme, Armure, Classe, Don, Espece, Historique, Langue, Objet, Sort, SousClasse, TexteSort } from './schemas'
+import type { Arme, Armure, Classe, Don, Espece, Historique, Langue, Objet, ObjetMagique, Sort, SousClasse, TexteSort } from './schemas'
 
 const index = <T extends { id: string }>(liste: T[]) => new Map(liste.map((x) => [x.id, x]))
 const parCle = <T extends { id: string }>(liste: T[]) => Object.fromEntries(liste.map((x) => [x.id, x])) as Record<string, T>
@@ -39,7 +39,7 @@ export const colonne = (classe: string, niveau: number, id: string) => classes[c
 
 // ---------- Chargé à la demande ----------
 // Les textes : une famille par fichier, gardée en mémoire une fois chargée.
-export type FamilleTextes = 'classes' | 'origines' | 'equipement' | 'competences'
+export type FamilleTextes = 'classes' | 'origines' | 'equipement' | 'competences' | 'objets-magiques'
 const charges: Partial<Record<FamilleTextes, Record<string, string>>> = {}
 const enCours: Partial<Record<FamilleTextes, Promise<Record<string, string>>>> = {}
 const FICHIERS: Record<FamilleTextes, () => Promise<{ default: unknown }>> = {
@@ -47,6 +47,7 @@ const FICHIERS: Record<FamilleTextes, () => Promise<{ default: unknown }>> = {
   origines: () => import('../../referentiel/textes/origines.json'),
   equipement: () => import('../../referentiel/textes/equipement.json'),
   competences: () => import('../../referentiel/textes/competences.json'),
+  'objets-magiques': () => import('../../referentiel/textes/objets-magiques.json'),
 }
 export const chargerTextes = (f: FamilleTextes) =>
   (enCours[f] ??= FICHIERS[f]().then((m) => (charges[f] = m.default as Record<string, string>)))
@@ -76,3 +77,8 @@ export const chargerEtats = () => (etats ??= import('../../referentiel/etats.jso
 let equipement: Promise<Objet[]> | null = null
 export const chargerEquipement = () =>
   (equipement ??= import('../../referentiel/equipement.json').then((m) => m.default as Objet[]))
+
+// Les objets magiques du SRD (~250) : seulement pour ajouter un objet au sac (lot 5).
+let objetsMagiques: Promise<ObjetMagique[]> | null = null
+export const chargerObjetsMagiques = () =>
+  (objetsMagiques ??= import('../../referentiel/objets-magiques.json').then((m) => m.default as ObjetMagique[]))

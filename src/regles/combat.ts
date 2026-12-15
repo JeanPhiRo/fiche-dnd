@@ -3,7 +3,7 @@ import { arme as armeRef, colonne, sort as sortRef } from '../referentiel'
 import type { Arme } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
 import { maitriseDe, malusEpuisement, modificateur, signe, valeurs } from './caracteristiques'
-import { cout, effetSort, incantation, type Cout } from './sorts'
+import { cout, effetSort, incantationPour, sortsDOrigine, type Cout } from './sorts'
 import { maitrisesEquipement } from './defense'
 import { bonus, effetsSpeciaux } from './effets'
 
@@ -76,7 +76,7 @@ export function ligneArme(p: Personnage, objetId: string, a: Arme): Omit<LigneAt
 export function ligneSort(p: Personnage, ref: string, memeSansJet = false): Omit<LigneAttaque, 'epingle'> | null {
   const s = sortRef(ref)
   if (!s || (s.calcul.type === 'aucun' && !memeSansJet)) return null
-  const inc = incantation(p)
+  const inc = incantationPour(p, ref)
   const e = effetSort(p, s)
   // Sort sans attaque ni sauvegarde (soins, Bénédiction…), affiché seulement s'il est épinglé.
   if (s.calcul.type === 'aucun')
@@ -106,7 +106,7 @@ export function attaques(p: Personnage): { favoris: LigneAttaque[] } {
       const o = p.objets.find((x) => x.id === ref && x.place === 'equipe')
       const a = o?.ref ? armeRef(o.ref) : undefined
       if (a) favoris.push({ ...ligneArme(p, o!.id, a), epingle: true })
-    } else if (genre === 'sort' && p.sorts.some((s) => s.ref === ref && s.prepare)) {
+    } else if (genre === 'sort' && (p.sorts.some((s) => s.ref === ref && s.prepare) || sortsDOrigine(p).some((s) => s.ref === ref))) {
       const l = ligneSort(p, ref, true)
       if (l) favoris.push({ ...l, epingle: true })
     }
@@ -120,7 +120,8 @@ export function attaques(p: Personnage): { favoris: LigneAttaque[] } {
 // sorts mineurs et sorts préparés à attaque ou sauvegarde.
 export function epinglesParDefaut(p: Personnage): string[] {
   const armes = p.objets.filter((o) => o.place === 'equipe' && o.ref && armeRef(o.ref)).map((o) => `arme:${o.id}`)
-  const sorts = p.sorts.filter((s) => s.prepare && sortRef(s.ref) && sortRef(s.ref)!.calcul.type !== 'aucun').map((s) => `sort:${s.ref}`)
+  const refs = [...new Set([...p.sorts.filter((s) => s.prepare).map((s) => s.ref), ...sortsDOrigine(p).map((s) => s.ref)])]
+  const sorts = refs.filter((r) => sortRef(r) && sortRef(r)!.calcul.type !== 'aucun').map((r) => `sort:${r}`)
   return [...armes, ...sorts]
 }
 

@@ -80,3 +80,11 @@ export function ajuste(p: Personnage, cle: string, calcule: number): Valeur {
   return { valeur: a.mode === 'remplacer' ? a.valeur : calcule + a.valeur, calcule, ajustement: a }
 }
 export const valeurAjustee = (p: Personnage, cle: string, calcule: number) => ajuste(p, cle, calcule).valeur
+
+// RM22, RM23 : poser ou retirer une valeur modifiée à la main.
+export function poserAjustement(p: Personnage, cle: string, a: Ajustement | null): Personnage {
+  const reste = { ...(p.ajustements ?? {}) }
+  delete reste[cle]
+  return { ...p, ajustements: a ? { ...reste, [cle]: a } : reste }
+}
+export const estModifie = (p: Personnage, cle: string) => !!p.ajustements?.[cle]

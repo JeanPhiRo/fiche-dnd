@@ -1,17 +1,20 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Bandeau, Bascule, Bouton, Calcul, Carte, Compteur, Feuille, Ligne, Segmente } from '../../composants/ui'
 import { useModifier, usePerso } from '../../etat/magasin'
-import { arme as armeRef, armes, armure as armureRef, armures, chargerEquipement } from '../../referentiel'
-import type { Objet as ObjetSrd } from '../../referentiel/schemas'
+import { arme as armeRef, armure as armureRef } from '../../referentiel'
 import type { Personnage } from '../../donnees/personnage'
 import { basculerEpingle, ligneArme } from '../../regles/combat'
-import { alertes, formatKg, poids } from '../../regles/inventaire'
+import { alertes, formatKg, poids, toutRegrouper } from '../../regles/inventaire'
 import { EnTete } from '../../composants/EnTete'
 import { Epingle } from '../../composants/Epingle'
 
+// Ajouter et modifier : chargés à la première ouverture (hors démarrage).
+const FeuilleAjout = lazy(() => import('./AjoutObjet').then((m) => ({ default: m.FeuilleAjout })))
+const EditeurObjet = lazy(() => import('./EditeurObjet').then((m) => ({ default: m.EditeurObjet })))
+const DetailMagique = lazy(() => import('./DetailMagique'))
+
 type Objet = Personnage['objets'][number]
 const PIECES = [['pp', 'platine'], ['po', 'or'], ['pe', 'électrum'], ['pa', 'argent'], ['pc', 'cuivre']] as const
-const kg = (t: string) => Number(t.replace(',', '.').replace(/[^\d.]/g, '')) || 0
 const CATEGORIE: Record<string, string> = { legere: 'Armure légère', intermediaire: 'Armure intermédiaire', lourde: 'Armure lourde', bouclier: 'Bouclier' }
 
 function description(p: Personnage, o: Objet): string {
@@ -25,7 +28,7 @@ function description(p: Personnage, o: Objet): string {
 export function Sac() {
   const p = usePerso()
   const modifier = useModifier()
-  const [ouvert, setOuvert] = useState<null | 'bourse' | 'ajout' | 'charge' | { objet: string }>(null)
+  const [ouvert, setOuvert] = useState<null | 'bourse' | 'ajout' | 'charge' | { objet: string } | { modifier: string }>(null)
   const fermer = () => setOuvert(null)
   const w = poids(p)
   const surcharge = alertes(p).find((a) => a.id === 'surcharge')
@@ -41,7 +44,8 @@ export function Sac() {
         ? <div key={o.id} className="avec-epingle">{ligne}<Epingle id={`arme:${o.id}`} nom={o.nom} /></div>
         : ligne
     })
-  const objet = ouvert && typeof ouvert === 'object' ? p.objets.find((o) => o.id === ouvert.objet) : undefined
+  const objet = ouvert && typeof ouvert === 'object' && 'objet' in ouvert ? p.objets.find((o) => o.id === ouvert.objet) : undefined
+  const aModifier = ouvert && typeof ouvert === 'object' && 'modifier' in ouvert ? p.objets.find((o) => o.id === ouvert.modifier) : undefined
   const changerObjet = (id: string, f: (o: Objet) => Objet | null) =>
     modifier((q) => ({ ...q, objets: q.objets.flatMap((o) => (o.id === id ? [f(o)].filter((x) => !!x) : [o])) }))
 
@@ -83,6 +87,8 @@ export function Sac() {
                 onChange={(e) => { const v = Number(e.target.value.replace(/\D/g, '')) || 0; modifier((q) => ({ ...q, bourse: { ...q.bourse, [k]: v } })) }} />
             </label>
           ))}
+          <Bouton large onClick={() => modifier((q) => ({ ...q, bourse: toutRegrouper(q.bourse) }))}>Tout regrouper</Bouton>
+          <p className="doux">Échange tes pièces contre les plus grosses possibles (platine, or, argent, cuivre), sans rien perdre. Quand tu dépenses, l’app rend déjà la monnaie.</p>
         </Feuille>
       )}
       {objet && (
@@ -91,45 +97,23 @@ export function Sac() {
             <Bascule nu actif={p.favoris.epingles.includes(`arme:${objet.id}`)} icone="epingle" libelleActif="Désépingler de l’écran Combat"
               libelleInactif="Épingler sur l’écran Combat" onClick={() => modifier((q) => basculerEpingle(q, `arme:${objet.id}`))} />
           ) : undefined}
-          pied={<Bouton variante="danger" onClick={() => { changerObjet(objet.id, () => null); fermer() }}>Retirer du sac</Bouton>}>
+          pied={<div className="grille-2"><Bouton variante="danger" onClick={() => { changerObjet(objet.id, () => null); fermer() }}>Retirer du sac</Bouton>
+            <Bouton icone="crayon" onClick={() => setOuvert({ modifier: objet.id })}>Modifier</Bouton></div>}>
           <Segmente libelle="Où le ranger" valeur={objet.place} onChange={(place) => changerObjet(objet.id, (o) => ({ ...o, place }))}
             options={[{ id: 'equipe', libelle: 'Équipé' }, { id: 'sac', libelle: 'Dans le sac' }]} />
           <div className="champ-ligne"><span>Quantité</span><Compteur libelle="Quantité" valeur={objet.quantite} min={1} onChange={(n) => changerObjet(objet.id, (o) => ({ ...o, quantite: n }))} /></div>
           <div className="champ-ligne"><span>Poids</span><span>{formatKg(objet.poidsKg)} l’unité</span></div>
           {objet.ref && armureRef(objet.ref) && <p className="doux">Équipée, elle compte dans ta CA. Dans le sac, elle ne compte plus.</p>}
           {objet.ref && armeRef(objet.ref) && <p className="doux">Équipée, elle apparaît dans la carte Attaques de l’écran Combat.</p>}
+          {objet.prix && <div className="champ-ligne"><span>Prix</span><span>{objet.prix}</span></div>}
+          {objet.description && <div className="texte-regle">{objet.description}</div>}
+          {(objet.magie || objet.objetMagique) && <Suspense fallback={null}><DetailMagique o={objet} /></Suspense>}
         </Feuille>
       )}
-      {ouvert === 'ajout' && <FeuilleAjout onFermer={fermer} />}
+      <Suspense fallback={null}>
+        {ouvert === 'ajout' && <FeuilleAjout onFermer={fermer} />}
+        {aModifier && <EditeurObjet depart={{ objet: aModifier }} onFermer={() => setOuvert({ objet: aModifier.id })} />}
+      </Suspense>
     </>
-  )
-}
-
-function FeuilleAjout({ onFermer }: { onFermer: () => void }) {
-  const modifier = useModifier()
-  const [q, setQ] = useState('')
-  const [libre, setLibre] = useState({ nom: '', poids: '' })
-  const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-  // Outils et matériel d'aventurier : catalogue chargé à l'ouverture de la feuille (hors démarrage).
-  const [catalogue, setCatalogue] = useState<ObjetSrd[]>([])
-  useEffect(() => { void chargerEquipement().then(setCatalogue) }, [])
-  const trouve = [...armes.map((a) => ({ id: a.id, nom: a.nom, sous: `Arme · ${a.degats.de} ${a.degats.type}`, poids: kg(a.poids) })),
-    ...armures.map((a) => ({ id: a.id, nom: a.nom, sous: `${CATEGORIE[a.categorie]} · ${a.categorie === 'bouclier' ? `+${a.ca}` : `CA ${a.ca}`}`, poids: kg(a.poids) })),
-    ...catalogue.flatMap((o) => (o.type === 'monture' ? [] : [{ id: o.id, nom: o.nom, sous: o.type === 'outil' ? 'Outil' : o.contenu ? 'Paquetage (ajouté en un seul objet)' : 'Matériel', poids: o.poidsKg ?? 0 }]))]
-    .filter((x) => q.length > 1 && norm(x.nom).includes(norm(q))).slice(0, 12)
-  const ajouter = (o: Omit<Objet, 'id' | 'quantite' | 'place'>) => {
-    modifier((p) => ({ ...p, objets: [...p.objets, { ...o, id: `o_${crypto.randomUUID().slice(0, 8)}`, quantite: 1, place: 'sac' }] }))
-    onFermer()
-  }
-  return (
-    <Feuille titre="Ajouter un objet" sousTitre="Armes, armures, outils et matériel du SRD, ou un objet libre" onFermer={onFermer}>
-      <input className="saisie" placeholder="Chercher : épée, corde, torche…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Chercher dans le SRD" autoFocus />
-      {trouve.map((x) => <Ligne key={x.id} titre={x.nom} sous={x.sous} droite={<small>{formatKg(x.poids)}</small>} onClick={() => ajouter({ ref: x.id, nom: x.nom, poidsKg: x.poids })} />)}
-      {q.length > 1 && trouve.length === 0 && <p className="doux">Rien dans le SRD. Ajoute-le en objet libre ci-dessous.</p>}
-      <h3 className="sous-titre">Objet libre</h3>
-      <input className="saisie" placeholder="Nom (ex. corde de chanvre)" value={libre.nom} onChange={(e) => setLibre({ ...libre, nom: e.target.value })} aria-label="Nom de l’objet" />
-      <input className="saisie" inputMode="decimal" placeholder="Poids en kg (ex. 5)" value={libre.poids} onChange={(e) => setLibre({ ...libre, poids: e.target.value })} aria-label="Poids en kilos" />
-      <Bouton variante="plein" large desactive={!libre.nom.trim()} onClick={() => ajouter({ ref: null, nom: libre.nom.trim(), poidsKg: kg(libre.poids) })}>Ajouter au sac</Bouton>
-    </Feuille>
   )
 }

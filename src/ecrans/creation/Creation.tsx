@@ -5,6 +5,7 @@ import { Bouton, Carte, Compteur, Segmente } from '../../composants/ui'
 import { AssistantEtapes, BarreAction } from '../../composants/structure'
 import { BlocChoix, CarteOption, Champ, Interrupteur, ListeDeroulante, PuceChoix } from '../../composants/formulaires'
 import { SousEcran } from '../../composants/EnTete'
+import { ReglesALire } from '../../composants/TexteRegle'
 import { depot, lancer, useMagasin } from '../../etat/magasin'
 import { arme, armure, chargerEquipement, classes, competences, dons, especes, historiques, langues, sort } from '../../referentiel'
 import type { Carac, LigneEquipement, Objet } from '../../referentiel/schemas'
@@ -96,6 +97,8 @@ function EtapeClasse({ b, changer }: Etape) {
           donne={[`Armures : ${c.maitrises.armures.map((a) => ({ legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' })[a] ?? a).join(', ')}`,
             `Armes : ${c.maitrises.armes.map((a) => (a === 'guerre' ? 'de guerre' : a)).join(', ')}`, ...(c.incantation ? [`Sorts (${NOM_CARAC[c.incantation.caracteristique]})`] : [])]} />
       ))}
+      {b.classe && classes[b.classe] && <ReglesALire titre={`Niveau 1 : ${classes[b.classe].nom}`}
+        regles={classes[b.classe].aptitudes.filter((a) => a.niveau === 1).map((a) => ({ nom: a.nom, famille: 'classes' as const, cle: `${b.classe}:${a.id}` }))} />}
       <Carte titre="Bientôt">
         <p className="doux">{AUTRES_CLASSES.join(', ')} : ces classes arrivent avec les prochaines versions.</p>
       </Carte>
@@ -147,6 +150,8 @@ function EtapeOrigine({ b, changer }: Etape) {
               resume={`${x.tailles.map((t) => TAILLES[t]).join(' ou ')} · ${formatMetres(x.vitesse)}${x.visionDansLeNoir ? ` · vision dans le noir ${formatMetres(x.visionDansLeNoir)}` : ''}`}
               donne={[x.traits.map((t) => t.nom).join(', ')]} />
           ))}
+          {/* Lot 5 : les traits de l'espèce, à lire avant de choisir. */}
+          {e && <ReglesALire titre={`Traits : ${e.nom}`} regles={e.traits.map((t) => ({ nom: t.nom, famille: 'origines' as const, cle: `${e.id}:${t.id}` }))} />}
           {e && e.tailles.length > 1 && (
             <Carte titre="Taille">
               <Segmente libelle="Taille" valeur={b.taille ?? ''} onChange={(t) => changer({ taille: t as 'P' | 'M' })} options={e.tailles.map((t) => ({ id: t, libelle: TAILLES[t] }))} />
