@@ -246,7 +246,12 @@ describe('Règles ajoutées ou reprises par le lot 2', () => {
     const b = { pp: 0, po: 42, pe: 3, pa: 26, pc: 135 }
     const r = toutRegrouper(b)
     expect(enCuivre(r)).toBe(enCuivre(b))
-    expect(r).toEqual({ pp: 4, po: 7, pe: 0, pa: 4, pc: 5 })
+    expect(r).toEqual({ pp: 0, po: 47, pe: 0, pa: 4, pc: 5 })
+  })
+  it('RM21 « Tout regrouper » s’arrête à l’or et garde le platine', () => {
+    const b = { pp: 2, po: 42, pe: 0, pa: 6, pc: 0 }
+    expect(toutRegrouper(b)).toEqual(b)
+    expect(toutRegrouper({ pp: 1, po: 0, pe: 0, pa: 0, pc: 250 })).toEqual({ pp: 1, po: 2, pe: 0, pa: 5, pc: 0 })
   })
   it('RM31 expertise seulement sur une compétence maîtrisée, une fois', () => {
     expect(peutExpertise(DEMIR, 'religion')).toBe(true)

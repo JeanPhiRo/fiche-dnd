@@ -144,3 +144,59 @@ export function sortsDeClasse(p: Personnage): Sort[] {
   const max = emplacements(p).length
   return sorts.filter((s) => s.classes.includes(nom) && s.niveau >= 1 && s.niveau <= max)
 }
+
+// ---------- Sorts d'origine : traits d'espèce (lignage, héritage) et don Initié à la magie ----------
+// Visibles dans Sorts même pour un personnage qui ne lance pas de sorts. Leur caractéristique d'incantation
+// est choisie une fois (Intelligence, Sagesse ou Charisme) : choix { type 'option', source 'incantation-origine' }.
+export type SortOrigine = { ref: string; nomSource: string; gratuit: boolean }
+export const CARACS_ORIGINE: Carac[] = ['int', 'sag', 'cha']
+
+export function sortsDOrigine(p: Personnage): SortOrigine[] {
+  const res: SortOrigine[] = []
+  const total = niveauTotal(p)
+  for (const { effet: e, source } of effetsActifs(p))
+    if (e.type === 'sort' && source.type !== 'sous-classe' && total >= (e.niveau ?? 1) && !res.some((x) => x.ref === e.sort))
+      res.push({ ref: e.sort, nomSource: source.nom.split(' : ').pop()!, gratuit: !!e.gratuit && (sortRef(e.sort)?.niveau ?? 0) > 0 })
+  for (const s of p.sorts) if (s.source === 'don' && !res.some((x) => x.ref === s.ref))
+    res.push({ ref: s.ref, nomSource: 'Initié à la magie', gratuit: (sortRef(s.ref)?.niveau ?? 0) > 0 })
+  return res
+}
+
+export function caracOrigine(p: Personnage): Carac {
+  const choisie = p.choix.find((c) => c.type === 'option' && c.source === 'incantation-origine')?.ref as Carac | undefined
+  if (choisie && CARACS_ORIGINE.includes(choisie)) return choisie
+  const n = classeLanceur(p)
+  const deClasse = n ? classes[n.classe].incantation!.caracteristique : null
+  if (deClasse && CARACS_ORIGINE.includes(deClasse)) return deClasse
+  const v = valeurs(p)
+  return CARACS_ORIGINE.reduce((a, b) => (v[b] > v[a] ? b : a))
+}
+
+export function choisirCaracOrigine(p: Personnage, carac: Carac): Personnage {
+  return { ...p, choix: [...p.choix.filter((c) => !(c.type === 'option' && c.source === 'incantation-origine')), { niveau: 0, type: 'option', source: 'incantation-origine', ref: carac }] }
+}
+
+export function incantationOrigine(p: Personnage): { carac: Carac; mod: number; dd: number; attaque: number } {
+  const carac = caracOrigine(p)
+  const mod = modificateur(valeurs(p)[carac])
+  const pb = maitriseDe(p)
+  return { carac, mod, dd: 8 + mod + pb, attaque: mod + pb }
+}
+
+// Un sort de classe (ou de domaine) utilise l'incantation de la classe ; un sort d'origine, la sienne.
+export function incantationPour(p: Personnage, ref: string) {
+  const deClasse = p.sorts.some((s) => s.ref === ref && s.source !== 'don')
+  return !deClasse && sortsDOrigine(p).some((x) => x.ref === ref) ? incantationOrigine(p) : incantation(p)
+}
+
+// Lancer gratuit 1 fois par repos long : Initié → sortGratuitUtilise ; trait d'espèce → ressources[gratuit:ref] (vidé au repos long).
+export const cleGratuit = (ref: string) => `gratuit:${ref}`
+export function gratuitDisponible(p: Personnage, ref: string): boolean {
+  const o = sortsDOrigine(p).find((x) => x.ref === ref)
+  if (!o?.gratuit) return false
+  return o.nomSource === 'Initié à la magie' ? !p.sortGratuitUtilise : !p.ressources[cleGratuit(ref)]
+}
+export function utiliserGratuit(p: Personnage, ref: string): Personnage {
+  const o = sortsDOrigine(p).find((x) => x.ref === ref)
+  return o?.nomSource === 'Initié à la magie' ? { ...p, sortGratuitUtilise: true } : { ...p, ressources: { ...p.ressources, [cleGratuit(ref)]: 1 } }
+}

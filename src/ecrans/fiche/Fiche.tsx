@@ -4,6 +4,9 @@ import { usePerso } from '../../etat/magasin'
 import type { Carac } from '../../referentiel/schemas'
 import { bonusMaitrise, CARACS, caracteristiquesPrincipales, competencesCalculees, modificateur, niveauTotal, perceptionPassive, sauvegardes, signe, valeurs, type LigneCompetence } from '../../regles/caracteristiques'
 import { MarqueurMaitrise, TuileCaracteristique } from '../../composants/jeu'
+import { estModifie } from '../../regles/effets'
+import { Icone } from '../../composants/Icone'
+import { BadgeModifie } from '../../composants/jeu'
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleCarac } from './FeuilleCarac'
 import { FeuilleCompetence } from './FeuilleCompetence'
@@ -25,7 +28,7 @@ export function Fiche() {
 
   const ligneComp = (c: LigneCompetence) => (
     <Ligne key={c.id} onClick={() => setOuvert({ comp: c })}
-      titre={<><MarqueurMaitrise niveau={c.maitrise ? 'maitrise' : 'aucune'} />{c.nom}{c.source && <span className="doux">({c.source})</span>}</>}
+      titre={<><MarqueurMaitrise niveau={c.maitrise ? 'maitrise' : 'aucune'} />{c.nom}{c.source && <span className="doux">({c.source})</span>}{estModifie(p, `competence:${c.id}`) && <span className="crayon-ligne" role="img" aria-label="modifiée à la main"><Icone nom="crayon" taille={12} /></span>}</>}
       droite={<span className="comp-droite"><span className="badge">{c.carac.toUpperCase()}</span><span className="chiffre-m">{signe(c.bonus)}</span></span>} />
   )
 
@@ -35,10 +38,11 @@ export function Fiche() {
       <main className="contenu pile">
         <Carte titre="Caractéristiques" droite={<><MarqueurMaitrise niveau="maitrise" /> Sauvegarde maîtrisée</>}>
           <div className="grille-3">
-            {CARACS.map((c) => (
-              <TuileCaracteristique key={c} carac={c} mod={signe(modificateur(v[c]))} valeur={v[c]} js={{ bonus: signe(js[c].bonus), maitrise: js[c].maitrise }}
+            {CARACS.map((c) => {
+              const tuile = <TuileCaracteristique key={c} carac={c} mod={signe(modificateur(v[c]))} valeur={v[c]} js={{ bonus: signe(js[c].bonus), maitrise: js[c].maitrise }}
                 principale={principales.some((x) => x.carac === c)} onClick={() => setOuvert({ carac: c })} />
-            ))}
+              return estModifie(p, `carac:${c}`) || estModifie(p, `sauvegarde:${c}`) ? <BadgeModifie key={c}>{tuile}</BadgeModifie> : tuile
+            })}
           </div>
         </Carte>
         <div className="grille-2">

@@ -39,3 +39,37 @@ export function appliquerEtat(p: Personnage, etat: string): Personnage {
   return effetsEtats(q).neutralise.length ? { ...q, concentration: null } : q
 }
 export const retirerEtat = (p: Personnage, etat: string): Personnage => ({ ...p, etats: p.etats.filter((e) => e !== etat) })
+
+// ---------- Lot 5 : états affichés sur Combat et appliqués au lanceur ----------
+// Les 14 états du SRD 5.2.1 (l'épuisement est suivi à part, de 0 à 6). Les noms sont ici pour ne pas charger
+// le glossaire au démarrage ; son texte arrive à l'ouverture de la feuille.
+export const NOMS_ETATS: Record<string, string> = {
+  'a-terre': 'À terre', agrippe: 'Agrippé', assourdi: 'Assourdi', aveugle: 'Aveuglé', charme: 'Charmé', effraye: 'Effrayé',
+  empoisonne: 'Empoisonné', entrave: 'Entravé', etourdi: 'Étourdi', inconscient: 'Inconscient', invisible: 'Invisible',
+  neutralise: 'Neutralisé', paralyse: 'Paralysé', petrifie: 'Pétrifié',
+}
+export const nomEtat = (id: string) => NOMS_ETATS[id] ?? id
+
+// Ce que l'app applique pour un état, en phrases (feuille de l'état). Vide = texte seul.
+const PHRASES: Record<keyof EffetsEtats, string> = {
+  desavantageAttaques: 'Désavantage à tes jets d’attaque',
+  desavantageTests: 'Désavantage à tes tests de caractéristique',
+  vitesseNulle: 'Ta vitesse tombe à 0',
+  echecJsForDex: 'Tes sauvegardes de Force et de Dextérité ratent d’office',
+  neutralise: 'Tu ne peux plus agir ; ta concentration s’arrête',
+}
+export const ceQueLAppFait = (etat: string): string[] => (TABLE[etat] ?? []).map((k) => PHRASES[k])
+
+// RM11 : l'épuisement (2024) : −2 par niveau à tous les d20, −1,50 m de vitesse par niveau, mort au niveau 6.
+export const EPUISEMENT_MORTEL = 6
+
+// Ce qui pèse sur un jet de d20 : les états qui imposent le désavantage, ou un échec d'office.
+export type TypeJet = 'attaque' | 'test' | 'sauvegarde' | 'libre'
+export function contrainteJet(p: Personnage, jet: TypeJet, carac?: string): { desavantage: string[]; echec: string[] } {
+  const e = effetsEtats(p)
+  const noms = (ids: string[]) => [...new Set(ids)].map(nomEtat)
+  if (jet === 'attaque') return { desavantage: noms(e.desavantageAttaques), echec: [] }
+  if (jet === 'test') return { desavantage: noms(e.desavantageTests), echec: [] }
+  if (jet === 'sauvegarde' && (carac === 'for' || carac === 'dex')) return { desavantage: [], echec: noms(e.echecJsForDex) }
+  return { desavantage: [], echec: [] }
+}

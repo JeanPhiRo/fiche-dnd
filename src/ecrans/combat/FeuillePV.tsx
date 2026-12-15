@@ -5,6 +5,7 @@ import { JetD20 } from '../../composants/Lanceur'
 import { useModifier, usePerso } from '../../etat/magasin'
 import { sort as sortRef } from '../../referentiel'
 import { sauvegardes } from '../../regles/caracteristiques'
+import { ModifierValeur } from '../../composants/ModifierValeur'
 import { ajouterTemporaires, appliquerDegats, appliquerSoins, ddConcentration, pvMax } from '../../regles/defense'
 
 export function FeuillePV({ mode: initial, onFermer }: Fermer & { mode: 'degats' | 'soins' }) {
@@ -31,7 +32,7 @@ export function FeuillePV({ mode: initial, onFermer }: Fermer & { mode: 'degats'
       <Feuille titre="Concentration" sousTitre={`Pour garder ${rappel.sort}`} onFermer={onFermer}
         pied={<><Bouton onClick={() => { modifier((q) => ({ ...q, concentration: null })); onFermer() }}>Je l’ai perdue</Bouton><Bouton variante="plein" onClick={onFermer}>Je la garde</Bouton></>}>
         <p>Jet de sauvegarde de Constitution, <b>DD {rappel.dd}</b> (la moitié des dégâts, au moins 10).</p>
-        <JetD20 libelle="JS Constitution" bonus={sauvegardes(p).con.bonus} />
+        <JetD20 libelle="JS Constitution" bonus={sauvegardes(p).con.bonus} jet="sauvegarde" carac="con" />
       </Feuille>
     )
   return (
@@ -45,6 +46,7 @@ export function FeuillePV({ mode: initial, onFermer }: Fermer & { mode: 'degats'
       <p className="doux">
         {mode === 'degats' ? 'Les PV temporaires partent en premier.' : mode === 'soins' ? 'Jamais au-delà du maximum.' : 'Ils ne s’additionnent pas : on garde le plus grand nombre.'}
       </p>
+      <ModifierValeur cle="pv-max" libelle="PV maximum" lire={pvMax} min={1} max={999} />
     </Feuille>
   )
 }

@@ -7,7 +7,7 @@ import { sort as sortRef, texteSort } from '../../referentiel'
 import type { TexteSort } from '../../referentiel/schemas'
 import type { Carac } from '../../referentiel/schemas'
 import { NOM_CARAC } from '../../regles/caracteristiques'
-import { basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, incantation } from '../../regles/sorts'
+import { basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, gratuitDisponible, incantationPour, sortsDOrigine, utiliserGratuit } from '../../regles/sorts'
 import { basculerEpingle } from '../../regles/combat'
 
 
@@ -42,14 +42,16 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
   const s = sortRef(id)!
   const texte = useTexteSort(id)
   const perso = p.sorts.find((x) => x.ref === id)
-  const prepare = s.niveau === 0 || estPrepare(p, id)
+  const origine = sortsDOrigine(p).find((x) => x.ref === id)
+  const prepare = s.niveau === 0 || estPrepare(p, id) || !!origine
+  const toujours = perso?.toujours || !!origine
   const dispo = emplacements(p).filter((e) => e.niveau >= s.niveau && e.restants > 0)
   const [niv, setNiv] = useState(String(dispo[0]?.niveau ?? s.niveau))
-  const [lance, setLance] = useState(false)
+  const [lance, setLance] = useState<false | 'emplacement' | 'gratuit'>(false)
   const [info, setInfo] = useState<string | null>(null)
-  const inc = incantation(p)
+  const inc = incantationPour(p, id)
   const e = effetSort(p, s, Number(niv))
-  const gratuit = perso?.source === 'don' && s.niveau > 0 && !p.sortGratuitUtilise
+  const gratuit = gratuitDisponible(p, id)
   const idLigne = `sort:${id}`
   const epingle = p.favoris.epingles.includes(idLigne)
   const preparer = () => {
@@ -58,25 +60,26 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
     else setInfo(r.raison)
   }
   const lancerSort = (avecEmplacement: boolean) => {
-    modifier((q) => ({
+    modifier((q0) => {
+      const q = avecEmplacement ? q0 : utiliserGratuit(q0, id)
+      return {
       ...q,
       emplacementsDepenses: avecEmplacement ? (depenserEmplacement(q, Number(niv)) ?? q.emplacementsDepenses) : q.emplacementsDepenses,
-      sortGratuitUtilise: avecEmplacement ? q.sortGratuitUtilise : true,
       concentration: s.concentration ? id : q.concentration,
       // La journée commence : la liste des sorts préparés se fige jusqu'au prochain repos long.
       preparationOuverte: false,
-    }))
-    setLance(true)
+    } })
+    setLance(avecEmplacement ? 'emplacement' : 'gratuit')
   }
   return (
-    <Feuille titre={s.nom} sousTitre={`${s.niveau === 0 ? 'Sort mineur' : `Niveau ${s.niveau}`} · ${s.ecole}${s.rituel ? ' · rituel' : ''}${s.niveau > 0 ? (prepare ? (perso?.toujours ? ' · toujours préparé' : ' · préparé') : ' · non préparé') : ''}`}
+    <Feuille titre={s.nom} sousTitre={`${s.niveau === 0 ? 'Sort mineur' : `Niveau ${s.niveau}`} · ${s.ecole}${s.rituel ? ' · rituel' : ''}${s.niveau > 0 ? (prepare ? (toujours ? ' · toujours préparé' : ' · préparé') : ' · non préparé') : ''}`}
       onFermer={onFermer}
       actions={<>
         {prepare && (
           <Bascule nu actif={epingle} icone="epingle" libelleActif="Désépingler de l’écran Combat" libelleInactif="Épingler sur l’écran Combat"
             onClick={() => { modifier((q) => basculerEpingle(q, idLigne)); setInfo(epingle ? 'Retiré des épinglés de l’écran Combat.' : 'Épinglé sur l’écran Combat.') }} />
         )}
-        {s.niveau > 0 && <Bascule actif={prepare} icone="livre" libelleActif="Préparé : toucher pour le retirer" libelleInactif="Préparer ce sort" onClick={preparer} />}
+        {s.niveau > 0 && !origine && <Bascule actif={prepare} icone="livre" libelleActif="Préparé : toucher pour le retirer" libelleInactif="Préparer ce sort" onClick={preparer} />}
       </>}>
       {info && (
         <div className="info-ligne" role="status">
@@ -103,16 +106,19 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
         <p className="doux">Prépare ce sort pour pouvoir le lancer.</p>
       ) : lance || s.niveau === 0 ? (
         <>
-          {lance && <p className="ok">Sort lancé{s.niveau > 0 ? ` (emplacement niv. ${niv})` : ''}.{s.concentration ? ' Concentration en cours.' : ''}</p>}
-          {s.calcul.type === 'attaque' && <JetD20 libelle="Attaque de sort" bonus={inc.attaque} />}
+          {lance && <p className="ok">Sort lancé{lance === 'gratuit' ? ' gratuitement (revient au prochain repos long)' : s.niveau > 0 ? ` (emplacement niv. ${niv})` : ''}.{s.concentration ? ' Concentration en cours.' : ''}</p>}
+          {s.calcul.type === 'attaque' && <JetD20 libelle="Attaque de sort" bonus={inc.attaque} jet="attaque" />}
           {e.degats && <JetDes formule={e.degats} libelle={`Dégâts ${e.typeDegats}`} critique={s.calcul.type === 'attaque'} />}
           {e.soins && <JetDes formule={e.soins} libelle="PV rendus" />}
         </>
       ) : (
         <div className="grille-1">
-          <Bouton variante="plein" large desactive={!dispo.length} onClick={() => lancerSort(true)}>
-            {dispo.length ? `Lancer (emplacement niv. ${niv})` : 'Plus d’emplacement disponible'}
-          </Bouton>
+          {(emplacements(p).length > 0 || !origine) && (
+            <Bouton variante="plein" large desactive={!dispo.length} onClick={() => lancerSort(true)}>
+              {dispo.length ? `Lancer (emplacement niv. ${niv})` : 'Plus d’emplacement disponible'}
+            </Bouton>
+          )}
+          {origine?.gratuit && !gratuit && <p className="doux">Lancer gratuit déjà utilisé : il revient au prochain repos long.</p>}
           {gratuit && <Bouton large onClick={() => lancerSort(false)}>Lancer gratuitement (1 fois par repos long)</Bouton>}
           {(e.soins || e.degats) && <p className="doux">Effet au niveau {niv} : {e.soins ? `${e.soins} PV` : `${e.degats} ${e.typeDegats}`}{e.soins && p.niveaux[0].sousClasse ? ' (Disciple de la Vie compris)' : ''}.</p>}
         </div>

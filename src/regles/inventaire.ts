@@ -60,10 +60,11 @@ export function convertir(b: Personnage['bourse'], de: Piece, vers: Piece, quant
   return { ...b, [de]: b[de] - quantite + reste / VALEUR[de], [vers]: b[vers] + obtenu }
 }
 
-// RM21 : « Tout regrouper » vers les plus grosses pièces (sans pièces d'électrum, peu utilisées). Valeur totale inchangée.
+// RM21 : « Tout regrouper » jusqu'à l'or (décidé par JeanPhi le 2026-12-15 : pas de platine ni d'électrum).
+// Le platine déjà en bourse est gardé tel quel. Valeur totale inchangée.
 export function toutRegrouper(b: Personnage['bourse']): Personnage['bourse'] {
-  let reste = enCuivre(b)
-  const r = { pp: 0, po: 0, pe: 0, pa: 0, pc: 0 }
-  for (const k of ['pp', 'po', 'pa', 'pc'] as const) { r[k] = Math.floor(reste / VALEUR[k]); reste -= r[k] * VALEUR[k] }
+  let reste = enCuivre(b) - b.pp * VALEUR.pp
+  const r = { pp: b.pp, po: 0, pe: 0, pa: 0, pc: 0 }
+  for (const k of ['po', 'pa', 'pc'] as const) { r[k] = Math.floor(reste / VALEUR[k]); reste -= r[k] * VALEUR[k] }
   return r
 }
