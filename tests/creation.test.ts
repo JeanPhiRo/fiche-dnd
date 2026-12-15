@@ -10,7 +10,7 @@ import { resistances } from '../src/regles/effets'
 import { vitesse } from '../src/regles/inventaire'
 import { incantation, preparation, sortsAccordes } from '../src/regles/sorts'
 import {
-  baseValide, blocsDeChoix, bloquant, bonusValide, brouillonVide, competencesAcquises, creerPersonnage, equiper, lancer4d6, manque,
+  baseValide, blocsDeChoix, LISTES_INITIE, sortsDeListe, bloquant, bonusValide, brouillonVide, competencesAcquises, creerPersonnage, equiper, lancer4d6, manque,
   pointsDepenses, type Brouillon,
 } from '../src/regles/creation'
 import { arme } from '../src/referentiel'
@@ -139,6 +139,13 @@ describe('Étape Choix : blocs et RM22', () => {
     const types = blocsDeChoix(DEMIR_1).map((x) => `${x.type}:${'source' in x ? x.source : 'id' in x ? x.id : ''}`)
     expect(types).toEqual(['option:ordre-divin', 'competences:clerc', 'mineurs:', 'prepares:', 'competences:competent', 'don:espece',
       'initie:acolyte', 'langues:', 'equipement:classe', 'equipement:historique'])
+  })
+  it('les listes de sorts proposées ne sont pas vides (clerc, druide, magicien)', () => {
+    const blocs = blocsDeChoix(DEMIR_1)
+    const mineurs = blocs.find((x) => x.type === 'mineurs')!, prepares = blocs.find((x) => x.type === 'prepares')!
+    expect(mineurs.type === 'mineurs' && mineurs.parmi).toEqual(expect.arrayContaining(['assistance', 'flamme-sacree', 'thaumaturgie', 'lumiere']))
+    expect(prepares.type === 'prepares' && prepares.parmi).toEqual(expect.arrayContaining(['soins', 'benediction', 'injonction']))
+    for (const l of LISTES_INITIE) { expect(sortsDeListe(l, 0).length, l).toBeGreaterThan(5); expect(sortsDeListe(l, 1).length, l).toBeGreaterThan(10) }
   })
   it('tout est choisi : rien ne bloque', () => {
     for (const bloc of blocsDeChoix(DEMIR_1)) expect(manque(DEMIR_1, bloc), bloc.titre).toBe(0)

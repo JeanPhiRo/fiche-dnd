@@ -99,7 +99,9 @@ export type BlocDeChoix =
 
 const COMPETENCES_TOUTES = ['acrobaties', 'arcanes', 'athletisme', 'discretion', 'dressage', 'escamotage', 'histoire', 'intimidation', 'intuition',
   'investigation', 'medecine', 'nature', 'perception', 'persuasion', 'religion', 'representation', 'survie', 'tromperie']
-export const sortsDeListe = (liste: string, niveau: number) => SORTS.filter((s) => s.niveau === niveau && s.classes.includes(liste)).map((s) => s.id)
+// Les sorts du référentiel nomment leurs classes en toutes lettres (« Clerc », « Rôdeur ») ; les listes ont un id (« clerc », « rodeur »).
+const idListe = (nom: string) => nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+export const sortsDeListe = (liste: string, niveau: number) => SORTS.filter((s) => s.niveau === niveau && s.classes.some((c) => idListe(c) === liste)).map((s) => s.id)
 export const LISTES_INITIE = ['clerc', 'druide', 'magicien']
 
 export function blocsDeChoix(b: Brouillon, outilsConnus: string[] = []): BlocDeChoix[] {
