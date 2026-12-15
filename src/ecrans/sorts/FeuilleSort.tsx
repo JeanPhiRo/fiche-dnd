@@ -7,7 +7,7 @@ import { sort as sortRef, texteSort } from '../../referentiel'
 import type { TexteSort } from '../../referentiel/schemas'
 import type { Carac } from '../../referentiel/schemas'
 import { NOM_CARAC } from '../../regles/caracteristiques'
-import { basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, gratuitDisponible, incantationPour, sortsDOrigine, utiliserGratuit } from '../../regles/sorts'
+import { CARACS_ORIGINE, choisirCaracOrigine, basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, gratuitDisponible, incantationPour, sortsDOrigine, utiliserGratuit } from '../../regles/sorts'
 import { basculerEpingle } from '../../regles/combat'
 
 
@@ -92,6 +92,14 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
           </span>
         </div>
       )}
+      {origine && (
+        <>
+          <p className="doux">Caractéristique d’incantation de tes sorts « {origine.nomSource} » : DD {inc.dd}, attaque {inc.attaque >= 0 ? '+' : '−'}{Math.abs(inc.attaque)}.</p>
+          <Segmente libelle={`Caractéristique d’incantation (${origine.nomSource})`} valeur={inc.carac}
+            onChange={(c) => modifier((q) => choisirCaracOrigine(q, origine.cle, c))}
+            options={CARACS_ORIGINE.map((c) => ({ id: c, libelle: NOM_CARAC[c] }))} />
+        </>
+      )}
       <Calcul lignes={[
         { libelle: 'Incantation', valeur: libelleCout(s.incantation) }, { libelle: 'Portée', valeur: s.portee },
         { libelle: 'Composantes', valeur: s.composantes },
@@ -107,9 +115,9 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
       ) : lance || s.niveau === 0 ? (
         <>
           {lance && <p className="ok">Sort lancé{lance === 'gratuit' ? ' gratuitement (revient au prochain repos long)' : s.niveau > 0 ? ` (emplacement niv. ${niv})` : ''}.{s.concentration ? ' Concentration en cours.' : ''}</p>}
-          {s.calcul.type === 'attaque' && <JetD20 libelle="Attaque de sort" bonus={inc.attaque} jet="attaque" />}
-          {e.degats && <JetDes formule={e.degats} libelle={`Dégâts ${e.typeDegats}`} critique={s.calcul.type === 'attaque'} />}
-          {e.soins && <JetDes formule={e.soins} libelle="PV rendus" />}
+          {s.calcul.type === 'attaque' && <JetD20 nom={s.nom} libelle="Attaque de sort" bonus={inc.attaque} jet="attaque" />}
+          {e.degats && <JetDes nom={s.nom} formule={e.degats} libelle={`Dégâts ${e.typeDegats}`} critique={s.calcul.type === 'attaque'} />}
+          {e.soins && <JetDes nom={s.nom} formule={e.soins} libelle="PV rendus" />}
         </>
       ) : (
         <div className="grille-1">

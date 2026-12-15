@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Bouton, Carte, Segmente } from '../../../composants/ui'
 import { Installer } from '../../../composants/Installer'
-import { depot, useMagasin } from '../../../etat/magasin'
+import { depot, useMagasin, useModifier, usePerso } from '../../../etat/magasin'
 import { SousEcran } from '../../../composants/EnTete'
 import { ilYa, partager, useImport } from '../sauvegarde'
 
@@ -14,6 +14,8 @@ export function Reglages({ retour }: { retour: () => void }) {
   const [nb, setNb] = useState(0)
   useEffect(() => { void navigator.storage?.persisted?.().then(setPersistant); void depot.liste().then((l) => setNb(l.length)) }, [])
   const imp = useImport(setMessage)
+  const p = usePerso()
+  const modifier = useModifier()
   return (
     <SousEcran titre="Réglages et sauvegarde" onRetour={retour}>
       <div className="pile">
@@ -21,6 +23,16 @@ export function Reglages({ retour }: { retour: () => void }) {
           <p className="etiquette">Thème</p>
           <Segmente libelle="Thème" valeur={prm.theme} onChange={(theme) => void regler({ theme })}
             options={[{ id: 'systeme', libelle: 'Automatique' }, { id: 'clair', libelle: 'Clair' }, { id: 'sombre', libelle: 'Sombre' }]} />
+        </Carte>
+        <Carte titre="Règles de jeu">
+          <p className="etiquette">Points de vie à la montée de niveau</p>
+          <Segmente libelle="Points de vie à la montée" valeur={prm.pvMontee ?? 'moyenne'} onChange={(pvMontee) => void regler({ pvMontee })}
+            options={[{ id: 'moyenne', libelle: 'Moyenne' }, { id: 'jet', libelle: 'Lancer' }, { id: 'vrai-de', libelle: 'Mon vrai dé' }]} />
+          <p className="doux">Proposé par défaut dans l’assistant ; tu peux toujours changer au moment de monter.</p>
+          <p className="etiquette espace-haut">Progression de {p.nom}</p>
+          <Segmente libelle="Progression" valeur={p.progression} onChange={(progression) => modifier((q) => ({ ...q, progression }))}
+            options={[{ id: 'xp', libelle: 'Points d’expérience' }, { id: 'jalons', libelle: 'Jalons' }]} />
+          <p className="doux">Par jalons, le MJ annonce les niveaux : l’app ne compte plus l’XP.</p>
         </Carte>
         <Carte titre="Sauvegarde">
           <p className="doux">{prm.dernierExport ? `Dernier export ${ilYa(prm.dernierExport)}.` : 'Jamais exporté.'} Tes fiches ne vivent que sur ce téléphone. Si tu le perds ou vides le navigateur, seul un export permet de les retrouver.</p>
@@ -38,7 +50,7 @@ export function Reglages({ retour }: { retour: () => void }) {
         </Carte>
         <Carte titre="À propos">
           <p className="texte-regle">Cette œuvre inclut du matériel issu du System Reference Document 5.2.1 (« SRD 5.2.1 ») de Wizards of the Coast LLC, disponible à l’adresse https://www.dndbeyond.com/srd. Le SRD 5.2.1 est régi par la Licence Creative Commons Attribution 4.0 International, disponible à l’adresse https://creativecommons.org/licenses/by/4.0/legalcode.</p>
-          <p className="doux">Compatible avec la cinquième édition. Fiche D&amp;D · version {__VERSION__} (POC) · <a href="https://github.com/JeanPhiRo/fiche-dnd">code source sur GitHub</a></p>
+          <p className="doux">Compatible avec la cinquième édition. Fiche D&amp;D · version {__VERSION__} · <a href="https://github.com/JeanPhiRo/fiche-dnd">code source sur GitHub</a></p>
         </Carte>
       </div>
     </SousEcran>

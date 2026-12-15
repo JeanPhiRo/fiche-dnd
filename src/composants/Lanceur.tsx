@@ -1,6 +1,6 @@
 // Lancer depuis une feuille d'info : d20 (normal, avantage, désavantage) et dés de dégâts ou de soins.
 import { useEffect, useRef, useState } from 'react'
-import { lancer, usePerso } from '../etat/magasin'
+import { lancer, noterLancer, usePerso } from '../etat/magasin'
 import { signe } from '../regles/caracteristiques'
 import { formuleCritique, lancerD20, lancerFormule, type Mode } from '../regles/des'
 import { contrainteJet, type TypeJet } from '../regles/etats'
@@ -11,7 +11,7 @@ const mouvementReduit = () => matchMedia('(prefers-reduced-motion: reduce)').mat
 
 // Roulement : pendant DUREE, les dés affichent des faces au hasard en tournant, puis se posent sur le vrai résultat.
 // Avec « réduire les animations », le résultat s'affiche directement, en fondu.
-function useRoulement() {
+export function useRoulement() {
   const [roule, setRoule] = useState(false)
   const [tour, setTour] = useState(0)
   const [, setTic] = useState(0)
@@ -39,7 +39,7 @@ export function De({ valeur, faces, roule, className = '' }: { valeur: number; f
 }
 
 // Lot 5 (point 4 de l'analyse) : un état qui impose le désavantage règle le lanceur tout seul ; l'avantage reste à choisir.
-export function JetD20({ libelle, bonus, jet = 'libre', carac }: { libelle: string; bonus: number; jet?: TypeJet; carac?: string }) {
+export function JetD20({ libelle, bonus, jet = 'libre', carac, nom }: { libelle: string; bonus: number; jet?: TypeJet; carac?: string; nom?: string }) {
   const p = usePerso()
   const contrainte = contrainteJet(p, jet, carac)
   const [mode, setMode] = useState<Mode>(contrainte.desavantage.length ? 'desavantage' : 'normal')
@@ -65,18 +65,28 @@ export function JetD20({ libelle, bonus, jet = 'libre', carac }: { libelle: stri
             <span className="doux">{roule ? 'Le dé roule' : garde === 20 ? '20 naturel !' : garde === 1 ? '1 naturel…' : libelle}</span></div>
         </div>
       )}
-      <Bouton variante="plein" large icone="d20" desactive={roule} onClick={() => demarrer(() => setRes(lancerD20(mode, lancer)))}>
+      <Bouton variante="plein" large icone="d20" desactive={roule} onClick={() => demarrer(() => {
+        const r = lancerD20(mode, lancer)
+        setRes(r)
+        noterLancer(`${nom ? `${nom} · ` : ''}${libelle} : d20 ${signe(bonus)}${mode === 'normal' ? '' : mode === 'avantage' ? ' (avantage)' : ' (désavantage)'}`, r.des, r.des[r.garde] + bonus, r.garde)
+      })}>
         {res ? 'Relancer' : `Lancer le d20 ${signe(bonus)}`}
       </Bouton>
     </div>
   )
 }
 
-export function JetDes({ formule, libelle, critique = false }: { formule: string; libelle: string; critique?: boolean }) {
+export function JetDes({ formule, libelle, critique = false, nom }: { formule: string; libelle: string; critique?: boolean; nom?: string }) {
   const [res, setRes] = useState<ReturnType<typeof lancerFormule> | null>(null)
   const [crit, setCrit] = useState(false)
   const { roule, tour, demarrer } = useRoulement()
   const f = crit ? formuleCritique(formule) : formule
+  const jeter = (c: boolean) => demarrer(() => {
+    const fo = c ? formuleCritique(formule) : formule
+    const r = lancerFormule(fo, lancer)
+    setCrit(c); setRes(r)
+    noterLancer(`${nom ? `${nom} · ` : ''}${libelle.trim()} : ${fo}${c ? ' (critique)' : ''}`, r.des.map((d) => d.valeur), Math.max(0, r.total))
+  })
   return (
     <div className="lanceur">
       {res && (
@@ -89,8 +99,8 @@ export function JetDes({ formule, libelle, critique = false }: { formule: string
         </div>
       )}
       <div className="grille-2">
-        <Bouton variante="contour" icone="d20" desactive={roule} onClick={() => demarrer(() => { setCrit(false); setRes(lancerFormule(formule, lancer)) })}>{formule}</Bouton>
-        {critique && <Bouton variante="discret" desactive={roule} onClick={() => demarrer(() => { setCrit(true); setRes(lancerFormule(formuleCritique(formule), lancer)) })}>Critique</Bouton>}
+        <Bouton variante="contour" icone="d20" desactive={roule} onClick={() => jeter(false)}>{formule}</Bouton>
+        {critique && <Bouton variante="discret" desactive={roule} onClick={() => jeter(true)}>Critique</Bouton>}
       </div>
       {crit && res && !roule && <p className="doux">Coup critique : dés doublés ({f}).</p>}
     </div>

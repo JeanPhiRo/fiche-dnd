@@ -1,7 +1,7 @@
 // Repos court et long (RM9 à RM12).
 import { useState } from 'react'
 import { Bouton, Carte } from '../../../composants/ui'
-import { lancer, useModifier, usePerso } from '../../../etat/magasin'
+import { depot, lancer, noterLancer, useModifier, usePerso } from '../../../etat/magasin'
 import { pvMax } from '../../../regles/defense'
 import { changementsReposLong, depenserDeDeVie, desDeVie, gainsReposCourt, reposCourt, reposLong, ressources } from '../../../regles/repos'
 import { emplacements } from '../../../regles/sorts'
@@ -36,7 +36,7 @@ export function Repos({ retour }: { retour: () => void }) {
             {jets.map((j, i) => <p key={i} className="doux">Dé {i + 1} : {j.de} {d.modCon >= 0 ? '+' : '−'} {Math.abs(d.modCon)} → +{j.gain} PV</p>)}
             {d.restants > 0 && p.pv.actuels < max ? (
               <div className="grille-1">
-                <Bouton variante="plein" large icone="d20" onClick={() => depenser(lancer(d.faces))}>Lancer un d{d.faces}</Bouton>
+                <Bouton variante="plein" large icone="d20" onClick={() => { const de = lancer(d.faces); noterLancer(`Dé de vie : d${d.faces} ${d.modCon >= 0 ? '+' : '−'} ${Math.abs(d.modCon)}`, [de], Math.max(0, de + d.modCon)); depenser(de) }}>Lancer un d{d.faces}</Bouton>
                 <div className="champ-ligne">
                   <input className="saisie saisie-courte" inputMode="numeric" placeholder={`1 à ${d.faces}`} value={saisie} aria-label="Résultat de ton vrai dé"
                     onChange={(e) => setSaisie(e.target.value.replace(/\D/g, ''))} />
@@ -62,7 +62,7 @@ export function Repos({ retour }: { retour: () => void }) {
             ))}
           </Carte>
           <p className="doux">Tu pourras aussi changer tes sorts préparés (onglet Sorts).</p>
-          <Bouton variante="plein" large onClick={() => { modifier(reposLong); retour() }}>Terminer le repos long</Bouton>
+          <Bouton variante="plein" large onClick={() => { modifier(reposLong); void depot.viderLanceur(p.id); retour() }}>Terminer le repos long</Bouton>
           <Bouton large onClick={() => setEtape('court')}>Repos interrompu : seulement les bénéfices d’un repos court</Bouton>
         </div>
       </SousEcran>

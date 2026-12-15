@@ -69,12 +69,19 @@ describe('Sorts d’origine : espèce et Initié à la magie', () => {
     expect(s[1]).toMatchObject({ nomSource: 'Drow', gratuit: true })
   })
   it('niveau 5 : + Ténèbres', () => expect(sortsDOrigine(drow(5)).map((x) => x.ref)).toContain('tenebres'))
-  it('caractéristique par défaut : la plus haute de Int, Sag, Cha (Sag 12)', () => expect(caracOrigine(drow(1))).toBe('sag'))
-  it('DD et attaque : 8 + mod + maîtrise', () => expect(incantationOrigine(drow(1))).toMatchObject({ carac: 'sag', dd: 11, attaque: 3 }))
-  it('on peut choisir le Charisme', () => {
-    const p = choisirCaracOrigine(drow(1), 'cha')
-    expect(incantationOrigine(p)).toMatchObject({ carac: 'cha', dd: 10, attaque: 2 })
-    expect(choisirCaracOrigine(p, 'int').choix.filter((c) => c.source === 'incantation-origine')).toHaveLength(1)
+  it('caractéristique par défaut : la plus haute de Int, Sag, Cha (Sag 12)', () => expect(caracOrigine(drow(1), 'lignage-elfique')).toBe('sag'))
+  it('DD et attaque : 8 + mod + maîtrise', () => expect(incantationOrigine(drow(1), 'lignage-elfique')).toMatchObject({ carac: 'sag', dd: 11, attaque: 3 }))
+  it('les sorts du lignage partagent la clé du trait', () => expect(sortsDOrigine(drow(3)).map((s) => s.cle)).toEqual(['lignage-elfique', 'lignage-elfique']))
+  it('on peut choisir le Charisme, pour tout le lignage', () => {
+    const p = choisirCaracOrigine(drow(3), 'lignage-elfique', 'cha')
+    expect(incantationOrigine(p, 'lignage-elfique')).toMatchObject({ carac: 'cha', dd: 10, attaque: 2 })
+    expect(incantationPour(p, 'lueurs-feeriques').dd).toBe(10)
+    expect(choisirCaracOrigine(p, 'lignage-elfique', 'int').choix.filter((c) => c.source === 'incantation-origine:lignage-elfique')).toHaveLength(1)
+  })
+  it('Initié et lignage ont chacun leur caractéristique', () => {
+    const p = choisirCaracOrigine(DEMIR, 'initie-a-la-magie', 'cha')
+    expect(caracOrigine(p, 'initie-a-la-magie')).toBe('cha')
+    expect(incantationPour(p, 'injonction').carac).toBe('sag')
   })
   it('le lancer gratuit se dépense et revient au repos long', () => {
     const p = utiliserGratuit(drow(3), 'lueurs-feeriques')
@@ -85,7 +92,7 @@ describe('Sorts d’origine : espèce et Initié à la magie', () => {
   })
   it('Demir : sorts d’Initié, gratuit suivi par sortGratuitUtilise', () => {
     expect(sortsDOrigine(DEMIR).map((s) => s.ref)).toEqual(['lumiere', 'stabilisation', 'sanctuaire'])
-    expect(caracOrigine(DEMIR)).toBe('sag')
+    expect(caracOrigine(DEMIR, 'initie-a-la-magie')).toBe('sag')
     expect(utiliserGratuit(DEMIR, 'sanctuaire').sortGratuitUtilise).toBe(true)
   })
   it('un sort de classe garde l’incantation de la classe', () => expect(incantationPour(DEMIR, 'injonction')).toEqual(incantation(DEMIR)))
@@ -152,6 +159,7 @@ describe('Objets magiques du SRD', () => {
     const avecM = ligneArme(p, 'm1', arme('masse-d-armes')!)
     expect(avecM.bonus).toBe(sans.bonus! + 1)
     expect(avecM.degats).toBe('1d6 + 2')
+    expect(avecM.nom).toBe('Masse d’armes +1')
   })
   it('Cape de protection : +1 CA et +1 à tous les JS, seulement équipée', () => {
     const cape = { id: 'c1', ref: null, nom: 'Cape de protection', quantite: 1, place: 'equipe' as const, poidsKg: 0, objetMagique: 'cape-de-protection', magie: trouve('cape-de-protection').magie as Personnage['objets'][number]['magie'] }

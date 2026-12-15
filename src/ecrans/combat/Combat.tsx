@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { Bandeau, Bouton, Carte, Pastilles, Tuile } from '../../composants/ui'
 import { estModifie } from '../../regles/effets'
-import { useModifier, usePerso, lancer } from '../../etat/magasin'
+import { useModifier, usePerso, lancer, noterLancer } from '../../etat/magasin'
 import { sort as sortRef } from '../../referentiel'
 import { attaques, type LigneAttaque as TypeLigne } from '../../regles/combat'
 import { EtoileInspiration, JaugePV, LegendeCouts, LigneAttaque, PastillesSort, PuceEtat } from '../../composants/jeu'
@@ -69,7 +69,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
               <span>Réussites <Pastilles libelle="Réussites" total={3} restants={p.jetsContreLaMort.reussites} couleur="soin" /></span>
               <span>Échecs <Pastilles libelle="Échecs" total={3} restants={p.jetsContreLaMort.echecs} couleur="or" /></span>
             </div>
-            <Bouton variante="plein" large icone="d20" onClick={() => modifier((q) => { const r = jetContreLaMort(q, lancer(20)); return { ...q, pv: r.pv, jetsContreLaMort: r.jetsContreLaMort } })}>
+            <Bouton variante="plein" large icone="d20" onClick={() => modifier((q) => { const de = lancer(20); noterLancer('Jet contre la mort : d20', [de], de); const r = jetContreLaMort(q, de); return { ...q, pv: r.pv, jetsContreLaMort: r.jetsContreLaMort } })}>
               Lancer un jet contre la mort
             </Bouton>
             {p.jetsContreLaMort.echecs >= 3 && <p className="doux">Trois échecs : ton personnage meurt. Un soin magique ou une résurrection reste possible.</p>}

@@ -3,6 +3,8 @@ import { Base, PARAMETRES_DEFAUT, type Parametres } from './base'
 import { DEMIR } from './demir'
 import { FORMAT } from './format'
 import type { Personnage, Sauvegarde } from './personnage'
+import type { Lancer } from './base'
+import { campagneDe, type Campagne } from './campagne'
 
 export type CopieNiveau = { id: string; personnage: string; niveau: number; fiche: Personnage; creeLe: string }
 const niveauDe = (p: Personnage) => p.niveaux.reduce((s, n) => s + n.niveau, 0)
@@ -81,20 +83,58 @@ export class Depot {
     await this.base.copiesNiveau.where('creeLe').below(limite).delete()
   }
 
-  // Un personnage embarque sa campagne et les Mes contenus qu'il utilise (aucun dans le POC).
+  // ---------- Lot 6a : campagnes (notes, compagnons), portraits, lanceur libre ----------
+  async campagnes(): Promise<Campagne[]> {
+    return (await this.base.campagnes.toArray()).map(campagneDe).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+  }
+  async campagne(id: string | null): Promise<Campagne | null> {
+    const c = id ? await this.base.campagnes.get(id) : undefined
+    return c ? campagneDe(c) : null
+  }
+  async enregistrerCampagne(c: Campagne) {
+    await this.base.campagnes.put(c)
+    return c
+  }
+  async portrait(id: string): Promise<string | null> {
+    return ((await this.base.portraits.get(id))?.image as string | undefined) ?? null
+  }
+  async enregistrerPortrait(image: string): Promise<string> {
+    const id = `i_${crypto.randomUUID().slice(0, 8)}`
+    await this.base.portraits.put({ id, image })
+    return id
+  }
+  async supprimerPortrait(id: string) {
+    await this.base.portraits.delete(id)
+  }
+  // RM36 : les 20 derniers lancers du personnage, du plus récent au plus ancien.
+  async lancers(personnage: string): Promise<Lancer[]> {
+    return (await this.base.lanceur.where('personnage').equals(personnage).sortBy('quand')).reverse().slice(0, 20)
+  }
+  async ajouterLancer(l: Lancer) {
+    await this.base.lanceur.add(l)
+    const tous = await this.base.lanceur.where('personnage').equals(l.personnage).sortBy('quand')
+    if (tous.length > 20) await this.base.lanceur.bulkDelete(tous.slice(0, tous.length - 20).map((x) => x.id!))
+  }
+  async viderLanceur(personnage: string) {
+    await this.base.lanceur.where('personnage').equals(personnage).delete()
+  }
+
+  // Un personnage embarque sa campagne (notes et compagnons), son portrait et ceux de ses compagnons,
+  // et les Mes contenus qu'il utilise (lot 6b).
   async exporter(id?: string): Promise<Sauvegarde> {
     const personnages = id ? [await this.lire(id)].filter((p) => !!p) : await this.liste()
     const campagnes = id
       ? (await this.base.campagnes.bulkGet(personnages.map((p) => p.campagne).filter((c) => !!c) as string[])).filter((c) => !!c)
       : await this.base.campagnes.toArray()
     const mesContenus = id ? [] : await this.base.mesContenus.toArray()
-    const portraits = id ? [] : await this.base.portraits.toArray()
+    const idsPortraits = [...personnages.map((p) => p.portrait), ...campagnes.flatMap((c) => campagneDe(c).compagnons.map((k) => k.portrait))].filter((x): x is string => !!x)
+    const portraits = id ? (await this.base.portraits.bulkGet(idsPortraits)).filter((x) => !!x) : await this.base.portraits.toArray()
     await this.changerParametres({ dernierExport: new Date().toISOString() })
     return { format: FORMAT, versionSchema: 1, exporteLe: new Date().toISOString(), personnages, campagnes, mesContenus, portraits }
   }
 
-  // Import vérifié. En cas de doublon, « Garder les deux » : le nouveau reçoit un autre identifiant.
-  async importer(texte: string): Promise<{ ok: true; ajoutes: string[] } | { ok: false; erreur: string }> {
+  // Import vérifié, en deux temps : lire le fichier (et repérer les personnages déjà présents), puis l'ajouter.
+  async lireImport(texte: string): Promise<{ ok: true; sauvegarde: Sauvegarde; doublons: string[] } | { ok: false; erreur: string }> {
     let brut: unknown
     try { brut = JSON.parse(texte) } catch { return { ok: false, erreur: 'Ce fichier n’est pas un fichier .json lisible.' } }
     const r = (await schemas()).Sauvegarde.safeParse(brut)
@@ -102,19 +142,30 @@ export class Depot {
       const f = (brut as { format?: string })?.format
       return { ok: false, erreur: f === FORMAT ? 'Ce fichier Fiche D&D est abîmé ou incomplet.' : 'Ce fichier ne vient pas de Fiche D&D.' }
     }
+    const doublons: string[] = []
+    for (const p of r.data.personnages) if (await this.base.personnages.get(p.id)) doublons.push(p.nom)
+    return { ok: true, sauvegarde: r.data, doublons }
+  }
+  // Doublon : « Garder les deux » (défaut, le nouveau reçoit un autre identifiant) ou « Remplacer ».
+  // Une campagne déjà présente est remplacée seulement avec « Remplacer ».
+  async ajouterImport(s: Sauvegarde, mode: 'garder' | 'remplacer' = 'garder'): Promise<string[]> {
     const ajoutes: string[] = []
     await this.base.transaction('rw', [this.base.personnages, this.base.campagnes, this.base.mesContenus, this.base.portraits], async () => {
-      for (const c of r.data.campagnes) if (!(await this.base.campagnes.get(c.id))) await this.base.campagnes.put(c)
-      for (const c of r.data.mesContenus) if (!(await this.base.mesContenus.get(c.id))) await this.base.mesContenus.put(c)
-      for (const c of r.data.portraits) if (!(await this.base.portraits.get(c.id))) await this.base.portraits.put(c)
-      for (const p of r.data.personnages) {
+      for (const c of s.campagnes) if (mode === 'remplacer' || !(await this.base.campagnes.get(c.id))) await this.base.campagnes.put(c)
+      for (const c of s.mesContenus) if (!(await this.base.mesContenus.get(c.id))) await this.base.mesContenus.put(c)
+      for (const c of s.portraits) if (!(await this.base.portraits.get(c.id))) await this.base.portraits.put(c)
+      for (const p of s.personnages) {
         const existe = await this.base.personnages.get(p.id)
-        const q = existe ? { ...p, id: nouvelId(), nom: `${p.nom} (import)` } : p
+        const q = existe && mode === 'garder' ? { ...p, id: nouvelId(), nom: `${p.nom} (import)` } : p
         await this.base.personnages.put(q)
         ajoutes.push(q.id)
       }
     })
-    return { ok: true, ajoutes }
+    return ajoutes
+  }
+  async importer(texte: string, mode: 'garder' | 'remplacer' = 'garder'): Promise<{ ok: true; ajoutes: string[] } | { ok: false; erreur: string }> {
+    const l = await this.lireImport(texte)
+    return l.ok ? { ok: true, ajoutes: await this.ajouterImport(l.sauvegarde, mode) } : l
   }
 
   // Rappel d'export : jamais exporté, ou plus vieux que le délai choisi.

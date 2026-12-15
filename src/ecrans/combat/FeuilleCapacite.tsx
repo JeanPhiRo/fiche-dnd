@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { Bouton, Feuille, Pastilles, type Fermer } from '../../composants/ui'
 import { EtoileInspiration } from '../../composants/jeu'
 import { TexteRegle } from '../../composants/TexteRegle'
-import { lancer, useModifier, usePerso } from '../../etat/magasin'
+import { lancer, noterLancer, useModifier, usePerso } from '../../etat/magasin'
 import type { Personnage } from '../../donnees/personnage'
 import { codeActif, type Ressource } from '../../regles/effets'
 import { ressources, utiliserRessource, type Usage } from '../../regles/repos'
@@ -52,6 +52,7 @@ export function FeuilleCapacite({ id, onFermer }: Fermer & { id: string }) {
   const utiliser = () => {
     const u = utiliserRessource(p, id, lancer)
     if (!u) return
+    if (u.soins) noterLancer(`${r.nom} : 1d10 + ${u.soins.fixe}`, u.soins.des, u.soins.total)
     a.retenir(p)
     setUsage(u)
     modifier(() => u.perso)
