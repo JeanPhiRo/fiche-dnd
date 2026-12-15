@@ -13,7 +13,6 @@ import { classeArmure, initiative, pvMax } from '../src/regles/defense'
 import { alertes, poids, vitesse } from '../src/regles/inventaire'
 import { conduitDivin, desDeVie, optionsConduit } from '../src/regles/repos'
 import { emplacements, incantation, preparation } from '../src/regles/sorts'
-import { classes } from '../src/referentiel'
 
 const DOSSIER = new URL('./exports/', import.meta.url)
 const exports = readdirSync(DOSSIER).filter((f) => f.endsWith('.json') && !f.endsWith('.attendu.json'))
@@ -28,10 +27,10 @@ function ficheCalculee(p: Personnage) {
     initiative: initiative(p).total,
     vitesse: vitesse(p).metres,
     caracteristiques: valeurs(p),
-    sauvegardes: Object.fromEntries(Object.entries(sauvegardes(p, classes.clerc.sauvegardes)).map(([c, s]) => [c, s.bonus])),
+    sauvegardes: Object.fromEntries(Object.entries(sauvegardes(p)).map(([c, s]) => [c, s.bonus])),
     competences: Object.fromEntries(competencesCalculees(p).map((c) => [c.id, c.bonus])),
     perceptionPassive: perceptionPassive(p),
-    incantation: { dd: inc.dd, attaque: inc.attaque },
+    incantation: inc.lanceur ? { dd: inc.dd, attaque: inc.attaque } : null,
     emplacements: emplacements(p).map((e) => `${e.niveau}:${e.restants}/${e.total}`),
     preparation: preparation(p).affiche,
     conduitDivin: conduitDivin(p),

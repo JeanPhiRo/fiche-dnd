@@ -12,7 +12,9 @@ export function FeuilleAttaque({ ligne, onFermer }: Fermer & { ligne: LigneAttaq
   const a = ligne
   return (
     <Feuille titre={a.nom} sousTitre={a.sous} onFermer={onFermer}>
-      <Calcul lignes={[{ libelle: 'Attaque', valeur: a.annonce }, { libelle: 'Dégâts', valeur: `${a.degats} ${a.typeDegats ?? ''}` }]} />
+      <Calcul lignes={[{ libelle: 'Attaque', valeur: a.annonce }, { libelle: 'Dégâts', valeur: `${a.degats} ${a.typeDegats ?? ''}` },
+        ...(a.critique ? [{ libelle: 'Coup critique', valeur: `${a.critique} ou plus` }] : []),
+        ...(a.botte ? [{ libelle: `Botte d’arme : ${a.botte.nom}`, valeur: `DD ${a.botte.dd}` }] : [])]} />
       <JetD20 libelle="Pour toucher" bonus={a.bonus ?? 0} />
       <JetDes formule={a.degats} libelle={`Dégâts ${a.typeDegats ?? ''}`} critique />
       <p className="doux">Bonus de maîtrise {signe(bonusMaitrise(niveauTotal(p)))} compris si tu maîtrises l’arme.</p>

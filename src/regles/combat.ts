@@ -1,10 +1,11 @@
 // RM24 (favoris de la carte Attaques) et lignes d'attaque des armes et des sorts.
-import { arme as armeRef, sort as sortRef } from '../referentiel'
+import { arme as armeRef, colonne, sort as sortRef } from '../referentiel'
 import type { Arme } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
-import { bonusMaitrise, modificateur, niveauTotal, signe, valeurs } from './caracteristiques'
+import { maitriseDe, malusEpuisement, modificateur, signe, valeurs } from './caracteristiques'
 import { cout, effetSort, incantation, type Cout } from './sorts'
 import { maitrisesEquipement } from './defense'
+import { bonus, effetsSpeciaux } from './effets'
 
 export type LigneAttaque = {
   id: string // « arme:o4 » ou « sort:flamme-sacree »
@@ -22,6 +23,18 @@ export type LigneAttaque = {
   epingle: boolean
   sort?: string
   objet?: string
+  botte?: { nom: string; dd: number } // RM39 : botte d'arme maîtrisée, avec son DD (8 + mod + maîtrise)
+  critique?: number // plus petit résultat du d20 qui donne un coup critique (20, ou 19/18 pour le Champion)
+  attaques?: number // nombre d'attaques par action Attaque (Attaque supplémentaire…)
+}
+
+// Attaques par action Attaque : 1, puis 2, 3, 4 selon les aptitudes (guerrier 5, 11, 20).
+export const nombreAttaques = (p: Personnage) => Math.max(1, ...effetsSpeciaux(p, 'attaques').map((x) => x.effet.nombre ?? 1))
+// Coup critique : 20, ou mieux avec Critique amélioré (19) et Critique supérieur (18).
+export const critiqueSur = (p: Personnage) => Math.min(20, ...effetsSpeciaux(p, 'critique').map((x) => x.effet.valeur ?? 20))
+// RM18 : nombre de bottes d'arme maîtrisables (colonne de la table de classe).
+export function bottesMax(p: Personnage): number {
+  return p.niveaux.reduce((m, n) => Math.max(m, colonne(n.classe, n.niveau, 'bottes-d-arme')), 0)
 }
 
 const NOM_JS: Record<string, string> = { for: 'Force', dex: 'Dextérité', con: 'Constitution', int: 'Intelligence', sag: 'Sagesse', cha: 'Charisme' }
@@ -37,14 +50,26 @@ export function ligneArme(p: Personnage, objetId: string, a: Arme): Omit<LigneAt
   const fo = modificateur(v.for), de = modificateur(v.dex)
   const finesse = a.proprietes.some((x) => x.startsWith('Finesse'))
   const mod = finesse ? Math.max(fo, de) : a.distance ? de : fo
-  const bonus = mod + (maitriseArme(p, a) ? bonusMaitrise(niveauTotal(p)) : 0)
+  const objet = p.objets.find((o) => o.id === objetId)
+  const magie = objet?.magie
+  // Style Archerie : +2 aux attaques à distance (armes à distance seulement, pas les armes de lancer).
+  const style = a.distance ? bonus(p, 'attaque-distance') : 0
+  const pb = maitriseArme(p, a) ? maitriseDe(p) : 0
+  const toucher = mod + pb + style + (magie?.attaque ?? 0) + malusEpuisement(p)
+  const fixe = mod + (magie?.degats ?? 0)
+  const enPlus = (magie?.degatsEnPlus ?? []).map((d) => ` + ${d.de} ${d.type}`).join('')
   const portee = a.portee ? `${a.portee[0]}/${a.portee[1]} m` : '1,50 m'
-  const quantite = p.objets.find((o) => o.id === objetId)?.quantite ?? 1
+  const quantite = objet?.quantite ?? 1
   const sous = a.distance ? `À distance · ${portee}` : a.portee ? `Lancer · ${portee}` : `Corps à corps · ${portee}`
+  const nb = nombreAttaques(p)
+  const crit = critiqueSur(p)
   return {
-    id: `arme:${objetId}`, nom: a.nom, genre: 'Attaque', badge: 'Attaque', annonce: signe(bonus), bonus,
-    degats: `${a.degats.de}${mod ? ` ${mod > 0 ? '+' : '−'} ${Math.abs(mod)}` : ''}`, typeDegats: a.degats.type,
-    portee, sous: quantite > 1 ? `${sous} · reste ${quantite}` : sous, cout: 'action', objet: objetId,
+    id: `arme:${objetId}`, nom: a.nom, genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher,
+    degats: `${a.degats.de}${fixe ? ` ${fixe > 0 ? '+' : '−'} ${Math.abs(fixe)}` : ''}${enPlus}`, typeDegats: a.degats.type,
+    portee, sous: `${sous}${quantite > 1 ? ` · reste ${quantite}` : ''}${nb > 1 ? ` · ${nb} attaques` : ''}`, cout: 'action', objet: objetId,
+    ...(p.bottes.includes(a.id) ? { botte: { nom: a.botte, dd: 8 + mod + maitriseDe(p) } } : {}),
+    ...(crit < 20 ? { critique: crit } : {}),
+    ...(nb > 1 ? { attaques: nb } : {}),
   }
 }
 
@@ -64,7 +89,7 @@ export function ligneSort(p: Personnage, ref: string, memeSansJet = false): Omit
   return {
     id: `sort:${ref}`, nom: s.nom, genre: sauvegarde ? 'Sauvegarde' : 'Attaque',
     badge: sauvegarde && carac ? `JS ${carac[0].toUpperCase()}${carac.slice(1)}` : 'Attaque',
-    annonce: sauvegarde ? `DD ${inc.dd}` : signe(inc.attaque), bonus: sauvegarde ? null : inc.attaque,
+    annonce: sauvegarde ? `DD ${inc.dd}` : signe(inc.attaque + malusEpuisement(p)), bonus: sauvegarde ? null : inc.attaque + malusEpuisement(p),
     degats: e.degats ?? '', typeDegats: e.typeDegats,
     cible: sauvegarde && carac ? NOM_JS[carac] : undefined,
     portee: s.portee, sous: `${s.niveau === 0 ? 'Sort mineur' : `Sort niv. ${s.niveau}`} · ${s.portee}`, cout: cout(s.incantation), sort: ref,

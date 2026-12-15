@@ -121,6 +121,7 @@ export const Classe = z.object({
   id: z.string(),
   nom: z.string(),
   caracteristiquePrincipale: z.array(Carac).min(1),
+  principaleAuChoix: z.boolean().optional(),
   deDeVie: z.number().int(),
   sauvegardes: z.array(Carac).length(2),
   competences: z.object({ nombre: z.number().int(), parmi: z.array(z.string()) }),

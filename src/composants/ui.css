@@ -52,6 +52,8 @@
 .pastille-arcane { border-color: var(--arcane); } .pastille-arcane.pleine { background: var(--arcane); }
 .pastille-soin { border-color: var(--soin); } .pastille-soin.pleine { background: var(--soin); }
 .pastille:disabled { cursor: default; }
+.pastille-fixe { display: inline-block; box-sizing: border-box; cursor: inherit; }
+.pastille-fixe::after { content: none; }
 
 .segmente { display: flex; background: var(--surface-creuse); border-radius: var(--rayon-rond); padding: 3px; }
 .segmente button { flex: 1; min-height: 40px; border: 0; border-radius: var(--rayon-rond); background: transparent; color: var(--encre-douce); font-weight: 600; cursor: pointer; }
@@ -80,6 +82,7 @@
 .ligne-droite .chiffre-m { display: block; font-size: 22px; line-height: 1.1; }
 .ligne-droite small { display: block; font-size: 13px; color: var(--encre-douce); }
 .badge { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--encre-douce); background: var(--surface-creuse); border-radius: 99px; padding: 1px 7px; }
+.badge-botte { color: var(--or); margin-left: 4px; }
 
 .lanceur { display: flex; flex-direction: column; gap: var(--espace-3); }
 .resultat { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: var(--rayon-m); background: var(--surface-creuse); animation: apparait .2s; }

@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { Bouton, Carte } from '../../../composants/ui'
 import { lancer, useModifier, usePerso } from '../../../etat/magasin'
 import { pvMax } from '../../../regles/defense'
-import { changementsReposLong, conduitDivin, depenserDeDeVie, desDeVie, reposCourt, reposLong } from '../../../regles/repos'
+import { changementsReposLong, depenserDeDeVie, desDeVie, gainsReposCourt, reposCourt, reposLong, ressources } from '../../../regles/repos'
 import { emplacements } from '../../../regles/sorts'
+import { codeActif } from '../../../regles/effets'
 import { SousEcran } from '../../../composants/EnTete'
 
 export function Repos({ retour }: { retour: () => void }) {
@@ -14,7 +15,8 @@ export function Repos({ retour }: { retour: () => void }) {
   const [jets, setJets] = useState<{ de: number; gain: number }[]>([])
   const [saisie, setSaisie] = useState('')
   const d = desDeVie(p)
-  const cd = conduitDivin(p)
+  const gains = gainsReposCourt(p)
+  const res = ressources(p)
   const max = pvMax(p)
   const e1 = emplacements(p)[0]
   const depenser = (de: number) => {
@@ -43,7 +45,7 @@ export function Repos({ retour }: { retour: () => void }) {
               </div>
             ) : <p className="doux">{d.restants === 0 ? 'Plus de dé de vie : ils reviennent au repos long.' : 'Tes PV sont au maximum.'}</p>}
           </Carte>
-          <Bouton variante="plein" large onClick={() => { modifier(reposCourt); retour() }}>Terminer le repos court{cd.restants < cd.total ? ' (conduit divin +1)' : ''}</Bouton>
+          <Bouton variante="plein" large onClick={() => { modifier(reposCourt); retour() }}>Terminer le repos court{gains.length ? ` (${gains.map((g) => g.nom.toLowerCase()).join(', ')})` : ''}</Bouton>
         </div>
       </SousEcran>
     )
@@ -74,7 +76,7 @@ export function Repos({ retour }: { retour: () => void }) {
         <Carte titre="Repos court" droite="1 heure">
           <ul className="liste">
             <li>Dépenser des dés de vie pour regagner des PV ({d.restants} d{d.faces} disponibles)</li>
-            {cd.total > 0 && <li>Conduit divin : +1 utilisation ({cd.restants} → {Math.min(cd.total, cd.restants + 1)})</li>}
+            {gains.map((g) => <li key={g.nom}>{g.nom} : {g.avant} → {g.apres}</li>)}
           </ul>
           <Bouton variante="plein" large desactive={p.pv.actuels === 0} onClick={() => { setJets([]); setEtape('court') }}>Commencer</Bouton>
         </Carte>
@@ -82,8 +84,9 @@ export function Repos({ retour }: { retour: () => void }) {
           <ul className="liste">
             <li>Tous les PV ({p.pv.actuels} → {max}) et tous les dés de vie</li>
             {e1 && <li>Tous les emplacements de sort (niv. 1 : {e1.restants} → {e1.total})</li>}
-            <li>Conduit divin au maximum, Sanctuaire gratuit à nouveau</li>
-            <li>Inspiration héroïque (Ingénieux)</li>
+            {res.length > 0 && <li>{res.map((r) => r.nom).join(', ')} au maximum</li>}
+            {p.sorts.some((s) => s.source === 'don') && <li>Sort gratuit d’Initié à la magie à nouveau</li>}
+            {codeActif(p, 'inspiration-repos-long') && <li>Inspiration héroïque (Ingénieux)</li>}
             {p.epuisement > 0 && <li>Épuisement −1</li>}
           </ul>
           <Bouton variante="plein" large desactive={p.pv.actuels === 0} onClick={() => setEtape('long')}>Commencer</Bouton>

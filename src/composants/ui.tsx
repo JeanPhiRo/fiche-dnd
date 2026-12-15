@@ -81,15 +81,15 @@ export function Calcul({ lignes, total }: { lignes: { libelle: ReactNode; valeur
 
 // Pastilles de ressource : pleines = disponibles. Toucher une pastille la dépense ou la rend.
 export function Pastilles({ total, restants, couleur = 'or', onChange, libelle }: { total: number; restants: number; couleur?: 'or' | 'arcane' | 'soin'; onChange?: (restants: number) => void; libelle: string }) {
+  // Sans onChange, de simples repères (pas de boutons) : la ligne qui les contient peut être un bouton.
   return (
-    <span className="pastilles" role="group" aria-label={`${libelle} : ${restants} sur ${total}`}>
+    <span className="pastilles" role="img" aria-label={`${libelle} : ${restants} sur ${total}`}>
       {Array.from({ length: total }, (_, i) => {
         const plein = i < restants
-        return (
-          <button key={i} className={`pastille pastille-${couleur}${plein ? ' pleine' : ''}`} disabled={!onChange}
-            aria-label={plein ? `Dépenser (${libelle})` : `Récupérer (${libelle})`}
-            onClick={() => onChange?.(plein ? restants - 1 : restants + 1)} />
-        )
+        const classe = `pastille pastille-${couleur}${plein ? ' pleine' : ''}`
+        return onChange
+          ? <button key={i} className={classe} aria-label={plein ? `Dépenser (${libelle})` : `Récupérer (${libelle})`} onClick={() => onChange(plein ? restants - 1 : restants + 1)} />
+          : <span key={i} className={`${classe} pastille-fixe`} />
       })}
     </span>
   )

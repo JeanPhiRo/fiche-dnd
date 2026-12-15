@@ -1,0 +1,79 @@
+// Lot 2 : tout ce qui s'applique à un personnage, avec sa source. Tous les calculs partent d'ici :
+// aptitudes de classe et de sous-classe jusqu'à son niveau (et options choisies), traits d'espèce
+// (et option choisie), dons, objets équipés. Les états sont traités à part (etats.ts).
+import { classes, colonne, dons, especes, sousClasses } from '../referentiel'
+import type { Effet } from '../referentiel/schemas'
+import type { Ajustement, Personnage } from '../donnees/personnage'
+
+export type Source = { type: 'classe' | 'sous-classe' | 'espece' | 'don' | 'objet'; id: string; nom: string; classe?: string; niveau?: number }
+export type EffetActif = { effet: Effet; source: Source }
+
+export function effetsActifs(p: Personnage): EffetActif[] {
+  const res: EffetActif[] = []
+  const options = new Set(p.choix.filter((c) => c.type === 'option').map((c) => c.ref))
+  const ajouter = (effets: Effet[] | undefined, source: Source) => { for (const effet of effets ?? []) res.push({ effet, source }) }
+  for (const n of p.niveaux) {
+    const c = classes[n.classe]
+    if (!c) continue
+    for (const a of c.aptitudes) if (a.niveau <= n.niveau) {
+      const src = { type: 'classe' as const, id: a.id, nom: a.nom, classe: c.id, niveau: n.niveau }
+      ajouter(a.effets, src)
+      for (const o of a.options ?? []) if (options.has(o.id)) ajouter(o.effets, { ...src, nom: `${a.nom} : ${o.nom}` })
+    }
+    const sc = n.sousClasse ? sousClasses[n.sousClasse] : undefined
+    for (const a of sc?.aptitudes ?? []) if (a.niveau <= n.niveau) ajouter(a.effets, { type: 'sous-classe', id: a.id, nom: a.nom, classe: c.id, niveau: n.niveau })
+  }
+  const e = especes[p.origine.espece]
+  for (const t of e?.traits ?? []) {
+    ajouter(t.effets, { type: 'espece', id: t.id, nom: t.nom })
+    for (const o of t.options ?? []) if (options.has(o.id)) ajouter(o.effets, { type: 'espece', id: t.id, nom: `${t.nom} : ${o.nom}` })
+  }
+  for (const ch of p.choix) if (ch.type === 'don' && ch.ref && dons[ch.ref]) ajouter(dons[ch.ref].effets, { type: 'don', id: ch.ref, nom: dons[ch.ref].nom })
+  for (const o of p.objets) if (o.place === 'equipe' && o.magie) {
+    const src = { type: 'objet' as const, id: o.id, nom: o.nom }
+    for (const r of o.magie.resistances ?? []) res.push({ effet: { type: 'resistance', degats: r }, source: src })
+  }
+  return res
+}
+
+// Calculs dédiés : un code du référentiel est actif si une aptitude, un trait ou un don le porte.
+export const effetsSpeciaux = (p: Personnage, code: string) =>
+  effetsActifs(p).filter((x): x is EffetActif & { effet: Extract<Effet, { type: 'special' }> } => x.effet.type === 'special' && x.effet.code === code)
+export const codeActif = (p: Personnage, code: string) => effetsSpeciaux(p, code).length > 0
+
+// Somme des bonus chiffrés d'une cible (« vitesse », « ca-en-armure », « pv-max-par-niveau »…).
+export const bonus = (p: Personnage, cible: string) =>
+  effetsActifs(p).reduce((s, x) => s + (x.effet.type === 'bonus' && x.effet.cible === cible ? x.effet.valeur : 0), 0)
+
+export const resistances = (p: Personnage) =>
+  [...new Set(effetsActifs(p).flatMap((x) => (x.effet.type === 'resistance' ? [x.effet.degats] : [])))]
+
+export const niveauDeClasse = (p: Personnage, classe: string) => p.niveaux.find((n) => n.classe === classe)?.niveau ?? 0
+
+// ---------- RM9, RM10 : ressources à utilisations limitées ----------
+export type Ressource = { id: string; nom: string; total: number; restants: number; recharge: 'repos-court' | 'repos-long'; reposCourt: number; source: Source }
+
+export function ressources(p: Personnage, bonusMaitrise: number): Ressource[] {
+  const res: Ressource[] = []
+  for (const { effet: e, source } of effetsActifs(p)) {
+    if (e.type !== 'utilisations' || res.some((r) => r.id === source.id)) continue
+    const niv = source.classe ? niveauDeClasse(p, source.classe) : 0
+    const n = e.nombre
+    const total = typeof n === 'number' ? n
+      : n === 'maitrise' ? bonusMaitrise
+      : 'colonne' in n ? colonne(source.classe ?? '', niv, n.colonne)
+      : Object.entries(n.parNiveau).filter(([k]) => niv >= Number(k)).reduce((m, [, v]) => Math.max(m, v), 0)
+    if (total <= 0) continue
+    res.push({ id: source.id, nom: source.nom, total, restants: Math.max(0, total - (p.ressources[source.id] ?? 0)), recharge: e.recharge, reposCourt: e.reposCourt ?? 0, source })
+  }
+  return res
+}
+
+// ---------- RM33 : valeurs modifiées à la main ----------
+export type Valeur = { valeur: number; calcule: number; ajustement?: Ajustement }
+export function ajuste(p: Personnage, cle: string, calcule: number): Valeur {
+  const a = p.ajustements?.[cle]
+  if (!a) return { valeur: calcule, calcule }
+  return { valeur: a.mode === 'remplacer' ? a.valeur : calcule + a.valeur, calcule, ajustement: a }
+}
+export const valeurAjustee = (p: Personnage, cle: string, calcule: number) => ajuste(p, cle, calcule).valeur

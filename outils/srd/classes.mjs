@@ -76,6 +76,8 @@ function traitsDeBase(nomClasse) {
   const options = [...equip.matchAll(/\(([A-C])\) ([^;]+?)(?: ;| ; ou|$)/g)].map((m) => [m[1], m[2].replace(/^ou /, '').replace(/ ; ou$/, '').trim()])
   return {
     caracteristiquePrincipale: liste(champ('Caractéristique principale', 'Dé de vie').replace(' ou ', ', ')).map((c) => CARAC[c]),
+    // « Force ou Dextérité » : l'une ou l'autre, selon le style de jeu (sinon : toutes comptent).
+    ...(champ('Caractéristique principale', 'Dé de vie').includes(' ou ') ? { principaleAuChoix: true } : {}),
     deDeVie: Number(champ('Dé de vie d', ' par niveau')),
     sauvegardes: liste(champ('Maîtrise des jets de sauvegarde', 'Maîtrises de compétence')).map((c) => CARAC[c]),
     competences: { nombre: Number(comp[1]), parmi: comp[2].split(/, | et /).map(competenceId) },

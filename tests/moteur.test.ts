@@ -20,7 +20,7 @@ describe('RM1-RM3 caractéristiques et maîtrise', () => {
   it('valeurs finales = base + bonus d’historique', () => expect(valeurs(p)).toEqual({ for: 13, dex: 10, con: 14, int: 8, sag: 17, cha: 13 }))
   it('bonus de maîtrise par niveau', () => expect([1, 4, 5, 9, 13, 17].map(bonusMaitrise)).toEqual([2, 2, 3, 4, 5, 6]))
   it('jets de sauvegarde du clerc : SAG +5, CHA +3, FOR +1', () => {
-    const s = sauvegardes(p, ['sag', 'cha'])
+    const s = sauvegardes(p)
     expect([s.sag.bonus, s.cha.bonus, s.for.bonus]).toEqual([5, 3, 1])
   })
   it('5 compétences maîtrisées avec leur origine', () => {

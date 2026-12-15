@@ -5,6 +5,7 @@ import { depot, useMagasin, usePerso } from '../../../etat/magasin'
 import type { Personnage } from '../../../donnees/personnage'
 import { SousEcran } from '../../../composants/EnTete'
 import { ilYa, partager, useImport } from '../sauvegarde'
+import { libelleClasses, libelleEspece } from '../../../regles/identite'
 
 export function Personnages({ retour }: { retour: () => void }) {
   const ouvert = usePerso()
@@ -34,7 +35,7 @@ export function Personnages({ retour }: { retour: () => void }) {
             <button className="carte-perso-corps" onClick={async () => { await ouvrir(q.id); retour() }}>
               <span className="avatar">{q.nom[0]}</span>
               <span><b>{q.nom}</b>{q.id === ouvert.id && <span className="badge badge-or">En cours</span>}
-                <small>Clerc {q.niveaux[0].niveau} · Humain</small><small>Modifié {ilYa(q.modifieLe)}</small></span>
+                <small>{libelleClasses(q)} · {libelleEspece(q)}</small><small>Modifié {ilYa(q.modifieLe)}</small></span>
             </button>
             <button className="rond" aria-label={`Actions pour ${q.nom}`} onClick={() => { setMenu(q); setSupprimer(false) }}>⋯</button>
           </div>

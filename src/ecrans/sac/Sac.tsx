@@ -16,7 +16,7 @@ const CATEGORIE: Record<string, string> = { legere: 'Armure légère', intermedi
 
 function description(p: Personnage, o: Objet): string {
   const a = o.ref ? armeRef(o.ref) : undefined
-  if (a) { const l = ligneArme(p, o.id, a); return `${a.distance || a.portee ? 'Arme de jet' : 'Arme'} · ${l.annonce} · ${l.degats} ${a.degats.type}${a.portee ? ` · ${a.portee[0]}/${a.portee[1]} m` : ''}` }
+  if (a) { const l = ligneArme(p, o.id, a); return `${a.distance ? 'Arme à distance' : a.portee ? 'Arme de jet' : 'Arme'} · ${l.annonce} · ${l.degats} ${a.degats.type}${a.portee ? ` · ${a.portee[0]}/${a.portee[1]} m` : ''}` }
   const r = o.ref ? armureRef(o.ref) : undefined
   if (r) return r.categorie === 'bouclier' ? `Bouclier · +${r.ca} CA` : `${CATEGORIE[r.categorie]} · CA ${r.ca}${r.discretionDesavantage ? ' · Discrétion désavantage' : ''}`
   return ''
