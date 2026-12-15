@@ -246,7 +246,7 @@ describe('Règles ajoutées ou reprises par le lot 2', () => {
     const b = { pp: 0, po: 42, pe: 3, pa: 26, pc: 135 }
     const r = toutRegrouper(b)
     expect(enCuivre(r)).toBe(enCuivre(b))
-    expect(r).toEqual({ pp: 0, po: 70, pe: 0, pa: 8, pc: 5 })
+    expect(r).toEqual({ pp: 0, po: 47, pe: 0, pa: 4, pc: 5 })
   })
   it('RM21 « Tout regrouper » s’arrête à l’or et garde le platine', () => {
     const b = { pp: 2, po: 42, pe: 0, pa: 6, pc: 0 }
