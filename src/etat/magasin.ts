@@ -25,6 +25,10 @@ type Etat = {
   ouvrir: (id: string) => Promise<void>
   modifier: (changement: (p: Personnage) => Personnage) => void
   regler: (modif: Partial<Omit<Parametres, 'id'>>) => Promise<void>
+  // Lot 4 : l'assistant de montée, ouvert par-dessus les onglets ; cible = niveau à atteindre (création à un niveau > 1).
+  montee: { cible: number } | null
+  ouvrirMontee: (cible?: number) => void
+  fermerMontee: () => void
 }
 
 export const useMagasin = create<Etat>((set, get) => ({
@@ -32,8 +36,15 @@ export const useMagasin = create<Etat>((set, get) => ({
   erreur: null,
   personnage: null,
   parametres: PARAMETRES_DEFAUT,
+  montee: null,
+  ouvrirMontee(cible) {
+    const p = get().personnage
+    if (p) set({ montee: { cible: cible ?? p.niveaux.reduce((s, n) => s + n.niveau, 0) + 1 } })
+  },
+  fermerMontee() { set({ montee: null }) },
   async charger() {
     await depot.initialiser()
+    void depot.purgerCopies()
     const parametres = await depot.parametres()
     const id = parametres.personnageOuvert ?? (await depot.liste())[0]?.id
     const personnage = initialiserEpingles(id ? ((await depot.lire(id)) ?? null) : null)

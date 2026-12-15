@@ -1,0 +1,293 @@
+// Lot 4 : l'assistant de montée de niveau (maquettes 11a à 11h). Chargé seulement quand on l'ouvre.
+// Annonce, puis seulement les étapes du niveau atteint, puis le récapitulatif « avant → après ».
+import { useEffect, useState, type ReactNode } from 'react'
+import { Bouton, Calcul, Carte, Compteur, Ligne, Segmente } from '../../composants/ui'
+import { AssistantEtapes, BarreAction, CarteAvantApres } from '../../composants/structure'
+import { BlocChoix, CarteOption, PuceChoix } from '../../composants/formulaires'
+import { SousEcran } from '../../composants/EnTete'
+import { TexteRegle } from '../../composants/TexteRegle'
+import { depot, lancer, useMagasin, useModifier, usePerso } from '../../etat/magasin'
+import type { Personnage } from '../../donnees/personnage'
+import { arme, classes, dons, sort, sousClasses } from '../../referentiel'
+import type { Carac } from '../../referentiel/schemas'
+import { CARACS, maitriseDe, modificateur, NOM_CARAC, niveauTotal, signe, valeurs } from '../../regles/caracteristiques'
+import { bottesMax, critiqueSur, nombreAttaques } from '../../regles/combat'
+import { pvMax } from '../../regles/defense'
+import { conduitDivin } from '../../regles/repos'
+import { emplacements, estLanceur, incantation, preparation, sortsMineursMax } from '../../regles/sorts'
+import {
+  augmentationDuDon, besoinsMontee, choixVide, copieDe, etapesMontee, manqueMontee, monterNiveau, pvDuNiveau, sortsDeSousClasse,
+  type Besoins, type ChoixMontee, type Etape,
+} from '../../regles/montee'
+import '../creation/creation.css'
+import './montee.css'
+
+const TITRES: Record<Exclude<Etape, 'recap'>, string> = { pv: 'Points de vie', 'sous-classe': 'Sous-classe', amelioration: 'Amélioration', choix: 'Choix de classe', sorts: 'Sorts' }
+const nomSort = (id: string) => sort(id)?.nom ?? id
+const nomDon = (id: string) => dons[id]?.nom ?? id
+const parNom = (nom: (id: string) => string) => (a: string, b: string) => nom(a).localeCompare(nom(b), 'fr')
+const basculer = (liste: string[], id: string, max: number) => (liste.includes(id) ? liste.filter((x) => x !== id) : liste.length < max ? [...liste, id] : liste)
+
+type Props = { p: Personnage; b: Besoins; ch: ChoixMontee; changer: (m: Partial<ChoixMontee>) => void }
+
+export default function Montee() {
+  const p = usePerso()
+  const modifier = useModifier()
+  const { montee, fermerMontee } = useMagasin()
+  const [etape, setEtape] = useState(-1) // -1 : annonce
+  const [ch, setCh] = useState<ChoixMontee>(choixVide)
+  const changer = (m: Partial<ChoixMontee>) => setCh((x) => ({ ...x, ...m }))
+  const b = besoinsMontee(p, ch)
+  const etapes = etapesMontee(b)
+  const courante = etape >= 0 ? etapes[etape] : null
+  const raison = courante && courante !== 'recap' ? manqueMontee(p, b, courante, ch) : null
+  const aller = (n: number) => { setEtape(n); window.scrollTo(0, 0) }
+  const cible = montee?.cible ?? b.niveau
+  const valider = async () => {
+    const q = monterNiveau(p, ch)
+    await depot.garderCopie(copieDe(p))
+    modifier(() => q)
+    if (niveauTotal(q) < cible) { setCh(choixVide()); aller(-1) } else fermerMontee()
+  }
+
+  return (
+    <SousEcran titre={`Niveau ${b.niveau}`} onRetour={fermerMontee}>
+      <div className="pile creation montee">
+        {etape >= 0 && <AssistantEtapes etapes={etapes.filter((e) => e !== 'recap').map((e) => TITRES[e as Exclude<Etape, 'recap'>])} actuelle={courante === 'recap' ? 'recap' : etape} prefixe={`Niveau ${b.niveau}`} />}
+        {etape === -1 && <Annonce p={p} b={b} cible={cible} />}
+        {courante === 'pv' && <EtapePV p={p} b={b} ch={ch} changer={changer} />}
+        {courante === 'sous-classe' && <EtapeSousClasse p={p} b={b} ch={ch} changer={changer} />}
+        {courante === 'amelioration' && <EtapeAmelioration p={p} b={b} ch={ch} changer={changer} />}
+        {courante === 'choix' && <EtapeChoix p={p} b={b} ch={ch} changer={changer} />}
+        {courante === 'sorts' && <EtapeSorts p={p} b={b} ch={ch} changer={changer} />}
+        {courante === 'recap' && <Recapitulatif p={p} b={b} ch={ch} changer={changer} />}
+        <BarreAction libelle={etape === -1 ? 'Commencer' : courante === 'recap' ? `Valider le niveau ${b.niveau}` : 'Continuer'}
+          desactive={!!raison} raison={raison ?? undefined}
+          onClick={courante === 'recap' ? () => void valider() : () => aller(etape + 1)} onRetour={etape >= 0 ? () => aller(etape - 1) : undefined} />
+        {courante === 'recap' && <p className="doux centre">Tu pourras annuler cette montée pendant 30 jours, depuis Mes personnages.</p>}
+      </div>
+    </SousEcran>
+  )
+}
+
+// ---------- 11a Annonce ----------
+function Annonce({ p, b, cible }: { p: Personnage; b: Besoins; cible: number }) {
+  const [lire, setLire] = useState<string | null>(null)
+  const c = classes[b.classe]
+  const etapes = etapesMontee(b).filter((e) => e !== 'pv' && e !== 'recap').map((e) => TITRES[e as Exclude<Etape, 'recap'>].toLowerCase())
+  return (
+    <>
+      <Carte titre={`${c.nom} niveau ${b.niveauClasse}`} droite={cible > b.niveau ? `objectif : niveau ${cible}` : undefined}>
+        <p>{p.nom} passe au niveau {b.niveau}.{maitriseDe(p) !== 2 + Math.floor((b.niveau - 1) / 4) ? ` Ton bonus de maîtrise passe à ${signe(2 + Math.floor((b.niveau - 1) / 4))}.` : ''}</p>
+        <p className="doux">Tu gagnes des points de vie{etapes.length ? `, puis tu choisis : ${etapes.join(', ')}` : ''}. Rien n’est enregistré avant le récapitulatif.</p>
+      </Carte>
+      {b.aptitudes.length > 0 && (
+        <Carte titre="Ce que le niveau t’apporte">
+          {b.aptitudes.map((a) => (
+            <div key={a.cle}>
+              <Ligne titre={a.nom} sous={lire === a.cle ? 'Masquer la règle' : 'Lire la règle'} onClick={() => setLire(lire === a.cle ? null : a.cle)} />
+              {lire === a.cle && <TexteRegle regle={{ cle: a.cle }} />}
+            </div>
+          ))}
+        </Carte>
+      )}
+    </>
+  )
+}
+
+// ---------- 11b Points de vie ----------
+function EtapePV({ p, b, ch, changer }: Props) {
+  type Mode = 'moyenne' | 'jet' | 'vrai-de'
+  const [mode, setMode] = useState<Mode>(ch.pv?.mode ?? 'moyenne')
+  // Un jet de l'app compte : on ne relance pas, même en changeant de mode puis en revenant.
+  const [jet, setJet] = useState<number | null>(ch.pv?.mode === 'jet' ? ch.pv.valeur : null)
+  useEffect(() => { if (!ch.pv) changer({ pv: { mode: 'moyenne', valeur: b.moyenne } }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const choisir = (m: Mode) => {
+    setMode(m)
+    changer({ pv: m === 'moyenne' ? { mode: m, valeur: b.moyenne } : m === 'vrai-de' ? { mode: m, valeur: b.moyenne } : jet !== null ? { mode: m, valeur: jet } : null })
+  }
+  const lancerDe = () => { const r = lancer(b.de); setJet(r); changer({ pv: { mode: 'jet', valeur: r } }) }
+  const con = modificateur(valeurs(p).con)
+  const gain = ch.pv ? pvDuNiveau(p, ch.pv.valeur) : null
+  return (
+    <>
+      <Segmente libelle="Comment gagner tes PV" valeur={mode} onChange={choisir}
+        options={[{ id: 'moyenne', libelle: 'Moyenne' }, { id: 'jet', libelle: 'Lancer' }, { id: 'vrai-de', libelle: 'Mon vrai dé' }]} />
+      {mode === 'jet' && jet === null && (
+        <Carte>
+          <p>L’app lance ton d{b.de}. Le résultat compte : on ne relance pas.</p>
+          <Bouton variante="plein" large icone="d20" onClick={lancerDe}>Lancer le d{b.de}</Bouton>
+        </Carte>
+      )}
+      {mode === 'vrai-de' && ch.pv?.mode === 'vrai-de' && (
+        <Carte titre={`Ton d${b.de}`} droite={<Compteur libelle="Résultat du dé" valeur={ch.pv.valeur} min={1} max={b.de} onChange={(v) => changer({ pv: { mode: 'vrai-de', valeur: v } })} />}>
+          <p className="doux">Lance ton dé et indique le résultat.</p>
+        </Carte>
+      )}
+      {ch.pv && gain !== null && (
+        <Carte titre="Points de vie gagnés">
+          <Calcul lignes={[
+            { libelle: ch.pv.mode === 'moyenne' ? `Moyenne du d${b.de} (moitié + 1)` : `Résultat du d${b.de}`, valeur: String(ch.pv.valeur) },
+            { libelle: 'Modificateur de Constitution', valeur: signe(con) },
+            ...(ch.pv.valeur + con < 1 ? [{ libelle: 'Au moins 1 PV par niveau', valeur: '', texte: true }] : []),
+          ]} total={{ libelle: 'PV gagnés', valeur: `+${gain}` }} />
+          <p className="doux">PV max : {pvMax(p)} → {pvMax(p) + gain}.</p>
+        </Carte>
+      )}
+    </>
+  )
+}
+
+// ---------- 11c Sous-classe ----------
+function EtapeSousClasse({ b, ch, changer }: Props) {
+  return (
+    <>
+      <p className="doux">La sous-classe te suit jusqu’au niveau 20 : elle donne des aptitudes à certains niveaux.</p>
+      {(b.sousClasse ?? []).map((id) => {
+        const sc = sousClasses[id]
+        return <CarteOption key={id} nom={sc?.nom ?? id} choisie={ch.sousClasse === id} onClick={() => changer({ sousClasse: id, prepares: [] })}
+          resume={`Aptitudes : ${(sc?.aptitudes ?? []).map((a) => `${a.nom} (niv. ${a.niveau})`).join(', ')}`} />
+      })}
+      <p className="doux">Le SRD donne une sous-classe par classe. Créer la tienne arrivera avec Mes contenus.</p>
+    </>
+  )
+}
+
+// ---------- 11f Amélioration ----------
+function EtapeAmelioration({ p, b, ch, changer }: Props) {
+  const a = ch.amelioration
+  const v = valeurs(p)
+  const aug = a ? augmentationDuDon(a.don) : null
+  const repartir = aug?.repartir ?? false
+  // Par défaut +2 à une ; « +1 à deux » seulement si c'est ce qui était déjà choisi.
+  const [mode, setMode] = useState<'deux' | 'un'>(a && a.caracs.length === 2 && a.caracs[0] !== a.caracs[1] ? 'un' : 'deux')
+  const resume = (id: string) => {
+    const x = augmentationDuDon(id)
+    if (id === 'amelioration-de-caracteristique') return '+2 à une caractéristique, ou +1 à deux (maximum 20).'
+    const plus = x ? `+1 en ${x.parmi.length === 6 ? 'une caractéristique au choix' : x.parmi.map((c) => NOM_CARAC[c]).join(' ou ')} (maximum ${x.max})` : ''
+    return [plus, dons[id]?.categorie === 'epique' ? 'Don épique' : 'Don'].filter(Boolean).join(' · ')
+  }
+  const puce = (c: Carac) => {
+    const nb = a?.caracs.filter((x) => x === c).length ?? 0
+    const ajout = repartir && mode === 'deux' ? 2 : 1
+    const trop = !nb && aug && v[c] + ajout > aug.max
+    return <PuceChoix key={c} libelle={`${NOM_CARAC[c]} ${v[c]}${nb ? ` → ${v[c] + nb}` : ''}`} etat={trop ? 'acquise' : nb ? 'cochee' : 'libre'} raison={`déjà ${v[c]}`}
+      onClick={() => {
+        if (!a || !aug) return
+        if (repartir && mode === 'deux') changer({ amelioration: { ...a, caracs: nb ? [] : [c, c] } })
+        else if (repartir) changer({ amelioration: { ...a, caracs: basculer(a.caracs, c, 2) as Carac[] } })
+        else changer({ amelioration: { ...a, caracs: nb ? [] : [c] } })
+      }} />
+  }
+  return (
+    <>
+      <p className="doux">{b.amelioration?.epique ? 'Niveau 19 : un don de faveur épique (il peut monter une caractéristique jusqu’à 30), ou un autre don.' : 'Augmente tes caractéristiques, ou prends un don à la place.'}</p>
+      <Carte titre="Choisis">
+        {(b.amelioration?.parmi ?? []).map((id) => (
+          <CarteOption key={id} nom={nomDon(id)} resume={resume(id)} choisie={a?.don === id} onClick={() => changer({ amelioration: { don: id, caracs: [] } })} />
+        ))}
+      </Carte>
+      {a && aug && (
+        <Carte titre={repartir ? 'Répartis tes points' : 'Caractéristique à augmenter'}>
+          {repartir && <Segmente libelle="Répartition" valeur={mode} onChange={(m) => { setMode(m); changer({ amelioration: { ...a, caracs: [] } }) }}
+            options={[{ id: 'deux', libelle: '+2 à une' }, { id: 'un', libelle: '+1 à deux' }]} />}
+          <div className="puces-choix">{(aug.parmi.length ? aug.parmi : CARACS).map(puce)}</div>
+        </Carte>
+      )}
+    </>
+  )
+}
+
+// ---------- Choix de classe : options d'aptitude (Impacts bénis), style de combat, bottes d'arme ----------
+function EtapeChoix({ b, ch, changer }: Props) {
+  const nomArme = (id: string) => arme(id)?.nom ?? id
+  return (
+    <>
+      {b.options.map((o) => (
+        <div key={o.id} className="pile">
+          <BlocChoix titre={o.nom} choisis={ch.options[o.id] ? 1 : 0} max={1}>
+            {o.options.map((x) => <PuceChoix key={x.id} libelle={x.nom} etat={ch.options[o.id] === x.id ? 'cochee' : 'libre'} onClick={() => changer({ options: { ...ch.options, [o.id]: x.id } })} />)}
+          </BlocChoix>
+          <TexteRegle regle={{ cle: `${b.classe}:${o.id}` }} />
+        </div>
+      ))}
+      {b.donStyle && (
+        <BlocChoix titre="Style de combat supplémentaire" choisis={ch.donStyle ? 1 : 0} max={1}>
+          {b.donStyle.map((x) => <PuceChoix key={x} libelle={nomDon(x)} etat={ch.donStyle === x ? 'cochee' : 'libre'} onClick={() => changer({ donStyle: x })} />)}
+        </BlocChoix>
+      )}
+      {b.bottes && (
+        <BlocChoix titre={`Bottes d’arme : ${b.bottes.nombre} de plus`} choisis={ch.bottes.length} max={b.bottes.nombre}>
+          {[...b.bottes.parmi].sort(parNom(nomArme)).map((x) => <PuceChoix key={x} libelle={`${nomArme(x)} · ${arme(x)?.botte ?? ''}`} etat={ch.bottes.includes(x) ? 'cochee' : 'libre'}
+            onClick={() => changer({ bottes: basculer(ch.bottes, x, b.bottes!.nombre) })} />)}
+        </BlocChoix>
+      )}
+    </>
+  )
+}
+
+// ---------- 11g Sorts : on ajoute, on ne retire rien ----------
+function EtapeSorts({ p, b, ch, changer }: Props) {
+  const n0 = p.niveaux[0]
+  const domaine = sortsDeSousClasse(n0.sousClasse ?? ch.sousClasse, n0.sousClasse ? n0.niveau : 0, b.niveauClasse)
+  const parNiveau = (a: string, c: string) => (sort(a)?.niveau ?? 0) - (sort(c)?.niveau ?? 0) || nomSort(a).localeCompare(nomSort(c), 'fr')
+  return (
+    <>
+      <p className="doux">Tu ajoutes des sorts sans en retirer. Pour changer tes sorts préparés, attends ton prochain repos long.</p>
+      {domaine.length > 0 && <Carte titre="Ajoutés d’office, toujours préparés"><p>{domaine.map(nomSort).join(', ')}</p></Carte>}
+      {b.mineurs && (
+        <BlocChoix titre={`Sorts mineurs : ${b.mineurs.nombre} de plus`} choisis={ch.mineurs.length} max={b.mineurs.nombre}>
+          {[...b.mineurs.parmi].sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={ch.mineurs.includes(x) ? 'cochee' : 'libre'}
+            onClick={() => changer({ mineurs: basculer(ch.mineurs, x, b.mineurs!.nombre) })} />)}
+        </BlocChoix>
+      )}
+      {b.prepares && (
+        <BlocChoix titre={`Sorts à préparer : ${b.prepares.nombre} de plus (jusqu’au niveau ${b.niveauSortMax})`} choisis={ch.prepares.length} max={b.prepares.nombre}>
+          {[...b.prepares.parmi].sort(parNiveau).map((x) => <PuceChoix key={x} libelle={`${nomSort(x)} · niv. ${sort(x)?.niveau}`} etat={ch.prepares.includes(x) ? 'cochee' : 'libre'}
+            onClick={() => changer({ prepares: basculer(ch.prepares, x, b.prepares!.nombre) })} />)}
+        </BlocChoix>
+      )}
+    </>
+  )
+}
+
+// ---------- 11h Récapitulatif ----------
+function Recapitulatif({ p, b, ch }: Props) {
+  const q = monterNiveau(p, ch, '')
+  const lignes: { nom: string; aide?: ReactNode; avant: ReactNode; apres: ReactNode }[] = []
+  const si = (nom: string, avant: ReactNode, apres: ReactNode, aide?: string) => { if (String(avant) !== String(apres)) lignes.push({ nom, avant, apres, aide }) }
+  si('Niveau', niveauTotal(p), niveauTotal(q))
+  si('PV max', pvMax(p), pvMax(q))
+  si('Bonus de maîtrise', signe(maitriseDe(p)), signe(maitriseDe(q)))
+  const v0 = valeurs(p), v1 = valeurs(q)
+  for (const c of CARACS) si(NOM_CARAC[c], v0[c], v1[c])
+  if (estLanceur(q)) {
+    const i0 = incantation(p), i1 = incantation(q)
+    si('DD des sorts', i0.dd, i1.dd)
+    si('Attaque des sorts', signe(i0.attaque), signe(i1.attaque))
+    si('Emplacements', emplacements(p).map((e) => e.total).join(' · '), emplacements(q).map((e) => e.total).join(' · '), 'par niveau de sort')
+    si('Sorts mineurs', sortsMineursMax(p), sortsMineursMax(q))
+    si('Sorts préparés', preparation(p).affiche, preparation(q).affiche, 'dont toujours préparés')
+    si('Conduit divin', conduitDivin(p).total, conduitDivin(q).total, 'utilisations')
+  }
+  si('Attaques par action', nombreAttaques(p), nombreAttaques(q))
+  si('Coup critique', `sur ${critiqueSur(p)}`, `sur ${critiqueSur(q)}`)
+  si('Bottes d’arme', bottesMax(p), bottesMax(q))
+  const nouveaux = [
+    ...(ch.sousClasse && b.sousClasse ? [`Sous-classe : ${sousClasses[ch.sousClasse]?.nom}`] : []),
+    ...b.aptitudes.filter((a) => !['amelioration-de-caracteristique', 'faveur-epique'].includes(a.id)).map((a) => a.nom),
+    ...(ch.amelioration && ch.amelioration.don !== 'amelioration-de-caracteristique' ? [`Don : ${nomDon(ch.amelioration.don)}`] : []),
+    ...b.options.flatMap((o) => (ch.options[o.id] ? [`${o.nom} : ${o.options.find((x) => x.id === ch.options[o.id])?.nom}`] : [])),
+    ...(ch.donStyle ? [`Style de combat : ${nomDon(ch.donStyle)}`] : []),
+    ...ch.bottes.map((x) => `Botte d’arme : ${arme(x)?.nom} (${arme(x)?.botte})`),
+  ]
+  const sortsAjoutes = q.sorts.filter((s) => !p.sorts.some((x) => x.ref === s.ref && x.source === s.source)).map((s) => nomSort(s.ref))
+  return (
+    <>
+      <CarteAvantApres lignes={lignes} />
+      {nouveaux.length > 0 && <Carte titre="Nouveau"><ul className="liste-simple">{nouveaux.map((n) => <li key={n}>{n}</li>)}</ul></Carte>}
+      {sortsAjoutes.length > 0 && <Carte titre="Sorts ajoutés"><p>{sortsAjoutes.join(', ')}</p></Carte>}
+      <p className="doux">PV actuels : {p.pv.actuels} → {q.pv.actuels}.</p>
+    </>
+  )
+}

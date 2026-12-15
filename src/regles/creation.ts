@@ -5,6 +5,7 @@ import type { Personnage } from '../donnees/personnage'
 import { arme, armes as ARMES, armure, classes, dons, especes, historiques, langues, sorts as SORTS } from '../referentiel'
 import type { Carac, LigneEquipement, Objet } from '../referentiel/schemas'
 import { CARACS } from './caracteristiques'
+import { seuilXp } from './progression'
 import { pvMax } from './defense'
 
 // ---------- RM1 : valeurs de départ ----------
@@ -51,12 +52,14 @@ export type Brouillon = {
   nom: string
   alignement: string
   apparence: string
+  // Lot 4 (RM35) : niveau de départ ; au-delà de 1, l'app enchaîne les montées juste après la création.
+  niveauDepart?: number
 }
 
 export const brouillonVide = (): Brouillon => ({
   etape: 0, classe: null, historique: null, espece: null, bonus: {}, methode: 'standard', base: {}, tirages: [], vraisDes: false,
   taille: null, options: {}, competences: {}, outils: {}, donEspece: null, donStyle: null, bottes: [], mineurs: [], prepares: [],
-  initie: {}, langues: [], equipementClasse: null, equipementHistorique: null, nom: '', alignement: '', apparence: '',
+  initie: {}, langues: [], equipementClasse: null, equipementHistorique: null, nom: '', alignement: '', apparence: '', niveauDepart: 1,
 })
 
 // Les valeurs à placer selon la méthode (tableau standard ou tirages).
@@ -255,7 +258,7 @@ export function creerPersonnage(b: Brouillon, catalogue: Objet[], id: string, ma
   const lignes = [...(c.equipement[b.equipementClasse ?? 'A'] ?? []), ...(h.equipement[b.equipementHistorique ?? 'A'] ?? [])]
   const { objets, bourse } = equiper(lignes, catalogue)
   const p: Personnage = {
-    id, versionSchema: 1, nom: b.nom.trim(), campagne: null, xp: 0, progression: 'xp',
+    id, versionSchema: 1, nom: b.nom.trim(), campagne: null, xp: seuilXp(b.niveauDepart ?? 1), progression: 'xp',
     caracteristiques: Object.fromEntries(CARACS.map((x) => [x, b.base[x] ?? 8])) as Personnage['caracteristiques'],
     origine: {
       historique: h.id, espece: e.id, taille: b.taille ?? (e.tailles.includes('P') && !e.tailles.includes('M') ? 'P' : 'M'),

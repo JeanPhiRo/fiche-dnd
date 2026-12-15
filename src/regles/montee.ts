@@ -10,20 +10,8 @@ import { armesMaitrisees, sortsDeListe } from './creation'
 import { moyenneDe, pvMax } from './defense'
 import { effetsActifs } from './effets'
 import { estLanceur } from './sorts'
-
-// RM5 : seuils d'XP des niveaux 1 à 20 (SRD 5.2.1, table de progression des personnages).
-export const SEUILS_XP = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000]
-export const seuilXp = (niveau: number) => SEUILS_XP[Math.min(20, Math.max(1, niveau)) - 1]
-export const niveauSelonXp = (xp: number) => SEUILS_XP.filter((s) => xp >= s).length
-
-// La montée n'est jamais automatique : elle est proposée (pastille or) quand l'XP atteint le seuil ;
-// en progression par jalons, c'est le MJ qui décide, le bouton est toujours là.
-export function peutMonter(p: Personnage): boolean {
-  const n = niveauTotal(p)
-  if (n >= 20) return false
-  return p.progression === 'jalons' || p.xp >= seuilXp(n + 1)
-}
-export const monteeProposee = (p: Personnage) => p.progression === 'xp' && peutMonter(p)
+// Le léger (seuils d'XP, copies) est dans progression.ts, chargé au démarrage ; ce fichier ne l'est qu'avec l'assistant.
+export * from './progression'
 
 export type Liste = { nombre: number; parmi: string[] }
 export type Besoins = {
@@ -32,7 +20,7 @@ export type Besoins = {
   niveau: number // niveau total atteint
   de: number // dé de vie
   moyenne: number
-  aptitudes: { id: string; nom: string }[] // ce que le niveau apporte, pour l'annonce
+  aptitudes: { id: string; nom: string; cle: string }[] // ce que le niveau apporte, pour l'annonce (cle : texte du SRD)
   sousClasse: string[] | null
   amelioration: { epique: boolean; parmi: string[] } | null
   options: { id: string; nom: string; options: { id: string; nom: string }[] }[]
@@ -123,7 +111,8 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
   }
   return {
     classe: c.id, niveauClasse: nc, niveau, de: c.deDeVie, moyenne: moyenneDe(c.deDeVie),
-    aptitudes: aptitudes.filter((a) => !/^sous-classe-de-/.test(a.id)).map((a) => ({ id: a.id, nom: a.nom })),
+    aptitudes: [...aptsClasse.map((a) => ({ id: a.id, nom: a.nom, cle: `${c.id}:${a.id}` })), ...aptsSc.map((a) => ({ id: a.id, nom: a.nom, cle: `${sc}:${a.id}` }))]
+      .filter((a) => !/^sous-classe-de-/.test(a.id)),
     sousClasse: !n0.sousClasse && nc === c.sousClasseNiveau ? c.sousClasses : null,
     amelioration, options, donStyle, bottes, mineurs, prepares, niveauSortMax,
   }
@@ -223,11 +212,3 @@ export function nouveautes(avant: Personnage, apres: Personnage): string[] {
   return [...new Set(effetsActifs(apres).filter((x) => !vus.has(cle(x))).map((x) => x.source.nom))]
 }
 
-// ---------- RM35 : copies gardées 30 jours pour annuler une montée ----------
-export const DUREE_COPIE_JOURS = 30
-export type CopieNiveau = { id: string; personnage: string; niveau: number; fiche: Personnage; creeLe: string }
-export const copieDe = (p: Personnage, maintenant = new Date().toISOString()): CopieNiveau =>
-  ({ id: `c_${p.id}_${niveauTotal(p) + 1}_${maintenant}`, personnage: p.id, niveau: niveauTotal(p) + 1, fiche: p, creeLe: maintenant })
-export const joursRestants = (c: CopieNiveau, maintenant = new Date()) =>
-  Math.max(0, DUREE_COPIE_JOURS - Math.floor((maintenant.getTime() - new Date(c.creeLe).getTime()) / 86_400_000))
-export const copieValide = (c: CopieNiveau, maintenant = new Date()) => joursRestants(c, maintenant) > 0

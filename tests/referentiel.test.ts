@@ -5,8 +5,10 @@ import {
 } from '../src/referentiel/schemas'
 import {
   armes, armure, armures, arme, chargerEquipement, chargerTextes, chargerTextesSorts, classes, colonne, competences, dons, especes,
-  etats, historiques, langues, sort, sorts, sousClasses, texteSort,
+  historiques, langues, sort, sorts, sousClasses, texteSort,
 } from '../src/referentiel'
+import etats from '../referentiel/etats.json'
+import textesCompetences from '../referentiel/textes/competences.json'
 
 const valeurs = <T>(r: Record<string, T>) => Object.values(r)
 
@@ -32,6 +34,7 @@ describe('Référentiel SRD 5.2.1 FR : schémas et volumes', () => {
     expect(armures.length).toBe(13)
     expect(etats.length).toBe(15) // 14 états + Épuisement
     expect(competences.length).toBe(18)
+    for (const c of competences) expect((textesCompetences as Record<string, string>)[c.id]?.length, c.id).toBeGreaterThan(20)
     expect(Object.keys(classes).sort()).toEqual(['clerc', 'guerrier'])
     expect(Object.keys(sousClasses).sort()).toEqual(['champion', 'domaine-de-la-vie'])
     expect(Object.keys(especes).length).toBe(9)

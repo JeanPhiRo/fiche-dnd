@@ -3,7 +3,7 @@ import { BarreOnglets, type Onglet } from './composants/BarreOnglets'
 import { useMagasin } from './etat/magasin'
 import { Combat } from './ecrans/combat/Combat'
 import { Fiche } from './ecrans/fiche/Fiche'
-import { Plus, type SousPlus } from './ecrans/plus/Plus'
+import type { SousPlus } from './ecrans/plus/Plus'
 import { Sac } from './ecrans/sac/Sac'
 import { Sorts } from './ecrans/sorts/Sorts'
 import './App.css'
@@ -12,6 +12,10 @@ import './App.css'
 const Composants = lazy(() => import('./ecrans/composants/Composants'))
 // Page cachée du référentiel SRD (…/#referentiel), pour vérifier l'extraction.
 const Referentiel = lazy(() => import('./ecrans/referentiel/Referentiel'))
+// L'onglet Plus (repos, personnages, réglages) est chargé à la première ouverture : il ne sert pas au premier écran.
+const Plus = lazy(() => import('./ecrans/plus/Plus').then((m) => ({ default: m.Plus })))
+// Lot 4 : l'assistant de montée de niveau, chargé quand on l'ouvre.
+const Montee = lazy(() => import('./ecrans/montee/Montee'))
 const useAncre = () => {
   const [h, setH] = useState(location.hash)
   useEffect(() => { const f = () => setH(location.hash); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
@@ -19,7 +23,7 @@ const useAncre = () => {
 }
 
 export function App() {
-  const { pret, personnage, parametres, erreur, charger } = useMagasin()
+  const { pret, personnage, parametres, erreur, charger, montee } = useMagasin()
   const [onglet, setOnglet] = useState<Onglet>('combat')
   const [sousPlus, setSousPlus] = useState<SousPlus>('menu')
 
@@ -29,7 +33,7 @@ export function App() {
     if (parametres.theme === 'systeme') delete r.dataset.theme
     else r.dataset.theme = parametres.theme
   }, [parametres.theme])
-  useEffect(() => { window.scrollTo(0, 0) }, [onglet, sousPlus])
+  useEffect(() => { window.scrollTo(0, 0) }, [onglet, sousPlus, montee])
   const ancre = useAncre()
 
   if (!pret) return <div className="chargement" aria-busy="true">Fiche D&amp;D</div>
@@ -37,6 +41,13 @@ export function App() {
 
   if (ancre === '#composants') return <Suspense fallback={<div className="chargement">Composants…</div>}><Composants /></Suspense>
   if (ancre === '#referentiel') return <Suspense fallback={<div className="chargement">Référentiel…</div>}><Referentiel /></Suspense>
+
+  if (montee) return (
+    <div className="app">
+      {__ESSAI__ && <p className="bandeau-essai">Version d'essai · données séparées de ton app</p>}
+      <Suspense fallback={<div className="chargement">Montée de niveau…</div>}><Montee /></Suspense>
+    </div>
+  )
 
   const changer = (o: Onglet) => { setOnglet(o); if (o === 'plus') setSousPlus('menu') }
   return (
@@ -47,7 +58,7 @@ export function App() {
       {onglet === 'fiche' && <Fiche />}
       {onglet === 'sorts' && <Sorts />}
       {onglet === 'sac' && <Sac />}
-      {onglet === 'plus' && <Plus ecran={sousPlus} aller={setSousPlus} versCombat={() => setOnglet('combat')} />}
+      {onglet === 'plus' && <Suspense fallback={null}><Plus ecran={sousPlus} aller={setSousPlus} versCombat={() => setOnglet('combat')} /></Suspense>}
       <BarreOnglets actif={onglet} onChange={changer} />
     </div>
   )

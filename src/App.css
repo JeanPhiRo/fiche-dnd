@@ -65,3 +65,14 @@ a { color: var(--or); }
 /* Version d'essai : un rappel discret mais toujours visible */
 .bandeau-essai { position: sticky; top: 0; z-index: 30; margin: 0; padding: 4px 12px; text-align: center;
   font-size: 12px; background: var(--arcane); color: var(--fond); }
+
+/* Lot 4 : montée de niveau */
+button.avatar { position: relative; padding: 0; cursor: pointer; }
+.pastille-montee { position: absolute; top: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--or); border: 2px solid var(--fond); }
+.badge-montee { margin-left: 8px; background: var(--or); color: var(--sur-or); vertical-align: middle; border: 0; cursor: pointer; font-family: var(--police-texte); }
+button.chiffre-xp { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.xp-barre { height: 8px; border-radius: 4px; background: var(--surface-creuse); overflow: hidden; }
+.xp-barre span { display: block; height: 100%; background: var(--or); }
+.xp-ajout { display: flex; gap: 8px; align-items: flex-end; }
+.xp-ajout .champ { flex: 1; }
+.xp-ajout .bouton { margin-bottom: 4px; }

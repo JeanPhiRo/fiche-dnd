@@ -109,4 +109,4 @@ button.puce { background: transparent; cursor: pointer; min-height: 32px; }
 .avant-apres-valeurs .apres { color: var(--or); }
 .avec-badge-modifie > :first-child { width: 100%; }
 .marque.expertise { margin: 0 3px; }
-.avant-apres { display: block; }
+section.carte.avant-apres { display: block; }

@@ -6,6 +6,8 @@ import type { Personnage } from '../../../donnees/personnage'
 import { SousEcran } from '../../../composants/EnTete'
 import { ilYa, partager, useImport } from '../sauvegarde'
 import { libelleClasses, libelleEspece } from '../../../regles/identite'
+import type { CopieNiveau } from '../../../donnees/depot'
+import { joursRestants } from '../../../regles/progression'
 
 export function Personnages({ retour, creer }: { retour: () => void; creer: () => void }) {
   const ouvert = usePerso()
@@ -15,6 +17,10 @@ export function Personnages({ retour, creer }: { retour: () => void; creer: () =
   const [rappel, setRappel] = useState<number | null>(null)
   const [menu, setMenu] = useState<Personnage | null>(null)
   const [supprimer, setSupprimer] = useState(false)
+  // Lot 4 (RM35) : la dernière montée du personnage, annulable pendant 30 jours.
+  const [copie, setCopie] = useState<CopieNiveau | null>(null)
+  const [annuler, setAnnuler] = useState(false)
+  useEffect(() => { setCopie(null); setAnnuler(false); if (menu) void depot.derniereCopie(menu).then((c) => setCopie(c ?? null)) }, [menu])
   const [message, setMessage] = useState<string | null>(null)
   const rafraichir = async () => { setListe(await depot.liste()); setRappel(await depot.rappelExport()) }
   useEffect(() => { void rafraichir() }, [ouvert])
@@ -46,8 +52,22 @@ export function Personnages({ retour, creer }: { retour: () => void; creer: () =
       </div>
       {menu && (
         <Feuille titre={menu.nom} onFermer={() => setMenu(null)}>
-          {!supprimer ? (
+          {annuler && copie ? (
             <>
+              <p>Revenir au niveau {copie.niveau - 1} ? La fiche reprend exactement l’état d’avant la montée : ce qui a changé depuis (PV, objets, sorts, XP) revient aussi en arrière.</p>
+              <div className="grille-2">
+                <Bouton onClick={() => setAnnuler(false)}>Garder le niveau {copie.niveau}</Bouton>
+                <Bouton variante="danger" onClick={async () => {
+                  await depot.annulerMontee(copie)
+                  if (menu.id === ouvert.id) await ouvrir(menu.id)
+                  setMessage(`${menu.nom} est revenu au niveau ${copie.niveau - 1}.`)
+                  setMenu(null); void rafraichir()
+                }}>Revenir au niveau {copie.niveau - 1}</Bouton>
+              </div>
+            </>
+          ) : !supprimer ? (
+            <>
+              {copie && <Ligne icone="retour" titre={`Annuler la montée au niveau ${copie.niveau} (${joursRestants(copie)} j)`} sous="Revenir à la fiche d’avant, un niveau à la fois" onClick={() => setAnnuler(true)} />}
               <Ligne icone="exporter" titre={`Exporter ${menu.nom}`} sous="Un fichier .json à garder ou à partager" onClick={async () => { await partager(await depot.exporter(menu.id)); setMenu(null); void rafraichir() }} />
               <Ligne icone="ajout" titre="Dupliquer" sous="Pour tester une autre voie sans risque" onClick={async () => { await depot.dupliquer(menu.id); setMenu(null); void rafraichir() }} />
               <Ligne icone="fermer" titre={`Supprimer ${menu.nom}`} sous={liste.length < 2 ? 'Impossible : c’est ton seul personnage' : 'Une confirmation te sera demandée'}

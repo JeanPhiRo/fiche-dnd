@@ -4,7 +4,6 @@
 import sortsJson from '../../referentiel/sorts.json'
 import armesJson from '../../referentiel/armes.json'
 import armuresJson from '../../referentiel/armures.json'
-import etatsJson from '../../referentiel/etats.json'
 import competencesJson from '../../referentiel/competences.json'
 import clercJson from '../../referentiel/classes/clerc.json'
 import guerrierJson from '../../referentiel/classes/guerrier.json'
@@ -22,8 +21,7 @@ const parCle = <T extends { id: string }>(liste: T[]) => Object.fromEntries(list
 export const sorts = sortsJson as Sort[]
 export const armes = armesJson as Arme[]
 export const armures = armuresJson as Armure[]
-export const etats = etatsJson as { id: string; nom: string; texte: string }[]
-export const competences = competencesJson as { id: string; nom: string; carac: 'for' | 'dex' | 'con' | 'int' | 'sag' | 'cha'; description: string }[]
+export const competences = competencesJson as { id: string; nom: string; carac: 'for' | 'dex' | 'con' | 'int' | 'sag' | 'cha'; }[]
 export const classes: Record<string, Classe> = parCle([clercJson, guerrierJson] as Classe[])
 export const sousClasses: Record<string, SousClasse> = parCle([vieJson, championJson] as SousClasse[])
 export const historiques: Record<string, Historique> = parCle(historiquesJson as Historique[])
@@ -41,13 +39,14 @@ export const colonne = (classe: string, niveau: number, id: string) => classes[c
 
 // ---------- Chargé à la demande ----------
 // Les textes : une famille par fichier, gardée en mémoire une fois chargée.
-export type FamilleTextes = 'classes' | 'origines' | 'equipement'
+export type FamilleTextes = 'classes' | 'origines' | 'equipement' | 'competences'
 const charges: Partial<Record<FamilleTextes, Record<string, string>>> = {}
 const enCours: Partial<Record<FamilleTextes, Promise<Record<string, string>>>> = {}
 const FICHIERS: Record<FamilleTextes, () => Promise<{ default: unknown }>> = {
   classes: () => import('../../referentiel/textes/classes.json'),
   origines: () => import('../../referentiel/textes/origines.json'),
   equipement: () => import('../../referentiel/textes/equipement.json'),
+  competences: () => import('../../referentiel/textes/competences.json'),
 }
 export const chargerTextes = (f: FamilleTextes) =>
   (enCours[f] ??= FICHIERS[f]().then((m) => (charges[f] = m.default as Record<string, string>)))
@@ -67,6 +66,11 @@ let textesSorts: Promise<Record<string, TexteSort>> | null = null
 export const chargerTextesSorts = () =>
   (textesSorts ??= import('../../referentiel/textes/sorts.json').then((m) => m.default as Record<string, TexteSort>))
 export const texteSort = async (id: string) => (await chargerTextesSorts())[id]
+
+// Les 15 états (texte du glossaire) : seulement pour les lire, pas pour calculer (lot 4 : hors du démarrage).
+export type EtatSrd = { id: string; nom: string; texte: string }
+let etats: Promise<EtatSrd[]> | null = null
+export const chargerEtats = () => (etats ??= import('../../referentiel/etats.json').then((m) => m.default as EtatSrd[]))
 
 // Le catalogue d'équipement (outils, matériel, paquetages, montures) : utile seulement pour ajouter un objet.
 let equipement: Promise<Objet[]> | null = null

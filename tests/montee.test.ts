@@ -240,6 +240,13 @@ describe('Règles de la montée', () => {
     expect(effetSort(p, sort('flamme-sacree')!).degats).toBe('2d8 + 4')
     expect(effetSort(demir(7), sort('flamme-sacree')!).degats).toBe('2d8')
   })
+  it('RM35 : création à un niveau de départ > 1 : XP au seuil, la montée est proposée tout de suite', () => {
+    const p = creer({ ...DEMIR_1, niveauDepart: 5 })
+    expect(niveauTotal(p)).toBe(1)
+    expect(p.xp).toBe(6500)
+    expect(monteeProposee(p)).toBe(true)
+    expect(creer(DEMIR_1).xp).toBe(0)
+  })
   it('RM35 : copie gardée 30 jours, une par niveau', () => {
     const c = copieDe(d1, '2026-12-01T10:00:00.000Z')
     expect(c).toMatchObject({ personnage: d1.id, niveau: 2, fiche: d1 })

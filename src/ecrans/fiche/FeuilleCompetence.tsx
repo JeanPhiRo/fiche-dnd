@@ -2,20 +2,21 @@
 import { Calcul, Feuille, type Fermer } from '../../composants/ui'
 import { JetD20 } from '../../composants/Lanceur'
 import { usePerso } from '../../etat/magasin'
-import { competences as COMPETENCES } from '../../referentiel'
+import { useTexte } from '../../composants/TexteRegle'
 import { bonusMaitrise, modificateur, niveauTotal, NOM_CARAC, signe, valeurs, type LigneCompetence } from '../../regles/caracteristiques'
 
 export function FeuilleCompetence({ c, onFermer }: Fermer & { c: LigneCompetence }) {
   const p = usePerso()
   const mod = modificateur(valeurs(p)[c.carac])
   const pb = bonusMaitrise(niveauTotal(p))
+  const description = useTexte('competences', c.id)
   return (
     <Feuille titre={c.nom} sousTitre={`${c.carac.toUpperCase()}${c.maitrise ? ` · maîtrisée (${c.source})` : ''}`} onFermer={onFermer}>
       <Calcul lignes={[{ libelle: NOM_CARAC[c.carac], valeur: signe(mod) }, ...(c.maitrise ? [{ libelle: 'Maîtrise', valeur: signe(pb) }] : []),
         ...(c.expertise ? [{ libelle: 'Expertise', valeur: signe(pb) }] : [])]} total={{ libelle: 'Bonus', valeur: signe(c.bonus) }} />
       <JetD20 libelle={c.nom} bonus={c.bonus} />
       <div className="texte-regle">
-        <p><b>À quoi elle sert.</b> {COMPETENCES.find((x) => x.id === c.id)?.description}</p>
+        <p><b>À quoi elle sert.</b> {description ?? '…'}</p>
         <p>Quand le MJ te demande un test de {NOM_CARAC[c.carac]} ({c.nom}), lance un d20 et ajoute ton bonus. Tu réussis si tu atteins le degré de difficulté (DD) qu’il a fixé : 10 facile, 15 moyen, 20 difficile.</p>
         <p>{c.maitrise
           ? `Tu la maîtrises${c.source ? ` (${c.source})` : ''} : ton bonus de maîtrise ${signe(pb)} s’ajoute${c.expertise ? ' deux fois, grâce à l’Expertise' : ''}.`

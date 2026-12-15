@@ -232,7 +232,7 @@ describe('Règles ajoutées ou reprises par le lot 2', () => {
     expect(appliquerEtat({ ...DEMIR, concentration: 'benediction' }, 'empoisonne').concentration).toBe('benediction')
   })
   it('RM28 chaque état calculé existe dans le référentiel', async () => {
-    const { etats } = await import('../src/referentiel')
+    const etats = await (await import('../src/referentiel')).chargerEtats()
     for (const e of ETATS_CALCULES) expect(etats.some((x) => x.id === e), e).toBe(true)
   })
   it('RM21 conversion de monnaie, sans perte', () => {

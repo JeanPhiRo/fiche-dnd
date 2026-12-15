@@ -1,7 +1,8 @@
 // Extraction du SRD 5.2.1 FR (texte tiré du PDF officiel, CC-BY-4.0) vers referentiel/*.json.
 // Usage : node outils/extraire-srd.mjs
 // Extrait : sorts, armes, armures, états, classes et sous-classes, historiques, espèces, dons, langues, équipement.
-// Seules les compétences (referentiel/competences.json) et les corrections de sorts sont saisies à la main.
+// Seules les compétences (referentiel/competences.json et leur description dans textes/competences.json)
+// et les corrections de sorts sont saisies à la main.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 
 const SOURCE = new URL('./source/FR_SRD_CC_v5.2.1.txt', import.meta.url)

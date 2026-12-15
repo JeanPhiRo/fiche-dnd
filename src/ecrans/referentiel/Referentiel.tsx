@@ -7,7 +7,7 @@ import { ListeDeroulante } from '../../composants/formulaires'
 import { Carte, Feuille, Ligne } from '../../composants/ui'
 import { useTexte } from '../../composants/TexteRegle'
 import {
-  armes, armures, chargerEquipement, classes, competences, dons, especes, etats, historiques, langues, sorts, sousClasses, texteSort,
+  armes, armures, chargerEquipement, classes, chargerEtats, competences, dons, especes, historiques, type EtatSrd, langues, sorts, sousClasses, texteSort,
   type FamilleTextes,
 } from '../../referentiel'
 import type { Aptitude, Classe, Effet, LigneEquipement, Objet, TexteSort } from '../../referentiel/schemas'
@@ -104,7 +104,7 @@ function TableClasse({ c }: { c: Classe }) {
   )
 }
 
-function elements(f: Famille, equipement: Objet[], noms: Map<string, string>): Element[] {
+function elements(f: Famille, equipement: Objet[], noms: Map<string, string>, etats: EtatSrd[]): Element[] {
   const v = <T,>(r: Record<string, T>) => Object.values(r)
   switch (f) {
     case 'classes': return v(classes).map((c) => ({
@@ -185,7 +185,7 @@ function elements(f: Famille, equipement: Objet[], noms: Map<string, string>): E
     }))
     case 'etats': return etats.map((e) => ({ id: e.id, nom: e.nom, sous: 'État', details: () => <div className="texte-regle">{e.texte}</div> }))
     case 'langues': return langues.map((l) => ({ id: l.id, nom: l.nom, sous: l.rarete === 'courante' ? 'Courante' : 'Rare', details: () => null }))
-    case 'competences': return competences.map((c) => ({ id: c.id, nom: c.nom, sous: CARAC[c.carac], details: () => <div className="texte-regle">{c.description}</div> }))
+    case 'competences': return competences.map((c) => ({ id: c.id, nom: c.nom, sous: CARAC[c.carac], details: () => <Texte famille="competences" cle={c.id} /> }))
   }
 }
 
@@ -194,9 +194,10 @@ export default function Referentiel() {
   const [q, setQ] = useState('')
   const [ouvert, setOuvert] = useState<Element | null>(null)
   const [equipement, setEquipement] = useState<Objet[]>([])
-  useEffect(() => { void chargerEquipement().then(setEquipement) }, [])
+  const [etats, setEtats] = useState<EtatSrd[]>([])
+  useEffect(() => { void chargerEquipement().then(setEquipement); void chargerEtats().then(setEtats) }, [])
   const noms = useMemo(() => new Map([...armes, ...armures, ...equipement].map((o) => [o.id, o.nom])), [equipement])
-  const liste = useMemo(() => elements(famille, equipement, noms), [famille, equipement, noms])
+  const liste = useMemo(() => elements(famille, equipement, noms, etats), [famille, equipement, noms, etats])
   const trouves = q.trim() ? liste.filter((e) => norm(`${e.nom} ${e.sous}`).includes(norm(q.trim()))) : liste
   return (
     <div className="app">
