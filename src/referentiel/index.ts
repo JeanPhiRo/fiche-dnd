@@ -1,33 +1,74 @@
 // Le référentiel SRD 5.2.1 FR, livré avec l'app, en lecture seule.
+// Au démarrage : les données dont les calculs ont besoin (sans texte long).
+// À la demande : les textes (sorts, aptitudes, origines, objets) et le catalogue d'équipement.
 import sortsJson from '../../referentiel/sorts.json'
 import armesJson from '../../referentiel/armes.json'
 import armuresJson from '../../referentiel/armures.json'
 import etatsJson from '../../referentiel/etats.json'
-import aptitudesJson from '../../referentiel/aptitudes-clerc.json'
 import competencesJson from '../../referentiel/competences.json'
-import textesJson from '../../referentiel/textes.json'
-import originesJson from '../../referentiel/origines.json'
 import clercJson from '../../referentiel/classes/clerc.json'
-import type { Arme, Armure, Classe, Sort, TexteSort } from './schemas'
+import guerrierJson from '../../referentiel/classes/guerrier.json'
+import vieJson from '../../referentiel/sous-classes/domaine-de-la-vie.json'
+import championJson from '../../referentiel/sous-classes/champion.json'
+import historiquesJson from '../../referentiel/historiques.json'
+import especesJson from '../../referentiel/especes.json'
+import donsJson from '../../referentiel/dons.json'
+import languesJson from '../../referentiel/langues.json'
+import type { Arme, Armure, Classe, Don, Espece, Historique, Langue, Objet, Sort, SousClasse, TexteSort } from './schemas'
+
+const index = <T extends { id: string }>(liste: T[]) => new Map(liste.map((x) => [x.id, x]))
+const parCle = <T extends { id: string }>(liste: T[]) => Object.fromEntries(liste.map((x) => [x.id, x])) as Record<string, T>
 
 export const sorts = sortsJson as Sort[]
 export const armes = armesJson as Arme[]
 export const armures = armuresJson as Armure[]
 export const etats = etatsJson as { id: string; nom: string; texte: string }[]
-export const aptitudes = aptitudesJson as { id: string; niveau: number; nom: string; sousClasse?: string; texte: string }[]
 export const competences = competencesJson as { id: string; nom: string; carac: 'for' | 'dex' | 'con' | 'int' | 'sag' | 'cha'; description: string }[]
-export const textes = textesJson as Record<string, string>
-export const origines = originesJson
-export const classes: Record<string, Classe> = { clerc: clercJson as Classe }
+export const classes: Record<string, Classe> = parCle([clercJson, guerrierJson] as Classe[])
+export const sousClasses: Record<string, SousClasse> = parCle([vieJson, championJson] as SousClasse[])
+export const historiques: Record<string, Historique> = parCle(historiquesJson as Historique[])
+export const especes: Record<string, Espece> = parCle(especesJson as Espece[])
+export const dons: Record<string, Don> = parCle(donsJson as Don[])
+export const langues = languesJson as Langue[]
 
-const index = <T extends { id: string }>(liste: T[]) => new Map(liste.map((x) => [x.id, x]))
 const parId = { sorts: index(sorts), armes: index(armes), armures: index(armures) }
 export const sort = (id: string) => parId.sorts.get(id)
 export const arme = (id: string) => parId.armes.get(id)
 export const armure = (id: string) => parId.armures.get(id)
 
+// Valeur d'une colonne de la table de classe (« Conduit divin », « Sorts préparés »…) à un niveau donné.
+export const colonne = (classe: string, niveau: number, id: string) => classes[classe]?.progression[niveau - 1]?.colonnes[id] ?? 0
+
+// ---------- Chargé à la demande ----------
+// Les textes : une famille par fichier, gardée en mémoire une fois chargée.
+export type FamilleTextes = 'classes' | 'origines' | 'equipement'
+const charges: Partial<Record<FamilleTextes, Record<string, string>>> = {}
+const enCours: Partial<Record<FamilleTextes, Promise<Record<string, string>>>> = {}
+const FICHIERS: Record<FamilleTextes, () => Promise<{ default: unknown }>> = {
+  classes: () => import('../../referentiel/textes/classes.json'),
+  origines: () => import('../../referentiel/textes/origines.json'),
+  equipement: () => import('../../referentiel/textes/equipement.json'),
+}
+export const chargerTextes = (f: FamilleTextes) =>
+  (enCours[f] ??= FICHIERS[f]().then((m) => (charges[f] = m.default as Record<string, string>)))
+// Où lire une règle dans les textes des classes, et l'extrait à garder (ex. une option du Conduit divin).
+export type Regle = { cle: string; debut?: string; fin?: string }
+export function extraitRegle(texte: string, r: Regle): string {
+  if (!r.debut) return texte
+  const i = texte.indexOf(r.debut)
+  const j = r.fin ? texte.indexOf(r.fin) : -1
+  return texte.slice(i, j > i ? j : undefined).trim()
+}
+// Lecture immédiate : undefined tant que la famille n'est pas chargée.
+export const texteCharge = (f: FamilleTextes, cle: string) => charges[f]?.[cle]
+
 // Le texte des sorts (60 % du référentiel) n'est chargé qu'à la première ouverture d'un sort.
 let textesSorts: Promise<Record<string, TexteSort>> | null = null
 export const chargerTextesSorts = () =>
-  (textesSorts ??= import('../../referentiel/sorts-textes.json').then((m) => m.default as Record<string, TexteSort>))
+  (textesSorts ??= import('../../referentiel/textes/sorts.json').then((m) => m.default as Record<string, TexteSort>))
 export const texteSort = async (id: string) => (await chargerTextesSorts())[id]
+
+// Le catalogue d'équipement (outils, matériel, paquetages, montures) : utile seulement pour ajouter un objet.
+let equipement: Promise<Objet[]> | null = null
+export const chargerEquipement = () =>
+  (equipement ??= import('../../referentiel/equipement.json').then((m) => m.default as Objet[]))

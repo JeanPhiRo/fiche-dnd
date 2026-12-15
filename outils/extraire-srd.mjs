@@ -1,7 +1,7 @@
 // Extraction du SRD 5.2.1 FR (texte tiré du PDF officiel, CC-BY-4.0) vers referentiel/*.json.
 // Usage : node outils/extraire-srd.mjs
-// Extrait : sorts, armes, armures, états. Le reste du référentiel POC est saisi à la main
-// (referentiel/classes, historiques, especes, dons) et vérifié par les tests.
+// Extrait : sorts, armes, armures, états, classes et sous-classes, historiques, espèces, dons, langues, équipement.
+// Seules les compétences (referentiel/competences.json) et les corrections de sorts sont saisies à la main.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 
 const SOURCE = new URL('./source/FR_SRD_CC_v5.2.1.txt', import.meta.url)
@@ -129,11 +129,13 @@ const textesSorts = {}
 for (const s of sorts) {
   const plus = s.niveauSuperieur?.match(/augmentent de (\d+d\d+) par niveau d’emplacement/)
   if (plus) s.calcul.parNiveau = plus[1]
-  textesSorts[s.id] = { texte: s.texte, ...(s.niveauSuperieur ? { niveauSuperieur: s.niveauSuperieur } : {}), ...(s.ameliorationMineure ? { ameliorationMineure: s.ameliorationMineure } : {}) }
+  const materiel = s.composantes.match(/M \((.*)\)\s*$/)?.[1]
+  s.composantes = s.composantes.replace(/\s*\(.*$/, '')
+  textesSorts[s.id] = { texte: s.texte, ...(materiel ? { materiel } : {}), ...(s.niveauSuperieur ? { niveauSuperieur: s.niveauSuperieur } : {}), ...(s.ameliorationMineure ? { ameliorationMineure: s.ameliorationMineure } : {}) }
   delete s.texte; delete s.niveauSuperieur; delete s.ameliorationMineure
 }
 ecrire('sorts.json', sorts)
-ecrire('sorts-textes.json', textesSorts)
+ecrire('textes/sorts.json', textesSorts)
 
 // 3. Armes : « Nom Dégâts Propriétés Botte Poids Prix », ligne éventuellement coupée.
 const BOTTES = 'Coup double|Écorchure|Enchaînement|Ouverture|Poussée|Ralentissement|Renversement|Sape'
@@ -207,35 +209,36 @@ for (let i = 0; i < lignes.length; i++) {
 }
 ecrire('etats.json', etats)
 
-// 6. Aptitudes du Clerc et du Domaine de la Vie (« Niveau N : Titre » puis texte), pour les feuilles d'info.
-function aptitudes(debutMarque, finMarque, sousClasse) {
-  const d = lignes.findIndex((l) => l.startsWith(debutMarque))
-  const f = lignes.findIndex((l, i) => i > d && l.startsWith(finMarque))
-  const res = []
-  let cur = null
-  for (const l of lignes.slice(d, f)) {
-    const m = l.trim().match(/^Niveau (\d+) : (.+)$/)
-    if (m) {
-      cur = { id: slug(m[2]), niveau: Number(m[1]), nom: m[2], ...(sousClasse ? { sousClasse } : {}), lignes: [] }
-      res.push(cur)
-    } else if (cur) cur.lignes.push(l)
-  }
-  return res.map(({ lignes: ls, ...a }) => ({ ...a, texte: recoller(ls) }))
-}
-const aptClerc = aptitudes('Aptitudes de classe du Clerc', 'Liste des sorts de Clerc')
-const aptVie = aptitudes('Niveau 3 : Disciple de la Vie', 'Druide', 'domaine-de-la-vie')
-ecrire('aptitudes-clerc.json', [...aptClerc, ...aptVie])
+// 6. Classes, sous-classes, origines, dons, langues et équipement (modules de outils/srd/).
+// Les textes longs partent dans referentiel/textes/*.json, chargés à la demande.
+const { classe } = await import('./srd/classes.mjs')
+const { historiques, especes, dons, langues } = await import('./srd/origines.mjs')
+const { outils, materiel, catalogue, equipementDepart } = await import('./srd/equipement.mjs')
+const { CLERC, GUERRIER } = await import('./srd/definitions.mjs')
 
-// 7. Dons d'origine (texte), et traits de l'Humain
-function entree(nom, fin) {
-  const d = lignes.findIndex((l) => l.trim() === nom)
-  const f = lignes.findIndex((l, i) => i > d && fin.includes(l.trim()))
-  return recoller(lignes.slice(d + 1, f))
+const ou = outils()
+const mat = materiel()
+const catal = catalogue([armes, armures, ou.outils, mat.objets])
+const depart = (eq) => Object.fromEntries(Object.entries(eq).map(([k, t]) => [k, equipementDepart(t, catal)]))
+
+const textesClasses = {}
+for (const def of [CLERC, GUERRIER]) {
+  const c = classe(def)
+  c.classe.equipement = depart(c.classe.equipement)
+  ecrire(`classes/${def.id}.json`, c.classe)
+  ecrire(`sous-classes/${def.sousClasse.id}.json`, c.sousClasse)
+  Object.assign(textesClasses, c.textes)
 }
-ecrire('textes.json', {
-  'initie-a-la-magie': entree('Initié à la magie', ['Sauvagerie martiale']).replace(/^Don d’origines /, ''),
-  vigilant: entree('Vigilant', ['Dons généraux']).replace(/^Don d’origines /, ''),
-  doue: entree('Doué', ['Initié à la magie']).replace(/^Don d’origines /, ''),
-  humain: entree('Humain', ['Nain']),
-  acolyte: entree('Acolyte', ['Criminel']),
-})
+ecrire('textes/classes.json', textesClasses)
+
+const h = historiques()
+for (const x of h.historiques) x.equipement = depart(x.equipement)
+const e = especes()
+const d = dons()
+ecrire('historiques.json', h.historiques)
+ecrire('especes.json', e.especes)
+ecrire('dons.json', d.dons)
+ecrire('langues.json', langues())
+ecrire('textes/origines.json', { ...h.textes, ...e.textes, ...d.textes })
+ecrire('equipement.json', [...ou.outils, ...mat.objets, ...mat.montures])
+ecrire('textes/equipement.json', { ...ou.textes, ...mat.textes })

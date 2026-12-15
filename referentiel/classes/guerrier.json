@@ -1,0 +1,610 @@
+{
+  "id": "guerrier",
+  "nom": "Guerrier",
+  "caracteristiquePrincipale": [
+    "for",
+    "dex"
+  ],
+  "deDeVie": 10,
+  "sauvegardes": [
+    "for",
+    "con"
+  ],
+  "competences": {
+    "nombre": 2,
+    "parmi": [
+      "acrobaties",
+      "athletisme",
+      "dressage",
+      "histoire",
+      "intuition",
+      "intimidation",
+      "perception",
+      "persuasion",
+      "survie"
+    ]
+  },
+  "maitrises": {
+    "armes": [
+      "courantes",
+      "guerre"
+    ],
+    "armures": [
+      "legere",
+      "intermediaire",
+      "lourde",
+      "bouclier"
+    ],
+    "outils": []
+  },
+  "equipement": {
+    "A": [
+      {
+        "ref": "cotte-de-mailles",
+        "quantite": 1
+      },
+      {
+        "ref": "epee-a-deux-mains",
+        "quantite": 1
+      },
+      {
+        "ref": "fleau-d-armes",
+        "quantite": 1
+      },
+      {
+        "ref": "javeline",
+        "quantite": 8
+      },
+      {
+        "ref": "paquetage-d-exploration-souterraine",
+        "quantite": 1
+      },
+      {
+        "pieces": 4,
+        "piece": "po"
+      }
+    ],
+    "B": [
+      {
+        "ref": "armure-de-cuir-cloute",
+        "quantite": 1
+      },
+      {
+        "ref": "cimeterre",
+        "quantite": 1
+      },
+      {
+        "ref": "epee-courte",
+        "quantite": 1
+      },
+      {
+        "ref": "arc-long",
+        "quantite": 1
+      },
+      {
+        "ref": "munitions",
+        "variante": "fleches",
+        "quantite": 20
+      },
+      {
+        "ref": "carquois",
+        "quantite": 1
+      },
+      {
+        "ref": "paquetage-d-exploration-souterraine",
+        "quantite": 1
+      },
+      {
+        "pieces": 11,
+        "piece": "po"
+      }
+    ],
+    "C": [
+      {
+        "pieces": 155,
+        "piece": "po"
+      }
+    ]
+  },
+  "colonnes": [
+    {
+      "id": "second-souffle",
+      "nom": "Second souffle"
+    },
+    {
+      "id": "bottes-d-arme",
+      "nom": "Bottes d’arme"
+    }
+  ],
+  "sousClasseNiveau": 3,
+  "sousClasses": [
+    "champion"
+  ],
+  "progression": [
+    {
+      "niveau": 1,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "bottes-d-arme",
+          "libelle": "Bottes d’arme"
+        },
+        {
+          "id": "second-souffle",
+          "libelle": "Second souffle"
+        },
+        {
+          "id": "style-de-combat",
+          "libelle": "Style de combat"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 2,
+        "bottes-d-arme": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 2,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "fougue",
+          "libelle": "Fougue (une utilisation)"
+        },
+        {
+          "id": "sens-tactique",
+          "libelle": "Sens tactique"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 2,
+        "bottes-d-arme": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 3,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "sous-classe-de-guerrier",
+          "libelle": "Sous-classe de Guerrier"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 2,
+        "bottes-d-arme": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 4,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 3,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 5,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "attaque-supplementaire",
+          "libelle": "Attaque supplémentaire"
+        },
+        {
+          "id": "decalage-tactique",
+          "libelle": "Décalage tactique"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 3,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 6,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 3,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 7,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 3,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 8,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 3,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 9,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "botte-tactique",
+          "libelle": "Botte tactique"
+        },
+        {
+          "id": "inflexible",
+          "libelle": "Inflexible (une utilisation)"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 3,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 10,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 4,
+        "bottes-d-arme": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 11,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "double-attaque-supplementaire",
+          "libelle": "Double attaque supplémentaire"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 4,
+        "bottes-d-arme": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 12,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 4,
+        "bottes-d-arme": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 13,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "attaques-avisees",
+          "libelle": "Attaques avisées"
+        },
+        {
+          "id": "inflexible",
+          "libelle": "Inflexible (deux utilisations)"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 4,
+        "bottes-d-arme": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 14,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 4,
+        "bottes-d-arme": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 15,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 4,
+        "bottes-d-arme": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 16,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 4,
+        "bottes-d-arme": 6
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 17,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "fougue",
+          "libelle": "Fougue (deux utilisations)"
+        },
+        {
+          "id": "inflexible",
+          "libelle": "Inflexible (trois utilisations)"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 4,
+        "bottes-d-arme": 6
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 18,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 4,
+        "bottes-d-arme": 6
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 19,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "faveur-epique",
+          "libelle": "Faveur épique"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 4,
+        "bottes-d-arme": 6
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 20,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "triple-attaque-supplementaire",
+          "libelle": "Triple attaque supplémentaire"
+        }
+      ],
+      "colonnes": {
+        "second-souffle": 4,
+        "bottes-d-arme": 6
+      },
+      "emplacements": []
+    }
+  ],
+  "aptitudes": [
+    {
+      "id": "style-de-combat",
+      "niveau": 1,
+      "nom": "Style de combat",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-style"
+        }
+      ]
+    },
+    {
+      "id": "second-souffle",
+      "niveau": 1,
+      "nom": "Second souffle",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": {
+            "colonne": "second-souffle"
+          },
+          "recharge": "repos-long",
+          "reposCourt": 1
+        }
+      ]
+    },
+    {
+      "id": "bottes-d-arme",
+      "niveau": 1,
+      "nom": "Bottes d’arme",
+      "effets": [
+        {
+          "type": "special",
+          "code": "bottes-d-arme"
+        }
+      ]
+    },
+    {
+      "id": "fougue",
+      "niveau": 2,
+      "nom": "Fougue",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": {
+            "parNiveau": {
+              "2": 1,
+              "17": 2
+            }
+          },
+          "recharge": "repos-court"
+        }
+      ]
+    },
+    {
+      "id": "sens-tactique",
+      "niveau": 2,
+      "nom": "Sens tactique"
+    },
+    {
+      "id": "sous-classe-de-guerrier",
+      "niveau": 3,
+      "nom": "Sous-classe de Guerrier"
+    },
+    {
+      "id": "amelioration-de-caracteristique",
+      "niveau": 4,
+      "nom": "Amélioration de caractéristique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-general"
+        }
+      ]
+    },
+    {
+      "id": "attaque-supplementaire",
+      "niveau": 5,
+      "nom": "Attaque supplémentaire",
+      "effets": [
+        {
+          "type": "special",
+          "code": "attaques",
+          "nombre": 2
+        }
+      ]
+    },
+    {
+      "id": "decalage-tactique",
+      "niveau": 5,
+      "nom": "Décalage tactique"
+    },
+    {
+      "id": "inflexible",
+      "niveau": 9,
+      "nom": "Inflexible",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": {
+            "parNiveau": {
+              "9": 1,
+              "13": 2,
+              "17": 3
+            }
+          },
+          "recharge": "repos-long"
+        }
+      ]
+    },
+    {
+      "id": "botte-tactique",
+      "niveau": 9,
+      "nom": "Botte tactique"
+    },
+    {
+      "id": "double-attaque-supplementaire",
+      "niveau": 11,
+      "nom": "Double attaque supplémentaire",
+      "effets": [
+        {
+          "type": "special",
+          "code": "attaques",
+          "nombre": 3
+        }
+      ]
+    },
+    {
+      "id": "attaques-avisees",
+      "niveau": 13,
+      "nom": "Attaques avisées"
+    },
+    {
+      "id": "faveur-epique",
+      "niveau": 19,
+      "nom": "Faveur épique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-epique"
+        }
+      ]
+    },
+    {
+      "id": "triple-attaque-supplementaire",
+      "niveau": 20,
+      "nom": "Triple attaque supplémentaire",
+      "effets": [
+        {
+          "type": "special",
+          "code": "attaques",
+          "nombre": 4
+        }
+      ]
+    }
+  ]
+}

@@ -31,7 +31,7 @@ export function FeuillePV({ mode: initial, onFermer }: Fermer & { mode: 'degats'
       <Feuille titre="Concentration" sousTitre={`Pour garder ${rappel.sort}`} onFermer={onFermer}
         pied={<><Bouton onClick={() => { modifier((q) => ({ ...q, concentration: null })); onFermer() }}>Je l’ai perdue</Bouton><Bouton variante="plein" onClick={onFermer}>Je la garde</Bouton></>}>
         <p>Jet de sauvegarde de Constitution, <b>DD {rappel.dd}</b> (la moitié des dégâts, au moins 10).</p>
-        <JetD20 libelle="JS Constitution" bonus={sauvegardes(p, classes.clerc.sauvegardes).con.bonus} />
+        <JetD20 libelle="JS Constitution" bonus={sauvegardes(p, classes[p.niveaux[0].classe].sauvegardes).con.bonus} />
       </Feuille>
     )
   return (

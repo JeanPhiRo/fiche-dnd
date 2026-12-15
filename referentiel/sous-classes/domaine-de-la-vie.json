@@ -1,0 +1,64 @@
+{
+  "id": "domaine-de-la-vie",
+  "classe": "clerc",
+  "nom": "Domaine de la Vie",
+  "sortsToujoursPrepares": {
+    "3": [
+      "aide",
+      "benediction",
+      "restauration-partielle",
+      "soins"
+    ],
+    "5": [
+      "mot-de-guerison-de-groupe",
+      "retour-a-la-vie"
+    ],
+    "7": [
+      "aura-de-vie",
+      "protection-contre-la-mort"
+    ],
+    "9": [
+      "restauration-supreme",
+      "soins-de-groupe"
+    ]
+  },
+  "aptitudes": [
+    {
+      "id": "disciple-de-la-vie",
+      "niveau": 3,
+      "nom": "Disciple de la Vie",
+      "effets": [
+        {
+          "type": "special",
+          "code": "disciple-de-la-vie"
+        }
+      ]
+    },
+    {
+      "id": "sorts-du-domaine-de-la-vie",
+      "niveau": 3,
+      "nom": "Sorts du Domaine de la Vie"
+    },
+    {
+      "id": "survivance",
+      "niveau": 3,
+      "nom": "Survivance",
+      "effets": [
+        {
+          "type": "special",
+          "code": "option-conduit-divin"
+        }
+      ]
+    },
+    {
+      "id": "guerisseur-beni",
+      "niveau": 6,
+      "nom": "Guérisseur béni"
+    },
+    {
+      "id": "guerison-supreme",
+      "niveau": 17,
+      "nom": "Guérison suprême"
+    }
+  ]
+}

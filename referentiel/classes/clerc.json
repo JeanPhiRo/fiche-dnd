@@ -1,45 +1,635 @@
 {
   "id": "clerc",
   "nom": "Clerc",
-  "caracteristiquePrincipale": ["sag"],
-  "deDeVie": 8,
-  "sauvegardes": ["sag", "cha"],
-  "competences": { "nombre": 2, "parmi": ["histoire", "intuition", "medecine", "persuasion", "religion"] },
-  "armes": ["courantes"],
-  "armures": ["legere", "intermediaire", "bouclier"],
-  "incantation": { "caracteristique": "sag", "focaliseur": "symbole sacré", "preparation": "repos-long" },
-  "ordreDivin": {
-    "protecteur": { "nom": "Protecteur", "armes": ["guerre"], "armures": ["lourde"] },
-    "thaumaturge": { "nom": "Thaumaturge", "sortsMineursEnPlus": 1, "bonusCompetences": ["arcanes", "religion"] }
-  },
-  "conduitDivin": { "nom": "Conduit divin", "recuperationReposCourt": 1, "recuperationReposLong": "tout" },
-  "progression": [
-    { "niveau": 1, "maitrise": 2, "aptitudes": ["sorts", "ordre-divin"], "conduit": 0, "mineurs": 3, "prepares": 4, "emplacements": [2] },
-    { "niveau": 2, "maitrise": 2, "aptitudes": ["conduit-divin"], "conduit": 2, "mineurs": 3, "prepares": 5, "emplacements": [3] },
-    { "niveau": 3, "maitrise": 2, "aptitudes": ["sous-classe-de-clerc"], "conduit": 2, "mineurs": 3, "prepares": 6, "emplacements": [4, 2] },
-    { "niveau": 4, "maitrise": 2, "aptitudes": ["amelioration-de-caracteristique"], "conduit": 2, "mineurs": 4, "prepares": 7, "emplacements": [4, 3] },
-    { "niveau": 5, "maitrise": 3, "aptitudes": ["calcination-de-mort-vivant"], "conduit": 2, "mineurs": 4, "prepares": 9, "emplacements": [4, 3, 2] },
-    { "niveau": 6, "maitrise": 3, "aptitudes": ["aptitude-de-sous-classe"], "conduit": 3, "mineurs": 4, "prepares": 10, "emplacements": [4, 3, 3] },
-    { "niveau": 7, "maitrise": 3, "aptitudes": ["impacts-benis"], "conduit": 3, "mineurs": 4, "prepares": 11, "emplacements": [4, 3, 3, 1] },
-    { "niveau": 8, "maitrise": 3, "aptitudes": ["amelioration-de-caracteristique"], "conduit": 3, "mineurs": 4, "prepares": 12, "emplacements": [4, 3, 3, 2] },
-    { "niveau": 9, "maitrise": 4, "aptitudes": [], "conduit": 3, "mineurs": 4, "prepares": 14, "emplacements": [4, 3, 3, 3, 1] },
-    { "niveau": 10, "maitrise": 4, "aptitudes": ["intervention-divine"], "conduit": 3, "mineurs": 5, "prepares": 15, "emplacements": [4, 3, 3, 3, 2] },
-    { "niveau": 11, "maitrise": 4, "aptitudes": [], "conduit": 3, "mineurs": 5, "prepares": 16, "emplacements": [4, 3, 3, 3, 2, 1] },
-    { "niveau": 12, "maitrise": 4, "aptitudes": ["amelioration-de-caracteristique"], "conduit": 3, "mineurs": 5, "prepares": 16, "emplacements": [4, 3, 3, 3, 2, 1] },
-    { "niveau": 13, "maitrise": 5, "aptitudes": [], "conduit": 3, "mineurs": 5, "prepares": 17, "emplacements": [4, 3, 3, 3, 2, 1, 1] },
-    { "niveau": 14, "maitrise": 5, "aptitudes": ["impacts-benis-ameliores"], "conduit": 3, "mineurs": 5, "prepares": 17, "emplacements": [4, 3, 3, 3, 2, 1, 1] },
-    { "niveau": 15, "maitrise": 5, "aptitudes": [], "conduit": 3, "mineurs": 5, "prepares": 18, "emplacements": [4, 3, 3, 3, 2, 1, 1, 1] },
-    { "niveau": 16, "maitrise": 5, "aptitudes": ["amelioration-de-caracteristique"], "conduit": 3, "mineurs": 5, "prepares": 18, "emplacements": [4, 3, 3, 3, 2, 1, 1, 1] },
-    { "niveau": 17, "maitrise": 6, "aptitudes": ["aptitude-de-sous-classe"], "conduit": 3, "mineurs": 5, "prepares": 19, "emplacements": [4, 3, 3, 3, 2, 1, 1, 1, 1] },
-    { "niveau": 18, "maitrise": 6, "aptitudes": [], "conduit": 4, "mineurs": 5, "prepares": 20, "emplacements": [4, 3, 3, 3, 3, 1, 1, 1, 1] },
-    { "niveau": 19, "maitrise": 6, "aptitudes": ["faveur-epique"], "conduit": 4, "mineurs": 5, "prepares": 21, "emplacements": [4, 3, 3, 3, 3, 2, 1, 1, 1] },
-    { "niveau": 20, "maitrise": 6, "aptitudes": ["intervention-divine-supreme"], "conduit": 4, "mineurs": 5, "prepares": 22, "emplacements": [4, 3, 3, 3, 3, 2, 2, 1, 1] }
+  "caracteristiquePrincipale": [
+    "sag"
   ],
-  "sousClasses": {
-    "domaine-de-la-vie": {
-      "nom": "Domaine de la Vie",
-      "sortsToujoursPrepares": { "3": ["aide", "benediction", "restauration-partielle", "soins"], "5": ["mot-de-guerison-de-groupe", "retour-a-la-vie"], "7": ["aura-de-vie", "protection-contre-la-mort"], "9": ["restauration-supreme", "soins-de-groupe"] },
-      "discipleDeLaVie": { "niveau": 3, "bonusSoins": "2 + niveau de l'emplacement" }
+  "deDeVie": 8,
+  "sauvegardes": [
+    "sag",
+    "cha"
+  ],
+  "competences": {
+    "nombre": 2,
+    "parmi": [
+      "histoire",
+      "intuition",
+      "medecine",
+      "persuasion",
+      "religion"
+    ]
+  },
+  "maitrises": {
+    "armes": [
+      "courantes"
+    ],
+    "armures": [
+      "legere",
+      "intermediaire",
+      "bouclier"
+    ],
+    "outils": []
+  },
+  "equipement": {
+    "A": [
+      {
+        "ref": "chemise-de-mailles",
+        "quantite": 1
+      },
+      {
+        "ref": "bouclier",
+        "quantite": 1
+      },
+      {
+        "ref": "masse-d-armes",
+        "quantite": 1
+      },
+      {
+        "ref": "symbole-sacre",
+        "quantite": 1
+      },
+      {
+        "ref": "paquetage-d-ecclesiastique",
+        "quantite": 1
+      },
+      {
+        "pieces": 7,
+        "piece": "po"
+      }
+    ],
+    "B": [
+      {
+        "pieces": 110,
+        "piece": "po"
+      }
+    ]
+  },
+  "incantation": {
+    "caracteristique": "sag",
+    "focaliseur": "symbole-sacre",
+    "preparation": "repos-long",
+    "liste": "clerc"
+  },
+  "colonnes": [
+    {
+      "id": "conduit-divin",
+      "nom": "Conduit divin"
+    },
+    {
+      "id": "sorts-mineurs",
+      "nom": "Sorts mineurs"
+    },
+    {
+      "id": "sorts-prepares",
+      "nom": "Sorts préparés"
     }
-  }
+  ],
+  "sousClasseNiveau": 3,
+  "sousClasses": [
+    "domaine-de-la-vie"
+  ],
+  "progression": [
+    {
+      "niveau": 1,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "sorts",
+          "libelle": "Sorts"
+        },
+        {
+          "id": "ordre-divin",
+          "libelle": "Ordre divin"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 0,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 4
+      },
+      "emplacements": [
+        2
+      ]
+    },
+    {
+      "niveau": 2,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "conduit-divin",
+          "libelle": "Conduit divin"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 2,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 5
+      },
+      "emplacements": [
+        3
+      ]
+    },
+    {
+      "niveau": 3,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "sous-classe-de-clerc",
+          "libelle": "Sous-classe de Clerc"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 2,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 6
+      },
+      "emplacements": [
+        4,
+        2
+      ]
+    },
+    {
+      "niveau": 4,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 2,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 7
+      },
+      "emplacements": [
+        4,
+        3
+      ]
+    },
+    {
+      "niveau": 5,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "calcination-de-mort-vivant",
+          "libelle": "Calcination de Mort-vivant"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 2,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 9
+      },
+      "emplacements": [
+        4,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 6,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 10
+      },
+      "emplacements": [
+        4,
+        3,
+        3
+      ]
+    },
+    {
+      "niveau": 7,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "impacts-benis",
+          "libelle": "Impacts bénis"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 11
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 8,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 12
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 9,
+      "maitrise": 4,
+      "aptitudes": [],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 14
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 10,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "intervention-divine",
+          "libelle": "Intervention divine"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-mineurs": 5,
+        "sorts-prepares": 15
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 11,
+      "maitrise": 4,
+      "aptitudes": [],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-mineurs": 5,
+        "sorts-prepares": 16
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "niveau": 12,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-mineurs": 5,
+        "sorts-prepares": 16
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "niveau": 13,
+      "maitrise": 5,
+      "aptitudes": [],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-mineurs": 5,
+        "sorts-prepares": 17
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 14,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "impacts-benis-ameliores",
+          "libelle": "Impacts bénis améliorés"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-mineurs": 5,
+        "sorts-prepares": 17
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 15,
+      "maitrise": 5,
+      "aptitudes": [],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-mineurs": 5,
+        "sorts-prepares": 18
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 16,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-mineurs": 5,
+        "sorts-prepares": 18
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 17,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-mineurs": 5,
+        "sorts-prepares": 19
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 18,
+      "maitrise": 6,
+      "aptitudes": [],
+      "colonnes": {
+        "conduit-divin": 4,
+        "sorts-mineurs": 5,
+        "sorts-prepares": 20
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 19,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "faveur-epique",
+          "libelle": "Faveur épique"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 4,
+        "sorts-mineurs": 5,
+        "sorts-prepares": 21
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 20,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "intervention-divine-supreme",
+          "libelle": "Intervention divine suprême"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 4,
+        "sorts-mineurs": 5,
+        "sorts-prepares": 22
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        1,
+        1
+      ]
+    }
+  ],
+  "aptitudes": [
+    {
+      "id": "sorts",
+      "niveau": 1,
+      "nom": "Sorts"
+    },
+    {
+      "id": "ordre-divin",
+      "niveau": 1,
+      "nom": "Ordre divin",
+      "options": [
+        {
+          "id": "protecteur",
+          "nom": "Protecteur",
+          "effets": [
+            {
+              "type": "maitrise",
+              "domaine": "armes",
+              "valeurs": [
+                "guerre"
+              ]
+            },
+            {
+              "type": "maitrise",
+              "domaine": "armures",
+              "valeurs": [
+                "lourde"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "thaumaturge",
+          "nom": "Thaumaturge",
+          "effets": [
+            {
+              "type": "special",
+              "code": "sort-mineur-en-plus"
+            },
+            {
+              "type": "special",
+              "code": "thaumaturge-competences"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conduit-divin",
+      "niveau": 2,
+      "nom": "Conduit divin",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": {
+            "colonne": "conduit-divin"
+          },
+          "recharge": "repos-long",
+          "reposCourt": 1
+        }
+      ]
+    },
+    {
+      "id": "sous-classe-de-clerc",
+      "niveau": 3,
+      "nom": "Sous-classe de Clerc"
+    },
+    {
+      "id": "amelioration-de-caracteristique",
+      "niveau": 4,
+      "nom": "Amélioration de caractéristique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-general"
+        }
+      ]
+    },
+    {
+      "id": "calcination-de-mort-vivant",
+      "niveau": 5,
+      "nom": "Calcination de Mort-vivant"
+    },
+    {
+      "id": "impacts-benis",
+      "niveau": 7,
+      "nom": "Impacts bénis"
+    },
+    {
+      "id": "intervention-divine",
+      "niveau": 10,
+      "nom": "Intervention divine"
+    },
+    {
+      "id": "impacts-benis-ameliores",
+      "niveau": 14,
+      "nom": "Impacts bénis améliorés"
+    },
+    {
+      "id": "faveur-epique",
+      "niveau": 19,
+      "nom": "Faveur épique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-epique"
+        }
+      ]
+    },
+    {
+      "id": "intervention-divine-supreme",
+      "niveau": 20,
+      "nom": "Intervention divine suprême"
+    }
+  ]
 }

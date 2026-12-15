@@ -1,0 +1,124 @@
+// Classes et sous-classes dans le format commun : traits de base, table des niveaux 1 à 20, aptitudes.
+// Les textes des aptitudes partent dans referentiel/textes/aptitudes.json (chargé à la demande).
+import { lignes, ligne, recoller, slug } from './commun.mjs'
+
+const CARAC = { Force: 'for', Dextérité: 'dex', Constitution: 'con', Intelligence: 'int', Sagesse: 'sag', Charisme: 'cha' }
+const COMP = {
+  Acrobaties: 'acrobaties', Arcanes: 'arcanes', Athlétisme: 'athletisme', Discrétion: 'discretion', Dressage: 'dressage',
+  Escamotage: 'escamotage', Histoire: 'histoire', Intimidation: 'intimidation', Intuition: 'intuition', Investigation: 'investigation',
+  Médecine: 'medecine', Nature: 'nature', Perception: 'perception', Persuasion: 'persuasion', Religion: 'religion',
+  Représentation: 'representation', Survie: 'survie', Tromperie: 'tromperie',
+}
+export const competenceId = (nom) => {
+  const id = COMP[nom.trim()]
+  if (!id) throw new Error(`Compétence inconnue : ${nom}`)
+  return id
+}
+const liste = (t) => t.split(/, | et /).map((x) => x.trim()).filter(Boolean)
+
+// Lit la table « Aptitudes du X » : niveau, bonus, aptitudes, puis `colonnes` valeurs (et 9 emplacements si lanceur).
+function table(nomClasse, colonnes, lanceur) {
+  const d = ligne(`Aptitudes du ${nomClasse}`, ligne(`Aptitudes de classe du ${nomClasse}`))
+  const nbFin = colonnes.length + (lanceur ? 9 : 0)
+  const rangs = []
+  const utilisees = new Set([d])
+  let tampon = ''
+  for (let i = d + 1; rangs.length < 20; i++) {
+    const l = lignes[i].trim()
+    if (!rangs.length && !tampon && !/^\d+ \+\d/.test(l)) { utilisees.add(i); continue } // en-têtes de colonnes
+    if (!tampon && !/^\d+ \+\d/.test(l)) continue
+    utilisees.add(i)
+    // Les pages de texte peuvent s'intercaler au milieu de la table : on n'en garde que les lignes de la table.
+    if (tampon && /^Niveau \d+ :/.test(l)) throw new Error(`Table ${nomClasse} coupée au niveau ${rangs.length + 1}`)
+    tampon = tampon ? `${tampon} ${l}` : l
+    const mots = tampon.split(' ')
+    const fin = mots.slice(-nbFin)
+    if (mots.length < nbFin + 3 || !fin.every((x) => /^(\d+|—)$/.test(x))) continue
+    const m = tampon.match(/^(\d+) \+(\d) (.*)$/)
+    const corps = m[3].split(' ').slice(0, -nbFin).join(' ')
+    const n = (x) => (x === '—' ? 0 : Number(x))
+    const vals = fin.map(n)
+    rangs.push({
+      niveau: Number(m[1]),
+      maitrise: Number(m[2]),
+      aptitudes: corps === '—' ? [] : corps.split(', ').map((x) => x.trim()),
+      colonnes: Object.fromEntries(colonnes.map((c, k) => [c.id, vals[k]])),
+      emplacements: lanceur ? vals.slice(colonnes.length).filter((x) => x > 0) : [],
+    })
+    tampon = ''
+  }
+  rangs.utilisees = utilisees
+  return rangs
+}
+
+// Sections « Niveau N : Titre » entre deux repères.
+// `exclues` : lignes de la table de classe intercalées dans le texte ; « Liste des sorts de X » clôt la dernière section.
+function sections(debut, fin, exclues = new Set()) {
+  const res = []
+  let cur = null
+  for (let i = debut; i < fin; i++) {
+    const l = lignes[i]
+    if (exclues.has(i)) continue
+    if (/^Liste des sorts d/.test(l.trim())) cur = null
+    const m = l.trim().match(/^Niveau (\d+) : (.+)$/)
+    if (m) { cur = { niveau: Number(m[1]), nom: m[2].trim(), lignes: [] }; res.push(cur) } else if (cur) cur.lignes.push(l)
+  }
+  return res.map((s) => ({ id: slug(s.nom), niveau: s.niveau, nom: s.nom, texte: recoller(s.lignes) }))
+}
+
+// Traits de base : on lit l'encadré jusqu'à « Devenir X… ».
+function traitsDeBase(nomClasse) {
+  const d = ligne(`Traits de base du ${nomClasse}`)
+  const t = recoller(lignes.slice(d + 1, ligne(`Devenir ${nomClasse}…`, d)))
+  const champ = (debut, fin) => t.slice(t.indexOf(debut) + debut.length, fin ? t.indexOf(fin) : undefined).trim()
+  const comp = champ('Maîtrises de compétence', 'Maîtrises d’arme').match(/^(\d) au choix parmi : (.+)$/)
+  const equip = champ('Équipement de départ')
+  const options = [...equip.matchAll(/\(([A-C])\) ([^;]+?)(?: ;| ; ou|$)/g)].map((m) => [m[1], m[2].replace(/^ou /, '').replace(/ ; ou$/, '').trim()])
+  return {
+    caracteristiquePrincipale: liste(champ('Caractéristique principale', 'Dé de vie').replace(' ou ', ', ')).map((c) => CARAC[c]),
+    deDeVie: Number(champ('Dé de vie d', ' par niveau')),
+    sauvegardes: liste(champ('Maîtrise des jets de sauvegarde', 'Maîtrises de compétence')).map((c) => CARAC[c]),
+    competences: { nombre: Number(comp[1]), parmi: comp[2].split(/, | et /).map(competenceId) },
+    maitrises: {
+      armes: /de guerre/.test(champ('Maîtrises d’arme', 'Formation aux armures')) ? ['courantes', 'guerre'] : ['courantes'],
+      armures: ['legere', 'intermediaire', 'lourde', 'bouclier'].filter((a) =>
+        ({ legere: /légères/, intermediaire: /intermédiaires/, lourde: /lourdes/, bouclier: /boucliers/ })[a].test(champ('Formation aux armures', 'Équipement de départ'))),
+      outils: [],
+    },
+    equipement: Object.fromEntries(options.map(([k, v]) => [k, v.replace(/\s+/g, ' ')])),
+  }
+}
+
+// `def` : ce que le texte ne dit pas de façon lisible (colonnes, incantation, choix, effets).
+export function classe(def) {
+  const base = traitsDeBase(def.nom)
+  const progression = table(def.nom, def.colonnes, !!def.incantation)
+  const dSec = ligne(`Aptitudes de classe du ${def.nom}`)
+  const dSous = ligne(def.sousClasse.repere ?? `Sous-classe de ${def.nom} : ${def.sousClasse.nom}`, dSec, true)
+  const apt = sections(dSec, dSous, progression.utilisees)
+  const fSous = ligne(def.sousClasse.fin, dSous + 1)
+  const aptSous = sections(dSous, fSous)
+  const textes = {}
+  for (const a of apt) textes[`${def.id}:${a.id}`] = a.texte
+  for (const a of aptSous) textes[`${def.sousClasse.id}:${a.id}`] = a.texte
+  const idTable = (nom) => slug(nom.replace(/ \((une|deux|trois) utilisations?\)$/, ''))
+  const json = {
+    id: def.id,
+    nom: def.nom,
+    ...base,
+    ...(def.incantation ? { incantation: def.incantation } : {}),
+    colonnes: def.colonnes,
+    sousClasseNiveau: 3,
+    sousClasses: [def.sousClasse.id],
+    progression: progression.map((r) => ({ ...r, aptitudes: r.aptitudes.map((n) => ({ id: idTable(n), libelle: n })) })),
+    aptitudes: apt.map(({ texte, ...a }) => ({ ...a, ...(def.aptitudes?.[a.id] ?? {}) })),
+  }
+  const sous = {
+    id: def.sousClasse.id,
+    classe: def.id,
+    nom: def.sousClasse.nom,
+    ...(def.sousClasse.sortsToujoursPrepares ? { sortsToujoursPrepares: def.sousClasse.sortsToujoursPrepares } : {}),
+    aptitudes: aptSous.map(({ texte, ...a }) => ({ ...a, ...(def.sousClasse.aptitudes?.[a.id] ?? {}) })),
+  }
+  return { classe: json, sousClasse: sous, textes }
+}

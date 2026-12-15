@@ -31,6 +31,8 @@ export const TexteSort = z.object({
   texte: z.string().min(20),
   niveauSuperieur: z.string().optional(),
   ameliorationMineure: z.string().optional(),
+  // Détail de la composante matérielle (« une plume », « un diamant d'une valeur de 300 po »).
+  materiel: z.string().optional(),
 })
 export type TexteSort = z.infer<typeof TexteSort>
 
@@ -62,31 +64,140 @@ export const Armure = z.object({
 export type Armure = z.infer<typeof Armure>
 
 export const Etat = z.object({ id: z.string(), nom: z.string(), texte: z.string().min(50) })
-export const Aptitude = z.object({ id: z.string(), niveau: z.number(), nom: z.string(), sousClasse: z.string().optional(), texte: z.string() })
 export const Competence = z.object({ id: z.string(), nom: z.string(), carac: Carac, description: z.string().min(20) })
+
+// ---------- Effets : ce que l'app sait appliquer (6 types de l'AF, plus « special » pour le code dédié) ----------
+const Recharge = z.enum(['repos-court', 'repos-long'])
+export const Effet = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('caracteristique'), choix: z.array(Carac).min(1), valeur: z.number().int(), max: z.number().int(), repartir: z.boolean().optional() }),
+  z.object({ type: z.literal('bonus'), cible: z.string(), valeur: z.number() }),
+  z.object({
+    type: z.literal('maitrise'),
+    domaine: z.enum(['competence', 'competence-ou-outil', 'outil', 'armes', 'armures', 'sauvegarde']),
+    valeurs: z.array(z.string()).optional(),
+    choix: z.number().int().optional(),
+    parmi: z.array(z.string()).optional(),
+  }),
+  z.object({ type: z.literal('sort'), sort: z.string(), niveau: z.number().int().optional(), toujoursPrepare: z.boolean().optional(), gratuit: Recharge.optional() }),
+  z.object({ type: z.literal('resistance'), degats: z.string() }),
+  z.object({
+    type: z.literal('utilisations'),
+    nombre: z.union([z.number().int(), z.literal('maitrise'), z.object({ colonne: z.string() }), z.object({ parNiveau: z.record(z.string(), z.number().int()) })]),
+    recharge: Recharge,
+    reposCourt: z.number().int().optional(),
+  }),
+  z.object({ type: z.literal('special'), code: z.string(), nombre: z.number().optional(), valeur: z.number().optional() }),
+])
+export type Effet = z.infer<typeof Effet>
+
+const Option = z.object({ id: z.string(), nom: z.string(), effets: z.array(Effet).optional() })
+const Trait = z.object({
+  id: z.string(),
+  nom: z.string(),
+  effets: z.array(Effet).optional(),
+  options: z.array(Option).optional(),
+  caracteristiqueIncantation: z.array(Carac).optional(),
+})
+export const Aptitude = Trait.extend({ niveau: z.number().int().min(1).max(20) })
+export type Aptitude = z.infer<typeof Aptitude>
+
+// Une ligne d'équipement de départ : un objet du référentiel, un objet libre, ou des pièces.
+export const LigneEquipement = z.union([
+  z.object({ ref: z.string(), quantite: z.number().int().min(1), variante: z.string().optional(), precision: z.string().optional() }),
+  z.object({ nom: z.string(), quantite: z.number().int().min(1) }),
+  z.object({ pieces: z.number().int().min(1), piece: z.enum(['pp', 'po', 'pe', 'pa', 'pc']) }),
+])
+export type LigneEquipement = z.infer<typeof LigneEquipement>
+const Equipement = z.partialRecord(z.enum(['A', 'B', 'C']), z.array(LigneEquipement).min(1))
 
 const Niveau = z.object({
   niveau: z.number().int().min(1).max(20),
-  maitrise: z.number(),
-  aptitudes: z.array(z.string()),
-  conduit: z.number(),
-  mineurs: z.number(),
-  prepares: z.number(),
-  emplacements: z.array(z.number()),
+  maitrise: z.number().int(),
+  aptitudes: z.array(z.object({ id: z.string(), libelle: z.string() })),
+  colonnes: z.record(z.string(), z.number()),
+  emplacements: z.array(z.number().int()),
 })
 export const Classe = z.object({
   id: z.string(),
   nom: z.string(),
-  caracteristiquePrincipale: z.array(Carac),
-  deDeVie: z.number(),
-  sauvegardes: z.array(Carac),
-  competences: z.object({ nombre: z.number(), parmi: z.array(z.string()) }),
-  armes: z.array(z.string()),
-  armures: z.array(z.string()),
-  incantation: z.object({ caracteristique: Carac, focaliseur: z.string(), preparation: z.string() }),
-  ordreDivin: z.record(z.string(), z.any()),
-  conduitDivin: z.any(),
+  caracteristiquePrincipale: z.array(Carac).min(1),
+  deDeVie: z.number().int(),
+  sauvegardes: z.array(Carac).length(2),
+  competences: z.object({ nombre: z.number().int(), parmi: z.array(z.string()) }),
+  maitrises: z.object({ armes: z.array(z.string()), armures: z.array(z.string()), outils: z.array(z.string()) }),
+  equipement: Equipement,
+  incantation: z.object({ caracteristique: Carac, focaliseur: z.string(), preparation: z.string(), liste: z.string() }).optional(),
+  colonnes: z.array(z.object({ id: z.string(), nom: z.string() })),
+  sousClasseNiveau: z.number().int(),
+  sousClasses: z.array(z.string()).min(1),
   progression: z.array(Niveau).length(20),
-  sousClasses: z.record(z.string(), z.object({ nom: z.string(), sortsToujoursPrepares: z.record(z.string(), z.array(z.string())), discipleDeLaVie: z.any() })),
+  aptitudes: z.array(Aptitude),
 })
 export type Classe = z.infer<typeof Classe>
+
+export const SousClasse = z.object({
+  id: z.string(),
+  classe: z.string(),
+  nom: z.string(),
+  sortsToujoursPrepares: z.record(z.string(), z.array(z.string())).optional(),
+  aptitudes: z.array(Aptitude).min(1),
+})
+export type SousClasse = z.infer<typeof SousClasse>
+
+export const Espece = z.object({
+  id: z.string(),
+  nom: z.string(),
+  type: z.string(),
+  tailles: z.array(z.enum(['TP', 'P', 'M', 'G'])).min(1),
+  vitesse: z.number(),
+  visionDansLeNoir: z.number(),
+  traits: z.array(Trait).min(1),
+})
+export type Espece = z.infer<typeof Espece>
+
+export const Historique = z.object({
+  id: z.string(),
+  nom: z.string(),
+  caracteristiques: z.array(Carac).length(3),
+  don: z.object({ id: z.string(), liste: z.string().optional() }),
+  competences: z.array(z.string()).length(2),
+  outil: z.union([z.object({ ref: z.string() }), z.object({ choix: z.string() })]),
+  equipement: Equipement,
+})
+export type Historique = z.infer<typeof Historique>
+
+export const Don = z.object({
+  id: z.string(),
+  nom: z.string(),
+  categorie: z.enum(['origine', 'general', 'style', 'epique']),
+  prerequis: z.array(z.string()),
+  repetable: z.boolean(),
+  effets: z.array(Effet),
+})
+export type Don = z.infer<typeof Don>
+
+export const Langue = z.object({ id: z.string(), nom: z.string(), rarete: z.enum(['courante', 'rare']) })
+export type Langue = z.infer<typeof Langue>
+
+// Catalogue d'équipement (hors armes et armures) : outils, matériel d'aventurier, montures.
+const Prix = z.object({ valeur: z.number().int().min(0), piece: z.enum(['pp', 'po', 'pe', 'pa', 'pc']) })
+const Variante = z.object({
+  id: z.string(),
+  nom: z.string(),
+  poidsKg: z.number().min(0).nullable().optional(),
+  prix: Prix,
+  quantite: z.number().int().optional(),
+  rangement: z.string().optional(),
+})
+export const Objet = z.discriminatedUnion('type', [
+  z.object({
+    id: z.string(), nom: z.string(), type: z.literal('outil'), categorie: z.enum(['artisan', 'autre']), caracteristique: Carac,
+    poidsKg: z.number().min(0).nullable(), prix: Prix.nullable(), variantes: z.array(Variante).optional(),
+  }),
+  z.object({
+    id: z.string(), nom: z.string(), type: z.literal('materiel'), poidsKg: z.number().min(0).nullable(), prix: Prix.nullable(),
+    variantes: z.array(Variante).optional(), contenu: z.array(LigneEquipement).optional(),
+  }),
+  z.object({ id: z.string(), nom: z.string(), type: z.literal('monture'), chargeKg: z.number(), prix: Prix }),
+])
+export type Objet = z.infer<typeof Objet>

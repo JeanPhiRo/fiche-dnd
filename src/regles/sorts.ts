@@ -1,5 +1,5 @@
 // RM13 à RM16 : incantation, emplacements, préparation, sorts mineurs, Disciple de la Vie.
-import { classes, sort as sortRef, sorts } from '../referentiel'
+import { classes, colonne, sort as sortRef, sorts } from '../referentiel'
 import type { Sort } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
 import { bonusMaitrise, modificateur, niveauTotal, valeurs } from './caracteristiques'
@@ -9,12 +9,13 @@ const progression = (p: Personnage) => {
   const n = classePrincipale(p)
   return classes[n.classe].progression[n.niveau - 1]
 }
+const preparesMax = (p: Personnage) => colonne(classePrincipale(p).classe, classePrincipale(p).niveau, 'sorts-prepares')
 
 export function incantation(p: Personnage) {
-  const c = classes[classePrincipale(p).classe]
-  const mod = modificateur(valeurs(p)[c.incantation.caracteristique])
+  const carac = classes[classePrincipale(p).classe].incantation?.caracteristique ?? 'sag'
+  const mod = modificateur(valeurs(p)[carac])
   const pb = bonusMaitrise(niveauTotal(p))
-  return { carac: c.incantation.caracteristique, mod, dd: 8 + mod + pb, attaque: mod + pb }
+  return { carac, mod, dd: 8 + mod + pb, attaque: mod + pb }
 }
 
 // Emplacements par niveau de sort : total d'après la table de classe, restants = total − dépensés.
@@ -32,7 +33,7 @@ export function depenserEmplacement(p: Personnage, niveau: number): Personnage['
 
 // RM14 : les sorts « toujours préparés » (domaine, don) ne comptent pas dans la limite.
 export function preparation(p: Personnage) {
-  const limite = progression(p).prepares
+  const limite = preparesMax(p)
   const prepares = p.sorts.filter((s) => s.prepare && !s.toujours && (sortRef(s.ref)?.niveau ?? 0) > 0).length
   // Sorts de niveau 1+ toujours préparés (domaine, don) : hors limite, mais comptés dans l'affichage.
   const toujours = p.sorts.filter((s) => s.toujours && (sortRef(s.ref)?.niveau ?? 0) > 0).length

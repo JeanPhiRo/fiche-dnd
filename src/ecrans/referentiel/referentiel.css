@@ -1,0 +1,12 @@
+.ref-champs { display: grid; gap: 6px; margin: 0; }
+.ref-champs > div { display: grid; grid-template-columns: minmax(110px, 38%) 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--bordure); }
+.ref-champs dt { color: var(--encre-douce); font-size: 13px; }
+.ref-champs dd { margin: 0; }
+.ref-effets { margin: 4px 0; padding-left: 18px; color: var(--arcane); font-size: 13px; }
+.ref-aptitude { border-bottom: 1px solid var(--bordure); padding-bottom: 8px; }
+.ref-aptitude .lien { text-align: left; font-weight: 600; }
+.ref-table-defile { overflow-x: auto; margin: 0 -4px; }
+.ref-table { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+.ref-table th, .ref-table td { padding: 6px 6px; border-bottom: 1px solid var(--bordure); text-align: center; white-space: nowrap; }
+.ref-table th { color: var(--or); font-weight: 600; }
+.ref-table td:nth-child(3), .ref-table th:nth-child(3) { text-align: left; white-space: normal; min-width: 160px; }
