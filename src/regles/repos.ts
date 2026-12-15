@@ -2,7 +2,7 @@
 import { classes, type Regle } from '../referentiel'
 import type { Personnage } from '../donnees/personnage'
 import { maitriseDe, modificateur, niveauTotal, valeurs } from './caracteristiques'
-import { pvMax } from './defense'
+import { appliquerSoins, pvMax } from './defense'
 import { codeActif, niveauDeClasse, ressources as ressourcesBrutes, type Ressource } from './effets'
 
 // Capacités à utilisations limitées du personnage (Conduit divin, Second souffle, Fougue…).
@@ -13,6 +13,19 @@ export function changerRessource(p: Personnage, id: string, restants: number): P
   const r = ressources(p).find((x) => x.id === id)
   if (!r) return p
   return { ...p, ressources: { ...p.ressources, [id]: Math.min(r.total, Math.max(0, r.total - restants)) } }
+}
+
+// Utiliser une capacité : une utilisation en moins (rien si plus aucune).
+// Second souffle lance aussi 1d10 + niveau de guerrier et rend ces PV (sans dépasser le max).
+export type Usage = { perso: Personnage; soins?: { des: number[]; fixe: number; total: number; avant: number; apres: number } }
+export function utiliserRessource(p: Personnage, id: string, tirer: (faces: number) => number): Usage | null {
+  const r = ressources(p).find((x) => x.id === id)
+  if (!r || r.restants === 0) return null
+  const q = changerRessource(p, id, r.restants - 1)
+  if (id !== 'second-souffle') return { perso: q }
+  const de = tirer(10), fixe = niveauDeClasse(p, 'guerrier')
+  const pv = appliquerSoins(q, de + fixe)
+  return { perso: { ...q, pv }, soins: { des: [de], fixe, total: de + fixe, avant: p.pv.actuels, apres: pv.actuels } }
 }
 
 export function desDeVie(p: Personnage) {

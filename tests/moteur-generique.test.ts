@@ -13,7 +13,7 @@ import { ajuste, codeActif, effetsActifs, resistances } from '../src/regles/effe
 import { appliquerEtat, effetsEtats, ETATS_CALCULES } from '../src/regles/etats'
 import { resume } from '../src/regles/identite'
 import { convertir, enCuivre, vitesse, toutRegrouper } from '../src/regles/inventaire'
-import { changementsReposLong, conduitDivin, desDeVie, gainsReposCourt, optionsConduit, reposCourt, reposLong, ressources, secondSouffle } from '../src/regles/repos'
+import { changementsReposLong, conduitDivin, desDeVie, gainsReposCourt, optionsConduit, reposCourt, reposLong, ressources, secondSouffle, utiliserRessource } from '../src/regles/repos'
 import { effetSort, emplacements, estLanceur, incantation, preparation, sortsAccordes, sortsDeClasse, sortsMineursMax } from '../src/regles/sorts'
 import { arme } from '../src/referentiel'
 import { BRANN } from './persos/brann'
@@ -128,6 +128,21 @@ describe('Brann, guerrier nain Champion niveau 5', () => {
       ['second-souffle', 3, 'repos-long'], ['fougue', 1, 'repos-court'], ['connaissance-de-la-pierre', 3, 'repos-long'],
     ]))
   it('Second souffle : 1d10 + 5', () => expect(secondSouffle(b)).toBe('1d10 + 5'))
+  it('Utiliser Second souffle : une utilisation en moins, 1d10 + 5 PV rendus sans dépasser le max', () => {
+    const blesse = { ...b, pv: { ...b.pv, actuels: 30 } }
+    const u = utiliserRessource(blesse, 'second-souffle', () => 7)!
+    expect(u.soins).toEqual({ des: [7], fixe: 5, total: 12, avant: 30, apres: 42 })
+    expect(u.perso.pv.actuels).toBe(42)
+    expect(ressources(u.perso).find((r) => r.id === 'second-souffle')!.restants).toBe(2)
+    expect(utiliserRessource({ ...b, pv: { ...b.pv, actuels: 50 } }, 'second-souffle', () => 10)!.perso.pv.actuels).toBe(54)
+  })
+  it('Utiliser Fougue : rien d’autre qu’une utilisation ; impossible quand il n’en reste plus', () => {
+    const u = utiliserRessource(b, 'fougue', () => 1)!
+    expect(u.soins).toBeUndefined()
+    expect(u.perso.pv).toEqual(b.pv)
+    expect(utiliserRessource(u.perso, 'fougue', () => 1)).toBeNull()
+    expect(utiliserRessource(b, 'inconnue', () => 1)).toBeNull()
+  })
   it('RM9 repos court : Fougue revient, Second souffle +1', () => {
     const q = { ...b, ressources: { 'second-souffle': 2, fougue: 1, 'connaissance-de-la-pierre': 1 } }
     expect(gainsReposCourt(q)).toEqual([{ nom: 'Second souffle', avant: 1, apres: 2 }, { nom: 'Fougue', avant: 0, apres: 1 }])

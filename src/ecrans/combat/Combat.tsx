@@ -1,30 +1,26 @@
-import { useState } from 'react'
-import type { Personnage } from '../../donnees/personnage'
+import { lazy, Suspense, useState } from 'react'
 import { Bandeau, Bouton, Carte, Pastilles, Tuile } from '../../composants/ui'
 import { useModifier, usePerso, lancer } from '../../etat/magasin'
 import { sort as sortRef } from '../../referentiel'
 import { attaques, type LigneAttaque as TypeLigne } from '../../regles/combat'
-import { JaugePV, LegendeCouts, LigneAttaque, PastillesSort, PuceEtat } from '../../composants/jeu'
+import { EtoileInspiration, JaugePV, LegendeCouts, LigneAttaque, PastillesSort, PuceEtat } from '../../composants/jeu'
 import { classeArmure, initiative, jetContreLaMort, pvMax } from '../../regles/defense'
 import { alertes, formatMetres, vitesse } from '../../regles/inventaire'
 import { signe } from '../../regles/caracteristiques'
 import { emplacements } from '../../regles/sorts'
-import { changerRessource, desDeVie, ressources, secondSouffle } from '../../regles/repos'
+import { desDeVie, ressources } from '../../regles/repos'
+import { rappelCapacite, rechargeTexte } from '../../regles/capacites'
+const FeuilleCapacite = lazy(() => import('./FeuilleCapacite').then((m) => ({ default: m.FeuilleCapacite })))
+const FeuilleInspiration = lazy(() => import('./FeuilleCapacite').then((m) => ({ default: m.FeuilleInspiration })))
+const FeuilleConduit = lazy(() => import('./FeuilleConduit').then((m) => ({ default: m.FeuilleConduit })))
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleAttaque } from './FeuilleAttaque'
 import { FeuilleCA } from './FeuilleCA'
-import { FeuilleConduit } from './FeuilleConduit'
 import { FeuilleInitiative } from './FeuilleInitiative'
 import { FeuillePV } from './FeuillePV'
 import { FeuilleVitesse } from './FeuilleVitesse'
 
-// Rappel affiché sous le nom d'une capacité : ce qu'elle fait, en chiffres.
-const RAPPEL: Record<string, (p: Personnage) => string> = {
-  'second-souffle': (p) => `Action bonus : récupère ${secondSouffle(p)} PV`,
-  fougue: () => 'Une action de plus à ton tour',
-}
-
-type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | { ligne: TypeLigne }
+type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | 'inspiration' | { capacite: string } | { ligne: TypeLigne }
 
 export function Combat({ versSac }: { versSac: () => void }) {
   const p = usePerso()
@@ -87,13 +83,15 @@ export function Combat({ versSac }: { versSac: () => void }) {
         <Carte titre="Ressources">
           {emp.map((e) => <PastillesSort key={e.niveau} niveau={e.niveau} total={e.total} restants={e.restants} />)}
           {res.map((r) => (
-            <div className="ressource" key={r.id}>
-              {r.id === 'conduit-divin'
-                ? <button className="ressource-lien" onClick={() => setOuvert('conduit')}><b>{r.nom}</b><small>Toucher pour voir et utiliser</small></button>
-                : <span><b>{r.nom}</b><small>{RAPPEL[r.id]?.(p) ?? (r.recharge === 'repos-court' ? 'Revient au repos court' : r.reposCourt ? `+${r.reposCourt} au repos court, tout au repos long` : 'Revient au repos long')}</small></span>}
-              <Pastilles libelle={r.nom} total={r.total} restants={r.restants} onChange={(n) => modifier((q) => changerRessource(q, r.id, n))} />
-            </div>
+            <button className="ressource" key={r.id} onClick={() => setOuvert(r.id === 'conduit-divin' ? 'conduit' : { capacite: r.id })}>
+              <span><b>{r.nom}</b><small>{rappelCapacite(p, r) ?? rechargeTexte(r)}</small></span>
+              <Pastilles libelle={r.nom} total={r.total} restants={r.restants} />
+            </button>
           ))}
+          <button className="ressource" onClick={() => setOuvert('inspiration')}>
+            <span><b>Inspiration héroïque</b><small>{p.inspiration ? 'Relance un d20' : 'Le MJ te la donne'}</small></span>
+            <EtoileInspiration disponible={p.inspiration} taille={24} />
+          </button>
           <div className="ressource">
             <span><b>Dés de vie (d{ddv.faces})</b><small>À dépenser au repos court</small></span>
             <Pastilles libelle="Dés de vie" total={ddv.total} restants={ddv.restants} couleur="soin" />
@@ -102,11 +100,15 @@ export function Combat({ versSac }: { versSac: () => void }) {
       </main>
 
       {ouvert === 'ca' && <FeuilleCA onFermer={fermer} />}
-      {ouvert === 'conduit' && <FeuilleConduit onFermer={fermer} />}
+      <Suspense fallback={null}>
+        {ouvert === 'conduit' && <FeuilleConduit onFermer={fermer} />}
+        {ouvert === 'inspiration' && <FeuilleInspiration onFermer={fermer} />}
+        {ouvert && typeof ouvert === 'object' && 'capacite' in ouvert && <FeuilleCapacite id={ouvert.capacite} onFermer={fermer} />}
+      </Suspense>
       {ouvert === 'ini' && <FeuilleInitiative onFermer={fermer} />}
       {ouvert === 'vit' && <FeuilleVitesse onFermer={fermer} />}
       {(ouvert === 'degats' || ouvert === 'soins') && <FeuillePV mode={ouvert} onFermer={fermer} />}
-      {ouvert && typeof ouvert === 'object' && <FeuilleAttaque ligne={ouvert.ligne} onFermer={fermer} />}
+      {ouvert && typeof ouvert === 'object' && 'ligne' in ouvert && <FeuilleAttaque ligne={ouvert.ligne} onFermer={fermer} />}
     </>
   )
 }
