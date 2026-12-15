@@ -3,10 +3,11 @@ import { Icone } from './Icone'
 import { Feuille } from './ui'
 import { JetD20 } from './Lanceur'
 import { usePerso } from '../etat/magasin'
-import { resume } from '../regles/identite'
-import { monteeProposee } from '../regles/progression'
+import { libelleClasses, libelleEspece, libelleSousClasses } from '../regles/identite'
+import { monteeProposee, seuilXp } from '../regles/progression'
 import { niveauTotal } from '../regles/caracteristiques'
 
+const nb = (n: number) => n.toLocaleString('fr-BE')
 const FeuilleXP = lazy(() => import('../ecrans/fiche/FeuilleXP'))
 
 // Ouvre la feuille Expérience (niveau, XP, montée) depuis n'importe quel écran.
@@ -22,15 +23,21 @@ export function EnTete({ sous, droite }: { sous?: ReactNode; droite?: ReactNode 
   const xp = useFeuilleXP()
   // RM5 : la montée n'est jamais automatique ; une pastille or la signale quand l'XP atteint le seuil.
   const proposee = monteeProposee(p)
+  const niv = niveauTotal(p)
   return (
     <header className="entete">
-      <button className="avatar" aria-label={proposee ? `Niveau ${niveauTotal(p) + 1} disponible` : 'Niveau et expérience'} onClick={xp.ouvrir}>
-        {p.nom[0]}{proposee && <span className="pastille-montee" aria-hidden="true" />}
-      </button>
+      <div className="avatar" aria-hidden="true">{p.nom[0]}</div>
       <div>
-        <h1>{p.nom}{proposee && <button className="badge badge-or badge-montee" onClick={xp.ouvrir}>Niveau {niveauTotal(p) + 1}</button>}</h1>
-        <p>{sous ?? resume(p)}</p>
+        <h1>{p.nom}</h1>
+        <p>{sous ?? [libelleEspece(p), ...libelleSousClasses(p)].join(' · ')}</p>
       </div>
+      {/* Demande de JeanPhi (lot 4) : classe et niveau bien visibles, l'XP en dessous ; ouvre la feuille Expérience. */}
+      <button className={`niveau-bloc${proposee ? ' proposee' : ''}`} onClick={xp.ouvrir}
+        aria-label={`${libelleClasses(p)}, ${p.progression === 'xp' ? `${p.xp} XP` : 'progression par jalons'}${proposee ? `. Niveau ${niv + 1} disponible` : ''}`}>
+        <span className="niveau-classe">{libelleClasses(p)}</span>
+        <span className="niveau-xp">{p.progression === 'jalons' ? 'Jalons' : `${nb(p.xp)}${niv < 20 ? ` / ${nb(seuilXp(niv + 1))}` : ''} XP`}</span>
+        {proposee && <span className="pastille-montee" aria-hidden="true" />}
+      </button>
       {droite ?? <button className="rond" aria-label="Lancer un dé" onClick={() => setDe(true)}><Icone nom="d20" /></button>}
       {xp.feuille}
       {de && <Feuille titre="Lancer un d20" onFermer={() => setDe(false)}><JetD20 libelle="d20" bonus={0} /></Feuille>}

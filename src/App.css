@@ -67,12 +67,16 @@ a { color: var(--or); }
   font-size: 12px; background: var(--arcane); color: var(--fond); }
 
 /* Lot 4 : montée de niveau */
-button.avatar { position: relative; padding: 0; cursor: pointer; }
+.niveau-bloc { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: none; min-height: 44px; justify-content: center;
+  padding: 4px 10px; border: 1px solid var(--bordure); border-radius: var(--rayon-s); background: var(--surface); color: var(--encre); cursor: pointer; font: inherit; }
+.niveau-classe { font: 17px var(--police-titre); line-height: 1.1; white-space: nowrap; }
+.niveau-xp { font-size: 12px; color: var(--encre-douce); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.niveau-bloc.proposee { border-color: var(--or); box-shadow: var(--ombre-lueur); }
+.niveau-bloc.proposee .niveau-xp { color: var(--or); font-weight: 600; }
 .pastille-montee { position: absolute; top: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--or); border: 2px solid var(--fond); }
-.badge-montee { margin-left: 8px; background: var(--or); color: var(--sur-or); vertical-align: middle; border: 0; cursor: pointer; font-family: var(--police-texte); }
-button.chiffre-xp { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 .xp-barre { height: 8px; border-radius: 4px; background: var(--surface-creuse); overflow: hidden; }
 .xp-barre span { display: block; height: 100%; background: var(--or); }
 .xp-ajout { display: flex; gap: 8px; align-items: flex-end; }
 .xp-ajout .champ { flex: 1; }
 .xp-ajout .bouton { margin-bottom: 4px; }
+.entete h1, .entete > div:nth-child(2) p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

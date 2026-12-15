@@ -4,13 +4,11 @@ import { usePerso } from '../../etat/magasin'
 import type { Carac } from '../../referentiel/schemas'
 import { bonusMaitrise, CARACS, caracteristiquesPrincipales, competencesCalculees, modificateur, niveauTotal, perceptionPassive, sauvegardes, signe, valeurs, type LigneCompetence } from '../../regles/caracteristiques'
 import { MarqueurMaitrise, TuileCaracteristique } from '../../composants/jeu'
-import { EnTete, useFeuilleXP } from '../../composants/EnTete'
-import { seuilXp } from '../../regles/progression'
+import { EnTete } from '../../composants/EnTete'
 import { FeuilleCarac } from './FeuilleCarac'
 import { FeuilleCompetence } from './FeuilleCompetence'
-import { libelleClasses, libelleEspece, libelleHistorique } from '../../regles/identite'
+import { libelleEspece, libelleHistorique } from '../../regles/identite'
 
-const nb = (n: number) => n.toLocaleString('fr-BE')
 
 type Ouvert = null | { carac: Carac } | { comp: LigneCompetence } | 'toutes' | 'maitrise' | 'passive'
 
@@ -24,7 +22,6 @@ export function Fiche() {
   const comps = competencesCalculees(p)
   const niv = niveauTotal(p)
   const pb = bonusMaitrise(niv)
-  const xp = useFeuilleXP()
 
   const ligneComp = (c: LigneCompetence) => (
     <Ligne key={c.id} onClick={() => setOuvert({ comp: c })}
@@ -34,7 +31,7 @@ export function Fiche() {
 
   return (
     <>
-      <EnTete sous={<>{p.progression === 'xp' ? <><button className="chiffre-xp" onClick={xp.ouvrir}>{nb(p.xp)} / {nb(niv < 20 ? seuilXp(niv + 1) : p.xp)} XP</button> · </> : <><button className="chiffre-xp" onClick={xp.ouvrir}>Jalons</button> · </>}{libelleClasses(p)} · {libelleEspece(p)} · {libelleHistorique(p)}</>} />
+      <EnTete sous={`${libelleEspece(p)} · ${libelleHistorique(p)}`} />
       <main className="contenu pile">
         <Carte titre="Caractéristiques" droite={<><MarqueurMaitrise niveau="maitrise" /> Sauvegarde maîtrisée</>}>
           <div className="grille-3">
@@ -54,7 +51,6 @@ export function Fiche() {
         </Carte>
       </main>
 
-      {xp.feuille}
       {ouvert && typeof ouvert === 'object' && 'carac' in ouvert && <FeuilleCarac carac={ouvert.carac} onFermer={fermer} />}
       {ouvert && typeof ouvert === 'object' && 'comp' in ouvert && <FeuilleCompetence c={ouvert.comp} onFermer={fermer} />}
       {ouvert === 'toutes' && <Feuille titre="Toutes les compétences" onFermer={fermer}>{comps.map(ligneComp)}</Feuille>}
