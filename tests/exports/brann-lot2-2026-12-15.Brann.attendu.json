@@ -1,0 +1,74 @@
+{
+  "nom": "Brann",
+  "pv": {
+    "actuels": 54,
+    "temporaires": 0,
+    "max": 54
+  },
+  "ca": 19,
+  "initiative": 2,
+  "vitesse": 9,
+  "caracteristiques": {
+    "for": 17,
+    "dex": 14,
+    "con": 16,
+    "int": 8,
+    "sag": 12,
+    "cha": 10
+  },
+  "sauvegardes": {
+    "for": 6,
+    "dex": 2,
+    "con": 6,
+    "int": -1,
+    "sag": 1,
+    "cha": 0
+  },
+  "competences": {
+    "acrobaties": 2,
+    "arcanes": -1,
+    "athletisme": 6,
+    "discretion": 2,
+    "dressage": 1,
+    "escamotage": 2,
+    "histoire": -1,
+    "intimidation": 3,
+    "intuition": 1,
+    "investigation": -1,
+    "medecine": 1,
+    "nature": -1,
+    "perception": 4,
+    "persuasion": 0,
+    "religion": -1,
+    "representation": 0,
+    "survie": 4,
+    "tromperie": 0
+  },
+  "perceptionPassive": 14,
+  "incantation": null,
+  "emplacements": [],
+  "preparation": "0/0",
+  "conduitDivin": {
+    "total": 0,
+    "restants": 0
+  },
+  "conduitOptions": [],
+  "desDeVie": {
+    "faces": 10,
+    "total": 5,
+    "restants": 5,
+    "modCon": 3
+  },
+  "poids": {
+    "equipe": 36,
+    "sac": 23,
+    "total": 59,
+    "capacite": 127.5,
+    "surcharge": false
+  },
+  "alertes": [],
+  "combat": [
+    "Épée longue | Attaque | +6 | 1d8 + 3 | Corps à corps · 1,50 m · 2 attaques",
+    "Javeline | Attaque | +6 | 1d6 + 3 | Lancer · 9/36 m · reste 4 · 2 attaques"
+  ]
+}

@@ -1,8 +1,10 @@
 // RM19 (charge), RM21 (monnaie), RM38 (alertes).
 import type { Personnage } from '../donnees/personnage'
-import { armure } from '../referentiel'
+import { armure, especes } from '../referentiel'
 import { valeurs } from './caracteristiques'
 import { classeArmure } from './defense'
+import { bonus, valeurAjustee } from './effets'
+import { effetsEtats } from './etats'
 
 const arrondi = (n: number) => Math.round(n * 10) / 10
 
@@ -15,15 +17,18 @@ export function poids(p: Personnage) {
   return { equipe, sac, total: arrondi(equipe + sac), capacite, surcharge: equipe + sac > capacite }
 }
 
-// Vitesse : 9 m (humain) ; −3 m si une armure demande plus de Force ; 1,50 m en surcharge ; −1,50 m par niveau d'épuisement.
+// Vitesse : celle de l'espèce (+ bonus) ; −3 m si une armure demande plus de Force ; −1,50 m par niveau d'épuisement ;
+// 1,50 m en surcharge ; 0 avec certains états (agrippé, entravé…).
 export function vitesse(p: Personnage): { metres: number; raisons: string[] } {
-  let v = 9
+  let v = (especes[p.origine.espece]?.vitesse ?? 9) + bonus(p, 'vitesse')
   const raisons: string[] = []
   const lourde = p.objets.filter((o) => o.place === 'equipe' && o.ref).map((o) => armure(o.ref!)).find((a) => a?.force)
   if (lourde && valeurs(p).for < lourde.force!) { v -= 3; raisons.push(`${lourde.nom} : Force ${lourde.force} requise`) }
   if (p.epuisement) { v -= 1.5 * p.epuisement; raisons.push(`Épuisement ${p.epuisement}`) }
   if (poids(p).surcharge) { v = Math.min(v, 1.5); raisons.push('Surcharge') }
-  return { metres: Math.max(0, v), raisons }
+  const nulle = effetsEtats(p).vitesseNulle
+  if (nulle.length) { v = 0; raisons.push(`État : ${nulle.join(', ')}`) }
+  return { metres: valeurAjustee(p, 'vitesse', Math.max(0, v)), raisons }
 }
 
 export const formatMetres = (m: number) => `${m.toLocaleString('fr-BE', { maximumFractionDigits: 2 })} m`
@@ -43,3 +48,22 @@ export function alertes(p: Personnage): Alerte[] {
 // RM21 : valeur en pièces de cuivre (1 pp = 10 po, 1 po = 2 pe = 10 pa = 100 pc).
 const VALEUR = { pp: 1000, po: 100, pe: 50, pa: 10, pc: 1 } as const
 export const enCuivre = (b: Personnage['bourse']) => (Object.keys(VALEUR) as (keyof typeof VALEUR)[]).reduce((s, k) => s + b[k] * VALEUR[k], 0)
+
+// RM21 : convertir des pièces (seulement des quantités entières : le reste reste dans la pièce d'origine).
+export type Piece = keyof typeof VALEUR
+export function convertir(b: Personnage['bourse'], de: Piece, vers: Piece, quantite: number): Personnage['bourse'] | null {
+  if (quantite <= 0 || quantite > b[de]) return null
+  const cuivre = quantite * VALEUR[de]
+  const obtenu = Math.floor(cuivre / VALEUR[vers])
+  if (obtenu === 0) return null
+  const reste = cuivre - obtenu * VALEUR[vers]
+  return { ...b, [de]: b[de] - quantite + reste / VALEUR[de], [vers]: b[vers] + obtenu }
+}
+
+// RM21 : « Tout regrouper » vers les plus grosses pièces (sans pièces d'électrum, peu utilisées). Valeur totale inchangée.
+export function toutRegrouper(b: Personnage['bourse']): Personnage['bourse'] {
+  let reste = enCuivre(b)
+  const r = { pp: 0, po: 0, pe: 0, pa: 0, pc: 0 }
+  for (const k of ['pp', 'po', 'pa', 'pc'] as const) { r[k] = Math.floor(reste / VALEUR[k]); reste -= r[k] * VALEUR[k] }
+  return r
+}

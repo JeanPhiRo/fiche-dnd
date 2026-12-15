@@ -3,17 +3,17 @@ import { Icone } from './Icone'
 import { Feuille } from './ui'
 import { JetD20 } from './Lanceur'
 import { usePerso } from '../etat/magasin'
+import { resume } from '../regles/identite'
 
 export function EnTete({ sous, droite }: { sous?: ReactNode; droite?: ReactNode }) {
   const p = usePerso()
   const [de, setDe] = useState(false)
-  const n = p.niveaux[0]
   return (
     <header className="entete">
       <div className="avatar" aria-hidden="true">{p.nom[0]}</div>
       <div>
         <h1>{p.nom}</h1>
-        <p>{sous ?? `Clerc ${n.niveau} · Humain${n.sousClasse ? ' · Domaine de la Vie' : ''}`}</p>
+        <p>{sous ?? resume(p)}</p>
       </div>
       {droite ?? <button className="rond" aria-label="Lancer un dé" onClick={() => setDe(true)}><Icone nom="d20" /></button>}
       {de && <Feuille titre="Lancer un d20" onFermer={() => setDe(false)}><JetD20 libelle="d20" bonus={0} /></Feuille>}

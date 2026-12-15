@@ -1,6 +1,8 @@
 // Feuille d'info Vitesse, en distances réelles.
 import { Calcul, Feuille, type Fermer } from '../../composants/ui'
 import { usePerso } from '../../etat/magasin'
+import { especes } from '../../referentiel'
+import { libelleEspece } from '../../regles/identite'
 import { formatKg, formatMetres, poids, vitesse } from '../../regles/inventaire'
 
 export function FeuilleVitesse({ onFermer }: Fermer) {
@@ -9,7 +11,7 @@ export function FeuilleVitesse({ onFermer }: Fermer) {
   const w = poids(p)
   return (
     <Feuille titre="Vitesse" sousTitre="La distance que tu parcours à ton tour." onFermer={onFermer}>
-      <Calcul lignes={[{ libelle: 'Humain', valeur: '9 m' }, ...v.raisons.map((r) => ({ libelle: r, valeur: '' }))]} total={{ libelle: 'Vitesse', valeur: formatMetres(v.metres) }} />
+      <Calcul lignes={[{ libelle: libelleEspece(p), valeur: formatMetres(especes[p.origine.espece]?.vitesse ?? 9) }, ...v.raisons.map((r) => ({ libelle: r, valeur: '' }))]} total={{ libelle: 'Vitesse', valeur: formatMetres(v.metres) }} />
       <p className="doux">Sur une carte quadrillée, 1 case = 1,50 m : {Math.floor(v.metres / 1.5)} cases. Charge : {formatKg(w.total)} sur {formatKg(w.capacite)}.</p>
     </Feuille>
   )

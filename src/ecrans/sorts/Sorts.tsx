@@ -4,8 +4,8 @@ import { Epingle } from '../../composants/Epingle'
 import { useModifier, usePerso } from '../../etat/magasin'
 import { sort as sortRef } from '../../referentiel'
 import type { Sort } from '../../referentiel/schemas'
-import { signe } from '../../regles/caracteristiques'
-import { cout, effetSort, emplacements, estPrepare, incantation, preparation, sortsDeClasse } from '../../regles/sorts'
+import { NOM_CARAC, signe } from '../../regles/caracteristiques'
+import { cout, effetSort, emplacements, estLanceur, estPrepare, incantation, preparation, sortsDeClasse } from '../../regles/sorts'
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleSort } from './FeuilleSort'
 
@@ -48,9 +48,19 @@ export function Sorts() {
     )
   }
 
+  if (!estLanceur(p))
+    return (
+      <>
+        <EnTete sous="Sorts" />
+        <main className="contenu pile">
+          <Carte><p className="doux">Ce personnage ne lance pas de sorts.</p></Carte>
+        </main>
+      </>
+    )
+
   return (
     <>
-      <EnTete sous={`Sagesse · DD ${inc.dd} · attaque ${signe(inc.attaque)}`}
+      <EnTete sous={`${NOM_CARAC[inc.carac]} · DD ${inc.dd} · attaque ${signe(inc.attaque)}`}
         droite={<span className={`compteur-prepares${prep.depassement ? ' trop' : ''}`} aria-label={`Sorts préparés : ${prep.affiche}`}>Préparés <span className="chiffre-m">{prep.affiche}</span></span>} />
       <main className="contenu pile">
         {conc && (

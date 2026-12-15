@@ -1,26 +1,51 @@
-// RM13 à RM16 : incantation, emplacements, préparation, sorts mineurs, Disciple de la Vie.
-import { classes, colonne, sort as sortRef, sorts } from '../referentiel'
-import type { Sort } from '../referentiel/schemas'
+// RM13, RM14 : incantation, emplacements, préparation, sorts mineurs, sorts accordés ; Disciple de la Vie.
+import { classes, colonne, sort as sortRef, sorts, sousClasses } from '../referentiel'
+import type { Carac, Sort } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
-import { bonusMaitrise, modificateur, niveauTotal, valeurs } from './caracteristiques'
+import { maitriseDe, modificateur, niveauTotal, valeurs } from './caracteristiques'
+import { codeActif, effetsActifs, valeurAjustee } from './effets'
 
-const classePrincipale = (p: Personnage) => p.niveaux[0]
+// La classe qui lance les sorts : la première qui a une incantation (le multiclassage viendra au lot 9).
+const classeLanceur = (p: Personnage) => p.niveaux.find((n) => classes[n.classe]?.incantation)
 const progression = (p: Personnage) => {
-  const n = classePrincipale(p)
-  return classes[n.classe].progression[n.niveau - 1]
+  const n = classeLanceur(p)
+  return n ? classes[n.classe].progression[n.niveau - 1] : null
 }
-const preparesMax = (p: Personnage) => colonne(classePrincipale(p).classe, classePrincipale(p).niveau, 'sorts-prepares')
+const preparesMax = (p: Personnage) => { const n = classeLanceur(p); return n ? colonne(n.classe, n.niveau, 'sorts-prepares') : 0 }
 
-export function incantation(p: Personnage) {
-  const carac = classes[classePrincipale(p).classe].incantation?.caracteristique ?? 'sag'
+export const estLanceur = (p: Personnage) => !!classeLanceur(p)
+
+// DD et attaque de sort. Pour un personnage qui ne lance pas de sorts, `lanceur` vaut false et le reste n'a pas de sens.
+export function incantation(p: Personnage): { lanceur: boolean; carac: Carac; mod: number; dd: number; attaque: number } {
+  const n = classeLanceur(p)
+  const carac = n ? classes[n.classe].incantation!.caracteristique : 'sag'
   const mod = modificateur(valeurs(p)[carac])
-  const pb = bonusMaitrise(niveauTotal(p))
-  return { carac, mod, dd: 8 + mod + pb, attaque: mod + pb }
+  const pb = maitriseDe(p)
+  return { lanceur: !!n, carac, mod, dd: valeurAjustee(p, 'dd-sorts', 8 + mod + pb), attaque: valeurAjustee(p, 'attaque-sorts', mod + pb) }
+}
+
+// Nombre de sorts mineurs connus : colonne de la table, +1 avec Thaumaturge.
+export function sortsMineursMax(p: Personnage): number {
+  const n = classeLanceur(p)
+  return n ? colonne(n.classe, n.niveau, 'sorts-mineurs') + (codeActif(p, 'sort-mineur-en-plus') ? 1 : 0) : 0
+}
+
+// Sorts toujours préparés accordés par la sous-classe (selon le niveau de classe) et par les traits ou dons.
+export function sortsAccordes(p: Personnage): { ref: string; source: string; gratuit?: string }[] {
+  const res: { ref: string; source: string; gratuit?: string }[] = []
+  for (const n of p.niveaux) {
+    const sc = n.sousClasse ? sousClasses[n.sousClasse] : undefined
+    for (const [niv, ids] of Object.entries(sc?.sortsToujoursPrepares ?? {})) if (n.niveau >= Number(niv)) for (const ref of ids) res.push({ ref, source: sc!.id })
+  }
+  const total = niveauTotal(p)
+  for (const { effet: e, source } of effetsActifs(p))
+    if (e.type === 'sort' && total >= (e.niveau ?? 1)) res.push({ ref: e.sort, source: source.id, ...(e.gratuit ? { gratuit: e.gratuit } : {}) })
+  return res
 }
 
 // Emplacements par niveau de sort : total d'après la table de classe, restants = total − dépensés.
 export function emplacements(p: Personnage): { niveau: number; total: number; restants: number }[] {
-  return progression(p).emplacements.map((total, i) => ({
+  return (progression(p)?.emplacements ?? []).map((total, i) => ({
     niveau: i + 1, total, restants: Math.max(0, total - (p.emplacementsDepenses[String(i + 1)] ?? 0)),
   }))
 }
@@ -59,7 +84,7 @@ function ajouterDes(de: string, plus: string | null, fois: number): string {
   return f === f2 ? `${n + n2 * fois}d${f}` : `${de} + ${n2 * fois}d${f2}`
 }
 
-export const aDiscipleDeLaVie = (p: Personnage) => p.niveaux.some((n) => n.sousClasse === 'domaine-de-la-vie')
+export const aDiscipleDeLaVie = (p: Personnage) => codeActif(p, 'disciple-de-la-vie')
 
 export type Cout = 'action' | 'bonus' | 'reaction' | 'autre'
 export function cout(incantationTexte: string): Cout {
@@ -111,7 +136,9 @@ export const estPrepare = (p: Personnage, id: string) => p.sorts.some((x) => x.r
 
 // Sorts de la liste de classe accessibles : jusqu'au plus haut niveau d'emplacement.
 export function sortsDeClasse(p: Personnage): Sort[] {
-  const nom = classes[classePrincipale(p).classe].nom
+  const n = classeLanceur(p)
+  if (!n) return []
+  const nom = classes[n.classe].nom
   const max = emplacements(p).length
   return sorts.filter((s) => s.classes.includes(nom) && s.niveau >= 1 && s.niveau <= max)
 }

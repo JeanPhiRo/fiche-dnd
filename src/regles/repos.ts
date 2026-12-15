@@ -1,8 +1,19 @@
 // RM9 (repos court), RM10 (repos long), dés de vie et ressources.
-import { classes, colonne, type Regle } from '../referentiel'
+import { classes, type Regle } from '../referentiel'
 import type { Personnage } from '../donnees/personnage'
-import { modificateur, niveauTotal, valeurs } from './caracteristiques'
+import { maitriseDe, modificateur, niveauTotal, valeurs } from './caracteristiques'
 import { pvMax } from './defense'
+import { codeActif, niveauDeClasse, ressources as ressourcesBrutes, type Ressource } from './effets'
+
+// Capacités à utilisations limitées du personnage (Conduit divin, Second souffle, Fougue…).
+export const ressources = (p: Personnage): Ressource[] => ressourcesBrutes(p, maitriseDe(p))
+
+// Dépenser ou rendre des utilisations : p.ressources compte les utilisations dépensées.
+export function changerRessource(p: Personnage, id: string, restants: number): Personnage {
+  const r = ressources(p).find((x) => x.id === id)
+  if (!r) return p
+  return { ...p, ressources: { ...p.ressources, [id]: Math.min(r.total, Math.max(0, r.total - restants)) } }
+}
 
 export function desDeVie(p: Personnage) {
   const n = p.niveaux[0]
@@ -12,9 +23,8 @@ export function desDeVie(p: Personnage) {
 
 // Conduit divin : utilisations d'après la table, restantes = total − dépensées (p.ressources compte les dépenses).
 export function conduitDivin(p: Personnage) {
-  const n = p.niveaux[0]
-  const total = colonne(n.classe, n.niveau, 'conduit-divin')
-  return { total, restants: Math.max(0, total - (p.ressources['conduit-divin'] ?? 0)) }
+  const r = ressources(p).find((x) => x.id === 'conduit-divin')
+  return { total: r?.total ?? 0, restants: r?.restants ?? 0 }
 }
 
 // Un dé de vie dépensé pendant un repos court : résultat du dé + CON (au moins 0), sans dépasser le maximum.
@@ -25,16 +35,21 @@ export function depenserDeDeVie(p: Personnage, resultat: number): Personnage | n
   return { ...p, desDeVieDepenses: p.desDeVieDepenses + 1, pv: { ...p.pv, actuels: Math.min(pvMax(p), p.pv.actuels + gain) } }
 }
 
-// RM9 : repos court. Le conduit divin récupère 1 utilisation. Les dés de vie se dépensent à part.
+// RM9 : repos court. Les capacités « repos court » reviennent toutes ; celles qui en regagnent une partie
+// (Conduit divin, Second souffle : 1) la regagnent. Les dés de vie se dépensent à part.
 export function reposCourt(p: Personnage): Personnage {
   const r = { ...p.ressources }
-  if (r['conduit-divin']) r['conduit-divin'] -= 1
+  for (const x of ressources(p)) {
+    if (!r[x.id]) continue
+    if (x.recharge === 'repos-court') delete r[x.id]
+    else if (x.reposCourt) r[x.id] = Math.max(0, r[x.id] - x.reposCourt)
+  }
   return { ...p, ressources: r }
 }
 
 // RM10 : repos long. Tout revient ; épuisement −1 ; Ingénieux (humain) rend l'Inspiration héroïque.
 export function reposLong(p: Personnage): Personnage {
-  const ingenieux = p.origine.espece === 'humain'
+  const ingenieux = codeActif(p, 'inspiration-repos-long')
   return {
     ...p,
     pv: { actuels: pvMax(p), temporaires: 0 },
@@ -58,8 +73,7 @@ export function changementsReposLong(p: Personnage): { libelle: string; avant: s
   if (p.desDeVieDepenses) lignes.push({ libelle: 'Dés de vie', avant: `${desDeVie(p).restants}`, apres: `${desDeVie(apres).restants}` })
   const emp = Object.values(p.emplacementsDepenses).reduce((a, b) => a + b, 0)
   if (emp) lignes.push({ libelle: 'Emplacements de sort', avant: `${emp} dépensé${emp > 1 ? 's' : ''}`, apres: 'tous' })
-  const cd = conduitDivin(p)
-  if (cd.restants < cd.total) lignes.push({ libelle: 'Conduit divin', avant: `${cd.restants}`, apres: `${cd.total}` })
+  for (const r of ressources(p)) if (r.restants < r.total) lignes.push({ libelle: r.nom, avant: `${r.restants}`, apres: `${r.total}` })
   if (!p.inspiration && apres.inspiration) lignes.push({ libelle: 'Inspiration héroïque', avant: 'non', apres: 'oui' })
   if (p.epuisement) lignes.push({ libelle: 'Épuisement', avant: `${p.epuisement}`, apres: `${apres.epuisement}` })
   return lignes
@@ -69,7 +83,8 @@ export function changementsReposLong(p: Personnage): { libelle: string; avant: s
 export type OptionConduit = { id: string; nom: string; sous: string; resume: string; regle: Regle; des?: string }
 
 export function optionsConduit(p: Personnage, dd: number, modSag: number): OptionConduit[] {
-  const niv = p.niveaux.find((n) => n.classe === 'clerc')?.niveau ?? 0
+  const niv = niveauDeClasse(p, 'clerc')
+  if (niv === 0) return []
   const nbDes = 1 + [7, 13, 18].filter((x) => niv >= x).length
   const res: OptionConduit[] = [
     { id: 'etincelle-divine', nom: 'Étincelle divine', sous: 'Action · 9 m', des: `${nbDes}d8 + ${modSag}`,
@@ -77,8 +92,17 @@ export function optionsConduit(p: Personnage, dd: number, modSag: number): Optio
     { id: 'renvoi-des-morts-vivants', nom: 'Renvoi des morts-vivants', sous: 'Action · 9 m',
       resume: `Les morts-vivants qui ratent un JS Sag (DD ${dd}) fuient, effrayés et neutralisés, pendant 1 minute.`, regle: { cle: 'clerc:conduit-divin', debut: 'Renvoi des morts-vivants.' } },
   ]
-  if (p.niveaux.some((n) => n.sousClasse === 'domaine-de-la-vie') && niv >= 3)
+  if (codeActif(p, 'option-conduit-divin'))
     res.push({ id: 'survivance', nom: 'Survivance (Vie)', sous: 'Action · 9 m',
       resume: `${5 * niv} PV à répartir entre les alliés en péril, sans dépasser la moitié de leurs PV max.`, regle: { cle: 'domaine-de-la-vie:survivance' } })
   return res
+}
+
+// Second souffle du guerrier : 1d10 + niveau de guerrier.
+export const secondSouffle = (p: Personnage) => `1d10 + ${niveauDeClasse(p, 'guerrier')}`
+
+// Ce que le repos court rend : les capacités qui remontent (avant → après).
+export function gainsReposCourt(p: Personnage): { nom: string; avant: number; apres: number }[] {
+  const apres = ressources(reposCourt(p))
+  return ressources(p).flatMap((r) => { const a = apres.find((x) => x.id === r.id)!; return a.restants > r.restants ? [{ nom: r.nom, avant: r.restants, apres: a.restants }] : [] })
 }

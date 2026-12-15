@@ -1,12 +1,15 @@
 // RM4 à RM8 (PV, CA, armure non maîtrisée, jets contre la mort), RM26 (PV temporaires), initiative.
 import { armure, classes } from '../referentiel'
 import type { Personnage } from '../donnees/personnage'
-import { bonusMaitrise, modificateur, niveauTotal, valeurs } from './caracteristiques'
+import { maitriseDe, malusEpuisement, modificateur, niveauTotal, valeurs } from './caracteristiques'
+import { bonus, codeActif, effetsActifs, valeurAjustee } from './effets'
 
-// RM4 + RM5 : PV max = somme des PV gagnés par niveau (dé max au niveau 1, moyenne ou jet ensuite) + CON × niveau.
+// RM4 + RM5 : PV max = somme des PV gagnés par niveau (dé max au niveau 1, moyenne ou jet ensuite) + CON × niveau,
+// plus les bonus par niveau (Ténacité naine, Robustesse).
 export function pvMax(p: Personnage): number {
   const con = modificateur(valeurs(p).con)
-  return p.niveaux.reduce((s, n) => s + n.pvGagnes.reduce((a, g) => a + Math.max(1, g + con), 0), 0)
+  const des = p.niveaux.reduce((s, n) => s + n.pvGagnes.reduce((a, g) => a + Math.max(1, g + con), 0), 0)
+  return valeurAjustee(p, 'pv-max', des + bonus(p, 'pv-max-par-niveau') * niveauTotal(p))
 }
 
 export const moyenneDe = (faces: number) => faces / 2 + 1
@@ -14,14 +17,8 @@ export const moyenneDe = (faces: number) => faces / 2 + 1
 // Maîtrises d'armes ou d'armures : celles des classes, plus celles des options choisies (ex. Ordre divin : Protecteur).
 export function maitrisesEquipement(p: Personnage, domaine: 'armes' | 'armures'): string[] {
   const f = new Set<string>()
-  const choisies = new Set(p.choix.filter((c) => c.type === 'option').map((c) => c.ref))
-  for (const n of p.niveaux) {
-    const c = classes[n.classe]
-    if (!c) continue
-    for (const x of c.maitrises[domaine]) f.add(x)
-    for (const a of c.aptitudes) if (a.niveau <= n.niveau) for (const o of a.options ?? []) if (choisies.has(o.id))
-      for (const e of o.effets ?? []) if (e.type === 'maitrise' && e.domaine === domaine) for (const v of e.valeurs ?? []) f.add(v)
-  }
+  for (const n of p.niveaux) for (const x of classes[n.classe]?.maitrises[domaine] ?? []) f.add(x)
+  for (const { effet: e } of effetsActifs(p)) if (e.type === 'maitrise' && e.domaine === domaine) for (const v of e.valeurs ?? []) f.add(v)
   return [...f]
 }
 
@@ -44,13 +41,23 @@ export function classeArmure(p: Personnage): DetailCa {
     if (corps.calculCa === 'dex-max-2') lignes.push({ libelle: 'Dextérité (max +2)', valeur: Math.min(2, dex) })
   }
   if (bouclier && formation.includes('bouclier')) lignes.push({ libelle: bouclier.nom, valeur: bouclier.ca })
+  // Style de combat Défense : +1 en portant une armure.
+  const enArmure = corps ? bonus(p, 'ca-en-armure') : 0
+  if (enArmure) lignes.push({ libelle: 'Style de combat : Défense', valeur: enArmure })
+  // RM32 : bonus de CA des objets magiques équipés.
+  for (const o of p.objets) if (o.place === 'equipe' && o.magie?.ca) lignes.push({ libelle: o.nom, valeur: o.magie.ca })
   const nonMaitrisee = [corps, bouclier].find((a) => a && !formation.includes(a.categorie))
-  return { total: lignes.reduce((s, l) => s + l.valeur, 0), lignes, armureNonMaitrisee: nonMaitrisee?.nom ?? null }
+  const calcule = lignes.reduce((s, l) => s + l.valeur, 0)
+  const total = valeurAjustee(p, 'ca', calcule)
+  if (total !== calcule) lignes.push({ libelle: 'Ajustement manuel', valeur: total - calcule })
+  return { total, lignes, armureNonMaitrisee: nonMaitrisee?.nom ?? null }
 }
 
+// Initiative : DEX, + bonus de maîtrise avec Vigilant, − épuisement.
 export function initiative(p: Personnage): { total: number; vigilant: boolean } {
-  const vigilant = p.choix.some((c) => c.type === 'don' && c.ref === 'vigilant')
-  return { total: modificateur(valeurs(p).dex) + (vigilant ? bonusMaitrise(niveauTotal(p)) : 0), vigilant }
+  const vigilant = codeActif(p, 'initiative-maitrise')
+  const calcule = modificateur(valeurs(p).dex) + (vigilant ? maitriseDe(p) : 0) + malusEpuisement(p)
+  return { total: valeurAjustee(p, 'initiative', calcule), vigilant }
 }
 
 // RM26 : les dégâts consomment d'abord les PV temporaires.

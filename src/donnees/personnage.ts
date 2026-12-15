@@ -4,6 +4,20 @@ import { z } from 'zod'
 import { Carac } from '../referentiel/schemas'
 import { FORMAT } from './format'
 
+const Magie = z.object({
+  attaque: z.number().int().optional(),
+  degats: z.number().int().optional(),
+  ca: z.number().int().optional(),
+  sauvegardes: z.partialRecord(Carac, z.number().int()).optional(),
+  degatsEnPlus: z.array(z.object({ de: z.string(), type: z.string() })).optional(),
+  resistances: z.array(z.string()).optional(),
+})
+export type Magie = z.infer<typeof Magie>
+
+// « ajuster » : s'ajoute au calcul et le suit ; « remplacer » : fige la valeur.
+export const Ajustement = z.object({ mode: z.enum(['ajuster', 'remplacer']), valeur: z.number(), raison: z.string().optional() })
+export type Ajustement = z.infer<typeof Ajustement>
+
 export const Personnage = z.object({
   id: z.string(),
   versionSchema: z.literal(1),
@@ -27,7 +41,9 @@ export const Personnage = z.object({
   })).min(1),
   choix: z.array(z.object({
     niveau: z.number().int(),
-    type: z.enum(['option', 'don', 'competences']),
+    // option : une option d'aptitude ou de trait (Ordre divin, lignage) ; don ; competences ;
+    // caracteristique : augmentation d'un don (refs = une caractéristique par +1) ; expertise.
+    type: z.enum(['option', 'don', 'competences', 'caracteristique', 'expertise', 'outils']),
     source: z.string(),
     ref: z.string().optional(),
     refs: z.array(z.string()).optional(),
@@ -57,11 +73,15 @@ export const Personnage = z.object({
     quantite: z.number().int().min(0),
     place: z.enum(['equipe', 'sac']),
     poidsKg: z.number().min(0),
+    // RM32 : propriétés magiques, comptées dès que l'objet est équipé.
+    magie: Magie.optional(),
   })),
   ressources: z.record(z.string(), z.number().int().min(0)),
   etats: z.array(z.string()),
   concentration: z.string().nullable(),
   favoris: z.object({ epingles: z.array(z.string()), retires: z.array(z.string()), initialises: z.boolean().optional() }),
+  // RM33 : valeurs modifiées à la main (clé : « ca », « initiative », « competence:perception »…).
+  ajustements: z.record(z.string(), Ajustement).optional(),
   identite: z.object({ alignement: z.string(), apparence: z.string(), histoire: z.string() }),
   modifieLe: z.string(),
 })

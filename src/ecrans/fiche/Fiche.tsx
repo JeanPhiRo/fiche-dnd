@@ -8,6 +8,8 @@ import { EtoileInspiration, MarqueurMaitrise, TuileCaracteristique } from '../..
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleCarac } from './FeuilleCarac'
 import { FeuilleCompetence } from './FeuilleCompetence'
+import { codeActif } from '../../regles/effets'
+import { libelleClasses, libelleEspece, libelleHistorique } from '../../regles/identite'
 
 // Seuils d'XP du SRD pour passer au niveau suivant.
 const XP = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000]
@@ -21,7 +23,7 @@ export function Fiche() {
   const [ouvert, setOuvert] = useState<Ouvert>(null)
   const fermer = () => setOuvert(null)
   const v = valeurs(p)
-  const js = sauvegardes(p, classes[p.niveaux[0].classe].sauvegardes)
+  const js = sauvegardes(p)
   const comps = competencesCalculees(p)
   const niv = niveauTotal(p)
   const pb = bonusMaitrise(niv)
@@ -34,7 +36,7 @@ export function Fiche() {
 
   return (
     <>
-      <EnTete sous={<>{p.progression === 'xp' ? <span className="chiffre-xp">{nb(p.xp)} / {nb(XP[niv] ?? p.xp)} XP · </span> : null}Clerc {niv} · Humain · Acolyte</>} />
+      <EnTete sous={<>{p.progression === 'xp' ? <span className="chiffre-xp">{nb(p.xp)} / {nb(XP[niv] ?? p.xp)} XP · </span> : null}{libelleClasses(p)} · {libelleEspece(p)} · {libelleHistorique(p)}</>} />
       <main className="contenu pile">
         <Carte titre="Caractéristiques" droite={<><MarqueurMaitrise niveau="maitrise" /> Sauvegarde maîtrisée</>}>
           <div className="grille-3">
@@ -76,7 +78,7 @@ export function Fiche() {
       {ouvert === 'inspiration' && (
         <Feuille titre="Inspiration héroïque" sousTitre={p.inspiration ? 'Disponible' : 'Pas disponible'} onFermer={fermer}>
           <p>Dépense-la pour relancer un dé juste après l’avoir lancé. Tu n’en as jamais plus d’une.</p>
-          <p className="doux">Humain, Ingénieux : tu la récupères à chaque repos long.</p>
+          {codeActif(p, 'inspiration-repos-long') && <p className="doux">Humain, Ingénieux : tu la récupères à chaque repos long.</p>}
           <button className="bouton bouton-plein bouton-large" onClick={() => { modifier((q) => ({ ...q, inspiration: !q.inspiration })); fermer() }}>
             {p.inspiration ? 'Je la dépense' : 'Je l’ai reçue'}
           </button>

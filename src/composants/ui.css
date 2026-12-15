@@ -80,6 +80,7 @@
 .ligne-droite .chiffre-m { display: block; font-size: 22px; line-height: 1.1; }
 .ligne-droite small { display: block; font-size: 13px; color: var(--encre-douce); }
 .badge { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--encre-douce); background: var(--surface-creuse); border-radius: 99px; padding: 1px 7px; }
+.badge-botte { color: var(--or); margin-left: 4px; }
 
 .lanceur { display: flex; flex-direction: column; gap: var(--espace-3); }
 .resultat { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: var(--rayon-m); background: var(--surface-creuse); animation: apparait .2s; }

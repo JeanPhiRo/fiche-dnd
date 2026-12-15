@@ -27,7 +27,7 @@ export function LigneAttaque({ l, onClick }: { l: Ligne_; onClick: () => void })
   const dessous = l.degats ? `${l.degats}${l.sort && l.typeDegats ? ` ${l.typeDegats.replace(/s$/, '')}` : ''}` : l.badge === 'Soins' ? 'soins' : 'voir le sort'
   return (
     <Ligne icone={iconeLigne(l)} cout={l.cout} onClick={onClick}
-      titre={<>{l.nom}<span className="badge">{l.badge}</span></>} sous={l.sous}
+      titre={<>{l.nom}<span className="badge">{l.badge}</span>{l.botte && <span className="badge badge-botte">{l.botte.nom}</span>}</>} sous={l.sous}
       droite={<><span className="chiffre-m">{l.annonce}</span><small>{dessous}</small></>} />
   )
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { Personnage } from '../../donnees/personnage'
 import { Bandeau, Bouton, Carte, Pastilles, Tuile } from '../../composants/ui'
 import { useModifier, usePerso, lancer } from '../../etat/magasin'
 import { sort as sortRef } from '../../referentiel'
@@ -8,7 +9,7 @@ import { classeArmure, initiative, jetContreLaMort, pvMax } from '../../regles/d
 import { alertes, formatMetres, vitesse } from '../../regles/inventaire'
 import { signe } from '../../regles/caracteristiques'
 import { emplacements } from '../../regles/sorts'
-import { conduitDivin, desDeVie } from '../../regles/repos'
+import { changerRessource, desDeVie, ressources, secondSouffle } from '../../regles/repos'
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleAttaque } from './FeuilleAttaque'
 import { FeuilleCA } from './FeuilleCA'
@@ -16,6 +17,12 @@ import { FeuilleConduit } from './FeuilleConduit'
 import { FeuilleInitiative } from './FeuilleInitiative'
 import { FeuillePV } from './FeuillePV'
 import { FeuilleVitesse } from './FeuilleVitesse'
+
+// Rappel affiché sous le nom d'une capacité : ce qu'elle fait, en chiffres.
+const RAPPEL: Record<string, (p: Personnage) => string> = {
+  'second-souffle': (p) => `Action bonus : récupère ${secondSouffle(p)} PV`,
+  fougue: () => 'Une action de plus à ton tour',
+}
 
 type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | { ligne: TypeLigne }
 
@@ -28,7 +35,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
   const v = vitesse(p)
   const { favoris } = attaques(p)
   const emp = emplacements(p)
-  const cd = conduitDivin(p)
+  const res = ressources(p)
   const ddv = desDeVie(p)
   const al = alertes(p)
   const conc = p.concentration ? sortRef(p.concentration) : null
@@ -79,13 +86,14 @@ export function Combat({ versSac }: { versSac: () => void }) {
 
         <Carte titre="Ressources">
           {emp.map((e) => <PastillesSort key={e.niveau} niveau={e.niveau} total={e.total} restants={e.restants} />)}
-          {cd.total > 0 && (
-            <div className="ressource">
-              <button className="ressource-lien" onClick={() => setOuvert('conduit')}><b>Conduit divin</b><small>Toucher pour voir et utiliser</small></button>
-              <Pastilles libelle="Conduit divin" total={cd.total} restants={cd.restants}
-                onChange={(r) => modifier((q) => ({ ...q, ressources: { ...q.ressources, 'conduit-divin': cd.total - r } }))} />
+          {res.map((r) => (
+            <div className="ressource" key={r.id}>
+              {r.id === 'conduit-divin'
+                ? <button className="ressource-lien" onClick={() => setOuvert('conduit')}><b>{r.nom}</b><small>Toucher pour voir et utiliser</small></button>
+                : <span><b>{r.nom}</b><small>{RAPPEL[r.id]?.(p) ?? (r.recharge === 'repos-court' ? 'Revient au repos court' : r.reposCourt ? `+${r.reposCourt} au repos court, tout au repos long` : 'Revient au repos long')}</small></span>}
+              <Pastilles libelle={r.nom} total={r.total} restants={r.restants} onChange={(n) => modifier((q) => changerRessource(q, r.id, n))} />
             </div>
-          )}
+          ))}
           <div className="ressource">
             <span><b>Dés de vie (d{ddv.faces})</b><small>À dépenser au repos court</small></span>
             <Pastilles libelle="Dés de vie" total={ddv.total} restants={ddv.restants} couleur="soin" />
