@@ -13,6 +13,7 @@ import { attaques, epinglesParDefaut } from '../../regles/combat'
 import { classeArmure, initiative, pvMax } from '../../regles/defense'
 import { formatMetres, vitesse } from '../../regles/inventaire'
 import { incantation } from '../../regles/sorts'
+import { seuilXp } from '../../regles/progression'
 import {
   BUDGET_POINTS, blocsDeChoix, bloquant, brouillonVide, COUT_POINTS, competencesAcquises, creerPersonnage, lancer4d6, LISTES_INITIE, manque,
   pointsDepenses, sortsDeListe, valeurFinale, valeursAPlacer, type BlocDeChoix, type Brouillon,
@@ -32,6 +33,7 @@ const basculer = (liste: string[], id: string, max: number) => (liste.includes(i
 
 export function Creation({ retour, versCombat }: { retour: () => void; versCombat: () => void }) {
   const ouvrir = useMagasin((e) => e.ouvrir)
+  const ouvrirMontee = useMagasin((e) => e.ouvrirMontee)
   const [b, setB] = useState<Brouillon | null>(null)
   const [catalogue, setCatalogue] = useState<Objet[]>([])
   useEffect(() => {
@@ -57,6 +59,8 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
     await depot.changerParametres({ brouillonCreation: null })
     await ouvrir(p.id)
     versCombat()
+    // RM35 : au-delà du niveau 1, les montées s'enchaînent tout de suite, une par niveau.
+    if ((b.niveauDepart ?? 1) > 1) ouvrirMontee(b.niveauDepart)
   }
   const recommencer = () => { const n = brouillonVide(); setB(n); void depot.changerParametres({ brouillonCreation: null }) }
 
@@ -70,7 +74,7 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
         {etape === 3 && <EtapeChoix b={b} changer={changer} outilsConnus={outilsConnus} nomObjet={nomObjet} />}
         {etape === 4 && <EtapeDetails b={b} changer={changer} />}
         {etape === 5 && catalogue.length > 0 && <Recapitulatif b={b} catalogue={catalogue} />}
-        <BarreAction libelle={etape === 5 ? `Créer ${b.nom.trim()}` : 'Continuer'} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison ?? undefined}
+        <BarreAction libelle={etape === 5 ? ((b.niveauDepart ?? 1) > 1 ? `Créer ${b.nom.trim()}, puis monter au niveau ${b.niveauDepart}` : `Créer ${b.nom.trim()}`) : 'Continuer'} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison ?? undefined}
           onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
         {(b.classe || b.nom) && <button className="lien centre" onClick={recommencer}>Tout recommencer</button>}
       </div>
@@ -339,6 +343,11 @@ function EtapeDetails({ b, changer }: Etape) {
       <Champ libelle="Nom" valeur={b.nom} onChange={(v) => changer({ nom: v })} exemple="Demir" />
       <ListeDeroulante libelle="Alignement" valeur={b.alignement} onChange={(v) => changer({ alignement: v })} options={ALIGNEMENTS.map((a) => ({ id: a, libelle: a }))} aide="Facultatif" />
       <Champ libelle="Apparence" long valeur={b.apparence} onChange={(v) => changer({ apparence: v })} exemple="Cheveux, yeux, signes particuliers…" aide="Facultatif" />
+      <Carte titre="Niveau de départ" droite={<Compteur libelle="Niveau de départ" valeur={b.niveauDepart ?? 1} min={1} max={20} onChange={(v) => changer({ niveauDepart: v })} />}>
+        <p className="doux">{(b.niveauDepart ?? 1) > 1
+          ? `Ton personnage est créé au niveau 1, puis l’app te guide pour chaque niveau jusqu’au ${b.niveauDepart} (PV, améliorations, sorts). Son XP part de ${seuilXp(b.niveauDepart ?? 1).toLocaleString('fr-BE')}.`
+          : 'Si ton MJ fait commencer la campagne plus haut, augmente ce niveau.'}</p>
+      </Carte>
       <p className="doux">Le portrait et la campagne viendront avec le journal de campagne.</p>
     </>
   )

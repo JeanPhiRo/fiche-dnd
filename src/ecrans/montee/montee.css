@@ -1,0 +1,5 @@
+/* Lot 4 : assistant de montée de niveau (réutilise les styles de l'assistant de création). */
+.montee .liste-simple { margin: 0; padding-left: 20px; }
+.montee .liste-simple li { padding: 4px 0; }
+.montee .puces-choix { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.montee .texte-regle { font-size: 14px; color: var(--encre-douce); padding: 0 4px 12px; white-space: pre-line; }

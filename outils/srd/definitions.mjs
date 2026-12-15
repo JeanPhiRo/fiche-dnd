@@ -20,6 +20,12 @@ export const CLERC = {
       ],
     },
     'conduit-divin': { effets: [utilisations({ colonne: 'conduit-divin' }, 'repos-long', { reposCourt: 1 })] },
+    'impacts-benis': {
+      options: [
+        { id: 'impact-divin', nom: 'Impact divin', effets: [{ type: 'special', code: 'impact-divin' }] },
+        { id: 'incantation-puissante', nom: 'Incantation puissante', effets: [{ type: 'special', code: 'incantation-puissante' }] },
+      ],
+    },
     'amelioration-de-caracteristique': { effets: [{ type: 'special', code: 'don-general' }] },
     'faveur-epique': { effets: [{ type: 'special', code: 'don-epique' }] },
   },

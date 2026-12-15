@@ -64,7 +64,7 @@ export const Armure = z.object({
 export type Armure = z.infer<typeof Armure>
 
 export const Etat = z.object({ id: z.string(), nom: z.string(), texte: z.string().min(50) })
-export const Competence = z.object({ id: z.string(), nom: z.string(), carac: Carac, description: z.string().min(20) })
+export const Competence = z.object({ id: z.string(), nom: z.string(), carac: Carac })
 
 // ---------- Effets : ce que l'app sait appliquer (6 types de l'AF, plus « special » pour le code dédié) ----------
 const Recharge = z.enum(['repos-court', 'repos-long'])

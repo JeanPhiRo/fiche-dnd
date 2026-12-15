@@ -105,7 +105,9 @@ export function effetSort(p: Personnage, s: Sort, niveauEmplacement = s.niveau):
   const d = s.calcul.degats
   if (d) {
     const de = s.niveau === 0 ? desMineur(d.de, niveauTotal(p)) : ajouterDes(d.de, desNiveauSuperieur(s), ecart)
-    res.degats = fmt(de, d.modificateur ? mod : 0)
+    // Impacts bénis, option Incantation puissante : + modificateur de Sagesse aux sorts mineurs de Clerc.
+    const puissante = s.niveau === 0 && s.classes.includes('Clerc') && codeActif(p, 'incantation-puissante') ? modificateur(valeurs(p).sag) : 0
+    res.degats = fmt(de, (d.modificateur ? mod : 0) + puissante)
     res.typeDegats = d.type
   }
   const so = s.calcul.soins

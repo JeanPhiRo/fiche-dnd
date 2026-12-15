@@ -7,11 +7,8 @@ import { MarqueurMaitrise, TuileCaracteristique } from '../../composants/jeu'
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleCarac } from './FeuilleCarac'
 import { FeuilleCompetence } from './FeuilleCompetence'
-import { libelleClasses, libelleEspece, libelleHistorique } from '../../regles/identite'
+import { libelleEspece, libelleHistorique } from '../../regles/identite'
 
-// Seuils d'XP du SRD pour passer au niveau suivant.
-const XP = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000]
-const nb = (n: number) => n.toLocaleString('fr-BE')
 
 type Ouvert = null | { carac: Carac } | { comp: LigneCompetence } | 'toutes' | 'maitrise' | 'passive'
 
@@ -34,7 +31,7 @@ export function Fiche() {
 
   return (
     <>
-      <EnTete sous={<>{p.progression === 'xp' ? <span className="chiffre-xp">{nb(p.xp)} / {nb(XP[niv] ?? p.xp)} XP · </span> : null}{libelleClasses(p)} · {libelleEspece(p)} · {libelleHistorique(p)}</>} />
+      <EnTete sous={`${libelleEspece(p)} · ${libelleHistorique(p)}`} />
       <main className="contenu pile">
         <Carte titre="Caractéristiques" droite={<><MarqueurMaitrise niveau="maitrise" /> Sauvegarde maîtrisée</>}>
           <div className="grille-3">

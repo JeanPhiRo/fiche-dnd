@@ -15,6 +15,8 @@ export const CODES: Record<string, { traitement: 'calcul' | 'choix' | 'texte'; o
   'don-general': { traitement: 'choix', ou: 'don choisi rangé dans p.choix, puis lu par effetsActifs' },
   'don-style': { traitement: 'choix', ou: 'don choisi rangé dans p.choix, puis lu par effetsActifs' },
   'don-epique': { traitement: 'choix', ou: 'don choisi rangé dans p.choix, puis lu par effetsActifs' },
+  'incantation-puissante': { traitement: 'calcul', ou: 'sorts.ts : effetSort (+ modificateur de Sagesse aux sorts mineurs de Clerc)' },
   // L'app ne suit pas les tours de combat : rappel en texte seulement (décision du lot 2).
   'inspiration-debut-de-tour': { traitement: 'texte', ou: 'Héros du champ d’honneur, affiché en texte' },
+  'impact-divin': { traitement: 'texte', ou: 'Impacts bénis : 1d8 nécrotiques ou radiants une fois par tour, affiché en texte' },
 }

@@ -4,6 +4,9 @@ import { DEMIR } from './demir'
 import { FORMAT } from './format'
 import type { Personnage, Sauvegarde } from './personnage'
 
+export type CopieNiveau = { id: string; personnage: string; niveau: number; fiche: Personnage; creeLe: string }
+const niveauDe = (p: Personnage) => p.niveaux.reduce((s, n) => s + n.niveau, 0)
+
 export { FORMAT } from './format'
 export type { Sauvegarde } from './personnage'
 
@@ -52,6 +55,30 @@ export class Depot {
     const p = await this.lire(id)
     if (!p) return null
     return this.enregistrer({ ...p, id: nouvelId(), nom: `${p.nom} (copie)` })
+  }
+
+  // ---------- Lot 4 (RM35) : copie de la fiche avant chaque montée, gardée 30 jours ----------
+  async garderCopie(c: CopieNiveau) {
+    await this.base.copiesNiveau.put(c)
+  }
+  // La copie qui permet d'annuler la dernière montée : celle du niveau actuel (on annule un niveau à la fois).
+  async derniereCopie(p: Personnage): Promise<CopieNiveau | undefined> {
+    const toutes = (await this.base.copiesNiveau.where('personnage').equals(p.id).toArray()) as unknown as CopieNiveau[]
+    return toutes.filter((c) => c.niveau === niveauDe(p)).sort((a, b) => b.creeLe.localeCompare(a.creeLe))[0]
+  }
+  // Annuler une montée : la fiche d'avant revient ; les copies des niveaux suivants n'ont plus de sens.
+  async annulerMontee(c: CopieNiveau) {
+    await this.base.transaction('rw', this.base.personnages, this.base.copiesNiveau, async () => {
+      await this.base.personnages.put({ ...c.fiche, modifieLe: new Date().toISOString() })
+      const toutes = (await this.base.copiesNiveau.where('personnage').equals(c.personnage).toArray()) as unknown as CopieNiveau[]
+      await this.base.copiesNiveau.bulkDelete(toutes.filter((x) => x.niveau >= c.niveau).map((x) => x.id))
+    })
+    return c.fiche
+  }
+  // Au lancement : les copies de plus de 30 jours sont effacées.
+  async purgerCopies(maintenant = new Date()) {
+    const limite = new Date(maintenant.getTime() - 30 * 86_400_000).toISOString()
+    await this.base.copiesNiveau.where('creeLe').below(limite).delete()
   }
 
   // Un personnage embarque sa campagne et les Mes contenus qu'il utilise (aucun dans le POC).
