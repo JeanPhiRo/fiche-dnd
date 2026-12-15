@@ -84,11 +84,14 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
   const aptitudes = [...aptsClasse, ...aptsSc]
   const pris = donsPris(p)
   const libre = (d: Don) => d.repetable || !pris.has(d.id)
-  const general = Object.values(dons).filter((d) => d.categorie === 'general' && libre(d) && prerequisRemplis(p, d, niveau)).map((d) => d.id)
+  // Amélioration de caractéristique en tête, puis les dons par ordre alphabétique (SRD, pack et Mes contenus mêlés).
+  const alpha = (x: { id: string; nom: string }, y: { id: string; nom: string }) =>
+    x.id === 'amelioration-de-caracteristique' ? -1 : y.id === 'amelioration-de-caracteristique' ? 1 : x.nom.localeCompare(y.nom, 'fr')
+  const general = Object.values(dons).filter((d) => d.categorie === 'general' && libre(d) && prerequisRemplis(p, d, niveau)).sort(alpha).map((d) => d.id)
   const epique = aptitudes.some((a) => aCode(a.effets, 'don-epique'))
   const asi = aptitudes.some((a) => aCode(a.effets, 'don-general'))
   const amelioration = epique
-    ? { epique: true, parmi: [...Object.values(dons).filter((d) => d.categorie === 'epique' && libre(d) && prerequisRemplis(p, d, niveau)).map((d) => d.id), ...general] }
+    ? { epique: true, parmi: [...Object.values(dons).filter((d) => d.categorie === 'epique' && libre(d) && prerequisRemplis(p, d, niveau)).sort(alpha).map((d) => d.id), ...general] }
     : asi ? { epique: false, parmi: general } : null
   const options = aptitudes.filter((a) => a.options?.length).map((a) => ({ id: a.id, nom: a.nom, options: a.options!.map((o) => ({ id: o.id, nom: o.nom })) }))
   const donStyle = aptitudes.some((a) => aCode(a.effets, 'don-style'))

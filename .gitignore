@@ -4,3 +4,7 @@ dev-dist/
 *.log
 .DS_Store
 *.tsbuildinfo
+
+# Packs privés (contenu protégé) : jamais dans le dépôt public
+*.pack.json
+pack-*.json

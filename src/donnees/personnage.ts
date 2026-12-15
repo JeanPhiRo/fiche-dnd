@@ -104,5 +104,7 @@ export const Sauvegarde = z.object({
   campagnes: z.array(z.object({ id: z.string() }).passthrough()).default([]),
   mesContenus: z.array(z.object({ id: z.string() }).passthrough()).default([]),
   portraits: z.array(z.object({ id: z.string() }).passthrough()).default([]),
+  // Lot 6b (RM45) : les éléments de pack qu'utilisent les personnages exportés.
+  packs: z.array(z.object({ id: z.string() }).passthrough()).default([]),
 })
 export type Sauvegarde = z.infer<typeof Sauvegarde>

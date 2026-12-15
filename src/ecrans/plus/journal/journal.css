@@ -26,3 +26,8 @@
 .resultat-libre { display: grid; justify-items: center; gap: 4px; padding: 12px; border-radius: var(--rayon-m); background: var(--surface-creuse); }
 .de-ecarte { text-decoration: line-through; text-decoration-color: var(--danger, #A23B2A); }
 .des-libres { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+/* Lot 6b : Mes contenus */
+.bloc-pack { border-bottom: 1px solid var(--bordure); padding-bottom: 8px; }
+.liste-pack { list-style: none; padding: 0; margin: 0; }
+.liste-pack li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--bordure); }
+.bloc-effet { border: 1px solid var(--bordure); border-radius: var(--rayon-m); padding: 10px; display: grid; gap: 8px; }

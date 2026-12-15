@@ -145,12 +145,12 @@ function EtapeSousClasse({ b, ch, changer }: Props) {
   return (
     <>
       <p className="doux">La sous-classe te suit jusqu’au niveau 20 : elle donne des aptitudes à certains niveaux.</p>
-      {(b.sousClasse ?? []).map((id) => {
+      {[...(b.sousClasse ?? [])].sort((x, y) => (sousClasses[x]?.nom ?? x).localeCompare(sousClasses[y]?.nom ?? y, 'fr')).map((id) => {
         const sc = sousClasses[id]
-        return <CarteOption key={id} nom={sc?.nom ?? id} choisie={ch.sousClasse === id} onClick={() => changer({ sousClasse: id, prepares: [] })}
+        return <CarteOption key={id} nom={sc?.nom ?? id} element={id} choisie={ch.sousClasse === id} onClick={() => changer({ sousClasse: id, prepares: [] })}
           resume={`Aptitudes : ${(sc?.aptitudes ?? []).map((a) => `${a.nom} (niv. ${a.niveau})`).join(', ')}`} />
       })}
-      <p className="doux">Le SRD donne une sous-classe par classe. Créer la tienne arrivera avec Mes contenus.</p>
+      <p className="doux">Une autre sous-classe ? Crée-la dans Plus › Mes contenus, ou importe un pack.</p>
     </>
   )
 }
@@ -186,7 +186,7 @@ function EtapeAmelioration({ p, b, ch, changer }: Props) {
       <p className="doux">{b.amelioration?.epique ? 'Niveau 19 : un don de faveur épique (il peut monter une caractéristique jusqu’à 30), ou un autre don.' : 'Augmente tes caractéristiques, ou prends un don à la place.'}</p>
       <Carte titre="Choisis">
         {(b.amelioration?.parmi ?? []).map((id) => (
-          <CarteOption key={id} nom={nomDon(id)} resume={resume(id)} choisie={a?.don === id} onClick={() => changer({ amelioration: { don: id, caracs: [] } })} />
+          <CarteOption key={id} nom={nomDon(id)} element={id} resume={resume(id)} choisie={a?.don === id} onClick={() => changer({ amelioration: { don: id, caracs: [] } })} />
         ))}
       </Carte>
       {a && aug && (

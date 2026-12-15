@@ -30,6 +30,7 @@ const nomComp = (id: string) => competences.find((c) => c.id === id)?.nom ?? id
 const nomLangue = (id: string) => langues.find((l) => l.id === id)?.nom ?? id
 const nomSort = (id: string) => sort(id)?.nom ?? id
 const parNom = (nom: (id: string) => string) => (a: string, b: string) => nom(a).localeCompare(nom(b), 'fr')
+const alpha = <T extends { nom: string }>(l: T[]) => [...l].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
 const basculer = (liste: string[], id: string, max: number) => (liste.includes(id) ? liste.filter((x) => x !== id) : liste.length < max ? [...liste, id] : liste)
 
 export function Creation({ retour, versCombat }: { retour: () => void; versCombat: () => void }) {
@@ -118,8 +119,8 @@ function EtapeOrigine({ b, changer }: Etape) {
       <Segmente libelle="Origine" valeur={onglet} onChange={setOnglet} options={[{ id: 'historique', libelle: `Historique${b.historique ? ' ✓' : ''}` }, { id: 'espece', libelle: `Espèce${b.espece ? ' ✓' : ''}` }]} />
       {onglet === 'historique' && (
         <>
-          {Object.values(historiques).map((x) => (
-            <CarteOption key={x.id} nom={x.nom} choisie={b.historique === x.id}
+          {alpha(Object.values(historiques)).map((x) => (
+            <CarteOption key={x.id} nom={x.nom} element={x.id} choisie={b.historique === x.id}
               onClick={() => changer({ historique: x.id, bonus: {}, equipementHistorique: null, initie: {}, outils: {} })}
               resume={`${x.caracteristiques.map((c) => NOM_CARAC[c]).join(', ')}`}
               donne={[`Compétences : ${x.competences.map(nomComp).join(', ')}`, `Don : ${dons[x.don.id]?.nom ?? x.don.id}${x.don.liste ? ` (${x.don.liste})` : ''}`]} />
@@ -144,8 +145,8 @@ function EtapeOrigine({ b, changer }: Etape) {
       )}
       {onglet === 'espece' && (
         <>
-          {Object.values(especes).map((x) => (
-            <CarteOption key={x.id} nom={x.nom} choisie={b.espece === x.id}
+          {alpha(Object.values(especes)).map((x) => (
+            <CarteOption key={x.id} nom={x.nom} element={x.id} choisie={b.espece === x.id}
               onClick={() => changer({ espece: x.id, taille: x.tailles.length === 1 ? (x.tailles[0] as 'P' | 'M') : null, options: Object.fromEntries(Object.entries(b.options).filter(([k]) => !especes[b.espece ?? '']?.traits.some((t) => t.id === k))), donEspece: null, competences: Object.fromEntries(Object.entries(b.competences).filter(([k]) => k === b.classe)) })}
               resume={`${x.tailles.map((t) => TAILLES[t]).join(' ou ')} · ${formatMetres(x.vitesse)}${x.visionDansLeNoir ? ` · vision dans le noir ${formatMetres(x.visionDansLeNoir)}` : ''}`}
               donne={[x.traits.map((t) => t.nom).join(', ')]} />

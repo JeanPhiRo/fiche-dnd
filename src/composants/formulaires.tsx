@@ -2,6 +2,7 @@
 // PuceChoix, LienAjout, CarteOption. Prêts pour la création de personnage et Mes contenus.
 import { useId, type ReactNode } from 'react'
 import { Icone } from './Icone'
+import { sourceDe } from '../referentiel'
 import './composants.css'
 
 type Base = { libelle: string; aide?: ReactNode; erreur?: string }
@@ -86,14 +87,21 @@ export function LienAjout({ libelle, onClick, bloc }: { libelle: string; onClick
   )
 }
 
-export function CarteOption({ nom, resume, choisie, onClick, donne, mesContenus }: {
-  nom: string; resume: ReactNode; choisie: boolean; onClick: () => void; donne?: string[]; mesContenus?: boolean
+// RM42 : la source d'un élément qui ne vient pas du SRD (badge discret).
+export const BADGE_SOURCE = { pack: 'Manuel des joueurs', 'mes-contenus': 'Mes contenus' } as const
+export function BadgeSource({ id }: { id: string }) {
+  const s = sourceDe(id)
+  return s === 'srd' ? null : <span className="badge">{BADGE_SOURCE[s]}</span>
+}
+
+export function CarteOption({ nom, resume, choisie, onClick, donne, element }: {
+  nom: string; resume: ReactNode; choisie: boolean; onClick: () => void; donne?: string[]; element?: string
 }) {
   return (
     <button className={`carte-option${choisie ? ' choisie' : ''}`} role="radio" aria-checked={choisie} onClick={onClick}>
       <span className="carte-option-rond" aria-hidden="true" />
       <span className="carte-option-texte">
-        <span className="carte-option-nom">{nom}{mesContenus && <span className="badge">Mes contenus</span>}</span>
+        <span className="carte-option-nom">{nom}{element && <BadgeSource id={element} />}</span>
         <small>{resume}</small>
         {donne && <ul>{donne.map((d) => <li key={d}>{d}</li>)}</ul>}
       </span>

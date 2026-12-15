@@ -5,6 +5,7 @@ import { FORMAT } from './format'
 import type { Personnage, Sauvegarde } from './personnage'
 import type { Lancer } from './base'
 import { campagneDe, type Campagne } from './campagne'
+import type { Contenus, Textes } from '../referentiel'
 
 export type CopieNiveau = { id: string; personnage: string; niveau: number; fiche: Personnage; creeLe: string }
 const niveauDe = (p: Personnage) => p.niveaux.reduce((s, n) => s + n.niveau, 0)
@@ -15,6 +16,7 @@ export type { Sauvegarde } from './personnage'
 // Les schémas de contrôle (zod) ne sont chargés qu'au premier enregistrement ou import :
 // ils ne pèsent pas sur le démarrage.
 const schemas = () => import('./personnage')
+const modulePack = () => import('./pack')
 
 export class Depot {
   constructor(readonly base = new Base()) {}
@@ -119,6 +121,46 @@ export class Depot {
     await this.base.lanceur.where('personnage').equals(personnage).delete()
   }
 
+  // ---------- Lot 6b : Mes contenus (historique, espèce, sous-classe, sort, don créés par le joueur) ----------
+  async contenus(): Promise<ContenuLibre[]> {
+    return (await this.base.mesContenus.toArray()) as unknown as ContenuLibre[]
+  }
+  // Modifier un contenu utilisé s'applique à tous les personnages qui l'utilisent (règle validée au lot 6).
+  async enregistrerContenu(c: ContenuLibre) {
+    await this.base.mesContenus.put({ ...c, modifieLe: new Date().toISOString() })
+  }
+  async utilisateursContenu(id: string): Promise<string[]> {
+    return (await this.liste()).filter((x) => JSON.stringify(x).includes(`"${id}"`)).map((x) => x.nom)
+  }
+  async supprimerContenu(id: string): Promise<{ ok: true } | { ok: false; utilisateurs: string[] }> {
+    const utilisateurs = await this.utilisateursContenu(id)
+    if (utilisateurs.length) return { ok: false, utilisateurs }
+    await this.base.mesContenus.delete(id)
+    return { ok: true }
+  }
+
+  // ---------- Lot 6b : packs privés (RM41 à RM45) ----------
+  async packs(): Promise<PackStocke[]> {
+    return (await this.base.packs.toArray()) as unknown as PackStocke[]
+  }
+  // Ajout ou mise à jour : un pack de même identifiant est remplacé (les personnages gardent leurs éléments).
+  async ajouterPack(p: PackStocke) {
+    await this.base.packs.put({ ...p, partiel: undefined, importeLe: new Date().toISOString() })
+  }
+  // Les personnages qui utilisent au moins un élément du pack (retrait bloqué, RM44).
+  async utilisateursPack(id: string): Promise<string[]> {
+    const p = (await this.base.packs.get(id)) as unknown as PackStocke | undefined
+    if (!p) return []
+    const ids = (await modulePack()).idsDuPack(p)
+    return (await this.liste()).filter((x) => { const j = JSON.stringify(x); return ids.some((i) => j.includes(`"${i}"`)) }).map((x) => x.nom)
+  }
+  async retirerPack(id: string): Promise<{ ok: true } | { ok: false; utilisateurs: string[] }> {
+    const utilisateurs = await this.utilisateursPack(id)
+    if (utilisateurs.length) return { ok: false, utilisateurs }
+    await this.base.packs.delete(id)
+    return { ok: true }
+  }
+
   // Un personnage embarque sa campagne (notes et compagnons), son portrait et ceux de ses compagnons,
   // et les Mes contenus qu'il utilise (lot 6b).
   async exporter(id?: string): Promise<Sauvegarde> {
@@ -126,11 +168,16 @@ export class Depot {
     const campagnes = id
       ? (await this.base.campagnes.bulkGet(personnages.map((p) => p.campagne).filter((c) => !!c) as string[])).filter((c) => !!c)
       : await this.base.campagnes.toArray()
-    const mesContenus = id ? [] : await this.base.mesContenus.toArray()
+    const tousContenus = await this.base.mesContenus.toArray()
+    const fiche = JSON.stringify(personnages)
+    const mesContenus = id ? tousContenus.filter((c) => fiche.includes(`"${c.id}"`)) : tousContenus
+    // RM45 : l'export d'un personnage embarque les éléments de pack qu'il utilise ; l'export global, aucun pack.
+    const { extraitPour } = await modulePack()
+    const packs = id ? (await this.packs()).map((p) => extraitPour(p as never, fiche)).filter((p) => !!p) : []
     const idsPortraits = [...personnages.map((p) => p.portrait), ...campagnes.flatMap((c) => campagneDe(c).compagnons.map((k) => k.portrait))].filter((x): x is string => !!x)
     const portraits = id ? (await this.base.portraits.bulkGet(idsPortraits)).filter((x) => !!x) : await this.base.portraits.toArray()
     await this.changerParametres({ dernierExport: new Date().toISOString() })
-    return { format: FORMAT, versionSchema: 1, exporteLe: new Date().toISOString(), personnages, campagnes, mesContenus, portraits }
+    return { format: FORMAT, versionSchema: 1, exporteLe: new Date().toISOString(), personnages, campagnes, mesContenus, portraits, packs }
   }
 
   // Import vérifié, en deux temps : lire le fichier (et repérer les personnages déjà présents), puis l'ajouter.
@@ -150,7 +197,13 @@ export class Depot {
   // Une campagne déjà présente est remplacée seulement avec « Remplacer ».
   async ajouterImport(s: Sauvegarde, mode: 'garder' | 'remplacer' = 'garder'): Promise<string[]> {
     const ajoutes: string[] = []
-    await this.base.transaction('rw', [this.base.personnages, this.base.campagnes, this.base.mesContenus, this.base.portraits], async () => {
+    await this.base.transaction('rw', [this.base.personnages, this.base.campagnes, this.base.mesContenus, this.base.portraits, this.base.packs], async () => {
+      // Pack embarqué : ajouté s'il manque ; s'il n'existe qu'en partie, ses éléments sont complétés.
+      for (const pk of (s.packs ?? []) as unknown as PackStocke[]) {
+        const ici = (await this.base.packs.get(pk.id)) as unknown as PackStocke | undefined
+        if (!ici) await this.base.packs.put({ ...pk, partiel: true })
+        else if (ici.partiel) await this.base.packs.put(fusionPartielle(ici, pk))
+      }
       for (const c of s.campagnes) if (mode === 'remplacer' || !(await this.base.campagnes.get(c.id))) await this.base.campagnes.put(c)
       for (const c of s.mesContenus) if (!(await this.base.mesContenus.get(c.id))) await this.base.mesContenus.put(c)
       for (const c of s.portraits) if (!(await this.base.portraits.get(c.id))) await this.base.portraits.put(c)
@@ -175,6 +228,23 @@ export class Depot {
     const jours = Math.floor((maintenant.getTime() - new Date(prm.dernierExport).getTime()) / 86_400_000)
     return jours >= prm.rappelJours ? jours : null
   }
+}
+
+// Un élément de Mes contenus : même forme que le référentiel, identifiant mc_…, textes recopiés par le joueur.
+export type TypeContenu = 'historique' | 'espece' | 'sousClasse' | 'sort' | 'don'
+export type ContenuLibre = { id: string; type: TypeContenu; element: { id: string; nom: string } & Record<string, unknown>; textes?: Textes; modifieLe?: string; copieDe?: string }
+
+// Un pack tel qu'il est rangé dans la base (vérifié à l'import par donnees/pack.ts).
+export type PackStocke = { id: string; nom: string; version: string; format: string; versionSchema: number; partiel?: boolean; importeLe?: string;
+  source?: string; contenus: Contenus; textes?: Textes }
+function fusionPartielle(a: PackStocke, b: PackStocke): PackStocke {
+  const c: Contenus = {}
+  for (const k of ['sorts', 'sousClasses', 'historiques', 'especes', 'dons'] as const) {
+    const m = new Map<string, unknown>([...(a.contenus[k] ?? []), ...(b.contenus[k] ?? [])].map((x) => [x.id, x]))
+    ;(c as Record<string, unknown[]>)[k] = [...m.values()]
+  }
+  const t = (k: keyof Textes) => ({ ...a.textes?.[k], ...b.textes?.[k] })
+  return { ...a, contenus: c, textes: { sorts: t('sorts') as Textes['sorts'], classes: t('classes') as Record<string, string>, origines: t('origines') as Record<string, string>, pages: t('pages') as Record<string, number> } }
 }
 
 export const nouvelId = () => `p_${crypto.randomUUID().slice(0, 8)}`

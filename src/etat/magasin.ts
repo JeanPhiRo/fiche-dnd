@@ -44,6 +44,7 @@ export const useMagasin = create<Etat>((set, get) => ({
   fermerMontee() { set({ montee: null }) },
   async charger() {
     await depot.initialiser()
+    await appliquerPacks()
     void depot.purgerCopies()
     const parametres = await depot.parametres()
     const id = parametres.personnageOuvert ?? (await depot.liste())[0]?.id
@@ -78,6 +79,15 @@ export function noterLancer(libelle: string, des: number[], total: number, garde
   const p = useMagasin.getState().personnage
   if (!p) return
   depot.ajouterLancer({ personnage: p.id, quand: new Date().toISOString(), libelle, des, garde, total }).catch(() => undefined)
+}
+
+// Lot 6b : les packs importés et Mes contenus rejoignent le référentiel avant la lecture du personnage.
+export async function appliquerPacks() {
+  const [packs, contenus] = [await depot.packs(), await depot.contenus()]
+  if (!packs.length && !contenus.length) return
+  const { fusionner } = await import('../referentiel/fusion')
+  for (const p of packs) fusionner(p.contenus, p.textes, 'pack')
+  for (const c of contenus) fusionner({ [`${c.type}s`]: [c.element] }, c.textes, 'mes-contenus')
 }
 
 export function lancer(faces: number): number {

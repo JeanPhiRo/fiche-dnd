@@ -1,7 +1,7 @@
 // Export et import de fichiers .json, partagés par Mes personnages et Réglages.
 import { useRef, useState } from 'react'
 import { Bouton, Feuille } from '../../composants/ui'
-import { depot, useMagasin } from '../../etat/magasin'
+import { appliquerPacks, depot, useMagasin } from '../../etat/magasin'
 import { nomFichier, type Sauvegarde } from '../../donnees/depot'
 
 const message = (n: number) => `${n} personnage${n > 1 ? 's' : ''} importé${n > 1 ? 's' : ''}.`
@@ -31,6 +31,7 @@ export function useImport(apres: (msg: string) => void) {
   const finir = async (s: Sauvegarde, mode: 'garder' | 'remplacer') => {
     setAttente(null)
     const ids = await depot.ajouterImport(s, mode)
+    await appliquerPacks()
     // La fiche ouverte vient d'être remplacée : on la relit.
     const ouvert = useMagasin.getState().personnage?.id
     if (ouvert && ids.includes(ouvert)) await useMagasin.getState().ouvrir(ouvert)
