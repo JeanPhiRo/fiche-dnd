@@ -64,7 +64,7 @@ export function ligneArme(p: Personnage, objetId: string, a: Arme): Omit<LigneAt
   const nb = nombreAttaques(p)
   const crit = critiqueSur(p)
   return {
-    id: `arme:${objetId}`, nom: a.nom, genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher,
+    id: `arme:${objetId}`, nom: objet?.nom || a.nom, genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher,
     degats: `${a.degats.de}${fixe ? ` ${fixe > 0 ? '+' : '−'} ${Math.abs(fixe)}` : ''}${enPlus}`, typeDegats: a.degats.type,
     portee, sous: `${sous}${quantite > 1 ? ` · reste ${quantite}` : ''}${nb > 1 ? ` · ${nb} attaques` : ''}`, cout: 'action', objet: objetId,
     ...(p.bottes.includes(a.id) ? { botte: { nom: a.botte, dd: 8 + mod + maitriseDe(p) } } : {}),

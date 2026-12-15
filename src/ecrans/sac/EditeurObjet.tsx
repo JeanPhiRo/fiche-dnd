@@ -48,7 +48,8 @@ export function EditeurObjet({ depart, onFermer, onFini }: { depart: Depart; onF
   const existant = 'objet' in depart ? depart.objet : null
   const nomOrigine = 'magique' in depart ? depart.magique.nom : null
 
-  const bases = b.genre === 'arme' ? armes.map((a) => ({ id: a.id, libelle: a.nom })) : armures.map((a) => ({ id: a.id, libelle: a.nom }))
+  const bases = (b.genre === 'arme' ? armes.map((a) => ({ id: a.id, libelle: a.nom })) : armures.map((a) => ({ id: a.id, libelle: a.nom })))
+    .sort((x, y) => x.libelle.localeCompare(y.libelle, 'fr'))
   const choisirBase = (id: string) => {
     const r = b.genre === 'arme' ? armeRef(id) : armureRef(id)
     if (!r) return
