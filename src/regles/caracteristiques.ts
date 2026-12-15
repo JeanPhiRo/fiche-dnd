@@ -1,7 +1,7 @@
 // RM1 à RM3 (caractéristiques), formules de base, maîtrises (compétences, sauvegardes, outils), RM31 (expertise),
 // RM11 (épuisement sur les jets de d20), RM33 (valeurs modifiées).
 import type { Carac } from '../referentiel/schemas'
-import { classes, competences as COMPETENCES, historiques } from '../referentiel'
+import { classes, competences as COMPETENCES, dons, historiques } from '../referentiel'
 import type { Personnage } from '../donnees/personnage'
 import { codeActif, effetsActifs, valeurAjustee } from './effets'
 
@@ -39,6 +39,14 @@ export function valeurs(p: Personnage): Record<Carac, number> {
     r[c] = valeurAjustee(p, `carac:${c}`, Math.min(30, base + (plus[c]?.epique ?? 0)))
   }
   return r
+}
+
+// Les augmentations choisies d'une caractéristique (amélioration, don, faveur), pour la feuille d'info.
+export function augmentations(p: Personnage, c: Carac): { libelle: string; valeur: number }[] {
+  return p.choix.flatMap((ch) => {
+    const n = ch.type === 'caracteristique' ? (ch.refs ?? []).filter((x) => x === c).length : 0
+    return n ? [{ libelle: `${(ch.ref && dons[ch.ref]?.nom) || 'Amélioration'} (niv. ${ch.niveau})`, valeur: n }] : []
+  })
 }
 
 export type SourceMaitrise = { competence: string; source: string }
@@ -111,3 +119,15 @@ export function sauvegardes(p: Personnage): Record<Carac, { bonus: number; maitr
 // La Perception passive n'est pas un jet de d20 : l'épuisement ne la touche pas.
 export const perceptionPassive = (p: Personnage) =>
   valeurAjustee(p, 'perception-passive', 10 + competencesCalculees(p, true).find((c) => c.id === 'perception')!.bonus)
+
+// Caractéristiques principales (bordure or sur la Fiche) : celles de chaque classe du personnage.
+// « Force ou Dextérité » (guerrier) : la plus haute des deux, la première en cas d'égalité.
+export function caracteristiquesPrincipales(p: Personnage): { carac: Carac; classe: string; auChoix?: Carac[] }[] {
+  const v = valeurs(p)
+  return p.niveaux.flatMap((n) => {
+    const c = classes[n.classe]
+    if (!c) return []
+    const cs = c.principaleAuChoix ? [c.caracteristiquePrincipale.reduce((m, x) => (v[x] > v[m] ? x : m))] : c.caracteristiquePrincipale
+    return cs.map((carac) => ({ carac, classe: c.nom, ...(c.principaleAuChoix ? { auChoix: c.caracteristiquePrincipale } : {}) }))
+  })
+}

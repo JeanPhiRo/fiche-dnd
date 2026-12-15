@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { Carte, Feuille, Ligne } from '../../composants/ui'
 import { usePerso } from '../../etat/magasin'
-import { classes } from '../../referentiel'
 import type { Carac } from '../../referentiel/schemas'
-import { bonusMaitrise, CARACS, competencesCalculees, modificateur, niveauTotal, perceptionPassive, sauvegardes, signe, valeurs, type LigneCompetence } from '../../regles/caracteristiques'
+import { bonusMaitrise, CARACS, caracteristiquesPrincipales, competencesCalculees, modificateur, niveauTotal, perceptionPassive, sauvegardes, signe, valeurs, type LigneCompetence } from '../../regles/caracteristiques'
 import { MarqueurMaitrise, TuileCaracteristique } from '../../composants/jeu'
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleCarac } from './FeuilleCarac'
@@ -19,6 +18,7 @@ type Ouvert = null | { carac: Carac } | { comp: LigneCompetence } | 'toutes' | '
 export function Fiche() {
   const p = usePerso()
   const [ouvert, setOuvert] = useState<Ouvert>(null)
+  const principales = caracteristiquesPrincipales(p)
   const fermer = () => setOuvert(null)
   const v = valeurs(p)
   const js = sauvegardes(p)
@@ -40,7 +40,7 @@ export function Fiche() {
           <div className="grille-3">
             {CARACS.map((c) => (
               <TuileCaracteristique key={c} carac={c} mod={signe(modificateur(v[c]))} valeur={v[c]} js={{ bonus: signe(js[c].bonus), maitrise: js[c].maitrise }}
-                principale={c === classes[p.niveaux[0].classe].incantation?.caracteristique} onClick={() => setOuvert({ carac: c })} />
+                principale={principales.some((x) => x.carac === c)} onClick={() => setOuvert({ carac: c })} />
             ))}
           </div>
         </Carte>

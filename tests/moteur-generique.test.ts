@@ -5,7 +5,7 @@ import { DEMIR } from '../src/donnees/demir'
 import { Personnage } from '../src/donnees/personnage'
 import { classes, dons, especes, sort, sousClasses } from '../src/referentiel'
 import type { Effet } from '../src/referentiel/schemas'
-import { competencesCalculees, maitrisesOutils, peutExpertise, perceptionPassive, sauvegardes, valeurs } from '../src/regles/caracteristiques'
+import { augmentations, caracteristiquesPrincipales, competencesCalculees, maitrisesOutils, peutExpertise, perceptionPassive, sauvegardes, valeurs } from '../src/regles/caracteristiques'
 import { attaques, bottesMax, critiqueSur, ligneArme, ligneSort, nombreAttaques } from '../src/regles/combat'
 import { CODES } from '../src/regles/codes'
 import { classeArmure, formationArmures, initiative, pvMax } from '../src/regles/defense'
@@ -86,6 +86,10 @@ describe('Brann, guerrier nain Champion niveau 5', () => {
   it('résumé tiré du référentiel', () => expect(resume(b)).toBe('Guerrier 5 · Nain · Champion'))
   it('RM2 caractéristiques : Soldat +2 FOR +1 CON, niveau 4 +1 CON +1 DEX', () =>
     expect(valeurs(b)).toEqual({ for: 17, dex: 14, con: 16, int: 8, sag: 12, cha: 10 }))
+  it('d’où viennent les augmentations (feuille de la caractéristique)', () => {
+    expect(augmentations(b, 'con')).toEqual([{ libelle: 'Amélioration de caractéristique (niv. 4)', valeur: 1 }])
+    expect(augmentations(b, 'for')).toEqual([])
+  })
   it('RM4-RM5 PV max 54 = 10 + 4 × 6 + CON 3 × 5 + Ténacité naine 5', () => expect(pvMax(b)).toBe(54))
   it('RM6 CA 19 = cotte de mailles 16 + bouclier 2 + style Défense 1', () => {
     const ca = classeArmure(b)
@@ -103,6 +107,12 @@ describe('Brann, guerrier nain Champion niveau 5', () => {
     expect(competencesCalculees(b).find((c) => c.id === 'athletisme')!.bonus).toBe(6)
   })
   it('outils : boîte de jeux choisie (Soldat)', () => expect(maitrisesOutils(b)).toEqual(['boite-de-jeux']))
+  it('caractéristique principale : la Force (Force ou Dextérité, la plus haute)', () => {
+    expect(caracteristiquesPrincipales(b)).toEqual([{ carac: 'for', classe: 'Guerrier', auChoix: ['for', 'dex'] }])
+    const archer: Personnage = { ...b, caracteristiques: { ...b.caracteristiques, for: 10, dex: 15 } }
+    expect(caracteristiquesPrincipales(archer)[0].carac).toBe('dex')
+    expect(caracteristiquesPrincipales(DEMIR)).toEqual([{ carac: 'sag', classe: 'Clerc' }])
+  })
   it('initiative +2 (pas de Vigilant)', () => expect(initiative(b)).toEqual({ total: 2, vigilant: false }))
   it('vitesse du nain 9 m, résistance au poison', () => {
     expect(vitesse(b).metres).toBe(9)
