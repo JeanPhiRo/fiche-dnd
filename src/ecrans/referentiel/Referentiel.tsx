@@ -28,7 +28,7 @@ export function decrireEffet(e: Effet): string {
     case 'sort': return `Sort ${e.sort}${e.niveau ? ` dès le niveau ${e.niveau}` : ''}${e.toujoursPrepare ? ', toujours préparé' : ''}${e.gratuit ? `, gratuit 1×/${e.gratuit}` : ''}`
     case 'resistance': return `Résistance : ${e.degats}`
     case 'utilisations': {
-      const n = typeof e.nombre === 'number' ? e.nombre : e.nombre === 'maitrise' ? 'bonus de maîtrise' : 'colonne' in e.nombre ? `colonne ${e.nombre.colonne}` : Object.entries(e.nombre.parNiveau).map(([k, v]) => `${v} au niv. ${k}`).join(', ')
+      const n = typeof e.nombre === 'number' ? e.nombre : e.nombre === 'maitrise' ? 'bonus de maîtrise' : 'colonne' in e.nombre ? `colonne ${e.nombre.colonne}` : 'carac' in e.nombre ? `modificateur de ${e.nombre.carac}` : Object.entries(e.nombre.parNiveau).map(([k, v]) => `${v} au niv. ${k}`).join(', ')
       return `Utilisations : ${n}, rechargées au ${e.recharge}${e.reposCourt ? ` (+${e.reposCourt} au repos court)` : ''}`
     }
     case 'special': return `Calcul dédié : ${e.code}${e.valeur ? ` (${e.valeur})` : ''}${e.nombre ? ` (${e.nombre})` : ''}`

@@ -10,6 +10,9 @@ import { fusionner, oublier } from '../src/referentiel/fusion'
 import { classes, dons, especes, historiques, pageDe, sort, sourceDe, sousClasses, texteSort } from '../src/referentiel'
 import { vitesse } from '../src/regles/inventaire'
 import { resistances } from '../src/regles/effets'
+import { optionsConduit, ressources } from '../src/regles/repos'
+import { pvMax } from '../src/regles/defense'
+import { blocsDeChoix, brouillonVide } from '../src/regles/creation'
 
 const TEXTE = readFileSync(new URL('./packs/mini-pack.json', import.meta.url), 'utf8')
 const depot = (nom: string) => new Depot(new Base(`test-6b-${nom}`))
@@ -110,5 +113,31 @@ describe('Mes contenus', () => {
     await d.enregistrer({ ...DEMIR, origine: { ...DEMIR.origine, historique: 'mc_ermite-1234' } })
     expect(await d.supprimerContenu('mc_ermite-1234')).toEqual({ ok: false, utilisateurs: ['Demir'] })
     expect((await d.exporter(DEMIR.id)).mesContenus.map((c) => c.id)).toEqual(['mc_ermite-1234'])
+  })
+})
+
+describe('Moteur : ce qu’un pack ou Mes contenus peut décrire (lot 6b)', () => {
+  const r = lirePack(TEXTE)
+  if (r.ok) fusionner(r.pack.contenus, r.pack.textes, 'pack')
+  const brume = (niveau: number) => ({ ...DEMIR, niveaux: [{ ...DEMIR.niveaux[0], niveau, sousClasse: 'domaine-du-brouillard' }] })
+  it('utilisations = modificateur de Sagesse, et repos court à partir du niveau indiqué', () => {
+    expect(ressources(brume(3)).find((x) => x.id === 'pas-de-brume')).toMatchObject({ total: 3, recharge: 'repos-long' })
+    expect(ressources(brume(6)).find((x) => x.id === 'pas-de-brume')).toMatchObject({ total: 3, recharge: 'repos-court' })
+  })
+  it('une option de Conduit divin d’un autre domaine, sans Survivance', () => {
+    const ids = optionsConduit(brume(3), 13, 3).map((o) => o.id)
+    expect(ids).toContain('souffle-de-brume'); expect(ids).not.toContain('survivance')
+    expect(optionsConduit(brume(3), 13, 3).find((o) => o.id === 'souffle-de-brume')?.regle.cle).toBe('domaine-du-brouillard:souffle-de-brume')
+    expect(optionsConduit(DEMIR, 13, 3).map((o) => o.id)).toContain('survivance')
+  })
+  it('un trait d’espèce de niveau 5 ne compte qu’à partir du niveau 5 (bonus de PV max fixe)', () => {
+    const s3 = { ...DEMIR, origine: { ...DEMIR.origine, espece: 'sylvain' } }
+    const s5 = { ...s3, niveaux: [{ ...s3.niveaux[0], niveau: 5 }] }
+    expect(pvMax({ ...s3, niveaux: s5.niveaux }) - pvMax({ ...DEMIR, niveaux: s5.niveaux })).toBe(5)
+    expect(pvMax(s3) - pvMax(DEMIR)).toBe(0)
+  })
+  it('un historique « outil d’artisan au choix » propose les 17 outils d’artisan', () => {
+    const blocs = blocsDeChoix({ ...brouillonVide(), classe: 'clerc', historique: 'pecheur', espece: 'humain' })
+    expect(blocs.find((b) => b.type === 'outil')?.parmi).toHaveLength(17)
   })
 })

@@ -13,15 +13,16 @@
     "sousClasses": [
       { "id": "domaine-du-brouillard", "classe": "clerc", "nom": "Domaine du Brouillard",
         "sortsToujoursPrepares": { "3": ["voile-de-brume"] },
-        "aptitudes": [ { "id": "pas-de-brume", "nom": "Pas de brume", "niveau": 3, "effets": [ { "type": "utilisations", "nombre": "maitrise", "recharge": "repos-long" } ] } ] }
+        "aptitudes": [ { "id": "pas-de-brume", "nom": "Pas de brume", "niveau": 3, "effets": [ { "type": "utilisations", "nombre": { "carac": "sag" }, "recharge": "repos-long", "courtDesNiveau": 6 } ] },
+          { "id": "souffle-de-brume", "nom": "Souffle de brume", "niveau": 3, "effets": [ { "type": "special", "code": "option-conduit-divin" } ] } ] }
     ],
     "historiques": [
       { "id": "pecheur", "nom": "Pêcheur", "caracteristiques": ["for", "con", "sag"], "don": { "id": "pied-marin" }, "competences": ["athletisme", "survie"],
-        "outil": { "ref": "instruments-de-navigateur" }, "equipement": { "A": [ { "nom": "Filet de pêche", "quantite": 1 }, { "pieces": 10, "piece": "po" } ], "B": [ { "pieces": 50, "piece": "po" } ] } }
+        "outil": { "choix": "artisan" }, "equipement": { "A": [ { "nom": "Filet de pêche", "quantite": 1 }, { "pieces": 10, "piece": "po" } ], "B": [ { "pieces": 50, "piece": "po" } ] } }
     ],
     "especes": [
       { "id": "sylvain", "nom": "Sylvain", "type": "Humanoïde", "tailles": ["M"], "vitesse": 9, "visionDansLeNoir": 18,
-        "traits": [ { "id": "ecorce", "nom": "Écorce", "effets": [ { "type": "resistance", "degats": "poison" } ] } ] }
+        "traits": [ { "id": "ecorce", "nom": "Écorce", "effets": [ { "type": "resistance", "degats": "poison" } ] }, { "id": "seve", "nom": "Sève", "niveau": 5, "effets": [ { "type": "bonus", "cible": "pv-max", "valeur": 5 } ] } ] }
     ],
     "dons": [
       { "id": "pied-marin", "nom": "Pied marin", "categorie": "origine", "prerequis": [], "repetable": false, "effets": [ { "type": "bonus", "cible": "vitesse", "valeur": 1.5 } ] }

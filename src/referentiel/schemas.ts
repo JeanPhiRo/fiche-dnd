@@ -82,9 +82,12 @@ export const Effet = z.discriminatedUnion('type', [
   z.object({ type: z.literal('resistance'), degats: z.string() }),
   z.object({
     type: z.literal('utilisations'),
-    nombre: z.union([z.number().int(), z.literal('maitrise'), z.object({ colonne: z.string() }), z.object({ parNiveau: z.record(z.string(), z.number().int()) })]),
+    // carac : autant que le modificateur de cette caractéristique (minimum 1).
+    nombre: z.union([z.number().int(), z.literal('maitrise'), z.object({ colonne: z.string() }), z.object({ parNiveau: z.record(z.string(), z.number().int()) }), z.object({ carac: Carac })]),
     recharge: Recharge,
     reposCourt: z.number().int().optional(),
+    // À partir de ce niveau de classe, tout revient aussi au repos court.
+    courtDesNiveau: z.number().int().optional(),
   }),
   z.object({ type: z.literal('special'), code: z.string(), nombre: z.number().optional(), valeur: z.number().optional() }),
 ])
@@ -94,6 +97,8 @@ const Option = z.object({ id: z.string(), nom: z.string(), effets: z.array(Effet
 const Trait = z.object({
   id: z.string(),
   nom: z.string(),
+  // Trait d'espèce qui arrive à un niveau de personnage (Vol draconique au niveau 5).
+  niveau: z.number().int().min(1).max(20).optional(),
   effets: z.array(Effet).optional(),
   options: z.array(Option).optional(),
   caracteristiqueIncantation: z.array(Carac).optional(),

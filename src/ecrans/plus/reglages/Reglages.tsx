@@ -11,9 +11,10 @@ export function Reglages({ retour, versContenus }: { retour: () => void; versCon
   const regler = useMagasin((e) => e.regler)
   const [persistant, setPersistant] = useState<boolean | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const [enErreur, setEnErreur] = useState(false)
   const [nb, setNb] = useState(0)
   useEffect(() => { void navigator.storage?.persisted?.().then(setPersistant); void depot.liste().then((l) => setNb(l.length)) }, [])
-  const imp = useImport(setMessage)
+  const imp = useImport((m, e) => { setMessage(m); setEnErreur(!!e) })
   const p = usePerso()
   const modifier = useModifier()
   return (
@@ -40,7 +41,7 @@ export function Reglages({ retour, versContenus }: { retour: () => void; versCon
             <Bouton variante="plein" large icone="exporter" onClick={async () => { await partager(await depot.exporter()); await regler({}) }}>{nb > 1 ? `Exporter mes ${nb} personnages` : 'Exporter mon personnage'} (.json)</Bouton>
             <Bouton large icone="importer" onClick={imp.ouvrir}>Importer un fichier .json</Bouton>
             {imp.champ}
-            {message && <p className="ok" role="status">{message}</p>}
+            {message && <p className={enErreur ? 'erreur' : 'ok'} role="status">{message}</p>}
           </div>
           <p className="etiquette espace-haut">Me rappeler d’exporter</p>
           <Segmente libelle="Rappel" valeur={String(prm.rappelJours)} onChange={(v) => void regler({ rappelJours: Number(v) as 7 | 14 | 30 })}

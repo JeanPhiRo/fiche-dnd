@@ -9,7 +9,7 @@ import { bonus, codeActif, effetsActifs, valeurAjustee } from './effets'
 export function pvMax(p: Personnage): number {
   const con = modificateur(valeurs(p).con)
   const des = p.niveaux.reduce((s, n) => s + n.pvGagnes.reduce((a, g) => a + Math.max(1, g + con), 0), 0)
-  return valeurAjustee(p, 'pv-max', des + bonus(p, 'pv-max-par-niveau') * niveauTotal(p))
+  return valeurAjustee(p, 'pv-max', des + bonus(p, 'pv-max-par-niveau') * niveauTotal(p) + bonus(p, 'pv-max'))
 }
 
 export const moyenneDe = (faces: number) => faces / 2 + 1

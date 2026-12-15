@@ -1,12 +1,13 @@
 // RM9 (repos court), RM10 (repos long), dés de vie et ressources.
-import { classes, type Regle } from '../referentiel'
+import { classes, sousClasses, type Regle } from '../referentiel'
 import type { Personnage } from '../donnees/personnage'
 import { maitriseDe, modificateur, niveauTotal, valeurs } from './caracteristiques'
 import { appliquerSoins, pvMax } from './defense'
-import { codeActif, niveauDeClasse, ressources as ressourcesBrutes, type Ressource } from './effets'
+import { codeActif, effetsSpeciaux, niveauDeClasse, ressources as ressourcesBrutes, type Ressource } from './effets'
 
 // Capacités à utilisations limitées du personnage (Conduit divin, Second souffle, Fougue…).
-export const ressources = (p: Personnage): Ressource[] => ressourcesBrutes(p, maitriseDe(p))
+export const modsDe = (p: Personnage) => Object.fromEntries(Object.entries(valeurs(p)).map(([c, v]) => [c, modificateur(v)]))
+export const ressources = (p: Personnage): Ressource[] => ressourcesBrutes(p, maitriseDe(p), modsDe(p))
 
 // Dépenser ou rendre des utilisations : p.ressources compte les utilisations dépensées.
 export function changerRessource(p: Personnage, id: string, restants: number): Personnage {
@@ -105,9 +106,18 @@ export function optionsConduit(p: Personnage, dd: number, modSag: number): Optio
     { id: 'renvoi-des-morts-vivants', nom: 'Renvoi des morts-vivants', sous: 'Action · 9 m',
       resume: `Les morts-vivants qui ratent un JS Sag (DD ${dd}) fuient, effrayés et neutralisés, pendant 1 minute.`, regle: { cle: 'clerc:conduit-divin', debut: 'Renvoi des morts-vivants.' } },
   ]
-  if (codeActif(p, 'option-conduit-divin'))
-    res.push({ id: 'survivance', nom: 'Survivance (Vie)', sous: 'Action · 9 m',
-      resume: `${5 * niv} PV à répartir entre les alliés en péril, sans dépasser la moitié de leurs PV max.`, regle: { cle: 'domaine-de-la-vie:survivance' } })
+  // Options apportées par une sous-classe : Survivance a son calcul, les autres (créées ou venues d'un pack) renvoient à leur règle.
+  for (const { source } of effetsSpeciaux(p, 'option-conduit-divin')) {
+    if (res.some((o) => o.id === source.id)) continue
+    if (source.id === 'survivance') {
+      res.push({ id: 'survivance', nom: 'Survivance (Vie)', sous: 'Action · 9 m',
+        resume: `${5 * niv} PV à répartir entre les alliés en péril, sans dépasser la moitié de leurs PV max.`, regle: { cle: 'domaine-de-la-vie:survivance' } })
+      continue
+    }
+    const sc = p.niveaux.find((n) => n.classe === source.classe)?.sousClasse ?? ''
+    res.push({ id: source.id, nom: source.nom, sous: sousClasses[sc]?.nom ?? 'Sous-classe',
+      resume: 'Option de ta sous-classe. Touche « Lire la règle » pour savoir ce qu’elle fait.', regle: { cle: `${sc}:${source.id}` } })
+  }
   return res
 }
 

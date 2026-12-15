@@ -7,6 +7,7 @@ import { depot } from '../../../etat/magasin'
 import type { ContenuLibre, TypeContenu } from '../../../donnees/depot'
 import { chargerEquipement, chargerTextes, classes, competences, dons, sorts, texteCharge, texteSort, type Textes } from '../../../referentiel'
 import type { Carac, Effet } from '../../../referentiel/schemas'
+import { NOM_CARAC } from '../../../regles/caracteristiques'
 import { fusionner, oublier } from '../../../referentiel/fusion'
 
 const CARACS: { id: Carac; nom: string }[] = [
@@ -17,7 +18,7 @@ const ECOLES = ['Abjuration', 'Divination', 'Enchantement', 'Évocation', 'Illus
 const CLASSES_SORTS = ['Barde', 'Clerc', 'Druide', 'Ensorceleur', 'Magicien', 'Occultiste', 'Paladin', 'Rôdeur']
 const DEGATS = ['acide', 'contondants', 'feu', 'force', 'foudre', 'froid', 'nécrotiques', 'perforants', 'poison', 'psychiques', 'radiants', 'tonnerre', 'tranchants']
 const CIBLES = [
-  { id: 'vitesse', libelle: 'Vitesse (m)' }, { id: 'pv-max-par-niveau', libelle: 'PV max par niveau' },
+  { id: 'vitesse', libelle: 'Vitesse (m)' }, { id: 'pv-max-par-niveau', libelle: 'PV max par niveau' }, { id: 'pv-max', libelle: 'PV max' },
   { id: 'ca-en-armure', libelle: 'CA quand tu portes une armure' }, { id: 'attaque-distance', libelle: 'Attaque avec une arme à distance' },
   { id: 'vision-dans-le-noir', libelle: 'Vision dans le noir (m)' },
 ]
@@ -83,6 +84,8 @@ function EditeurEffet({ e, onChange, onRetirer }: { e: Effet; onChange: (e: Effe
       {e.type === 'resistance' && <ListeDeroulante libelle="Dégâts" valeur={e.degats} onChange={(degats) => onChange({ ...e, degats })} options={DEGATS.map((d) => ({ id: d, libelle: d }))} />}
       {e.type === 'utilisations' && (<>
         <Interrupteur titre="Autant que ton bonus de maîtrise" actif={e.nombre === 'maitrise'} onChange={(v) => onChange({ ...e, nombre: v ? 'maitrise' : 1 })} />
+        <Interrupteur titre="Autant qu’un modificateur (minimum 1)" actif={typeof e.nombre === 'object' && 'carac' in e.nombre} onChange={(v) => onChange({ ...e, nombre: v ? { carac: 'sag' } : 1 })} />
+        {typeof e.nombre === 'object' && 'carac' in e.nombre && <ListeDeroulante libelle="Modificateur de" valeur={e.nombre.carac} onChange={(c) => onChange({ ...e, nombre: { carac: c as Carac } })} options={(['for', 'dex', 'con', 'int', 'sag', 'cha'] as Carac[]).map((c) => ({ id: c, libelle: NOM_CARAC[c] }))} />}
         {typeof e.nombre === 'number' && <div className="champ-ligne"><span>Nombre</span><Compteur libelle="Nombre d'utilisations" valeur={e.nombre} min={1} max={20} onChange={(nombre) => onChange({ ...e, nombre })} /></div>}
         <Segmente libelle="Recharge" valeur={e.recharge} onChange={(recharge) => onChange({ ...e, recharge })} options={[{ id: 'repos-court', libelle: 'Repos court' }, { id: 'repos-long', libelle: 'Repos long' }]} />
       </>)}

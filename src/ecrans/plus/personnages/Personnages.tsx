@@ -22,9 +22,10 @@ export function Personnages({ retour, creer }: { retour: () => void; creer: () =
   const [annuler, setAnnuler] = useState(false)
   useEffect(() => { setCopie(null); setAnnuler(false); if (menu) void depot.derniereCopie(menu).then((c) => setCopie(c ?? null)) }, [menu])
   const [message, setMessage] = useState<string | null>(null)
+  const [enErreur, setEnErreur] = useState(false)
   const rafraichir = async () => { setListe(await depot.liste()); setRappel(await depot.rappelExport()) }
   useEffect(() => { void rafraichir() }, [ouvert])
-  const imp = useImport((m) => { setMessage(m); void rafraichir() })
+  const imp = useImport((m, e) => { setMessage(m); setEnErreur(!!e); void rafraichir() })
 
   return (
     <SousEcran titre="Mes personnages" onRetour={retour}>
@@ -35,7 +36,7 @@ export function Personnages({ retour, creer }: { retour: () => void; creer: () =
             texte="Tes fiches ne vivent que sur ce téléphone : exporte-les pour ne rien perdre." action="Exporter mes personnages (.json)"
             onAction={async () => { await partager(await depot.exporter()); void rafraichir() }} />
         )}
-        {message && <p className="ok" role="status">{message}</p>}
+        {message && <p className={enErreur ? 'erreur' : 'ok'} role="status">{message}</p>}
         {liste.map((q) => (
           <div key={q.id} className={`carte carte-perso${q.id === ouvert.id ? ' en-cours' : ''}`}>
             <button className="carte-perso-corps" onClick={async () => { await ouvrir(q.id); retour() }}>
@@ -60,7 +61,7 @@ export function Personnages({ retour, creer }: { retour: () => void; creer: () =
                 <Bouton variante="danger" onClick={async () => {
                   await depot.annulerMontee(copie)
                   if (menu.id === ouvert.id) await ouvrir(menu.id)
-                  setMessage(`${menu.nom} est revenu au niveau ${copie.niveau - 1}.`)
+                  setEnErreur(false); setMessage(`${menu.nom} est revenu au niveau ${copie.niveau - 1}.`)
                   setMenu(null); void rafraichir()
                 }}>Revenir au niveau {copie.niveau - 1}</Bouton>
               </div>

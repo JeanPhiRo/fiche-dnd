@@ -25,7 +25,7 @@ export const ilYa = (iso: string) => {
 }
 
 // Import : le fichier est vérifié ; si un personnage existe déjà, on demande « Garder les deux » (défaut) ou « Remplacer ».
-export function useImport(apres: (msg: string) => void) {
+export function useImport(apres: (msg: string, erreur?: boolean) => void) {
   const ref = useRef<HTMLInputElement>(null)
   const [attente, setAttente] = useState<{ s: Sauvegarde; doublons: string[] } | null>(null)
   const finir = async (s: Sauvegarde, mode: 'garder' | 'remplacer') => {
@@ -44,7 +44,7 @@ export function useImport(apres: (msg: string) => void) {
         e.target.value = ''
         if (!f) return
         const r = await depot.lireImport(await f.text())
-        if (!r.ok) return apres(r.erreur)
+        if (!r.ok) return apres(r.erreur, true)
         if (r.doublons.length) setAttente({ s: r.sauvegarde, doublons: r.doublons })
         else await finir(r.sauvegarde, 'garder')
       }} />
