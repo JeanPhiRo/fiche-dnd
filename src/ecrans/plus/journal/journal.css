@@ -1,0 +1,27 @@
+/* Lot 6a : journal, compagnons, bio, lanceur libre (chargé avec ces écrans). */
+.choix-portrait { display: flex; gap: 16px; align-items: center; }
+.choix-portrait img, .portrait-vide { width: 88px; height: 88px; border-radius: 99px; object-fit: cover; flex: none; border: 2px solid var(--or); }
+.portrait-vide { display: grid; place-items: center; font-family: Marcellus, serif; font-size: 36px; color: var(--or); background: var(--surface-creuse); }
+.point-cle { display: grid; grid-template-columns: 7.5em 1fr auto; gap: 8px; align-items: end; }
+.groupe-resume h4 { margin: 8px 0 4px; }
+.puces-resume { display: flex; flex-wrap: wrap; gap: 6px; }
+.puce-resume { border: 1px solid var(--bordure); background: var(--surface); border-radius: 99px; padding: 6px 12px; min-height: 36px; color: var(--encre); font: inherit; }
+.puce-resume small { color: var(--encre-douce); margin-left: 4px; }
+.recit { white-space: pre-wrap; }
+.tuiles-des { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tuile-de { position: relative; border: 1px solid var(--bordure); background: var(--surface); border-radius: var(--rayon-m); padding: 10px 4px; min-height: 64px; display: grid; place-items: center; font: inherit; color: var(--encre); }
+.tuile-de b { font-family: Cinzel, Marcellus, serif; font-size: 18px; }
+.tuile-de.choisie { border-color: var(--or); box-shadow: 0 0 0 1px var(--or) inset; }
+.tuile-de .compte { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 99px; background: var(--or); color: var(--sur-or); font-size: 13px; display: grid; place-items: center; padding: 0 5px; }
+.historique-lancers li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--bordure); }
+.historique-lancers { list-style: none; padding: 0; margin: 0; }
+.bloc-touchable { display: grid; gap: 4px; width: 100%; text-align: left; background: none; border: 0; padding: 4px 0; font: inherit; color: inherit; min-height: 44px; }
+.lien-danger { color: var(--danger, #A23B2A); }
+.ligne-compagnon { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--bordure); padding: 10px 0; font: inherit; color: inherit; min-height: 56px; }
+.ligne-compagnon:last-child { border-bottom: 0; }
+.ligne-compagnon span { display: grid; }
+.ligne-compagnon small { color: var(--encre-douce); }
+.vignette { width: 44px; height: 44px; border-radius: 99px; object-fit: cover; flex: none; }
+.vignette-vide { display: grid; place-items: center; background: var(--surface-creuse); color: var(--or); font-family: Marcellus, serif; font-size: 20px; }
+.resultat-libre { display: grid; justify-items: center; gap: 4px; padding: 12px; border-radius: var(--rayon-m); background: var(--surface-creuse); }
+.de-ecarte { text-decoration: line-through; text-decoration-color: var(--danger, #A23B2A); }

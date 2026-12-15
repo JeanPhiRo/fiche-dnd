@@ -1,7 +1,7 @@
 // Repos court et long (RM9 à RM12).
 import { useState } from 'react'
 import { Bouton, Carte } from '../../../composants/ui'
-import { lancer, useModifier, usePerso } from '../../../etat/magasin'
+import { depot, lancer, useModifier, usePerso } from '../../../etat/magasin'
 import { pvMax } from '../../../regles/defense'
 import { changementsReposLong, depenserDeDeVie, desDeVie, gainsReposCourt, reposCourt, reposLong, ressources } from '../../../regles/repos'
 import { emplacements } from '../../../regles/sorts'
@@ -62,7 +62,7 @@ export function Repos({ retour }: { retour: () => void }) {
             ))}
           </Carte>
           <p className="doux">Tu pourras aussi changer tes sorts préparés (onglet Sorts).</p>
-          <Bouton variante="plein" large onClick={() => { modifier(reposLong); retour() }}>Terminer le repos long</Bouton>
+          <Bouton variante="plein" large onClick={() => { modifier(reposLong); void depot.viderLanceur(p.id); retour() }}>Terminer le repos long</Bouton>
           <Bouton large onClick={() => setEtape('court')}>Repos interrompu : seulement les bénéfices d’un repos court</Bouton>
         </div>
       </SousEcran>

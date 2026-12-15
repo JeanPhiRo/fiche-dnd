@@ -98,10 +98,12 @@ function Annonce({ p, b, cible }: { p: Personnage; b: Besoins; cible: number }) 
 // ---------- 11b Points de vie ----------
 function EtapePV({ p, b, ch, changer }: Props) {
   type Mode = 'moyenne' | 'jet' | 'vrai-de'
-  const [mode, setMode] = useState<Mode>(ch.pv?.mode ?? 'moyenne')
+  // Lot 6a : le mode par défaut vient de Réglages › Règles de jeu.
+  const pref = useMagasin((e) => e.parametres.pvMontee ?? 'moyenne')
+  const [mode, setMode] = useState<Mode>(ch.pv?.mode ?? pref)
   // Un jet de l'app compte : on ne relance pas, même en changeant de mode puis en revenant.
   const [jet, setJet] = useState<number | null>(ch.pv?.mode === 'jet' ? ch.pv.valeur : null)
-  useEffect(() => { if (!ch.pv) changer({ pv: { mode: 'moyenne', valeur: b.moyenne } }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!ch.pv && pref !== 'jet') changer({ pv: { mode: pref, valeur: b.moyenne } }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const choisir = (m: Mode) => {
     setMode(m)
     changer({ pv: m === 'moyenne' ? { mode: m, valeur: b.moyenne } : m === 'vrai-de' ? { mode: m, valeur: b.moyenne } : jet !== null ? { mode: m, valeur: jet } : null })

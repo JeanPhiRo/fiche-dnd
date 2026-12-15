@@ -11,6 +11,8 @@ export type Parametres = {
   personnageOuvert: string | null
   // Lot 3 : le brouillon de l'assistant de création, repris à la réouverture.
   brouillonCreation?: unknown
+  // Lot 6a : façon de gagner ses PV à la montée de niveau, proposée par défaut dans l'assistant.
+  pvMontee?: 'moyenne' | 'jet' | 'vrai-de'
 }
 export type Lancer = { id?: number; personnage: string; quand: string; libelle: string; des: number[]; garde: number; total: number }
 type Libre = { id: string; [cle: string]: unknown }

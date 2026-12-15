@@ -1,14 +1,14 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Icone } from './Icone'
-import { Feuille } from './ui'
-import { JetD20 } from './Lanceur'
 import { usePerso } from '../etat/magasin'
+import { usePortrait } from './usePortrait'
 import { libelleClasses, libelleEspece, libelleSousClasses } from '../regles/identite'
 import { monteeProposee, seuilXp } from '../regles/progression'
 import { niveauTotal } from '../regles/caracteristiques'
 
 const nb = (n: number) => n.toLocaleString('fr-BE')
 const FeuilleXP = lazy(() => import('../ecrans/fiche/FeuilleXP'))
+const LanceurLibre = lazy(() => import('./LanceurLibre'))
 
 // Ouvre la feuille Expérience (niveau, XP, montée) depuis n'importe quel écran.
 export function useFeuilleXP() {
@@ -24,9 +24,10 @@ export function EnTete({ sous, droite }: { sous?: ReactNode; droite?: ReactNode 
   // RM5 : la montée n'est jamais automatique ; une pastille or la signale quand l'XP atteint le seuil.
   const proposee = monteeProposee(p)
   const niv = niveauTotal(p)
+  const portrait = usePortrait(p.portrait)
   return (
     <header className="entete">
-      <div className="avatar" aria-hidden="true">{p.nom[0]}</div>
+      <div className="avatar" aria-hidden="true">{portrait ? <img src={portrait} alt="" /> : p.nom[0]}</div>
       <div>
         <h1>{p.nom}</h1>
         <p>{sous ?? [libelleEspece(p), ...libelleSousClasses(p)].join(' · ')}</p>
@@ -38,9 +39,9 @@ export function EnTete({ sous, droite }: { sous?: ReactNode; droite?: ReactNode 
         <span className="niveau-xp">{p.progression === 'jalons' ? 'Jalons' : `${nb(p.xp)}${niv < 20 ? ` / ${nb(seuilXp(niv + 1))}` : ''} XP`}</span>
         {proposee && <span className="pastille-montee" aria-hidden="true" />}
       </button>
-      {droite ?? <button className="rond" aria-label="Lancer un dé" onClick={() => setDe(true)}><Icone nom="d20" /></button>}
+      {droite ?? <button className="rond" aria-label="Lanceur de dés" onClick={() => setDe(true)}><Icone nom="d20" /></button>}
       {xp.feuille}
-      {de && <Feuille titre="Lancer un d20" onFermer={() => setDe(false)}><JetD20 libelle="d20" bonus={0} /></Feuille>}
+      {de && <Suspense fallback={null}><LanceurLibre onFermer={() => setDe(false)} /></Suspense>}
     </header>
   )
 }

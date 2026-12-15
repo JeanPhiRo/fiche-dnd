@@ -87,6 +87,8 @@ export const Personnage = z.object({
   // RM33 : valeurs modifiées à la main (clé : « ca », « initiative », « competence:perception »…).
   ajustements: z.record(z.string(), Ajustement).optional(),
   identite: z.object({ alignement: z.string(), apparence: z.string(), histoire: z.string() }),
+  // Lot 6a : identifiant de l'image dans le magasin portraits (facultatif).
+  portrait: z.string().optional(),
   modifieLe: z.string(),
 })
 export type Personnage = z.infer<typeof Personnage>
