@@ -10,7 +10,7 @@
 .recit { white-space: pre-wrap; }
 .tuiles-des { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .tuile-de { position: relative; border: 1px solid var(--bordure); background: var(--surface); border-radius: var(--rayon-m); padding: 10px 4px; min-height: 64px; display: grid; place-items: center; font: inherit; color: var(--encre); }
-.tuile-de b { font-family: Cinzel, Marcellus, serif; font-size: 18px; }
+.tuile-de b { font-family: var(--police-titre); font-size: 18px; }
 .tuile-de.choisie { border-color: var(--or); box-shadow: 0 0 0 1px var(--or) inset; }
 .tuile-de .compte { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 99px; background: var(--or); color: var(--sur-or); font-size: 13px; display: grid; place-items: center; padding: 0 5px; }
 .historique-lancers li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--bordure); }
@@ -25,3 +25,4 @@
 .vignette-vide { display: grid; place-items: center; background: var(--surface-creuse); color: var(--or); font-family: Marcellus, serif; font-size: 20px; }
 .resultat-libre { display: grid; justify-items: center; gap: 4px; padding: 12px; border-radius: var(--rayon-m); background: var(--surface-creuse); }
 .de-ecarte { text-decoration: line-through; text-decoration-color: var(--danger, #A23B2A); }
+.des-libres { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }

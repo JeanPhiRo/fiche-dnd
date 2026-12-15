@@ -8,6 +8,7 @@ import { depot, lancer, usePerso } from '../etat/magasin'
 import type { Lancer } from '../donnees/base'
 import { lancerD20, type Mode } from '../regles/des'
 import { Icone } from './Icone'
+import { De, useRoulement } from './Lanceur'
 
 export const FACES = [4, 6, 8, 10, 12, 20, 100] as const
 type Compte = Partial<Record<(typeof FACES)[number], number>>
@@ -29,6 +30,14 @@ export function lancerLibre(c: Compte, bonus: number, mode: Mode, tirer: (f: num
   return { des, ecarte: null, total: des.reduce((a, b) => a + b, 0) + bonus }
 }
 
+// Faces du i-ème dé d'un résultat (même ordre que lancerLibre : par faces croissantes ; deux d20 en avantage).
+function facesDe(c: Compte, r: { des: number[]; ecarte: number | null }, i: number): number {
+  if (r.ecarte !== null) return 20
+  let n = 0
+  for (const f of FACES) { n += c[f] ?? 0; if (i < n) return f }
+  return 20
+}
+
 const heure = (iso: string) => new Date(iso).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' })
 
 export default function LanceurLibre({ onFermer }: { onFermer: () => void }) {
@@ -44,18 +53,21 @@ export default function LanceurLibre({ onFermer }: { onFermer: () => void }) {
   const formule = formuleLibre(c, bonus)
   const ajouter = (f: (typeof FACES)[number], n: number) => { setResultat(null); setC((x) => ({ ...x, [f]: Math.max(0, Math.min(20, (x[f] ?? 0) + n)) })) }
 
+  const { roule, tour, demarrer } = useRoulement()
   const lancerTout = async () => {
     const r = lancerLibre(c, bonus, seulD20 ? mode : 'normal', lancer)
-    setResultat(r)
+    demarrer(() => setResultat(r))
     const libelle = `${formule}${seulD20 && mode !== 'normal' ? ` (${mode === 'avantage' ? 'avantage' : 'désavantage'})` : ''}`
     const l: Lancer = { personnage: p.id, quand: new Date().toISOString(), libelle, des: r.des, garde: r.ecarte === null ? -1 : 1 - r.ecarte, total: r.total }
     await depot.ajouterLancer(l)
-    setHistorique(await depot.lancers(p.id))
+    const h = await depot.lancers(p.id)
+    // L'historique se met à jour quand les dés sont posés, pour ne pas dévoiler le total pendant le roulement.
+    window.setTimeout(() => setHistorique(h), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200)
   }
 
   return (
     <Feuille titre="Lanceur de dés" sousTitre="Touche un dé pour l’ajouter, appui sur − pour l’enlever" onFermer={onFermer}
-      pied={<Bouton variante="plein" large icone="d20" desactive={!nb} onClick={lancerTout}>{nb ? `Lancer ${formule}` : 'Choisis au moins un dé'}</Bouton>}>
+      pied={<Bouton variante="plein" large icone="d20" desactive={!nb || roule} onClick={lancerTout}>{nb ? `Lancer ${formule}` : 'Choisis au moins un dé'}</Bouton>}>
       <div className="tuiles-des">
         {FACES.map((f) => (
           <button key={f} className={`tuile-de${c[f] ? ' choisie' : ''}`} onClick={() => ajouter(f, 1)} aria-label={`Ajouter un d${f}${c[f] ? `, ${c[f]} choisi${c[f]! > 1 ? 's' : ''}` : ''}`}>
@@ -76,12 +88,16 @@ export default function LanceurLibre({ onFermer }: { onFermer: () => void }) {
       {seulD20 && <Segmente libelle="Mode du d20" valeur={mode} onChange={(m) => { setMode(m); setResultat(null) }}
         options={[{ id: 'normal', libelle: 'Normal' }, { id: 'avantage', libelle: 'Avantage' }, { id: 'desavantage', libelle: 'Désavantage' }]} />}
       {resultat && (
-        <div className="resultat-libre" role="status">
-          <span className="chiffre-l">{resultat.total}</span>
-          <span className="doux">
-            {resultat.des.map((d, i) => <span key={i} className={resultat.ecarte === i ? 'de-ecarte' : ''}>{i ? ' · ' : ''}{d}</span>)}
-            {bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''}
-          </span>
+        <div className="resultat-libre" role="status" key={tour}>
+          <div className="des des-libres">
+            {resultat.des.map((d, i) => (
+              <De key={i} valeur={d} faces={facesDe(c, resultat, i)} roule={roule}
+                className={`${resultat.des.length > 4 ? 'petit' : 'grand'}${!roule && resultat.ecarte !== null ? (resultat.ecarte === i ? ' ecarte' : ' garde') : ''}`} />
+            ))}
+            {bonus ? <span className="chiffre-m doux">{bonus > 0 ? '+' : '−'}{Math.abs(bonus)}</span> : null}
+          </div>
+          <span className={`chiffre-l${roule ? '' : ' apparait'}`}>{roule ? '…' : resultat.total}</span>
+          <span className="doux">{roule ? 'Les dés roulent' : formule}</span>
         </div>
       )}
       {historique.length > 0 && (

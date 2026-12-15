@@ -11,7 +11,7 @@ const mouvementReduit = () => matchMedia('(prefers-reduced-motion: reduce)').mat
 
 // Roulement : pendant DUREE, les dés affichent des faces au hasard en tournant, puis se posent sur le vrai résultat.
 // Avec « réduire les animations », le résultat s'affiche directement, en fondu.
-function useRoulement() {
+export function useRoulement() {
   const [roule, setRoule] = useState(false)
   const [tour, setTour] = useState(0)
   const [, setTic] = useState(0)
