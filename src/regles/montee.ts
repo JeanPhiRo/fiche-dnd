@@ -148,7 +148,7 @@ export function manqueMontee(p: Personnage, b: Besoins, etape: Etape, ch: ChoixM
     if (!a) return 'Choisis une amélioration de caractéristiques ou un don.'
     const aug = augmentationDuDon(a.don)
     if (aug) {
-      if (a.caracs.length !== aug.points) return aug.points === 2 ? 'Répartis +2 : deux fois la même caractéristique, ou +1 à deux.' : 'Choisis la caractéristique à augmenter.'
+      if (a.caracs.length !== aug.points) return aug.points === 2 ? 'Ajoute +2 à une caractéristique, ou +1 à deux caractéristiques.' : 'Choisis la caractéristique à augmenter.'
       const v = valeurs(p)
       for (const c of new Set(a.caracs)) if (v[c] + a.caracs.filter((x) => x === c).length > aug.max) return `${NOMS[c]} ne peut pas dépasser ${aug.max}.`
     }

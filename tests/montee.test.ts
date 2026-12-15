@@ -197,7 +197,7 @@ describe('Règles de la montée', () => {
     const b = besoinsMontee(p)
     const ch = (caracs: Carac[]) => ({ ...choixVide(), amelioration: { don: 'amelioration-de-caracteristique', caracs } })
     expect(manqueMontee(p, b, 'amelioration', ch(['sag', 'sag']))).toMatch(/Sagesse ne peut pas dépasser 20/)
-    expect(manqueMontee(p, b, 'amelioration', ch(['sag']))).toMatch(/Répartis \+2/)
+    expect(manqueMontee(p, b, 'amelioration', ch(['sag']))).toMatch(/Ajoute \+2 à une caractéristique/)
     expect(manqueMontee(p, b, 'amelioration', ch(['sag', 'con']))).toBeNull()
     expect(manqueMontee(p, b, 'amelioration', { ...choixVide() })).toMatch(/amélioration/)
   })
