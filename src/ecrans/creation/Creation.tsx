@@ -215,6 +215,19 @@ const DESCRIPTION_CARAC: Record<Carac, string> = {
   cha: 'Présence et force de caractère : convaincre, impressionner.',
 }
 
+// Saisie d'un vrai total de 4d6 : le texte reste libre pendant la frappe (« 1 » puis « 10 »),
+// seule une valeur de 3 à 18 est retenue.
+function SaisieDe({ libelle, valeur, onChange }: { libelle: string; valeur: number | undefined; onChange: (v: number | undefined) => void }) {
+  const [texte, setTexte] = useState(valeur?.toString() ?? '')
+  const [focus, setFocus] = useState(false)
+  const n = Number(texte)
+  const invalide = !focus && texte !== '' && !(Number.isInteger(n) && n >= 3 && n <= 18)
+  return (
+    <input className={`choix-valeur saisie-de${invalide ? ' invalide' : ''}`} aria-label={libelle} inputMode="numeric" value={texte} placeholder="3-18" onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
+      onChange={(e) => { const t = e.target.value.replace(/\D/g, '').slice(0, 2); setTexte(t); const v = Number(t); onChange(t !== '' && v >= 3 && v <= 18 ? v : undefined) }} />
+  )
+}
+
 function EtapeCaracteristiques({ b, changer }: Etape) {
   const valeurs = valeursAPlacer(b)
   const restePoints = BUDGET_POINTS - pointsDepenses(b.base)
@@ -224,31 +237,25 @@ function EtapeCaracteristiques({ b, changer }: Etape) {
     for (const x of prises) { const i = reste.indexOf(x!); if (i >= 0) reste.splice(i, 1) }
     return [...new Set(reste)].sort((x, y) => y - x)
   }
-  const lancerTout = () => changer({ tirages: Array.from({ length: 6 }, () => lancer4d6(lancer).total).sort((x, y) => y - x), base: {} })
+  // 4d6 : un lancer (ou un vrai total saisi) par caractéristique ; les tirages suivent les valeurs placées.
+  const poserDe = (c: Carac, v: number | undefined) => {
+    const base = { ...b.base, [c]: v }
+    if (v === undefined) delete base[c]
+    changer({ base, tirages: CARACS.map((x) => base[x]).filter((x): x is number => x !== undefined) })
+  }
   return (
     <>
       <Segmente libelle="Méthode" valeur={b.methode} onChange={(m) => changer({ methode: m, base: m === 'points' ? Object.fromEntries(CARACS.map((c) => [c, 8])) : {} })}
         options={[{ id: 'standard', libelle: 'Tableau' }, { id: 'points', libelle: '27 points' }, { id: 'des', libelle: '4d6' }]} />
       {b.methode === 'standard' && <p className="doux">Place les valeurs 15, 14, 13, 12, 10 et 8, une par caractéristique.</p>}
-      {b.methode === 'points' && <p className={restePoints < 0 ? 'alerte-texte' : 'doux'}>Il te reste <b>{restePoints}</b> point{Math.abs(restePoints) > 1 ? 's' : ''} sur {BUDGET_POINTS}. Chaque valeur va de 8 à 15 ; 14 coûte 7 points et 15 en coûte 9.</p>}
       {b.methode === 'des' && (
-        <Carte titre="Lancer 4d6">
-          <Interrupteur titre="J’ai lancé mes vrais dés" consequence="Saisis tes 6 totaux (3 à 18). Pas de relance." actif={b.vraisDes} onChange={(v) => changer({ vraisDes: v, tirages: [], base: {} })} />
-          {!b.vraisDes && (b.tirages.length === 6
-            ? <p>Tes 6 totaux : <b>{b.tirages.join(', ')}</b>. Pas de relance : place-les ci-dessous.</p>
-            : <Bouton variante="plein" large icone="d20" onClick={lancerTout}>Lancer les dés (6 × 4d6)</Bouton>)}
-          {b.vraisDes && (
-            <div className="grille-3">
-              {Array.from({ length: 6 }, (_, i) => (
-                <Champ key={i} libelle={`Total ${i + 1}`} type="number" valeur={b.tirages[i]?.toString() ?? ''}
-                  onChange={(v) => { const t = [...b.tirages]; const n = Math.round(Number(v)); t[i] = n >= 3 && n <= 18 ? n : NaN; changer({ tirages: t.filter((x) => !Number.isNaN(x)), base: {} }) }} />
-              ))}
-            </div>
-          )}
-        </Carte>
+        <>
+          <p className="doux">Pour chaque caractéristique, lance 4d6 : on garde les 3 meilleurs dés. Pas de relance.</p>
+          <Interrupteur titre="J’ai lancé mes vrais dés" consequence="Saisis le total de chaque caractéristique (3 à 18)." actif={b.vraisDes} onChange={(v) => changer({ vraisDes: v, tirages: [], base: {} })} />
+        </>
       )}
       <Carte>
-        <div className="ligne-carac entete-carac" aria-hidden="true"><span /><span>Valeur</span><span>Finale</span><span>Mod.</span></div>
+        <div className="ligne-carac entete-carac"><span className={b.methode === 'points' ? (restePoints < 0 ? 'reste-points alerte-texte' : 'reste-points') : ''}>{b.methode === 'points' ? `Reste ${restePoints} / ${BUDGET_POINTS} points` : ''}</span><span aria-hidden="true">Valeur</span><span aria-hidden="true">Finale</span><span aria-hidden="true">Mod.</span></div>
         {CARACS.map((c) => {
           const final = valeurFinale(b, c)
           const bonus = b.bonus[c]
@@ -260,13 +267,19 @@ function EtapeCaracteristiques({ b, changer }: Etape) {
               <span className="valeur-carac">
               {b.methode === 'points'
                 ? <Compteur libelle={NOM_CARAC[c]} valeur={b.base[c] ?? 8} min={8} max={15} onChange={(v) => changer({ base: { ...b.base, [c]: v } })} />
-                : (
-                  <select className="choix-valeur" aria-label={NOM_CARAC[c]} value={b.base[c] ?? ''} disabled={!valeurs.length}
-                    onChange={(e) => changer({ base: { ...b.base, [c]: Number(e.target.value) } })}>
-                    <option value="" disabled>–</option>
-                    {libres(c).map((v) => <option key={v} value={v}>{v}</option>)}
-                  </select>
-                )}
+                : b.methode === 'des'
+                  ? (b.vraisDes
+                    ? <SaisieDe libelle={NOM_CARAC[c]} valeur={b.base[c]} onChange={(v) => poserDe(c, v)} />
+                    : b.base[c] !== undefined
+                      ? <span className="chiffre-m de-lance">{b.base[c]}</span>
+                      : <Bouton icone="d20" onClick={() => poserDe(c, lancer4d6(lancer).total)}>Lancer 4d6</Bouton>)
+                  : (
+                    <select className="choix-valeur" aria-label={NOM_CARAC[c]} value={b.base[c] ?? ''} disabled={!valeurs.length}
+                      onChange={(e) => changer({ base: { ...b.base, [c]: Number(e.target.value) } })}>
+                      <option value="" disabled>–</option>
+                      {libres(c).map((v) => <option key={v} value={v}>{v}</option>)}
+                    </select>
+                  )}
               </span>
               <span className={`chiffre-m finale${bonus ? ' or-texte' : ''}`}>{b.base[c] !== undefined ? final : ''}</span>
               <span className={`chiffre-m mod${bonus ? ' or-texte' : ''}`}>{b.base[c] !== undefined ? signe(modificateur(final)) : ''}</span>
@@ -275,7 +288,6 @@ function EtapeCaracteristiques({ b, changer }: Etape) {
           )
         })}
       </Carte>
-      <p className="doux">Finale = valeur + bonus de l’historique (<span className="or-texte">en or</span>). Le modificateur (Mod.) se calcule sur la valeur finale.</p>
       {b.methode === 'points' && <p className="doux">Coûts : {Object.entries(COUT_POINTS).map(([v, n]) => `${v} = ${n}`).join(' · ')}</p>}
     </>
   )
