@@ -5,7 +5,8 @@ import { Bouton, Calcul, Carte, Compteur, Ligne, Segmente } from '../../composan
 import { AssistantEtapes, BarreAction, CarteAvantApres } from '../../composants/structure'
 import { BlocChoix, CarteOption, PuceChoix } from '../../composants/formulaires'
 import { SousEcran } from '../../composants/EnTete'
-import { TexteRegle } from '../../composants/TexteRegle'
+import { ReglesALire, TexteRegle, useTexte } from '../../composants/TexteRegle'
+import DESCRIPTIONS from '../../../referentiel/textes/descriptions-creation.json'
 import { depot, lancer, noterLancer, useMagasin, useModifier, usePerso } from '../../etat/magasin'
 import type { Personnage } from '../../donnees/personnage'
 import { arme, classes, dons, sort, sousClasses } from '../../referentiel'
@@ -151,7 +152,10 @@ function EtapeSousClasse({ b, ch, changer }: Props) {
       {[...(b.sousClasse ?? [])].sort((x, y) => (sousClasses[x]?.nom ?? x).localeCompare(sousClasses[y]?.nom ?? y, 'fr')).map((id) => {
         const sc = sousClasses[id]
         return <CarteOption key={id} nom={sc?.nom ?? id} element={id} choisie={ch.sousClasse === id} onClick={() => changer({ sousClasse: id, prepares: [] })}
-          resume={`Aptitudes : ${(sc?.aptitudes ?? []).map((a) => `${a.nom} (niv. ${a.niveau})`).join(', ')}`} />
+          resume={<DescriptionSousClasse id={id} />}
+          suite={sc && <ReglesALire nu titre="Règles complètes" regles={sc.aptitudes.map((a) => ({ nom: `${a.nom} (niv. ${a.niveau})`, famille: 'classes' as const, cle: `${id}:${a.id}` }))} />}
+          titreDonne="Capacités"
+          donneNoeuds={(sc?.aptitudes ?? []).map((a) => <AptitudeCourte key={a.id} cle={`${id}:${a.id}`} nom={a.nom} niveau={a.niveau} />)} />
       })}
       <p className="doux">Une autre sous-classe ? Crée-la dans Plus › Mes contenus, ou importe un pack.</p>
     </>
@@ -229,6 +233,18 @@ function EtapeChoix({ b, ch, changer }: Props) {
       )}
     </>
   )
+}
+
+// Descriptions courtes : écrites pour l'app (SRD) ou venues du pack (« sc:description », 1re phrase du résumé).
+const premierePhrase = (t: string) => (t.match(/^.*?[.!?](\s|$)/s)?.[0] ?? t).replace(/\*\*/g, '').trim()
+function DescriptionSousClasse({ id }: { id: string }) {
+  const t = useTexte('classes', `${id}:description`)
+  return <>{(DESCRIPTIONS.sousClasses as Record<string, string>)[id] ?? t ?? ''}</>
+}
+function AptitudeCourte({ cle, nom, niveau }: { cle: string; nom: string; niveau: number }) {
+  const t = useTexte('classes', cle)
+  const court = (DESCRIPTIONS.aptitudes as Record<string, string>)[cle] ?? (t ? premierePhrase(t) : '')
+  return <><b>Niv. {niveau} · {nom}</b>{court && <> : {court}</>}</>
 }
 
 // ---------- 11g Sorts : on ajoute, on ne retire rien ----------

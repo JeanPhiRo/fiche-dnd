@@ -150,3 +150,5 @@ section.carte.avant-apres { display: block; }
 .apercu-choix small { font-size: 13px; color: var(--encre-douce); }
 .apercu-choix .texte-regle { font-size: 14px; }
 .apercu-choix .lien { justify-self: start; }
+.carte-option-texte ul.liste-capacites { list-style: none; padding-left: 0; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.4; }
+.carte-option-texte ul.liste-capacites b { font-weight: 600; }

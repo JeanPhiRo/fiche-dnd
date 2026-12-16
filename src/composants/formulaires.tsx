@@ -97,8 +97,8 @@ export function BadgeSource({ id }: { id: string }) {
 }
 
 // « suite » : ce qui s'affiche DANS la carte, sous le bouton, quand l'option est choisie (règles à lire, etc.).
-export function CarteOption({ nom, resume, choisie, onClick, donne, titreDonne, element, suite }: {
-  nom: string; resume: ReactNode; choisie: boolean; onClick: () => void; donne?: string[]; titreDonne?: string; element?: string; suite?: ReactNode
+export function CarteOption({ nom, resume, choisie, onClick, donne, donneNoeuds, titreDonne, element, suite }: {
+  nom: string; resume: ReactNode; choisie: boolean; onClick: () => void; donne?: string[]; donneNoeuds?: ReactNode[]; titreDonne?: string; element?: string; suite?: ReactNode
 }) {
   const bouton = (
     <button className={`carte-option${choisie ? ' choisie' : ''}`} role="radio" aria-checked={choisie} onClick={onClick}>
@@ -106,8 +106,9 @@ export function CarteOption({ nom, resume, choisie, onClick, donne, titreDonne, 
       <span className="carte-option-texte">
         <span className="carte-option-nom">{nom}{element && <BadgeSource id={element} />}</span>
         <small>{resume}</small>
-        {donne && titreDonne && <span className="carte-option-titre">{titreDonne}</span>}
+        {(donne || donneNoeuds) && titreDonne && <span className="carte-option-titre">{titreDonne}</span>}
         {donne && <ul>{donne.map((d) => <li key={d}>{d}</li>)}</ul>}
+        {donneNoeuds && <ul className="liste-capacites">{donneNoeuds.map((d, i) => <li key={i}>{d}</li>)}</ul>}
       </span>
     </button>
   )
