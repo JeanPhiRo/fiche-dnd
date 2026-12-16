@@ -3,7 +3,7 @@ import { Bandeau, Bascule, Bouton, Calcul, Carte, Compteur, Feuille, Ligne, Segm
 import { useModifier, usePerso } from '../../etat/magasin'
 import { arme as armeRef, armure as armureRef } from '../../referentiel'
 import type { Personnage } from '../../donnees/personnage'
-import { basculerEpingle, ligneArme } from '../../regles/combat'
+import { basculerEpingle, ligneArme, ligneMainsNues, MAINS_NUES } from '../../regles/combat'
 import { alertes, formatKg, poids, toutRegrouper } from '../../regles/inventaire'
 import { EnTete } from '../../composants/EnTete'
 import { Epingle } from '../../composants/Epingle'
@@ -31,6 +31,7 @@ export function Sac() {
   const [ouvert, setOuvert] = useState<null | 'bourse' | 'ajout' | 'charge' | { objet: string } | { modifier: string }>(null)
   const fermer = () => setOuvert(null)
   const w = poids(p)
+  const mainsNues = ligneMainsNues(p)
   const surcharge = alertes(p).find((a) => a.id === 'surcharge')
   const liste = (place: 'equipe' | 'sac') =>
     p.objets.filter((o) => o.place === place).sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map((o) => {
@@ -66,7 +67,11 @@ export function Sac() {
             <span key={k} className={`piece piece-${k}`}><span className="chiffre-m">{p.bourse[k]}</span><b>{k}</b><small>{nom}</small></span>
           ))}
         </button>
-        <Carte titre="Équipé" droite={formatKg(w.equipe)}>{liste('equipe')}</Carte>
+        <Carte titre="Équipé" droite={formatKg(w.equipe)}>
+          {/* Moine : l'attaque à mains nues (Arts martiaux) s'épingle comme une arme. */}
+          {mainsNues && <div className="avec-epingle"><Ligne titre="Mains nues" sous={`Arts martiaux · ${mainsNues.degats} ${mainsNues.typeDegats}`} /><Epingle id={MAINS_NUES} nom="Mains nues" /></div>}
+          {liste('equipe')}
+        </Carte>
         <Carte titre="Dans le sac" droite={formatKg(w.sac)}>{liste('sac')}</Carte>
         <Bouton large icone="ajout" onClick={() => setOuvert('ajout')}>Ajouter un objet</Bouton>
       </main>

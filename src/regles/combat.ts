@@ -1,12 +1,12 @@
 // RM24 (favoris de la carte Attaques) et lignes d'attaque des armes et des sorts.
-import { arme as armeRef, colonne, sort as sortRef } from '../referentiel'
+import { arme as armeRef, armure as armureRef, colonne, sort as sortRef } from '../referentiel'
 import type { Arme } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
 import { maitriseDe, malusEpuisement, modificateur, signe, valeurs } from './caracteristiques'
 import { cout, effetSort, incantationPour, sortsDOrigine, type Cout } from './sorts'
 import { maitrisesEquipement } from './defense'
 import { armeDansCategories } from './categories-armes'
-import { bonus, effetsSpeciaux } from './effets'
+import { bonus, codeActif, effetsSpeciaux, enMode, niveauDeClasse } from './effets'
 
 export type LigneAttaque = {
   id: string // « arme:o4 » ou « sort:flamme-sacree »
@@ -27,7 +27,22 @@ export type LigneAttaque = {
   botte?: { nom: string; dd: number } // RM39 : botte d'arme maîtrisée, avec son DD (8 + mod + maîtrise)
   critique?: number // plus petit résultat du d20 qui donne un coup critique (20, ou 19/18 pour le Champion)
   attaques?: number // nombre d'attaques par action Attaque (Attaque supplémentaire…)
+  sournoise?: string // Attaque sournoise : dés en plus, lancés à part (jamais ajoutés tout seuls)
+  rage?: number // dégâts de Rage déjà comptés dans les dégâts
+  frenesie?: string // Frénésie (Berserker) : dés en plus une fois par tour, lancés à part
 }
+
+// Lot 7 : ce qui s'ajoute aux armes selon la classe.
+const sansArmureNiBouclier = (p: Personnage) => !p.objets.some((o) => o.place === 'equipe' && o.ref && armureRef(o.ref))
+// Armes de moine : armes courantes de corps à corps, et armes de guerre de corps à corps Légères.
+const armeDeMoine = (a: Arme) => !a.distance && (a.categorie === 'courante' || a.proprietes.some((x) => x.startsWith('Légère')))
+// Arts martiaux : dé de la colonne (d6 au niveau 1), si le moine ne porte ni armure ni bouclier.
+export function deArtsMartiaux(p: Personnage): number {
+  if (!codeActif(p, 'arts-martiaux') || !sansArmureNiBouclier(p)) return 0
+  return colonne('moine', niveauDeClasse(p, 'moine'), 'arts-martiaux')
+}
+const degatsDeRage = (p: Personnage) => (enMode(p, 'rage') && codeActif(p, 'rage') ? colonne('barbare', niveauDeClasse(p, 'barbare'), 'degats-de-rage') : 0)
+const desSournoise = (p: Personnage) => (codeActif(p, 'attaque-sournoise') ? colonne('roublard', niveauDeClasse(p, 'roublard'), 'attaque-sournoise') : 0)
 
 // Attaques par action Attaque : 1, puis 2, 3, 4 selon les aptitudes (guerrier 5, 11, 20).
 export const nombreAttaques = (p: Personnage) => Math.max(1, ...effetsSpeciaux(p, 'attaques').map((x) => x.effet.nombre ?? 1))
@@ -49,14 +64,20 @@ export function ligneArme(p: Personnage, objetId: string, a: Arme): Omit<LigneAt
   const v = valeurs(p)
   const fo = modificateur(v.for), de = modificateur(v.dex)
   const finesse = a.proprietes.some((x) => x.startsWith('Finesse'))
-  const mod = finesse ? Math.max(fo, de) : a.distance ? de : fo
+  const am = armeDeMoine(a) ? deArtsMartiaux(p) : 0
+  // Arts martiaux : le moine peut utiliser la Dextérité, et le dé d'arts martiaux s'il est plus gros.
+  const mod = finesse || am ? Math.max(fo, de) : a.distance ? de : fo
+  const deArme = am && am > Number(a.degats.de.split('d')[1]) ? `1d${am}` : a.degats.de
+  // Rage : bonus aux dégâts des attaques qui utilisent la Force (corps à corps ou lancer).
+  const rage = !a.distance && mod === fo ? degatsDeRage(p) : 0
+  const sournoise = finesse || a.distance ? desSournoise(p) : 0
   const objet = p.objets.find((o) => o.id === objetId)
   const magie = objet?.magie
   // Style Archerie : +2 aux attaques à distance (armes à distance seulement, pas les armes de lancer).
   const style = a.distance ? bonus(p, 'attaque-distance') : 0
   const pb = maitriseArme(p, a) ? maitriseDe(p) : 0
   const toucher = mod + pb + style + (magie?.attaque ?? 0) + malusEpuisement(p)
-  const fixe = mod + (magie?.degats ?? 0)
+  const fixe = mod + (magie?.degats ?? 0) + rage
   const enPlus = (magie?.degatsEnPlus ?? []).map((d) => ` + ${d.de} ${d.type}`).join('')
   const portee = a.portee ? `${a.portee[0]}/${a.portee[1]} m` : '1,50 m'
   const quantite = objet?.quantite ?? 1
@@ -65,11 +86,35 @@ export function ligneArme(p: Personnage, objetId: string, a: Arme): Omit<LigneAt
   const crit = critiqueSur(p)
   return {
     id: `arme:${objetId}`, nom: objet?.nom || a.nom, genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher,
-    degats: `${a.degats.de}${fixe ? ` ${fixe > 0 ? '+' : '−'} ${Math.abs(fixe)}` : ''}${enPlus}`, typeDegats: a.degats.type,
-    portee, sous: `${sous}${quantite > 1 ? ` · reste ${quantite}` : ''}${nb > 1 ? ` · ${nb} attaques` : ''}`, cout: 'action', objet: objetId,
+    degats: `${deArme}${fixe ? ` ${fixe > 0 ? '+' : '−'} ${Math.abs(fixe)}` : ''}${enPlus}`, typeDegats: a.degats.type,
+    portee, sous: `${sous}${quantite > 1 ? ` · reste ${quantite}` : ''}${nb > 1 ? ` · ${nb} attaques` : ''}${sournoise ? ` · +${sournoise}d6 sournoise` : ''}${rage ? ' · en rage' : ''}`, cout: 'action', objet: objetId,
     ...(p.bottes.includes(a.id) ? { botte: { nom: a.botte, dd: 8 + mod + maitriseDe(p) } } : {}),
     ...(crit < 20 ? { critique: crit } : {}),
     ...(nb > 1 ? { attaques: nb } : {}),
+    ...(sournoise ? { sournoise: `${sournoise}d6` } : {}),
+    ...(rage ? { rage } : {}),
+    ...(rage && codeActif(p, 'frenesie') ? { frenesie: `${rage}d6` } : {}),
+  }
+}
+
+// Moine : l'attaque à mains nues avec Arts martiaux (dé de la colonne, Dextérité ou Force), toujours maîtrisée.
+export const MAINS_NUES = 'special:mains-nues'
+export function ligneMainsNues(p: Personnage): Omit<LigneAttaque, 'epingle'> | null {
+  const am = deArtsMartiaux(p)
+  if (!am) return null
+  const v = valeurs(p)
+  const fo = modificateur(v.for), mod = Math.max(fo, modificateur(v.dex))
+  const rage = mod === fo ? degatsDeRage(p) : 0
+  const toucher = mod + maitriseDe(p) + malusEpuisement(p)
+  const fixe = mod + rage
+  const nb = nombreAttaques(p)
+  return {
+    id: MAINS_NUES, nom: 'Mains nues', genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher,
+    degats: `1d${am}${fixe ? ` ${fixe > 0 ? '+' : '−'} ${Math.abs(fixe)}` : ''}`, typeDegats: 'contondants', portee: '1,50 m',
+    sous: `Arts martiaux · 1,50 m${nb > 1 ? ` · ${nb} attaques` : ''} · aussi en action bonus`, cout: 'action',
+    ...(critiqueSur(p) < 20 ? { critique: critiqueSur(p) } : {}),
+    ...(nb > 1 ? { attaques: nb } : {}),
+    ...(rage ? { rage } : {}),
   }
 }
 
@@ -106,6 +151,9 @@ export function attaques(p: Personnage): { favoris: LigneAttaque[] } {
       const o = p.objets.find((x) => x.id === ref && x.place === 'equipe')
       const a = o?.ref ? armeRef(o.ref) : undefined
       if (a) favoris.push({ ...ligneArme(p, o!.id, a), epingle: true })
+    } else if (id === MAINS_NUES) {
+      const l = ligneMainsNues(p)
+      if (l) favoris.push({ ...l, epingle: true })
     } else if (genre === 'sort' && (p.sorts.some((s) => s.ref === ref && s.prepare) || sortsDOrigine(p).some((s) => s.ref === ref))) {
       const l = ligneSort(p, ref, true)
       if (l) favoris.push({ ...l, epingle: true })
@@ -122,7 +170,7 @@ export function epinglesParDefaut(p: Personnage): string[] {
   const armes = p.objets.filter((o) => o.place === 'equipe' && o.ref && armeRef(o.ref)).map((o) => `arme:${o.id}`)
   const refs = [...new Set([...p.sorts.filter((s) => s.prepare).map((s) => s.ref), ...sortsDOrigine(p).map((s) => s.ref)])]
   const sorts = refs.filter((r) => sortRef(r) && sortRef(r)!.calcul.type !== 'aucun').map((r) => `sort:${r}`)
-  return [...armes, ...sorts]
+  return [...armes, ...(deArtsMartiaux(p) ? [MAINS_NUES] : []), ...sorts]
 }
 
 // RM24 : épingler ou désépingler une ligne de la carte Attaques (« arme:o4 », « sort:injonction »).

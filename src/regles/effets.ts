@@ -50,8 +50,15 @@ export const bonus = (p: Personnage, cible: string) =>
 // Drakéide : la résistance suit l'ascendance draconique choisie (table du SRD).
 const ASCENDANCE: Record<string, string> = { airain: 'feu', argent: 'froid', blanc: 'froid', bleu: 'foudre', bronze: 'foudre', cuivre: 'acide', noir: 'acide', or: 'feu', rouge: 'feu', vert: 'poison' }
 export const degatsAscendance = (p: Personnage) => ASCENDANCE[p.choix.find((c) => c.type === 'option' && c.source === 'ascendance-draconique')?.ref ?? '']
+// Lot 7 : un mode activé à la main (« rage »).
+export const enMode = (p: Personnage, mode: string) => !!p.modes?.includes(mode)
+// Rage : résistance aux dégâts contondants, perforants et tranchants.
+export const RESISTANCES_RAGE = ['contondants', 'perforants', 'tranchants']
 export const resistances = (p: Personnage) =>
-  [...new Set(effetsActifs(p).flatMap((x) => (x.effet.type !== 'resistance' ? [] : x.effet.degats === 'ascendance' ? [degatsAscendance(p) ?? 'selon ton ascendance'] : [x.effet.degats])))]
+  [...new Set([
+    ...effetsActifs(p).flatMap((x) => (x.effet.type !== 'resistance' ? [] : x.effet.degats === 'ascendance' ? [degatsAscendance(p) ?? 'selon ton ascendance'] : [x.effet.degats])),
+    ...(enMode(p, 'rage') && codeActif(p, 'rage') ? RESISTANCES_RAGE : []),
+  ])]
 
 export const niveauDeClasse = (p: Personnage, classe: string) => p.niveaux.find((n) => n.classe === classe)?.niveau ?? 0
 

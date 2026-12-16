@@ -21,13 +21,13 @@ import { seuilXp } from '../../regles/progression'
 import {
   BUDGET_POINTS, blocsDeChoix, bloquant, brouillonVide, COUT_POINTS, competencesAcquises, creerPersonnage, lancer4d6, LISTES_INITIE, manque,
   pointsDepenses, sortsDeListe, valeurFinale, valeursAPlacer, type BlocDeChoix, type Brouillon,
-  OUTIL_DE_CLASSE,
+  OUTIL_DE_CLASSE, expertisesValides,
 } from '../../regles/creation'
 import { Apercu, type Vu } from './Apercu'
 import './creation.css'
 
 const ETAPES = ['Classe', 'Origine', 'Caractéristiques', 'Choix', 'Détails']
-const AUTRES_CLASSES = ['Barbare', 'Barde', 'Druide', 'Ensorceleur', 'Magicien', 'Moine', 'Occultiste', 'Paladin', 'Rôdeur', 'Roublard']
+const AUTRES_CLASSES = ['Barde', 'Druide', 'Ensorceleur', 'Magicien', 'Occultiste', 'Paladin', 'Rôdeur']
 const ALIGNEMENTS = ['Loyal bon', 'Neutre bon', 'Chaotique bon', 'Loyal neutre', 'Neutre', 'Chaotique neutre', 'Loyal mauvais', 'Neutre mauvais', 'Chaotique mauvais']
 const TAILLES = { TP: 'Très petite', P: 'Petite', M: 'Moyenne', G: 'Grande' }
 
@@ -98,6 +98,9 @@ type Etape = { b: Brouillon; changer: (m: Partial<Brouillon>) => void }
 const DESCRIPTION_CLASSE: Record<string, string> = {
   clerc: 'Le serviteur d’un dieu : il soigne, protège ses alliés et repousse les morts-vivants grâce à la magie divine. Solide en armure, il tient aussi la ligne de front.',
   guerrier: 'Le maître des armes et des armures : il frappe plus souvent et plus fort que tout le monde, encaisse les coups et se relève grâce à son Second souffle.',
+  barbare: 'Le combattant porté par sa fureur : en rage, il frappe plus fort et encaisse mieux que personne, même sans armure.',
+  moine: 'L’adepte des arts martiaux : rapide, insaisissable, il se bat à mains nues et puise dans ses points de Credo pour des techniques hors du commun.',
+  roublard: 'L’expert de la discrétion et des compétences : il frappe là où ça fait mal grâce à son attaque sournoise, et se tire de toutes les situations.',
 }
 
 function EtapeClasse({ b, changer }: Etape) {
@@ -108,14 +111,17 @@ function EtapeClasse({ b, changer }: Etape) {
         <CarteOption key={c.id} nom={c.nom} choisie={b.classe === c.id}
           suite={<ReglesALire nu titre={`Niveau 1 : ${c.nom}`}
             regles={c.aptitudes.filter((a) => a.niveau === 1).map((a) => ({ nom: a.nom, famille: 'classes' as const, cle: `${c.id}:${a.id}` }))} />}
-          onClick={() => changer({ classe: c.id, options: {}, competences: {}, bottes: [], mineurs: [], prepares: [], donStyle: null, equipementClasse: null })}
+          onClick={() => changer({ classe: c.id, options: {}, competences: {}, bottes: [], expertises: [], mineurs: [], prepares: [], donStyle: null, equipementClasse: null,
+            outils: Object.fromEntries(Object.entries(b.outils).filter(([k]) => !classes[k])) })}
           resume={DESCRIPTION_CLASSE[c.id]}
           titreDonne="Traits de base"
           donne={[`Dé de vie : d${c.deDeVie}`,
             `Caractéristique${c.caracteristiquePrincipale.length > 1 && !c.principaleAuChoix ? 's' : ''} principale${c.caracteristiquePrincipale.length > 1 && !c.principaleAuChoix ? 's' : ''} : ${c.caracteristiquePrincipale.map((x) => NOM_CARAC[x]).join(c.principaleAuChoix ? ' ou ' : ' et ')}`,
             `Maîtrise des jets de sauvegarde : ${c.sauvegardes.map((x) => NOM_CARAC[x]).join(' et ')}`,
-            `Armures : ${c.maitrises.armures.map((a) => ({ legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' })[a] ?? a).join(', ')}`,
-            `Armes : ${c.maitrises.armes.map((a) => CATEGORIES_ARMES[a]?.replace(/^armes /, '') ?? a).join(', ')}`, ...(c.incantation ? [`Sorts (${NOM_CARAC[c.incantation.caracteristique]})`] : [])]} />
+            `Armures : ${c.maitrises.armures.map((a) => ({ legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' })[a] ?? a).join(', ') || 'aucune'}`,
+            `Armes : ${c.maitrises.armes.map((a) => CATEGORIES_ARMES[a]?.replace(/^armes /, '') ?? a).join(', ')}`,
+            ...(c.maitrises.outils.length ? [`Outils : ${c.maitrises.outils.map((x) => x.replace(/-/g, ' ')).join(', ')}`] : []),
+            ...(c.outilAuChoix ? ['Outils : un outil d’artisan ou un instrument de musique, au choix'] : []), ...(c.incantation ? [`Sorts (${NOM_CARAC[c.incantation.caracteristique]})`] : [])]} />
       ))}
       <Carte titre="Bientôt">
         <p className="doux">{AUTRES_CLASSES.join(', ')} : ces classes arrivent avec les prochaines versions.</p>
@@ -138,7 +144,7 @@ function EtapeOrigine({ b, changer, nomObjet }: Etape & { nomObjet: (id: string)
         <>
           {alpha(Object.values(historiques)).map((x) => (
             <CarteOption key={x.id} nom={x.nom} element={x.id} choisie={b.historique === x.id}
-              onClick={() => changer({ historique: x.id, bonus: {}, equipementHistorique: null, initie: {}, outils: {} })}
+              onClick={() => changer({ historique: x.id, bonus: {}, equipementHistorique: null, initie: {}, outils: Object.fromEntries(Object.entries(b.outils).filter(([k]) => classes[k])) })}
               resume={x.description ?? (DESCRIPTIONS.historiques as Record<string, string>)[x.id] ?? `Caractéristiques : ${x.caracteristiques.map((c) => NOM_CARAC[c]).join(', ')}`}
               titreDonne="Traits de base"
               donne={[`Don : ${dons[x.don.id]?.nom ?? x.don.id}${x.don.liste ? ` (${x.don.liste})` : ''}`,
@@ -315,6 +321,7 @@ const AIDE_BLOC: Partial<Record<BlocDeChoix['type'], string>> = {
   mineurs: 'Des sorts que tu lances à volonté, sans dépenser d’emplacement.',
   prepares: 'Des sorts de niveau 1 que tu lances avec tes emplacements. Tu pourras en changer après un repos long.',
   langues: 'Tu les parles, les lis et les écris.',
+  expertise: 'Ta maîtrise compte double sur ces compétences. Choisis parmi celles que tu maîtrises déjà.',
 }
 
 function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: BlocDeChoix; nomObjet: (id: string) => string; outilsConnus: string[] }) {
@@ -343,6 +350,20 @@ function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: Bloc
           {bloc.outils && bloc.parmi.filter((x) => outilsConnus.includes(x)).sort(parNom(nomObjet)).map((x) => (
             <PuceChoix key={x} libelle={nomObjet(x)} etat={outs.includes(x) ? 'cochee' : 'libre'}
               onClick={voir({ type: 'outil', id: x, nom: nomObjet(x) }, () => changer({ outils: { ...b.outils, [bloc.source]: outs.includes(x) ? outs.filter((y) => y !== x) : pris < bloc.nombre ? [...outs, x] : outs } }))} />
+          ))}
+        </BlocChoix>
+      )
+    }
+    case 'expertise': {
+      // Seules les compétences déjà maîtrisées (classe, historique, espèce) ; maîtrise doublée.
+      const acquises = competencesAcquises(b)
+      const pris = expertisesValides(b)
+      return (
+        <BlocChoix titre={bloc.titre} choisis={pris.length} max={bloc.nombre} aide={aide} pied={pied}>
+          {acquises.size === 0 && <p className="doux">Choisis d’abord tes compétences.</p>}
+          {[...acquises.keys()].sort(parNom(nomComp)).map((x) => (
+            <PuceChoix key={x} libelle={nomComp(x)} etat={pris.includes(x) ? 'cochee' : 'libre'}
+              onClick={voir({ type: 'competence', id: x, nom: nomComp(x) }, () => changer({ expertises: pris.includes(x) ? pris.filter((y) => y !== x) : pris.length < bloc.nombre ? [...pris, x] : pris }))} />
           ))}
         </BlocChoix>
       )

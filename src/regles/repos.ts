@@ -23,6 +23,8 @@ export function utiliserRessource(p: Personnage, id: string, tirer: (faces: numb
   const r = ressources(p).find((x) => x.id === id)
   if (!r || r.restants === 0) return null
   const q = changerRessource(p, id, r.restants - 1)
+  // Rage : le mode s'active ; on ne peut pas se concentrer en rage.
+  if (id === 'rage') return { perso: { ...q, modes: [...new Set([...(q.modes ?? []), 'rage'])], concentration: null } }
   if (id !== 'second-souffle') return { perso: q }
   const de = tirer(10), fixe = niveauDeClasse(p, 'guerrier')
   const pv = appliquerSoins(q, de + fixe)
@@ -58,7 +60,8 @@ export function reposCourt(p: Personnage): Personnage {
     if (x.recharge === 'repos-court') delete r[x.id]
     else if (x.reposCourt) r[x.id] = Math.max(0, r[x.id] - x.reposCourt)
   }
-  return { ...p, ressources: r }
+  // Un repos (une heure au moins) met fin aux modes (Rage : 10 minutes au plus).
+  return { ...p, ressources: r, modes: [] }
 }
 
 // RM10 : repos long. Tout revient ; épuisement −1 ; Ingénieux (humain) rend l'Inspiration héroïque.
@@ -70,6 +73,7 @@ export function reposLong(p: Personnage): Personnage {
     desDeVieDepenses: 0,
     emplacementsDepenses: {},
     ressources: {},
+    modes: [],
     sortGratuitUtilise: false,
     preparationOuverte: true,
     epuisement: Math.max(0, p.epuisement - 1),

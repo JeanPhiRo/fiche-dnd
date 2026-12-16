@@ -82,6 +82,8 @@ export const Personnage = z.object({
   })),
   ressources: z.record(z.string(), z.number().int().min(0)),
   etats: z.array(z.string()),
+  // Lot 7 : modes activés à la main (« rage »), finis à la main ou au repos.
+  modes: z.array(z.string()).optional(),
   concentration: z.string().nullable(),
   favoris: z.object({ epingles: z.array(z.string()), retires: z.array(z.string()), initialises: z.boolean().optional() }),
   // RM33 : valeurs modifiées à la main (clé : « ca », « initiative », « competence:perception »…).

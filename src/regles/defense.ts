@@ -34,7 +34,14 @@ export function classeArmure(p: Personnage): DetailCa {
   const bouclier = equipees.find((a) => a.categorie === 'bouclier')
   const formation = formationArmures(p)
   const lignes: DetailCa['lignes'] = []
-  if (!corps) lignes.push({ libelle: 'Sans armure', valeur: 10 }, { libelle: 'Dextérité', valeur: dex })
+  // Défense sans armure : barbare 10 + DEX + CON (bouclier permis), moine 10 + DEX + SAG (ni armure ni bouclier).
+  const v = valeurs(p)
+  const dsaCon = !corps && codeActif(p, 'defense-sans-armure-con') ? modificateur(v.con) : null
+  const dsaSag = !corps && !bouclier && codeActif(p, 'defense-sans-armure-sag') ? modificateur(v.sag) : null
+  const dsa = [dsaCon !== null ? { libelle: 'Constitution', valeur: dsaCon } : null, dsaSag !== null ? { libelle: 'Sagesse', valeur: dsaSag } : null]
+    .filter((x) => x !== null).sort((a, b) => b.valeur - a.valeur)[0]
+  if (!corps && dsa && dsa.valeur > 0) lignes.push({ libelle: 'Défense sans armure', valeur: 10 }, { libelle: 'Dextérité', valeur: dex }, dsa)
+  else if (!corps) lignes.push({ libelle: 'Sans armure', valeur: 10 }, { libelle: 'Dextérité', valeur: dex })
   else {
     lignes.push({ libelle: corps.nom, valeur: corps.ca })
     if (corps.calculCa === 'dex') lignes.push({ libelle: 'Dextérité', valeur: dex })

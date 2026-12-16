@@ -56,6 +56,9 @@
   "alignementsIntro": "L’alignement résume les valeurs de ton personnage sur deux axes : son rapport à l’ordre (loyal, neutre ou chaotique) et sa morale (bon, neutre ou mauvais). C’est un repère pour le jouer, pas une règle qui le limite.",
   "sousClasses": {
     "domaine-de-la-vie": "Le prêtre guérisseur : ses soins sont plus puissants, il soigne tout un groupe avec son Conduit divin et se soigne lui-même en soignant les autres.",
-    "champion": "Le guerrier à l'état pur : plus de coups critiques, une forme athlétique et une endurance qui le rend très difficile à abattre."
+    "champion": "Le guerrier à l'état pur : plus de coups critiques, une forme athlétique et une endurance qui le rend très difficile à abattre.",
+    "voie-du-berserker": "La fureur sans frein : en rage, il ajoute des dés de dégâts à ses coups, ne craint plus la peur ni le charme, et riposte quand on le frappe.",
+    "credo-de-la-paume": "Le maître du combat à mains nues : ses coups renversent, repoussent ou privent de réaction, il se soigne lui-même et finit par une paume vibratoire redoutable.",
+    "voleur": "Le cambrioleur agile : mains lestes, escalade rapide, il utilise les objets magiques mieux que quiconque et agit deux fois au premier tour."
   }
 }
