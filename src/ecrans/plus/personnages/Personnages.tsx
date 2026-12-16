@@ -40,9 +40,9 @@ export function Personnages({ retour, creer }: { retour: () => void; creer: () =
         {liste.map((q) => (
           <div key={q.id} className={`carte carte-perso${q.id === ouvert.id ? ' en-cours' : ''}`}>
             <button className="carte-perso-corps" onClick={async () => { await ouvrir(q.id); retour() }}>
-              <span className="avatar">{q.nom[0]}</span>
-              <span><b>{q.nom}</b>{q.id === ouvert.id && <span className="badge badge-or">En cours</span>}
-                <small>{libelleClasses(q)} · {libelleEspece(q)}</small><small>Modifié {ilYa(q.modifieLe)}</small></span>
+              <span className="avatar" aria-hidden="true">{q.nom[0]}</span>
+              <span><b>{q.nom}</b>{q.id === ouvert.id && <>{' '}<span className="badge badge-or">En cours</span></>}{' '}
+                <small>{libelleClasses(q)} · {libelleEspece(q)}</small>{' '}<small>Modifié {ilYa(q.modifieLe)}</small></span>
             </button>
             <button className="rond" aria-label={`Actions pour ${q.nom}`} onClick={() => { setMenu(q); setSupprimer(false) }}>⋯</button>
           </div>

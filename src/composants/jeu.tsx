@@ -9,9 +9,9 @@ import './composants.css'
 export function JaugePV({ actuels, max, temporaires = 0, onClick }: { actuels: number; max: number; temporaires?: number; onClick?: () => void }) {
   const total = max + temporaires
   return (
-    <button className="pv" onClick={onClick} aria-label={`Points de vie : ${actuels} sur ${max}${temporaires ? `, plus ${temporaires} temporaires` : ''}. Toucher pour modifier`}>
-      <span className="pv-tete"><span className="etiquette">Points de vie</span>{temporaires > 0 && <span className="badge badge-arcane">+{temporaires} temporaires</span>}</span>
-      <span className="pv-chiffres"><span className="chiffre-xl">{actuels}</span><span className="chiffre-m doux">/ {max}</span></span>
+    <button className="pv" onClick={onClick}>
+      <span className="pv-tete"><span className="etiquette">Points de vie</span>{' '}{temporaires > 0 && <span className="badge badge-arcane">+{temporaires} temporaires</span>}</span>{' '}
+      <span className="pv-chiffres"><span className="chiffre-xl">{actuels}</span>{' '}<span className="chiffre-m doux">/ {max}</span></span>
       <span className="jauge">
         <span style={{ width: `${(Math.min(actuels, max) / total) * 100}%`, background: actuels <= max / 4 ? 'var(--danger)' : 'var(--soin)' }} />
         {temporaires > 0 && <span style={{ width: `${(temporaires / total) * 100}%`, background: 'var(--arcane)' }} />}
@@ -40,10 +40,10 @@ export function TuileCaracteristique({ carac, mod, valeur, js, principale, onCli
   carac: string; mod: string; valeur: number; js?: { bonus: string; maitrise: boolean }; principale?: boolean; onClick?: () => void
 }) {
   return (
-    <button className={`carac${principale ? ' carac-principale' : ''}`} onClick={onClick} aria-label={`${carac}, modificateur ${mod}, valeur ${valeur}`}>
-      <span className="etiquette">{carac}</span>
-      <span className="chiffre-l">{mod}</span>
-      <span className="carac-valeur">{valeur}</span>
+    <button className={`carac${principale ? ' carac-principale' : ''}`} onClick={onClick}>
+      <span className="etiquette">{carac}</span>{' '}
+      <span className="chiffre-l">{mod}</span>{' '}
+      <span className="carac-valeur">{valeur}</span>{' '}
       {js && <span className="carac-js">{js.maitrise && <MarqueurMaitrise niveau="maitrise" />}JS {js.bonus}</span>}
     </button>
   )

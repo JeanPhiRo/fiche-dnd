@@ -19,8 +19,9 @@ export function Carte({ titre, droite, children, className = '' }: { titre?: Rea
 
 export function Tuile({ libelle, valeur, onClick, alerte, modifie }: { libelle: string; valeur: ReactNode; onClick?: () => void; alerte?: boolean; modifie?: boolean }) {
   return (
-    <button className={`tuile${alerte ? ' tuile-alerte' : ''}`} onClick={onClick} aria-label={`${libelle} ${typeof valeur === 'string' || typeof valeur === 'number' ? valeur : ''}. Toucher pour le détail`}>
-      <span className="etiquette">{libelle}</span>
+    <button className={`tuile${alerte ? ' tuile-alerte' : ''}`} onClick={onClick}>
+      {/* Espaces entre les morceaux : le nom lu (« CA 18 ») = le texte affiché (WCAG 2.5.3). */}
+      <span className="etiquette">{libelle}</span>{' '}
       <span className="chiffre-l">{valeur}</span>
       {modifie && <span className="tuile-crayon" role="img" aria-label="modifiée à la main"><Icone nom="crayon" taille={12} /></span>}
     </button>

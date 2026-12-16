@@ -8,3 +8,5 @@ dev-dist/
 # Packs privés (contenu protégé) : jamais dans le dépôt public
 *.pack.json
 pack-*.json
+test-results/
+playwright-report/

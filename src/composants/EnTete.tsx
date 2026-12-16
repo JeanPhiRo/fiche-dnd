@@ -25,6 +25,7 @@ export function EnTete({ sous, droite }: { sous?: ReactNode; droite?: ReactNode 
   const proposee = monteeProposee(p)
   const niv = niveauTotal(p)
   const portrait = usePortrait(p.portrait)
+  const texteXp = p.progression === 'jalons' ? 'Jalons' : `${nb(p.xp)}${niv < 20 ? ` / ${nb(seuilXp(niv + 1))}` : ''} XP`
   return (
     <header className="entete">
       <div className="avatar" aria-hidden="true">{portrait ? <img src={portrait} alt="" /> : p.nom[0]}</div>
@@ -34,9 +35,10 @@ export function EnTete({ sous, droite }: { sous?: ReactNode; droite?: ReactNode 
       </div>
       {/* Demande de JeanPhi (lot 4) : classe et niveau bien visibles, l'XP en dessous ; ouvre la feuille Expérience. */}
       <button className={`niveau-bloc${proposee ? ' proposee' : ''}`} onClick={xp.ouvrir}
-        aria-label={`${libelleClasses(p)}, ${p.progression === 'xp' ? `${p.xp} XP` : 'progression par jalons'}${proposee ? `. Niveau ${niv + 1} disponible` : ''}`}>
-        <span className="niveau-classe">{libelleClasses(p)}</span>
-        <span className="niveau-xp">{p.progression === 'jalons' ? 'Jalons' : `${nb(p.xp)}${niv < 20 ? ` / ${nb(seuilXp(niv + 1))}` : ''} XP`}</span>
+        >
+        <span className="niveau-classe">{libelleClasses(p)}</span>{' '}
+        <span className="niveau-xp">{texteXp}</span>
+        {proposee && <span className="sr-only">, niveau {niv + 1} disponible</span>}
         {proposee && <span className="pastille-montee" aria-hidden="true" />}
       </button>
       {droite ?? <button className="rond" aria-label="Lanceur de dés" onClick={() => setDe(true)}><Icone nom="d20" /></button>}
