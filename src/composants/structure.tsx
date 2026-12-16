@@ -31,6 +31,7 @@ export function BarreAction({ libelle, onClick, desactive, raison, onRetour, hau
         {onRetour && <Bouton onClick={onRetour}>Retour</Bouton>}
         <Bouton variante="plein" large desactive={desactive} onClick={onClick}>{libelle}</Bouton>
       </div>
+      {haut && desactive && raison && <p className="doux">{raison}</p>}
     </div>
   )
 }

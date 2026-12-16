@@ -143,4 +143,4 @@ section.carte.avant-apres { display: block; }
 .carte-option-suite .segmente button { color: var(--encre); }
 .carte-option-suite .segmente button[aria-checked='true'] { background: var(--surface-creuse); box-shadow: inset 0 0 0 1.5px var(--or); }
 .carte-option.choisie .badge { background: var(--surface); }
-.barre-action.barre-action-haut { position: static; background: transparent; border-top: 0; padding: 0; }
+.barre-action.barre-action-haut { position: static; border: 1px solid var(--bordure); border-radius: var(--rayon-m); padding: 12px; }
