@@ -82,3 +82,8 @@ a { color: var(--or); }
 .xp-ajout .champ { flex: 1; }
 .xp-ajout .bouton { margin-bottom: 4px; }
 .entete h1, .entete > div:nth-child(2) p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Lot 6c (texte agrandi / petit écran) : l'en-tête passe sur deux lignes plutôt que de déborder. */
+@media (max-width: 359px) {
+  .entete { flex-wrap: wrap; row-gap: 8px; }
+  .entete > div:nth-child(2) { flex-basis: calc(100% - 72px); }
+}
