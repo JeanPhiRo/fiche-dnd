@@ -23,3 +23,9 @@
 .creation .or-texte { color: var(--or); font-weight: 600; }
 .creation .entete-carac .reste-points { text-align: left; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--encre); }
 .creation .entete-carac .reste-points.alerte-texte { color: var(--danger); font-weight: 700; }
+.creation .aide-alignement { display: grid; gap: 8px; margin-top: -4px; }
+.creation .aide-alignement .doux { font-size: 13px; margin: 0; }
+.creation .aide-alignement .lien { justify-self: start; }
+.creation .liste-alignements { margin: 0; display: grid; gap: 10px; }
+.creation .liste-alignements dt { font-weight: 600; font-size: 14px; }
+.creation .liste-alignements dd { margin: 2px 0 0; font-size: 13px; color: var(--encre-douce); line-height: 1.45; }

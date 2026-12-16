@@ -41,5 +41,17 @@
     "abyssal": "Résistance au poison, et une magie du poison (Bouffée de poison, puis d'autres sorts aux niveaux 3 et 5).",
     "chtonien": "Résistance aux dégâts nécrotiques, et une magie de mort (Contact glacial, puis d'autres sorts aux niveaux 3 et 5).",
     "infernal": "Résistance au feu, et une magie du feu (Trait de feu, puis d'autres sorts aux niveaux 3 et 5)."
-  }
+  },
+  "alignements": {
+    "Loyal bon": "Les créatures Loyales Bonnes s’efforcent de faire le bien selon les attentes de la société. Une personne qui combat l’injustice et protège les innocents sans hésiter sera probablement Loyale Bonne.",
+    "Neutre bon": "Les créatures Neutres Bonnes font de leur mieux en s’adaptant aux règles, sans pour autant s’y contraindre strictement. Une personne bienveillante qui aide les autres selon leurs besoins sera probablement Neutre Bonne.",
+    "Chaotique bon": "Les créatures Chaotiques Bonnes agissent selon ce que leur conscience leur dicte, sans se soucier des attentes de la société. Un rebelle qui intercepte les collecteurs d’impôts d’un baron cruel pour reverser l’or saisi aux indigents sera probablement Chaotique Bon.",
+    "Loyal neutre": "Les individus Loyaux Neutres se conduisent en accord avec la loi, les traditions ou leur code personnel. Une personne qui adhère à une discipline de vie sans se laisser influencer par les affres des nécessiteux ni les tentations du mal sera probablement Loyale Neutre.",
+    "Neutre": "L’alignement Neutre est celui des gens qui préfèrent éviter les questions morales et ne pas prendre parti, pour simplement agir au cas par cas, du mieux possible. Une personne que les débats moraux ennuient sera probablement Neutre.",
+    "Chaotique neutre": "Les créatures Chaotiques Neutres agissent comme bon leur semble, leur propre liberté important plus que tout le reste. Une canaille qui erre dans la nature en vivant d’expédients sera probablement Chaotique Neutre.",
+    "Loyal mauvais": "Les créatures Loyales Mauvaises s’approprient méthodiquement ce qu’elles désirent tout en restant dans le cadre de la loyauté, de la tradition ou de l’ordre. Un aristocrate qui exploite la population en intrigant pour le pouvoir sera probablement Loyal Mauvais.",
+    "Neutre mauvais": "Neutre Mauvais est l’alignement des personnes qui n’ont cure du mal qu’elles peuvent causer pour assouvir leurs désirs. Un criminel qui vole et tue comme bon lui semble sera probablement Neutre Mauvais.",
+    "Chaotique mauvais": "La violence gratuite des créatures Chaotiques Mauvaises est motivée par la haine ou la soif de sang. Un scélérat dont les desseins sont animés par la vengeance et les ravages sera probablement Chaotique Mauvais."
+  },
+  "alignementsIntro": "L’alignement résume les valeurs de ton personnage sur deux axes : son rapport à l’ordre (loyal, neutre ou chaotique) et sa morale (bon, neutre ou mauvais). C’est un repère pour le jouer, pas une règle qui le limite."
 }

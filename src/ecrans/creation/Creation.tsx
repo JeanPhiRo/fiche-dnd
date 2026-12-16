@@ -428,11 +428,32 @@ function texteLigne(l: LigneEquipement, nomObjet: (id: string) => string): strin
 }
 
 // ---------- 10m Détails ----------
+// Alignements : texte du SRD 5.2.1 (descriptions-creation.json), celui choisi en évidence, les neuf à la demande.
+function AideAlignement({ choisi }: { choisi: string }) {
+  const [tous, setTous] = useState(false)
+  const textes = DESCRIPTIONS.alignements as Record<string, string>
+  return (
+    <div className="aide-alignement">
+      <p className="doux">{DESCRIPTIONS.alignementsIntro}</p>
+      {choisi && textes[choisi] && (
+        <div className="apercu-choix"><b>{choisi}</b><div className="texte-regle">{textes[choisi]}</div></div>
+      )}
+      <button className="lien" onClick={() => setTous(!tous)}>{tous ? 'Masquer les neuf alignements' : 'Voir les neuf alignements'}</button>
+      {tous && (
+        <dl className="liste-alignements">
+          {ALIGNEMENTS.map((a) => <div key={a}><dt>{a}</dt><dd>{textes[a]}</dd></div>)}
+        </dl>
+      )}
+    </div>
+  )
+}
+
 function EtapeDetails({ b, changer }: Etape) {
   return (
     <>
       <Champ libelle="Nom" valeur={b.nom} onChange={(v) => changer({ nom: v })} exemple="Demir" />
       <ListeDeroulante libelle="Alignement" valeur={b.alignement} onChange={(v) => changer({ alignement: v })} options={ALIGNEMENTS.map((a) => ({ id: a, libelle: a }))} aide="Facultatif" />
+      <AideAlignement choisi={b.alignement} />
       <Champ libelle="Apparence" long valeur={b.apparence} onChange={(v) => changer({ apparence: v })} exemple="Cheveux, yeux, signes particuliers…" aide="Facultatif" />
       <Carte titre="Niveau de départ" droite={<Compteur libelle="Niveau de départ" valeur={b.niveauDepart ?? 1} min={1} max={20} onChange={(v) => changer({ niveauDepart: v })} />}>
         <p className="doux">{(b.niveauDepart ?? 1) > 1
