@@ -96,6 +96,7 @@ button.puce { background: transparent; cursor: pointer; min-height: 32px; }
 .carte-option-suite h3 { font-family: var(--police-titre); font-weight: 400; font-size: 15px; margin: 4px 0 2px; color: var(--or); }
 .carte-option-titre { display: block; font-family: var(--police-titre); font-size: 15px; color: var(--or); margin-top: 10px; }
 .carte-option-titre + ul { margin-top: 2px; }
+.carte-option-suite .aide-bonus { font-size: 13px; margin: 6px 0 4px; }
 .carte-option-texte ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
 
 /* — Structure — */

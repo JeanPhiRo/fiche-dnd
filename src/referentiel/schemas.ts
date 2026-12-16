@@ -164,6 +164,7 @@ export type Espece = z.infer<typeof Espece>
 export const Historique = z.object({
   id: z.string(),
   nom: z.string(),
+  description: z.string().optional(), // phrase courte écrite pour l'app (carte de la création)
   caracteristiques: z.array(Carac).length(3),
   don: z.object({ id: z.string(), liste: z.string().optional() }),
   competences: z.array(z.string()).length(2),

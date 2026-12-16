@@ -71,7 +71,7 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
       <div className="pile creation">
         <AssistantEtapes etapes={ETAPES} actuelle={etape === 5 ? 'recap' : etape} />
         {etape === 0 && <EtapeClasse b={b} changer={changer} />}
-        {etape === 1 && <EtapeOrigine b={b} changer={changer} />}
+        {etape === 1 && <EtapeOrigine b={b} changer={changer} nomObjet={nomObjet} />}
         {etape === 2 && <EtapeCaracteristiques b={b} changer={changer} />}
         {etape === 3 && <EtapeChoix b={b} changer={changer} outilsConnus={outilsConnus} nomObjet={nomObjet} />}
         {etape === 4 && <EtapeDetails b={b} changer={changer} />}
@@ -118,7 +118,7 @@ function EtapeClasse({ b, changer }: Etape) {
 }
 
 // ---------- 10b / 10e Origine ----------
-function EtapeOrigine({ b, changer }: Etape) {
+function EtapeOrigine({ b, changer, nomObjet }: Etape & { nomObjet: (id: string) => string }) {
   const [onglet, setOnglet] = useState<'historique' | 'espece'>(b.historique && !b.espece ? 'espece' : 'historique')
   const h = b.historique ? historiques[b.historique] : undefined
   const e = b.espece ? especes[b.espece] : undefined
@@ -132,25 +132,30 @@ function EtapeOrigine({ b, changer }: Etape) {
           {alpha(Object.values(historiques)).map((x) => (
             <CarteOption key={x.id} nom={x.nom} element={x.id} choisie={b.historique === x.id}
               onClick={() => changer({ historique: x.id, bonus: {}, equipementHistorique: null, initie: {}, outils: {} })}
-              resume={`${x.caracteristiques.map((c) => NOM_CARAC[c]).join(', ')}`}
-              donne={[`Compétences : ${x.competences.map(nomComp).join(', ')}`, `Don : ${dons[x.don.id]?.nom ?? x.don.id}${x.don.liste ? ` (${x.don.liste})` : ''}`]} />
+              resume={x.description ?? `Caractéristiques : ${x.caracteristiques.map((c) => NOM_CARAC[c]).join(', ')}`}
+              titreDonne="Traits de base"
+              donne={[`Don : ${dons[x.don.id]?.nom ?? x.don.id}${x.don.liste ? ` (${x.don.liste})` : ''}`,
+                `Maîtrise de compétences : ${x.competences.map(nomComp).join(', ')}`,
+                `Maîtrise d’outil : ${'ref' in x.outil ? nomObjet(x.outil.ref) : x.outil.choix === 'artisan' ? 'outils d’artisan, au choix' : `${nomObjet(x.outil.choix)}, au choix`}`]}
+              suite={h && h.id === x.id && (
+                <div>
+                  <h3>Bonus de caractéristiques</h3>
+                  <Segmente libelle="Répartition" valeur={mode} onChange={(m) => changer({ bonus: m === '111' ? Object.fromEntries(h.caracteristiques.map((c) => [c, 1])) : {} })}
+                    options={[{ id: '21', libelle: '+2 et +1' }, { id: '111', libelle: '+1, +1, +1' }]} />
+                  <p className="doux aide-bonus">Répartis +2 et +1, ou +1 trois fois, sur {h.caracteristiques.map((c) => NOM_CARAC[c]).join(', ').replace(/, ([^,]*)$/, ' et $1')}.</p>
+                  {mode === '21' && (
+                    <>
+                      <p className="etiquette">+2 sur</p>
+                      <div className="puces-choix">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'cochee' : 'libre'}
+                        onClick={() => changer({ bonus: { ...Object.fromEntries(Object.entries(b.bonus).filter(([k, v]) => v === 1 && k !== c)), [c]: 2 } })} />)}</div>
+                      <p className="etiquette">+1 sur</p>
+                      <div className="puces-choix">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'acquise' : b.bonus[c] === 1 ? 'cochee' : 'libre'}
+                        raison="+2" onClick={() => changer({ bonus: { ...Object.fromEntries(Object.entries(b.bonus).filter(([, v]) => v === 2)), [c]: 1 } })} />)}</div>
+                    </>
+                  )}
+                </div>
+              )} />
           ))}
-          {h && (
-            <Carte titre="Bonus de caractéristiques">
-              <Segmente libelle="Répartition" valeur={mode} onChange={(m) => changer({ bonus: m === '111' ? Object.fromEntries(h.caracteristiques.map((c) => [c, 1])) : {} })}
-                options={[{ id: '21', libelle: '+2 et +1' }, { id: '111', libelle: '+1, +1, +1' }]} />
-              {mode === '21' && (
-                <>
-                  <p className="etiquette">+2 sur</p>
-                  <div className="puces-choix">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'cochee' : 'libre'}
-                    onClick={() => changer({ bonus: { ...Object.fromEntries(Object.entries(b.bonus).filter(([k, v]) => v === 1 && k !== c)), [c]: 2 } })} />)}</div>
-                  <p className="etiquette">+1 sur</p>
-                  <div className="puces-choix">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'acquise' : b.bonus[c] === 1 ? 'cochee' : 'libre'}
-                    raison="+2" onClick={() => changer({ bonus: { ...Object.fromEntries(Object.entries(b.bonus).filter(([, v]) => v === 2)), [c]: 1 } })} />)}</div>
-                </>
-              )}
-            </Carte>
-          )}
         </>
       )}
       {onglet === 'espece' && (

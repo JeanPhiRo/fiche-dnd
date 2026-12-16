@@ -2,6 +2,7 @@
   {
     "id": "acolyte",
     "nom": "Acolyte",
+    "description": "Tu as servi dans un temple : tu connais les rites, les textes sacrés et les fidèles. Ton dieu t'a déjà accordé un peu de sa magie.",
     "caracteristiques": [
       "int",
       "sag",
@@ -57,6 +58,7 @@
   {
     "id": "criminel",
     "nom": "Criminel",
+    "description": "Tu as vécu en marge de la loi : vol, recel ou contrebande. Tu sais te faufiler, ouvrir une serrure et trouver les bonnes personnes.",
     "caracteristiques": [
       "dex",
       "con",
@@ -110,6 +112,7 @@
   {
     "id": "sage",
     "nom": "Sage",
+    "description": "Tu as passé des années à étudier dans les bibliothèques. Tu sais trouver une information et tu as appris les bases de la magie des arcanes.",
     "caracteristiques": [
       "con",
       "int",
@@ -165,6 +168,7 @@
   {
     "id": "soldat",
     "nom": "Soldat",
+    "description": "Tu as servi dans une armée ou une milice : entraînement, discipline et batailles. Quand le combat éclate, tu réagis le premier.",
     "caracteristiques": [
       "for",
       "dex",
