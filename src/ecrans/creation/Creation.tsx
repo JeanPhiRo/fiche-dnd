@@ -98,12 +98,16 @@ function EtapeClasse({ b, changer }: Etape) {
     <>
       <p className="doux">Ta classe décide de ce que tu fais le mieux en aventure.</p>
       {Object.values(classes).map((c) => (
-        <CarteOption key={c.id} nom={c.nom} choisie={b.classe === c.id} description={DESCRIPTION_CLASSE[c.id]}
+        <CarteOption key={c.id} nom={c.nom} choisie={b.classe === c.id}
           suite={<ReglesALire nu titre={`Niveau 1 : ${c.nom}`}
             regles={c.aptitudes.filter((a) => a.niveau === 1).map((a) => ({ nom: a.nom, famille: 'classes' as const, cle: `${c.id}:${a.id}` }))} />}
           onClick={() => changer({ classe: c.id, options: {}, competences: {}, bottes: [], mineurs: [], prepares: [], donStyle: null, equipementClasse: null })}
-          resume={`Dé de vie d${c.deDeVie} · ${c.caracteristiquePrincipale.map((x) => NOM_CARAC[x]).join(c.principaleAuChoix ? ' ou ' : ' et ')} · sauvegardes ${c.sauvegardes.map((x) => NOM_CARAC[x]).join(' et ')}`}
-          donne={[`Armures : ${c.maitrises.armures.map((a) => ({ legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' })[a] ?? a).join(', ')}`,
+          resume={DESCRIPTION_CLASSE[c.id]}
+          titreDonne="Traits de base"
+          donne={[`Dé de vie : d${c.deDeVie}`,
+            `Caractéristique${c.caracteristiquePrincipale.length > 1 && !c.principaleAuChoix ? 's' : ''} principale${c.caracteristiquePrincipale.length > 1 && !c.principaleAuChoix ? 's' : ''} : ${c.caracteristiquePrincipale.map((x) => NOM_CARAC[x]).join(c.principaleAuChoix ? ' ou ' : ' et ')}`,
+            `Maîtrise des jets de sauvegarde : ${c.sauvegardes.map((x) => NOM_CARAC[x]).join(' et ')}`,
+            `Armures : ${c.maitrises.armures.map((a) => ({ legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' })[a] ?? a).join(', ')}`,
             `Armes : ${c.maitrises.armes.map((a) => (a === 'guerre' ? 'de guerre' : a)).join(', ')}`, ...(c.incantation ? [`Sorts (${NOM_CARAC[c.incantation.caracteristique]})`] : [])]} />
       ))}
       <Carte titre="Bientôt">
