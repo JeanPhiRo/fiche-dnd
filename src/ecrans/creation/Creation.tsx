@@ -205,6 +205,16 @@ function EtapeOrigine({ b, changer, nomObjet }: Etape & { nomObjet: (id: string)
 }
 
 // ---------- 10g à 10j Caractéristiques ----------
+// Description courte de chaque caractéristique, écrite pour l'app.
+const DESCRIPTION_CARAC: Record<Carac, string> = {
+  for: 'Puissance physique : frapper, porter, sauter.',
+  dex: 'Agilité et réflexes : esquiver, viser, se faufiler.',
+  con: 'Santé et endurance : elle compte dans tes points de vie.',
+  int: 'Mémoire, raisonnement et savoir.',
+  sag: 'Perception, intuition et volonté.',
+  cha: 'Présence et force de caractère : convaincre, impressionner.',
+}
+
 function EtapeCaracteristiques({ b, changer }: Etape) {
   const valeurs = valeursAPlacer(b)
   const restePoints = BUDGET_POINTS - pointsDepenses(b.base)
@@ -238,11 +248,16 @@ function EtapeCaracteristiques({ b, changer }: Etape) {
         </Carte>
       )}
       <Carte>
+        <div className="ligne-carac entete-carac" aria-hidden="true"><span /><span>Valeur</span><span>Finale</span><span>Mod.</span></div>
         {CARACS.map((c) => {
           const final = valeurFinale(b, c)
+          const bonus = b.bonus[c]
           return (
             <div key={c} className="ligne-carac">
-              <span><b>{NOM_CARAC[c]}</b><small>{b.bonus[c] ? `${b.base[c] ?? '–'} + ${b.bonus[c]} (historique) = ${final}` : b.base[c] ?? 'à placer'}</small></span>
+              <span className="nom-carac">
+                <b>{NOM_CARAC[c]}</b>{bonus ? <span className="bonus-historique">+{bonus} historique</span> : null}
+              </span>
+              <span className="valeur-carac">
               {b.methode === 'points'
                 ? <Compteur libelle={NOM_CARAC[c]} valeur={b.base[c] ?? 8} min={8} max={15} onChange={(v) => changer({ base: { ...b.base, [c]: v } })} />
                 : (
@@ -252,11 +267,15 @@ function EtapeCaracteristiques({ b, changer }: Etape) {
                     {libres(c).map((v) => <option key={v} value={v}>{v}</option>)}
                   </select>
                 )}
-              <span className="chiffre-m mod">{b.base[c] !== undefined ? signe(modificateur(final)) : ''}</span>
+              </span>
+              <span className={`chiffre-m finale${bonus ? ' or-texte' : ''}`}>{b.base[c] !== undefined ? final : ''}</span>
+              <span className={`chiffre-m mod${bonus ? ' or-texte' : ''}`}>{b.base[c] !== undefined ? signe(modificateur(final)) : ''}</span>
+              <small className="description-carac">{DESCRIPTION_CARAC[c]}</small>
             </div>
           )
         })}
       </Carte>
+      <p className="doux">Finale = valeur + bonus de l’historique (<span className="or-texte">en or</span>). Le modificateur (Mod.) se calcule sur la valeur finale.</p>
       {b.methode === 'points' && <p className="doux">Coûts : {Object.entries(COUT_POINTS).map(([v, n]) => `${v} = ${n}`).join(' · ')}</p>}
     </>
   )
