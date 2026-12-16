@@ -19,6 +19,7 @@ import {
   augmentationDuDon, besoinsMontee, choixVide, copieDe, etapesMontee, manqueMontee, monterNiveau, pvDuNiveau, sortsDeSousClasse,
   type Besoins, type ChoixMontee, type Etape,
 } from '../../regles/montee'
+import { Apercu, type Vu } from '../creation/Apercu'
 import '../creation/creation.css'
 import './montee.css'
 
@@ -240,18 +241,29 @@ function EtapeSorts({ p, b, ch, changer }: Props) {
       <p className="doux">Tu ajoutes des sorts sans en retirer. Pour changer tes sorts préparés, attends ton prochain repos long.</p>
       {domaine.length > 0 && <Carte titre="Ajoutés d’office, toujours préparés"><p>{domaine.map(nomSort).join(', ')}</p></Carte>}
       {b.mineurs && (
-        <BlocChoix titre={`Sorts mineurs : ${b.mineurs.nombre} de plus`} choisis={ch.mineurs.length} max={b.mineurs.nombre}>
-          {[...b.mineurs.parmi].sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={ch.mineurs.includes(x) ? 'cochee' : 'libre'}
-            onClick={() => changer({ mineurs: basculer(ch.mineurs, x, b.mineurs!.nombre) })} />)}
-        </BlocChoix>
+        <BlocSorts titre={`Sorts mineurs : ${b.mineurs.nombre} de plus`} aide="Des sorts que tu lances à volonté, sans dépenser d’emplacement."
+          parmi={[...b.mineurs.parmi].sort(parNom(nomSort))} choisis={ch.mineurs} max={b.mineurs.nombre} libelle={nomSort}
+          onChange={(mineurs) => changer({ mineurs })} />
       )}
       {b.prepares && (
-        <BlocChoix titre={`Sorts à préparer : ${b.prepares.nombre} de plus (jusqu’au niveau ${b.niveauSortMax})`} choisis={ch.prepares.length} max={b.prepares.nombre}>
-          {[...b.prepares.parmi].sort(parNiveau).map((x) => <PuceChoix key={x} libelle={`${nomSort(x)} · niv. ${sort(x)?.niveau}`} etat={ch.prepares.includes(x) ? 'cochee' : 'libre'}
-            onClick={() => changer({ prepares: basculer(ch.prepares, x, b.prepares!.nombre) })} />)}
-        </BlocChoix>
+        <BlocSorts titre={`Sorts à préparer : ${b.prepares.nombre} de plus (jusqu’au niveau ${b.niveauSortMax})`} aide="Des sorts que tu lances avec tes emplacements. Tu pourras en changer après un repos long."
+          parmi={[...b.prepares.parmi].sort(parNiveau)} choisis={ch.prepares} max={b.prepares.nombre} libelle={(x) => `${nomSort(x)} · niv. ${sort(x)?.niveau}`}
+          onChange={(prepares) => changer({ prepares })} />
       )}
     </>
+  )
+}
+
+// Un bloc de sorts avec, comme à la création, l'aperçu du sort touché (niveau, école, portée, texte).
+function BlocSorts({ titre, aide, parmi, choisis, max, libelle, onChange }: {
+  titre: string; aide: string; parmi: string[]; choisis: string[]; max: number; libelle: (id: string) => string; onChange: (ids: string[]) => void
+}) {
+  const [vu, setVu] = useState<Vu | null>(null)
+  return (
+    <BlocChoix titre={titre} choisis={choisis.length} max={max} aide={aide} pied={vu && <Apercu vu={vu} onFermer={() => setVu(null)} />}>
+      {parmi.map((x) => <PuceChoix key={x} libelle={libelle(x)} etat={choisis.includes(x) ? 'cochee' : 'libre'}
+        onClick={() => { setVu({ type: 'sort', id: x, nom: nomSort(x) }); onChange(basculer(choisis, x, max)) }} />)}
+    </BlocChoix>
   )
 }
 
