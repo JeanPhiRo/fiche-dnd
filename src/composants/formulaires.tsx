@@ -94,17 +94,21 @@ export function BadgeSource({ id }: { id: string }) {
   return s === 'srd' ? null : <span className="badge">{BADGE_SOURCE[s]}</span>
 }
 
-export function CarteOption({ nom, resume, choisie, onClick, donne, element }: {
-  nom: string; resume: ReactNode; choisie: boolean; onClick: () => void; donne?: string[]; element?: string
+// « suite » : ce qui s'affiche DANS la carte, sous le bouton, quand l'option est choisie (règles à lire, etc.).
+export function CarteOption({ nom, resume, choisie, onClick, donne, element, description, suite }: {
+  nom: string; resume: ReactNode; choisie: boolean; onClick: () => void; donne?: string[]; element?: string; description?: string; suite?: ReactNode
 }) {
-  return (
+  const bouton = (
     <button className={`carte-option${choisie ? ' choisie' : ''}`} role="radio" aria-checked={choisie} onClick={onClick}>
       <span className="carte-option-rond" aria-hidden="true" />
       <span className="carte-option-texte">
         <span className="carte-option-nom">{nom}{element && <BadgeSource id={element} />}</span>
+        {description && <span className="carte-option-description">{description}</span>}
         <small>{resume}</small>
         {donne && <ul>{donne.map((d) => <li key={d}>{d}</li>)}</ul>}
       </span>
     </button>
   )
+  if (!(choisie && suite)) return bouton
+  return <div className="carte-option-groupe">{bouton}<div className="carte-option-suite">{suite}</div></div>
 }

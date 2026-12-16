@@ -90,6 +90,11 @@ button.puce { background: transparent; cursor: pointer; min-height: 32px; }
 .carte-option-texte { flex: 1; }
 .carte-option-nom { font-family: var(--police-titre); font-size: 18px; display: flex; align-items: center; gap: 8px; }
 .carte-option-texte small { display: block; font-size: 13px; color: var(--encre-douce); margin-top: 2px; }
+.carte-option-description { display: block; font-size: 14px; margin-top: 4px; line-height: 1.4; }
+.carte-option-groupe { border: 2px solid var(--or); border-radius: var(--rayon-m); background: var(--surface-creuse); }
+.carte-option-groupe > .carte-option.choisie { border: none; padding: 15px 15px 8px; background: transparent; }
+.carte-option-suite { padding: 0 15px 12px 47px; }
+.carte-option-suite h3 { font-family: var(--police-titre); font-weight: 400; font-size: 15px; margin: 4px 0 2px; color: var(--or); }
 .carte-option-texte ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
 
 /* — Structure — */

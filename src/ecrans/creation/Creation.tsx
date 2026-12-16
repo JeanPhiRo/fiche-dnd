@@ -87,19 +87,25 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
 type Etape = { b: Brouillon; changer: (m: Partial<Brouillon>) => void }
 
 // ---------- 10a Classe ----------
+// Description courte de chaque classe, écrite pour l'app (le SRD n'en donne pas).
+const DESCRIPTION_CLASSE: Record<string, string> = {
+  clerc: 'Le serviteur d’un dieu : il soigne, protège ses alliés et repousse les morts-vivants grâce à la magie divine. Solide en armure, il tient aussi la ligne de front.',
+  guerrier: 'Le maître des armes et des armures : il frappe plus souvent et plus fort que tout le monde, encaisse les coups et se relève grâce à son Second souffle.',
+}
+
 function EtapeClasse({ b, changer }: Etape) {
   return (
     <>
       <p className="doux">Ta classe décide de ce que tu fais le mieux en aventure.</p>
       {Object.values(classes).map((c) => (
-        <CarteOption key={c.id} nom={c.nom} choisie={b.classe === c.id}
+        <CarteOption key={c.id} nom={c.nom} choisie={b.classe === c.id} description={DESCRIPTION_CLASSE[c.id]}
+          suite={<ReglesALire nu titre={`Niveau 1 : ${c.nom}`}
+            regles={c.aptitudes.filter((a) => a.niveau === 1).map((a) => ({ nom: a.nom, famille: 'classes' as const, cle: `${c.id}:${a.id}` }))} />}
           onClick={() => changer({ classe: c.id, options: {}, competences: {}, bottes: [], mineurs: [], prepares: [], donStyle: null, equipementClasse: null })}
           resume={`Dé de vie d${c.deDeVie} · ${c.caracteristiquePrincipale.map((x) => NOM_CARAC[x]).join(c.principaleAuChoix ? ' ou ' : ' et ')} · sauvegardes ${c.sauvegardes.map((x) => NOM_CARAC[x]).join(' et ')}`}
           donne={[`Armures : ${c.maitrises.armures.map((a) => ({ legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' })[a] ?? a).join(', ')}`,
             `Armes : ${c.maitrises.armes.map((a) => (a === 'guerre' ? 'de guerre' : a)).join(', ')}`, ...(c.incantation ? [`Sorts (${NOM_CARAC[c.incantation.caracteristique]})`] : [])]} />
       ))}
-      {b.classe && classes[b.classe] && <ReglesALire titre={`Niveau 1 : ${classes[b.classe].nom}`}
-        regles={classes[b.classe].aptitudes.filter((a) => a.niveau === 1).map((a) => ({ nom: a.nom, famille: 'classes' as const, cle: `${b.classe}:${a.id}` }))} />}
       <Carte titre="Bientôt">
         <p className="doux">{AUTRES_CLASSES.join(', ')} : ces classes arrivent avec les prochaines versions.</p>
       </Carte>
