@@ -88,7 +88,7 @@ export function LienAjout({ libelle, onClick, bloc }: { libelle: string; onClick
 }
 
 // RM42 : la source d'un élément qui ne vient pas du SRD (badge discret).
-export const BADGE_SOURCE = { pack: 'Manuel des joueurs', 'mes-contenus': 'Mes contenus' } as const
+export const BADGE_SOURCE = { pack: 'Pack', 'mes-contenus': 'Mes contenus' } as const
 export function BadgeSource({ id }: { id: string }) {
   const s = sourceDe(id)
   return s === 'srd' ? null : <span className="badge">{BADGE_SOURCE[s]}</span>

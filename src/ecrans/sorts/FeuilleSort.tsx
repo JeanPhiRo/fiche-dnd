@@ -31,7 +31,7 @@ function useTexteSort(id: string) {
 function TexteDuSort({ t, id }: { t: TexteSort | null | undefined; id: string }) {
   const page = pageDe(id)
   const src = sourceDe(id)
-  const ref = src !== 'srd' && <p className="doux">{src === 'pack' ? `Manuel des joueurs${page ? `, p. ${page}` : ''}` : 'Créé par toi dans Mes contenus'}</p>
+  const ref = src !== 'srd' && <p className="doux">{src === 'pack' ? `Pack${page ? `, p. ${page}` : ''}` : 'Créé par toi dans Mes contenus'}</p>
   if (t === undefined) return <div className="texte-regle doux" aria-busy="true">Chargement du texte…</div>
   if (t === null) return <>{ref}<p className="doux">Pas de texte : recopie-le depuis ton livre dans Plus › Mes contenus (« Copier dans Mes contenus »).</p></>
   return (

@@ -120,7 +120,7 @@ export default function MesContenus({ retour }: { retour: () => void }) {
           pied={<Bouton variante="plein" large onClick={() => void importer(aImporter)}>{packs.some((x) => x.id === aImporter.id) ? 'Mettre à jour le pack' : 'Ajouter le pack'}</Bouton>}>
           <p>Ce pack apporte : {resumePack(aImporter)}.</p>
           {packs.some((x) => x.id === aImporter.id) && <p className="doux">Il remplace la version déjà présente. Tes personnages gardent leurs choix.</p>}
-          <p className="doux">Ses éléments apparaîtront dans la création, la montée de niveau et l’écran Sorts, avec le badge « Manuel des joueurs ».</p>
+          <p className="doux">Ses éléments apparaîtront dans la création, la montée de niveau et l’écran Sorts, avec le badge « Pack ».</p>
         </Feuille>
       )}
       {edite && (
