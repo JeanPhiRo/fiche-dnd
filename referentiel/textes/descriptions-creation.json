@@ -1,0 +1,45 @@
+{
+  "historiques": {
+    "acolyte": "Tu as servi dans un temple : tu connais les rites, les textes sacrés et les fidèles. Ton dieu t'a déjà accordé un peu de sa magie.",
+    "criminel": "Tu as vécu en marge de la loi : vol, recel ou contrebande. Tu sais te faufiler, ouvrir une serrure et trouver les bonnes personnes.",
+    "sage": "Tu as passé des années à étudier dans les bibliothèques. Tu sais trouver une information et tu as appris les bases de la magie des arcanes.",
+    "soldat": "Tu as servi dans une armée ou une milice : entraînement, discipline et batailles. Quand le combat éclate, tu réagis le premier."
+  },
+  "especes": {
+    "drakeide": "Descendant des dragons, couvert d'écailles. Il crache un souffle destructeur et résiste à l'énergie de ses ancêtres ; plus tard, il peut voler un court moment.",
+    "elfe": "Peuple féerique à la longue vie et aux sens aiguisés. Il ne dort pas : quelques heures de transe lui suffisent.",
+    "gnome": "Petit peuple curieux et inventif, très difficile à tromper par la magie qui vise l'esprit.",
+    "goliath": "Descendant des géants, grand et massif. Il tient de ses ancêtres un pouvoir lié à un type de géant, et peut grandir un moment.",
+    "halfelin": "Petit et discret, il a une chance insolente et ne se laisse pas facilement effrayer.",
+    "humain": "Le peuple le plus répandu, ambitieux et adaptable. Il gagne un don d'origine en plus et une compétence au choix.",
+    "nain": "Robuste et tenace, né sous la montagne. Il résiste au poison et sent la pierre qui l'entoure.",
+    "orc": "Puissant et endurant, il refuse de tomber au combat et puise dans l'adrénaline pour foncer.",
+    "tieffelin": "Marqué par un héritage fiélon, il maîtrise une magie liée à ses ancêtres et résiste à une forme d'énergie."
+  },
+  "options": {
+    "airain": "Ton souffle et ta résistance : feu.",
+    "argent": "Ton souffle et ta résistance : froid.",
+    "blanc": "Ton souffle et ta résistance : froid.",
+    "bleu": "Ton souffle et ta résistance : foudre.",
+    "bronze": "Ton souffle et ta résistance : foudre.",
+    "cuivre": "Ton souffle et ta résistance : acide.",
+    "noir": "Ton souffle et ta résistance : acide.",
+    "or": "Ton souffle et ta résistance : feu.",
+    "rouge": "Ton souffle et ta résistance : feu.",
+    "vert": "Ton souffle et ta résistance : poison.",
+    "drow": "Elfe des profondeurs : vision dans le noir portée à 36 m, et une magie d'ombre et de lumière (Lumières dansantes, puis Lueurs féeriques et Ténèbres).",
+    "elfe-sylvestre": "Elfe des forêts : plus rapide, avec une magie de la nature (Druidisme, puis Grande foulée et Passage sans trace).",
+    "haut-elfe": "Elfe des arcanes : une magie de magicien (Prestidigitation, puis Détection de la magie et Foulée brumeuse).",
+    "gnome-des-forets": "Proche des bêtes : Illusion mineure, et il parle aux animaux plusieurs fois par jour.",
+    "gnome-des-roches": "Bricoleur : Prestidigitation, Réparation, et de petits mécanismes qu'il fabrique.",
+    "brulure-ignee": "Géant du feu : quand tu touches, tu ajoutes des dégâts de feu.",
+    "endurance-de-la-pierre": "Géant de pierre : par une réaction, tu réduis les dégâts que tu subis.",
+    "froid-mordant": "Géant du givre : quand tu touches, tu ajoutes du froid et tu ralentis la cible.",
+    "renversement-des-coteaux": "Géant des collines : quand tu touches, tu peux renverser la cible.",
+    "saut-des-nuees": "Géant des nuages : tu te téléportes à quelques mètres.",
+    "tonnerre-des-cieux": "Géant des tempêtes : quand on te frappe, tu ripostes avec du tonnerre.",
+    "abyssal": "Résistance au poison, et une magie du poison (Bouffée de poison, puis d'autres sorts aux niveaux 3 et 5).",
+    "chtonien": "Résistance aux dégâts nécrotiques, et une magie de mort (Contact glacial, puis d'autres sorts aux niveaux 3 et 5).",
+    "infernal": "Résistance au feu, et une magie du feu (Trait de feu, puis d'autres sorts aux niveaux 3 et 5)."
+  }
+}

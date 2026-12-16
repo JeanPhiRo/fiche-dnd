@@ -93,7 +93,7 @@ export const Effet = z.discriminatedUnion('type', [
 ])
 export type Effet = z.infer<typeof Effet>
 
-const Option = z.object({ id: z.string(), nom: z.string(), effets: z.array(Effet).optional() })
+const Option = z.object({ id: z.string(), nom: z.string(), description: z.string().optional(), effets: z.array(Effet).optional() })
 const Trait = z.object({
   id: z.string(),
   nom: z.string(),
@@ -154,6 +154,7 @@ export const Espece = z.object({
   id: z.string(),
   nom: z.string(),
   type: z.string(),
+  description: z.string().optional(), // phrase courte écrite pour l'app (carte de la création)
   tailles: z.array(z.enum(['TP', 'P', 'M', 'G'])).min(1),
   vitesse: z.number(),
   visionDansLeNoir: z.number(),

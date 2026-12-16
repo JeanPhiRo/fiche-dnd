@@ -6,6 +6,8 @@ import { AssistantEtapes, BarreAction } from '../../composants/structure'
 import { BlocChoix, CarteOption, Champ, Interrupteur, ListeDeroulante, PuceChoix } from '../../composants/formulaires'
 import { SousEcran } from '../../composants/EnTete'
 import { ReglesALire } from '../../composants/TexteRegle'
+// Descriptions courtes écrites pour l'app (hors démarrage : l'assistant est chargé à la demande).
+import DESCRIPTIONS from '../../../referentiel/textes/descriptions-creation.json'
 import { depot, lancer, useMagasin } from '../../etat/magasin'
 import { arme, armure, chargerEquipement, classes, competences, dons, especes, historiques, langues, sort } from '../../referentiel'
 import type { Carac, LigneEquipement, Objet } from '../../referentiel/schemas'
@@ -76,7 +78,7 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
         {etape === 3 && <EtapeChoix b={b} changer={changer} outilsConnus={outilsConnus} nomObjet={nomObjet} />}
         {etape === 4 && <EtapeDetails b={b} changer={changer} />}
         {etape === 5 && catalogue.length > 0 && <Recapitulatif b={b} catalogue={catalogue} />}
-        <BarreAction libelle={etape === 5 ? ((b.niveauDepart ?? 1) > 1 ? `Créer ${b.nom.trim()}, puis monter au niveau ${b.niveauDepart}` : `Créer ${b.nom.trim()}`) : 'Continuer'} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison ?? undefined}
+        <BarreAction libelle={etape === 5 ? ((b.niveauDepart ?? 1) > 1 ? `Créer ${b.nom.trim()}, puis monter au niveau ${b.niveauDepart}` : `Créer ${b.nom.trim()}`) : 'Continuer'} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && !(etape === 1 && raison.startsWith('Répartis')) ? raison : undefined /* l'aide du bonus est déjà dans la carte de l'historique */}
           onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
         {(b.classe || b.nom) && <button className="lien centre" onClick={recommencer}>Tout recommencer</button>}
       </div>
@@ -132,7 +134,7 @@ function EtapeOrigine({ b, changer, nomObjet }: Etape & { nomObjet: (id: string)
           {alpha(Object.values(historiques)).map((x) => (
             <CarteOption key={x.id} nom={x.nom} element={x.id} choisie={b.historique === x.id}
               onClick={() => changer({ historique: x.id, bonus: {}, equipementHistorique: null, initie: {}, outils: {} })}
-              resume={x.description ?? `Caractéristiques : ${x.caracteristiques.map((c) => NOM_CARAC[c]).join(', ')}`}
+              resume={x.description ?? (DESCRIPTIONS.historiques as Record<string, string>)[x.id] ?? `Caractéristiques : ${x.caracteristiques.map((c) => NOM_CARAC[c]).join(', ')}`}
               titreDonne="Traits de base"
               donne={[`Don : ${dons[x.don.id]?.nom ?? x.don.id}${x.don.liste ? ` (${x.don.liste})` : ''}`,
                 `Maîtrise de compétences : ${x.competences.map(nomComp).join(', ')}`,
@@ -160,19 +162,39 @@ function EtapeOrigine({ b, changer, nomObjet }: Etape & { nomObjet: (id: string)
       )}
       {onglet === 'espece' && (
         <>
-          {alpha(Object.values(especes)).map((x) => (
-            <CarteOption key={x.id} nom={x.nom} element={x.id} choisie={b.espece === x.id}
-              onClick={() => changer({ espece: x.id, taille: x.tailles.length === 1 ? (x.tailles[0] as 'P' | 'M') : null, options: Object.fromEntries(Object.entries(b.options).filter(([k]) => !especes[b.espece ?? '']?.traits.some((t) => t.id === k))), donEspece: null, competences: Object.fromEntries(Object.entries(b.competences).filter(([k]) => k === b.classe)) })}
-              resume={`${x.tailles.map((t) => TAILLES[t]).join(' ou ')} · ${formatMetres(x.vitesse)}${x.visionDansLeNoir ? ` · vision dans le noir ${formatMetres(x.visionDansLeNoir)}` : ''}`}
-              donne={[x.traits.map((t) => t.nom).join(', ')]} />
-          ))}
-          {/* Lot 5 : les traits de l'espèce, à lire avant de choisir. */}
-          {e && <ReglesALire titre={`Traits : ${e.nom}`} regles={e.traits.map((t) => ({ nom: t.nom, famille: 'origines' as const, cle: `${e.id}:${t.id}` }))} />}
-          {e && e.tailles.length > 1 && (
-            <Carte titre="Taille">
-              <Segmente libelle="Taille" valeur={b.taille ?? ''} onChange={(t) => changer({ taille: t as 'P' | 'M' })} options={e.tailles.map((t) => ({ id: t, libelle: TAILLES[t] }))} />
-            </Carte>
-          )}
+          {alpha(Object.values(especes)).map((x) => {
+            const lignage = x.traits.find((t) => t.options?.length)
+            return (
+              <CarteOption key={x.id} nom={x.nom} element={x.id} choisie={b.espece === x.id}
+                onClick={() => b.espece !== x.id && changer({ espece: x.id, taille: x.tailles.length === 1 ? (x.tailles[0] as 'P' | 'M') : null, options: Object.fromEntries(Object.entries(b.options).filter(([k]) => !especes[b.espece ?? '']?.traits.some((t) => t.id === k))), donEspece: null, competences: Object.fromEntries(Object.entries(b.competences).filter(([k]) => k === b.classe)) })}
+                resume={x.description ?? (DESCRIPTIONS.especes as Record<string, string>)[x.id] ?? x.traits.map((t) => t.nom).join(', ')}
+                titreDonne="Traits de base"
+                donne={[`Type de créature : ${x.type}`, `Vitesse : ${formatMetres(x.vitesse)}`, `Taille : ${x.tailles.map((t) => TAILLES[t]).join(' ou ')}${x.tailles.length > 1 ? ', au choix' : ''}`]}
+                suite={e && e.id === x.id && (
+                  <div>
+                    {e.tailles.length > 1 && (
+                      <>
+                        <h3>Taille</h3>
+                        <Segmente libelle="Taille" valeur={b.taille ?? ''} onChange={(t) => changer({ taille: t as 'P' | 'M' })} options={e.tailles.map((t) => ({ id: t, libelle: TAILLES[t] }))} />
+                      </>
+                    )}
+                    {lignage && (
+                      <>
+                        <h3>{lignage.nom}</h3>
+                        <div className="pile-serree">
+                          {lignage.options!.map((o) => (
+                            <CarteOption key={o.id} nom={o.nom} choisie={b.options[lignage.id] === o.id} resume={o.description ?? (DESCRIPTIONS.options as Record<string, string>)[o.id] ?? ''}
+                              onClick={() => changer({ options: { ...b.options, [lignage.id]: o.id } })} />
+                          ))}
+                        </div>
+                      </>
+                    )}
+                    {/* Lot 5 : les traits de l'espèce, à lire avant de choisir. */}
+                    <ReglesALire nu titre="Traits spéciaux" regles={e.traits.map((t) => ({ nom: t.nom, famille: 'origines' as const, cle: `${e.id}:${t.id}` }))} />
+                  </div>
+                )} />
+            )
+          })}
         </>
       )}
       {onglet === 'historique' && h && !b.espece && <Bouton large onClick={() => setOnglet('espece')}>Choisir l’espèce</Bouton>}

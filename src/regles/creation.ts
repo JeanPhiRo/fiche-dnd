@@ -132,9 +132,8 @@ export function blocsDeChoix(b: Brouillon, outilsConnus: string[] = []): BlocDeC
     if (col['sorts-mineurs']) blocs.push({ type: 'mineurs', titre: 'Sorts mineurs', nombre: col['sorts-mineurs'], parmi: sortsDeListe(c.incantation.liste ?? c.id, 0) })
     if (col['sorts-prepares']) blocs.push({ type: 'prepares', titre: 'Sorts préparés', nombre: col['sorts-prepares'], parmi: sortsDeListe(c.incantation.liste ?? c.id, 1) })
   }
-  // Espèce : taille au choix, options de traits (lignage), compétences, don d'origine.
+  // Espèce : compétences, don d'origine (la taille et le lignage se choisissent à l'étape Origine).
   for (const t of e.traits) {
-    if (t.options?.length) blocs.push({ type: 'option', id: t.id, titre: t.nom, options: t.options.map((o) => ({ id: o.id, nom: o.nom })) })
     for (const x of t.effets ?? []) {
       if (x.type === 'maitrise' && x.domaine === 'competence' && x.choix)
         blocs.push({ type: 'competences', source: t.id, titre: t.nom, nombre: x.choix, parmi: x.parmi ?? COMPETENCES_TOUTES })
@@ -202,6 +201,8 @@ export function bloquant(b: Brouillon, etape: number, outilsConnus: string[] = [
     if (!bonusValide(b)) return 'Répartis +2 et +1, ou +1 trois fois, sur les caractéristiques de l’historique.'
     if (!b.espece) return 'Choisis une espèce.'
     if (e && e.tailles.length > 1 && !b.taille) return 'Choisis la taille.'
+    const lignage = e?.traits.find((t) => t.options?.length && !b.options[t.id])
+    if (lignage) return `Choisis : ${lignage.nom.toLowerCase()}.`
   }
   if (etape === 2 && !baseValide(b)) return b.methode === 'points' ? `Dépense au plus ${BUDGET_POINTS} points, chaque valeur entre 8 et 15.` : 'Place une valeur sur chaque caractéristique.'
   if (etape === 3) {
