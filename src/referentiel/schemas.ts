@@ -131,6 +131,8 @@ export const Classe = z.object({
   sauvegardes: z.array(Carac).length(2),
   competences: z.object({ nombre: z.number().int(), parmi: z.array(z.string()) }),
   maitrises: z.object({ armes: z.array(z.string()), armures: z.array(z.string()), outils: z.array(z.string()) }),
+  // Moine : un outil d'artisan ou un instrument de musique au choix (maîtrise et équipement A).
+  outilAuChoix: z.literal('artisan-ou-instrument').optional(),
   equipement: Equipement,
   incantation: z.object({ caracteristique: Carac, focaliseur: z.string(), preparation: z.string(), liste: z.string() }).optional(),
   colonnes: z.array(z.object({ id: z.string(), nom: z.string() })),

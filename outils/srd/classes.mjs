@@ -30,14 +30,21 @@ function table(nomClasse, colonnes, lanceur) {
     utilisees.add(i)
     // Les pages de texte peuvent s'intercaler au milieu de la table : on n'en garde que les lignes de la table.
     if (tampon && /^Niveau \d+ :/.test(l)) throw new Error(`Table ${nomClasse} coupée au niveau ${rangs.length + 1}`)
-    tampon = tampon ? `${tampon} ${l}` : l
+    // Lot 7 : « +4,50 m » (moine) devient un seul jeton « +4,50 ».
+    tampon = (tampon ? `${tampon} ${l}` : l).replace(/(\+\d+(?:,\d+)?) m(?= |$)/g, '$1')
     const mots = tampon.split(' ')
     const fin = mots.slice(-nbFin)
-    if (mots.length < nbFin + 3 || !fin.every((x) => /^(\d+|—)$/.test(x))) continue
+    if (mots.length < nbFin + 3 || !fin.every((x) => /^(\d+|—|\+\d+(,\d+)?|\d+d\d+)$/.test(x))) continue
     const m = tampon.match(/^(\d+) \+(\d) (.*)$/)
     const corps = m[3].split(' ').slice(0, -nbFin).join(' ')
-    const n = (x) => (x === '—' ? 0 : Number(x))
-    const vals = fin.map(n)
+    // Valeurs : « — » = 0 ; « 3d6 » = 3 dés (ou 6 faces si la colonne a `de: 'faces'`) ; « +2 » = 2 ; « +4,50 » = 4,5.
+    const n = (x, c) => {
+      if (x === '—') return 0
+      const d = x.match(/^(\d+)d(\d+)$/)
+      if (d) return Number(c?.de === 'faces' ? d[2] : d[1])
+      return Number(x.replace('+', '').replace(',', '.'))
+    }
+    const vals = fin.map((x, k) => n(x, colonnes[k]))
     rangs.push({
       niveau: Number(m[1]),
       maitrise: Number(m[2]),
@@ -98,6 +105,9 @@ export function classe(def) {
   const dSec = ligne(`Aptitudes de classe du ${def.nom}`)
   const dSous = ligne(def.sousClasse.repere ?? `Sous-classe de ${def.nom} : ${def.sousClasse.nom}`, dSec, true)
   const apt = sections(dSec, dSous, progression.utilisees)
+  // Même nom à deux niveaux (ex. Coup brutal amélioré, 13 et 17) : le second devient « …-17 ».
+  const vus = new Set()
+  for (const a of apt) { if (vus.has(a.id)) a.id = `${a.id}-${a.niveau}`; vus.add(a.id) }
   const fSous = ligne(def.sousClasse.fin, dSous + 1)
   const aptSous = sections(dSous, fSous)
   const textes = {}
@@ -109,10 +119,13 @@ export function classe(def) {
     nom: def.nom,
     ...base,
     ...(def.incantation ? { incantation: def.incantation } : {}),
-    colonnes: def.colonnes,
+    colonnes: def.colonnes.map(({ de, ...c }) => c),
     sousClasseNiveau: 3,
     sousClasses: [def.sousClasse.id],
-    progression: progression.map((r) => ({ ...r, aptitudes: r.aptitudes.map((n) => ({ id: idTable(n), libelle: n })) })),
+    progression: progression.map((r) => ({ ...r, aptitudes: r.aptitudes.map((n) => {
+      const id = def.alias?.[idTable(n)] ?? idTable(n)
+      return { id: apt.some((a) => a.id === `${id}-${r.niveau}`) ? `${id}-${r.niveau}` : id, libelle: n }
+    }) })),
     aptitudes: apt.map(({ texte, ...a }) => ({ ...a, ...(def.aptitudes?.[a.id] ?? {}) })),
   }
   const sous = {

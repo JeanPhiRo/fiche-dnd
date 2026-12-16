@@ -1,0 +1,547 @@
+{
+  "id": "roublard",
+  "nom": "Roublard",
+  "caracteristiquePrincipale": [
+    "dex"
+  ],
+  "deDeVie": 8,
+  "sauvegardes": [
+    "dex",
+    "int"
+  ],
+  "competences": {
+    "nombre": 4,
+    "parmi": [
+      "acrobaties",
+      "athletisme",
+      "discretion",
+      "escamotage",
+      "intimidation",
+      "intuition",
+      "investigation",
+      "perception",
+      "persuasion",
+      "tromperie"
+    ]
+  },
+  "maitrises": {
+    "armes": [
+      "courantes",
+      "guerre-finesse-legere"
+    ],
+    "armures": [
+      "legere"
+    ],
+    "outils": [
+      "outils-de-voleur"
+    ]
+  },
+  "equipement": {
+    "A": [
+      {
+        "ref": "armure-de-cuir",
+        "quantite": 1
+      },
+      {
+        "ref": "dague",
+        "quantite": 2
+      },
+      {
+        "ref": "epee-courte",
+        "quantite": 1
+      },
+      {
+        "ref": "arc-court",
+        "quantite": 1
+      },
+      {
+        "ref": "munitions",
+        "variante": "fleches",
+        "quantite": 20
+      },
+      {
+        "ref": "carquois",
+        "quantite": 1
+      },
+      {
+        "ref": "outils-de-voleur",
+        "quantite": 1
+      },
+      {
+        "ref": "paquetage-de-cambrioleur",
+        "quantite": 1
+      },
+      {
+        "pieces": 8,
+        "piece": "po"
+      }
+    ],
+    "B": [
+      {
+        "pieces": 100,
+        "piece": "po"
+      }
+    ]
+  },
+  "colonnes": [
+    {
+      "id": "attaque-sournoise",
+      "nom": "Attaque sournoise"
+    }
+  ],
+  "sousClasseNiveau": 3,
+  "sousClasses": [
+    "voleur"
+  ],
+  "progression": [
+    {
+      "niveau": 1,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "argot-des-voleurs",
+          "libelle": "Argot des voleurs"
+        },
+        {
+          "id": "attaque-sournoise",
+          "libelle": "Attaque sournoise"
+        },
+        {
+          "id": "bottes-d-arme",
+          "libelle": "Bottes d’arme"
+        },
+        {
+          "id": "expertise",
+          "libelle": "Expertise"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 1
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 2,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "ruse",
+          "libelle": "Ruse"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 1
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 3,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "sous-classe-de-roublard",
+          "libelle": "Sous-classe de Roublard"
+        },
+        {
+          "id": "visee-appliquee",
+          "libelle": "Visée appliquée"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 2
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 4,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 2
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 5,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "frappe-malicieuse",
+          "libelle": "Frappe malicieuse"
+        },
+        {
+          "id": "esquive-instinctive",
+          "libelle": "Esquive instinctive"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 6,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "expertise-6",
+          "libelle": "Expertise"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 7,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "esquive-totale",
+          "libelle": "Esquive totale"
+        },
+        {
+          "id": "savoir-faire",
+          "libelle": "Savoir-faire"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 8,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 9,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 10,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 11,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "frappe-malicieuse-amelioree",
+          "libelle": "Frappe malicieuse améliorée"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 6
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 12,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 6
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 13,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 7
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 14,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "coups-vicieux",
+          "libelle": "Coups vicieux"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 7
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 15,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "esprit-fuyant",
+          "libelle": "Esprit fuyant"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 8
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 16,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 8
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 17,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 9
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 18,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "insaisissable",
+          "libelle": "Insaisissable"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 9
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 19,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "faveur-epique",
+          "libelle": "Faveur épique"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 10
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 20,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "coup-de-chance",
+          "libelle": "Coup de chance"
+        }
+      ],
+      "colonnes": {
+        "attaque-sournoise": 10
+      },
+      "emplacements": []
+    }
+  ],
+  "aptitudes": [
+    {
+      "id": "expertise",
+      "niveau": 1,
+      "nom": "Expertise",
+      "effets": [
+        {
+          "type": "special",
+          "code": "expertise",
+          "nombre": 2
+        }
+      ]
+    },
+    {
+      "id": "attaque-sournoise",
+      "niveau": 1,
+      "nom": "Attaque sournoise",
+      "effets": [
+        {
+          "type": "special",
+          "code": "attaque-sournoise"
+        }
+      ]
+    },
+    {
+      "id": "argot-des-voleurs",
+      "niveau": 1,
+      "nom": "Argot des voleurs"
+    },
+    {
+      "id": "bottes-d-arme",
+      "niveau": 1,
+      "nom": "Bottes d’arme",
+      "effets": [
+        {
+          "type": "special",
+          "code": "bottes-d-arme"
+        }
+      ]
+    },
+    {
+      "id": "ruse",
+      "niveau": 2,
+      "nom": "Ruse"
+    },
+    {
+      "id": "sous-classe-de-roublard",
+      "niveau": 3,
+      "nom": "Sous-classe de Roublard"
+    },
+    {
+      "id": "visee-appliquee",
+      "niveau": 3,
+      "nom": "Visée appliquée"
+    },
+    {
+      "id": "amelioration-de-caracteristique",
+      "niveau": 4,
+      "nom": "Amélioration de caractéristique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-general"
+        }
+      ]
+    },
+    {
+      "id": "frappe-malicieuse",
+      "niveau": 5,
+      "nom": "Frappe malicieuse"
+    },
+    {
+      "id": "esquive-instinctive",
+      "niveau": 5,
+      "nom": "Esquive instinctive"
+    },
+    {
+      "id": "expertise-6",
+      "niveau": 6,
+      "nom": "Expertise",
+      "effets": [
+        {
+          "type": "special",
+          "code": "expertise",
+          "nombre": 2
+        }
+      ]
+    },
+    {
+      "id": "esquive-totale",
+      "niveau": 7,
+      "nom": "Esquive totale"
+    },
+    {
+      "id": "savoir-faire",
+      "niveau": 7,
+      "nom": "Savoir-faire"
+    },
+    {
+      "id": "frappe-malicieuse-amelioree",
+      "niveau": 11,
+      "nom": "Frappe malicieuse améliorée"
+    },
+    {
+      "id": "coups-vicieux",
+      "niveau": 14,
+      "nom": "Coups vicieux"
+    },
+    {
+      "id": "esprit-fuyant",
+      "niveau": 15,
+      "nom": "Esprit fuyant",
+      "effets": [
+        {
+          "type": "maitrise",
+          "domaine": "sauvegarde",
+          "valeurs": [
+            "sag",
+            "cha"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "insaisissable",
+      "niveau": 18,
+      "nom": "Insaisissable"
+    },
+    {
+      "id": "faveur-epique",
+      "niveau": 19,
+      "nom": "Faveur épique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-epique"
+        }
+      ]
+    },
+    {
+      "id": "coup-de-chance",
+      "niveau": 20,
+      "nom": "Coup de chance"
+    }
+  ]
+}

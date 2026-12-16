@@ -1,0 +1,624 @@
+{
+  "id": "moine",
+  "nom": "Moine",
+  "caracteristiquePrincipale": [
+    "dex",
+    "sag"
+  ],
+  "deDeVie": 8,
+  "sauvegardes": [
+    "for",
+    "dex"
+  ],
+  "competences": {
+    "nombre": 2,
+    "parmi": [
+      "acrobaties",
+      "athletisme",
+      "discretion",
+      "histoire",
+      "intuition",
+      "religion"
+    ]
+  },
+  "maitrises": {
+    "armes": [
+      "courantes",
+      "guerre-legere"
+    ],
+    "armures": [],
+    "outils": []
+  },
+  "equipement": {
+    "A": [
+      {
+        "ref": "lance",
+        "quantite": 1
+      },
+      {
+        "ref": "dague",
+        "quantite": 5
+      },
+      {
+        "ref": "@outil-de-classe",
+        "quantite": 1
+      },
+      {
+        "ref": "paquetage-d-explorateur",
+        "quantite": 1
+      },
+      {
+        "pieces": 11,
+        "piece": "po"
+      }
+    ],
+    "B": [
+      {
+        "pieces": 50,
+        "piece": "po"
+      }
+    ]
+  },
+  "colonnes": [
+    {
+      "id": "arts-martiaux",
+      "nom": "Arts martiaux"
+    },
+    {
+      "id": "points-de-credo",
+      "nom": "Points de Credo"
+    },
+    {
+      "id": "deplacement-sans-armure",
+      "nom": "Déplacement sans armure"
+    }
+  ],
+  "sousClasseNiveau": 3,
+  "sousClasses": [
+    "credo-de-la-paume"
+  ],
+  "progression": [
+    {
+      "niveau": 1,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "arts-martiaux",
+          "libelle": "Arts martiaux"
+        },
+        {
+          "id": "defense-sans-armure",
+          "libelle": "Défense sans armure"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 6,
+        "points-de-credo": 0,
+        "deplacement-sans-armure": 0
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 2,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "deplacement-sans-armure",
+          "libelle": "Déplacement sans armure"
+        },
+        {
+          "id": "credo-du-moine",
+          "libelle": "Credo du Moine"
+        },
+        {
+          "id": "metabolisme-surnaturel",
+          "libelle": "Métabolisme surnaturel"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 6,
+        "points-de-credo": 2,
+        "deplacement-sans-armure": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 3,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "deviation-d-assaut",
+          "libelle": "Déviation d’assaut"
+        },
+        {
+          "id": "sous-classe-de-moine",
+          "libelle": "Sous-classe de Moine"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 6,
+        "points-de-credo": 3,
+        "deplacement-sans-armure": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 4,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        },
+        {
+          "id": "chute-ralentie",
+          "libelle": "Chute ralentie"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 6,
+        "points-de-credo": 4,
+        "deplacement-sans-armure": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 5,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "attaque-supplementaire",
+          "libelle": "Attaque supplémentaire"
+        },
+        {
+          "id": "frappe-etourdissante",
+          "libelle": "Frappe étourdissante"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 8,
+        "points-de-credo": 5,
+        "deplacement-sans-armure": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 6,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        },
+        {
+          "id": "frappes-renforcees",
+          "libelle": "Frappes renforcées"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 8,
+        "points-de-credo": 6,
+        "deplacement-sans-armure": 4.5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 7,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "esquive-totale",
+          "libelle": "Esquive totale"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 8,
+        "points-de-credo": 7,
+        "deplacement-sans-armure": 4.5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 8,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 8,
+        "points-de-credo": 8,
+        "deplacement-sans-armure": 4.5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 9,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "mouvement-acrobatique",
+          "libelle": "Mouvement acrobatique"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 8,
+        "points-de-credo": 9,
+        "deplacement-sans-armure": 4.5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 10,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "autosubsistance",
+          "libelle": "Autosubsistance"
+        },
+        {
+          "id": "credo-accru",
+          "libelle": "Credo accru"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 8,
+        "points-de-credo": 10,
+        "deplacement-sans-armure": 6
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 11,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 10,
+        "points-de-credo": 11,
+        "deplacement-sans-armure": 6
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 12,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 10,
+        "points-de-credo": 12,
+        "deplacement-sans-armure": 6
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 13,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "parade-energetique",
+          "libelle": "Parade énergétique"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 10,
+        "points-de-credo": 13,
+        "deplacement-sans-armure": 6
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 14,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "survivant-discipline",
+          "libelle": "Survivant discipliné"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 10,
+        "points-de-credo": 14,
+        "deplacement-sans-armure": 7.5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 15,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "credo-paracheve",
+          "libelle": "Credo parachevé"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 10,
+        "points-de-credo": 15,
+        "deplacement-sans-armure": 7.5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 16,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 10,
+        "points-de-credo": 16,
+        "deplacement-sans-armure": 7.5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 17,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 12,
+        "points-de-credo": 17,
+        "deplacement-sans-armure": 7.5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 18,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "defense-superieure",
+          "libelle": "Défense supérieure"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 12,
+        "points-de-credo": 18,
+        "deplacement-sans-armure": 9
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 19,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "faveur-epique",
+          "libelle": "Faveur épique"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 12,
+        "points-de-credo": 19,
+        "deplacement-sans-armure": 9
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 20,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "esprit-et-corps",
+          "libelle": "Esprit et corps"
+        }
+      ],
+      "colonnes": {
+        "arts-martiaux": 12,
+        "points-de-credo": 20,
+        "deplacement-sans-armure": 9
+      },
+      "emplacements": []
+    }
+  ],
+  "aptitudes": [
+    {
+      "id": "arts-martiaux",
+      "niveau": 1,
+      "nom": "Arts martiaux",
+      "effets": [
+        {
+          "type": "special",
+          "code": "arts-martiaux"
+        }
+      ]
+    },
+    {
+      "id": "defense-sans-armure",
+      "niveau": 1,
+      "nom": "Défense sans armure",
+      "effets": [
+        {
+          "type": "special",
+          "code": "defense-sans-armure-sag"
+        }
+      ]
+    },
+    {
+      "id": "credo-du-moine",
+      "niveau": 2,
+      "nom": "Credo du Moine",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": {
+            "colonne": "points-de-credo"
+          },
+          "recharge": "repos-court"
+        },
+        {
+          "type": "special",
+          "code": "dd-credo"
+        }
+      ]
+    },
+    {
+      "id": "deplacement-sans-armure",
+      "niveau": 2,
+      "nom": "Déplacement sans armure",
+      "effets": [
+        {
+          "type": "special",
+          "code": "deplacement-sans-armure"
+        }
+      ]
+    },
+    {
+      "id": "metabolisme-surnaturel",
+      "niveau": 2,
+      "nom": "Métabolisme surnaturel",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": 1,
+          "recharge": "repos-long"
+        }
+      ]
+    },
+    {
+      "id": "deviation-d-assaut",
+      "niveau": 3,
+      "nom": "Déviation d’assaut"
+    },
+    {
+      "id": "sous-classe-de-moine",
+      "niveau": 3,
+      "nom": "Sous-classe de Moine"
+    },
+    {
+      "id": "amelioration-de-caracteristique",
+      "niveau": 4,
+      "nom": "Amélioration de caractéristique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-general"
+        }
+      ]
+    },
+    {
+      "id": "chute-ralentie",
+      "niveau": 4,
+      "nom": "Chute ralentie"
+    },
+    {
+      "id": "attaque-supplementaire",
+      "niveau": 5,
+      "nom": "Attaque supplémentaire",
+      "effets": [
+        {
+          "type": "special",
+          "code": "attaques",
+          "nombre": 2
+        }
+      ]
+    },
+    {
+      "id": "frappe-etourdissante",
+      "niveau": 5,
+      "nom": "Frappe étourdissante"
+    },
+    {
+      "id": "frappes-renforcees",
+      "niveau": 6,
+      "nom": "Frappes renforcées"
+    },
+    {
+      "id": "esquive-totale",
+      "niveau": 7,
+      "nom": "Esquive totale"
+    },
+    {
+      "id": "mouvement-acrobatique",
+      "niveau": 9,
+      "nom": "Mouvement acrobatique"
+    },
+    {
+      "id": "credo-accru",
+      "niveau": 10,
+      "nom": "Credo accru"
+    },
+    {
+      "id": "autosubsistance",
+      "niveau": 10,
+      "nom": "Autosubsistance"
+    },
+    {
+      "id": "parade-energetique",
+      "niveau": 13,
+      "nom": "Parade énergétique"
+    },
+    {
+      "id": "survivant-discipline",
+      "niveau": 14,
+      "nom": "Survivant discipliné",
+      "effets": [
+        {
+          "type": "maitrise",
+          "domaine": "sauvegarde",
+          "valeurs": [
+            "for",
+            "dex",
+            "con",
+            "int",
+            "sag",
+            "cha"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "credo-paracheve",
+      "niveau": 15,
+      "nom": "Credo parachevé"
+    },
+    {
+      "id": "defense-superieure",
+      "niveau": 18,
+      "nom": "Défense supérieure"
+    },
+    {
+      "id": "faveur-epique",
+      "niveau": 19,
+      "nom": "Faveur épique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-epique"
+        }
+      ]
+    },
+    {
+      "id": "esprit-et-corps",
+      "niveau": 20,
+      "nom": "Esprit et corps",
+      "effets": [
+        {
+          "type": "special",
+          "code": "esprit-et-corps"
+        }
+      ]
+    }
+  ],
+  "outilAuChoix": "artisan-ou-instrument"
+}

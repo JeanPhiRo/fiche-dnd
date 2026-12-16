@@ -2,6 +2,7 @@
 // Le brouillon est enregistré à chaque changement : on peut fermer l'app et reprendre plus tard.
 import { useEffect, useMemo, useId, useState, type ReactNode } from 'react'
 import { Bouton, Carte, Compteur, Segmente } from '../../composants/ui'
+import { CATEGORIES_ARMES } from '../../regles/categories-armes'
 import { AssistantEtapes, BarreAction } from '../../composants/structure'
 import { BlocChoix, CarteOption, Champ, Interrupteur, ListeDeroulante, PuceChoix } from '../../composants/formulaires'
 import { SousEcran } from '../../composants/EnTete'
@@ -20,6 +21,7 @@ import { seuilXp } from '../../regles/progression'
 import {
   BUDGET_POINTS, blocsDeChoix, bloquant, brouillonVide, COUT_POINTS, competencesAcquises, creerPersonnage, lancer4d6, LISTES_INITIE, manque,
   pointsDepenses, sortsDeListe, valeurFinale, valeursAPlacer, type BlocDeChoix, type Brouillon,
+  OUTIL_DE_CLASSE,
 } from '../../regles/creation'
 import { Apercu, type Vu } from './Apercu'
 import './creation.css'
@@ -113,7 +115,7 @@ function EtapeClasse({ b, changer }: Etape) {
             `Caractéristique${c.caracteristiquePrincipale.length > 1 && !c.principaleAuChoix ? 's' : ''} principale${c.caracteristiquePrincipale.length > 1 && !c.principaleAuChoix ? 's' : ''} : ${c.caracteristiquePrincipale.map((x) => NOM_CARAC[x]).join(c.principaleAuChoix ? ' ou ' : ' et ')}`,
             `Maîtrise des jets de sauvegarde : ${c.sauvegardes.map((x) => NOM_CARAC[x]).join(' et ')}`,
             `Armures : ${c.maitrises.armures.map((a) => ({ legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' })[a] ?? a).join(', ')}`,
-            `Armes : ${c.maitrises.armes.map((a) => (a === 'guerre' ? 'de guerre' : a)).join(', ')}`, ...(c.incantation ? [`Sorts (${NOM_CARAC[c.incantation.caracteristique]})`] : [])]} />
+            `Armes : ${c.maitrises.armes.map((a) => CATEGORIES_ARMES[a]?.replace(/^armes /, '') ?? a).join(', ')}`, ...(c.incantation ? [`Sorts (${NOM_CARAC[c.incantation.caracteristique]})`] : [])]} />
       ))}
       <Carte titre="Bientôt">
         <p className="doux">{AUTRES_CLASSES.join(', ')} : ces classes arrivent avec les prochaines versions.</p>
@@ -426,6 +428,7 @@ function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: Bloc
 function texteLigne(l: LigneEquipement, nomObjet: (id: string) => string): string {
   if ('pieces' in l) return `${l.pieces} ${l.piece}`
   if ('nom' in l) return `${l.quantite > 1 ? `${l.quantite} ` : ''}${l.nom}`
+  if (l.ref === OUTIL_DE_CLASSE) return 'L’outil ou l’instrument choisi ci-dessus'
   return `${l.quantite > 1 ? `${l.quantite} ` : ''}${l.variante ? l.variante.replace(/-/g, ' ') : nomObjet(l.ref)}${l.precision && !/ci-dessus/.test(l.precision) ? ` ${l.precision}` : ''}`
 }
 

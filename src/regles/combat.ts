@@ -5,6 +5,7 @@ import type { Personnage } from '../donnees/personnage'
 import { maitriseDe, malusEpuisement, modificateur, signe, valeurs } from './caracteristiques'
 import { cout, effetSort, incantationPour, sortsDOrigine, type Cout } from './sorts'
 import { maitrisesEquipement } from './defense'
+import { armeDansCategories } from './categories-armes'
 import { bonus, effetsSpeciaux } from './effets'
 
 export type LigneAttaque = {
@@ -40,8 +41,7 @@ export function bottesMax(p: Personnage): number {
 const NOM_JS: Record<string, string> = { for: 'Force', dex: 'Dextérité', con: 'Constitution', int: 'Intelligence', sag: 'Sagesse', cha: 'Charisme' }
 
 export function maitriseArme(p: Personnage, a: Arme): boolean {
-  const cats = new Set(maitrisesEquipement(p, 'armes'))
-  return cats.has(a.categorie === 'courante' ? 'courantes' : 'guerre')
+  return armeDansCategories(a, maitrisesEquipement(p, 'armes'))
 }
 
 // Corps à corps et lancer : FOR ; distance : DEX ; Finesse : la meilleure des deux.

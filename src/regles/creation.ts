@@ -7,6 +7,7 @@ import type { Carac, LigneEquipement, Objet } from '../referentiel/schemas'
 import { CARACS } from './caracteristiques'
 import { seuilXp } from './progression'
 import { pvMax } from './defense'
+import { armeDansCategories } from './categories-armes'
 
 // ---------- RM1 : valeurs de départ ----------
 export type Methode = 'standard' | 'points' | 'des'
@@ -16,6 +17,7 @@ export const COUT_POINTS: Record<number, number> = { 8: 0, 9: 1, 10: 2, 11: 3, 1
 export const BUDGET_POINTS = 27
 export const pointsDepenses = (v: Partial<Record<Carac, number>>) => CARACS.reduce((s, c) => s + (COUT_POINTS[v[c] ?? 8] ?? 0), 0)
 // 4d6, on garde les 3 plus grands ; pas de relance.
+export const OUTIL_DE_CLASSE = '@outil-de-classe'
 // « Un type d'outils d'artisan au choix » (historiques hors SRD, Mes contenus) : les 17 outils d'artisan du SRD.
 const OUTILS_ARTISAN = ['materiel-d-alchimiste', 'materiel-de-brasseur', 'materiel-de-calligraphe', 'materiel-de-peintre', 'outils-de-bricoleur', 'outils-de-cartographe',
   'outils-de-charpentier', 'outils-de-cordonnier', 'outils-de-forgeron', 'outils-de-joaillier', 'outils-de-macon', 'outils-de-menuisier', 'outils-de-potier',
@@ -148,6 +150,7 @@ export function blocsDeChoix(b: Brouillon, outilsConnus: string[] = []): BlocDeC
     if (d.id === 'initie-a-la-magie') blocs.push({ type: 'initie', source: d.source, titre: `Initié à la magie (${d.source === 'espece' ? e.nom : h.nom})`, liste: d.liste ?? null })
     if (d.id === 'doue') blocs.push({ type: 'competences', source: `doue-${d.source}`, titre: 'Doué : 3 compétences ou outils', nombre: 3, parmi: [...COMPETENCES_TOUTES, ...outilsConnus], outils: true })
   }
+  if (c.outilAuChoix) blocs.push({ type: 'outil', source: c.id, titre: `Outil ou instrument (${c.nom})`, parmi: [...OUTILS_ARTISAN, 'instrument-de-musique'] })
   if ('choix' in h.outil) blocs.push({ type: 'outil', source: h.id, titre: `Outil (${h.nom})`, parmi: h.outil.choix === 'artisan' ? [...OUTILS_ARTISAN] : [h.outil.choix] })
   blocs.push({ type: 'langues', titre: 'Langues', nombre: 2, parmi: langues.filter((l) => l.rarete === 'courante' && l.id !== 'commun').map((l) => l.id) })
   blocs.push({ type: 'equipement', source: 'classe', titre: `Équipement de ${c.nom.toLowerCase()}`, options: (['A', 'B'] as const).flatMap((k) => (c.equipement[k] ? [{ id: k, lignes: c.equipement[k]! }] : [])) })
@@ -155,9 +158,9 @@ export function blocsDeChoix(b: Brouillon, outilsConnus: string[] = []): BlocDeC
   return blocs
 }
 
-// Armes d'une catégorie maîtrisée (« courantes », « guerre »), pour les bottes d'arme.
+// Armes d'une catégorie maîtrisée, pour les bottes d'arme.
 export function armesMaitrisees(cats: string[]): string[] {
-  return ARMES.filter((a) => (a.categorie === 'courante' && cats.includes('courantes')) || (a.categorie === 'guerre' && cats.includes('guerre'))).map((a) => a.id)
+  return ARMES.filter((a) => armeDansCategories(a, cats)).map((a) => a.id)
 }
 
 // Compétences déjà acquises par l'historique (et par les autres choix), pour les griser (RM22).
@@ -261,7 +264,9 @@ export function creerPersonnage(b: Brouillon, catalogue: Objet[], id: string, ma
     ...Object.values(b.initie).flatMap((i) => [...i.mineurs, ...(i.sort ? [i.sort] : [])].map((ref) => ({ ref, prepare: true, source: 'don' as const, toujours: true }))),
     ...b.prepares.map((ref) => ({ ref, prepare: true, source: 'classe' as const, toujours: false })),
   ]
+  // « @outil-de-classe » : l'outil ou l'instrument choisi pour la maîtrise de la classe (moine).
   const lignes = [...(c.equipement[b.equipementClasse ?? 'A'] ?? []), ...(h.equipement[b.equipementHistorique ?? 'A'] ?? [])]
+    .flatMap((l) => ('ref' in l && l.ref === OUTIL_DE_CLASSE ? (b.outils[c.id]?.[0] ? [{ ...l, ref: b.outils[c.id][0] }] : []) : [l]))
   const { objets, bourse } = equiper(lignes, catalogue)
   const p: Personnage = {
     id, versionSchema: 1, nom: b.nom.trim(), campagne: null, xp: seuilXp(b.niveauDepart ?? 1), progression: 'xp',

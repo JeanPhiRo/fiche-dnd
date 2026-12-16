@@ -1,0 +1,36 @@
+{
+  "id": "credo-de-la-paume",
+  "classe": "moine",
+  "nom": "Credo de la Paume",
+  "aptitudes": [
+    {
+      "id": "technique-de-la-paume",
+      "niveau": 3,
+      "nom": "Technique de la Paume"
+    },
+    {
+      "id": "plenitude-physique",
+      "niveau": 6,
+      "nom": "Plénitude physique",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": {
+            "carac": "sag"
+          },
+          "recharge": "repos-long"
+        }
+      ]
+    },
+    {
+      "id": "foulee-preste",
+      "niveau": 11,
+      "nom": "Foulée preste"
+    },
+    {
+      "id": "paume-vibratoire",
+      "niveau": 17,
+      "nom": "Paume vibratoire"
+    }
+  ]
+}

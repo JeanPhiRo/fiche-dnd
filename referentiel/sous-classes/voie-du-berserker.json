@@ -1,0 +1,33 @@
+{
+  "id": "voie-du-berserker",
+  "classe": "barbare",
+  "nom": "Voie du Berserker",
+  "aptitudes": [
+    {
+      "id": "frenesie",
+      "niveau": 3,
+      "nom": "Frénésie",
+      "effets": [
+        {
+          "type": "special",
+          "code": "frenesie"
+        }
+      ]
+    },
+    {
+      "id": "rage-aveugle",
+      "niveau": 6,
+      "nom": "Rage aveugle"
+    },
+    {
+      "id": "represailles",
+      "niveau": 10,
+      "nom": "Représailles"
+    },
+    {
+      "id": "presence-intimidante",
+      "niveau": 14,
+      "nom": "Présence intimidante"
+    }
+  ]
+}

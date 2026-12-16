@@ -6,10 +6,11 @@ import { SousEcran } from '../../../composants/EnTete'
 import { TexteRegle } from '../../../composants/TexteRegle'
 import { usePerso } from '../../../etat/magasin'
 import { chargerEquipement } from '../../../referentiel'
+import { CATEGORIES_ARMES } from '../../../regles/categories-armes'
 import { listeCapacites, type Capacite } from '../../../regles/liste-capacites'
 const FeuilleCapacite = lazy(() => import('../../combat/FeuilleCapacite').then((m) => ({ default: m.FeuilleCapacite })))
 
-const MOTS: Record<string, string> = { courantes: 'armes courantes', guerre: 'armes de guerre', legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' }
+const MOTS: Record<string, string> = { ...CATEGORIES_ARMES, legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' }
 
 export default function Capacites({ retour }: { retour: () => void }) {
   const p = usePerso()
