@@ -138,3 +138,9 @@ section.carte.avant-apres { display: block; }
 .ligne-degats { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; align-items: end; }
 .avatar img { width: 100%; height: 100%; border-radius: 99px; object-fit: cover; }
 .avatar:has(img) { padding: 0; overflow: hidden; }
+/* Dans la carte choisie (fond creusé), les boutons à choix et le badge doivent ressortir. */
+.carte-option-suite .segmente { background: var(--surface); box-shadow: inset 0 0 0 1px var(--bordure-controle); }
+.carte-option-suite .segmente button { color: var(--encre); }
+.carte-option-suite .segmente button[aria-checked='true'] { background: var(--surface-creuse); box-shadow: inset 0 0 0 1.5px var(--or); }
+.carte-option.choisie .badge { background: var(--surface); }
+.barre-action.barre-action-haut { position: static; background: transparent; border-top: 0; padding: 0; }

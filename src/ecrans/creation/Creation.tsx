@@ -72,6 +72,8 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
     <SousEcran titre="Nouveau personnage" onRetour={retour}>
       <div className="pile creation">
         <AssistantEtapes etapes={ETAPES} actuelle={etape === 5 ? 'recap' : etape} />
+        <BarreAction haut libelle={etape === 5 ? ((b.niveauDepart ?? 1) > 1 ? `Créer ${b.nom.trim()}, puis monter au niveau ${b.niveauDepart}` : `Créer ${b.nom.trim()}`) : 'Continuer'} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && !(etape === 1 && raison.startsWith('Répartis')) ? raison : undefined /* l'aide du bonus est déjà dans la carte de l'historique */}
+          onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
         {etape === 0 && <EtapeClasse b={b} changer={changer} />}
         {etape === 1 && <EtapeOrigine b={b} changer={changer} nomObjet={nomObjet} />}
         {etape === 2 && <EtapeCaracteristiques b={b} changer={changer} />}
