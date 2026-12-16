@@ -303,7 +303,6 @@ function Recapitulatif({ p, b, ch }: Props) {
       <CarteAvantApres lignes={lignes} />
       {nouveaux.length > 0 && <Carte titre="Nouveau"><ul className="liste-simple">{nouveaux.map((n) => <li key={n}>{n}</li>)}</ul></Carte>}
       {sortsAjoutes.length > 0 && <Carte titre="Sorts ajoutés"><p>{sortsAjoutes.join(', ')}</p></Carte>}
-      <p className="doux">PV actuels : {p.pv.actuels} → {q.pv.actuels}.</p>
     </>
   )
 }
