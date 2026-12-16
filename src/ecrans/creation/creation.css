@@ -22,3 +22,4 @@
 .creation .ligne-carac .description-carac { grid-column: 1 / -1; margin-top: 2px; }
 .creation .or-texte { color: var(--or); font-weight: 600; }
 .creation .entete-carac .reste-points { text-align: left; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--encre); }
+.creation .entete-carac .reste-points.alerte-texte { color: var(--danger); font-weight: 700; }
