@@ -133,7 +133,9 @@ function EtapePV({ p, b, ch, changer }: Props) {
             { libelle: 'Modificateur de Constitution', valeur: signe(con) },
             ...(ch.pv.valeur + con < 1 ? [{ libelle: 'Au moins 1 PV par niveau', valeur: '', texte: true }] : []),
           ]} total={{ libelle: 'PV gagnés', valeur: `+${gain}` }} />
-          <p className="doux">PV max : {pvMax(p)} → {pvMax(p) + gain}.</p>
+          <div className="pv-avant-apres" aria-label={`PV max : ${pvMax(p)} avant, ${pvMax(p) + gain} après`}>
+            <span>PV max</span><span className="chiffre-m">{pvMax(p)} → {pvMax(p) + gain}</span>
+          </div>
         </Carte>
       )}
     </>
