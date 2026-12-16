@@ -9,6 +9,7 @@ import type { Carac } from '../../referentiel/schemas'
 import { NOM_CARAC } from '../../regles/caracteristiques'
 import { CARACS_ORIGINE, choisirCaracOrigine, basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, gratuitDisponible, incantationPour, sortsDOrigine, utiliserGratuit } from '../../regles/sorts'
 import { basculerEpingle } from '../../regles/combat'
+import { misEnForme } from '../../composants/TexteMisEnForme'
 
 
 const libelleCout = (t: string) => t.replace(/^action Bonus/i, 'Action bonus').replace(/^action/i, 'Action').replace(/^réaction/i, 'Réaction')
@@ -36,7 +37,7 @@ function TexteDuSort({ t, id }: { t: TexteSort | null | undefined; id: string })
   return (
     <>
       {ref}
-      <div className="texte-regle">{t.texte}</div>
+      <div className="texte-regle">{misEnForme(t.texte)}</div>
       {t.niveauSuperieur && <div className="texte-regle"><b>Emplacement de niveau supérieur.</b> {t.niveauSuperieur}</div>}
       {t.ameliorationMineure && <div className="texte-regle"><b>Amélioration de sort mineur.</b> {t.ameliorationMineure}</div>}
     </>

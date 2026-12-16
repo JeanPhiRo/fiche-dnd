@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { chargerTextes, extraitRegle, texteCharge, type FamilleTextes, type Regle } from '../referentiel'
 import { Carte, Ligne } from './ui'
+import { misEnForme } from './TexteMisEnForme'
 
 export function useTexte(famille: FamilleTextes, cle: string) {
   const [texte, setTexte] = useState(() => texteCharge(famille, cle))
@@ -15,7 +16,7 @@ export function useTexte(famille: FamilleTextes, cle: string) {
 
 export function TexteRegle({ famille = 'classes', regle }: { famille?: FamilleTextes; regle: Regle }) {
   const t = useTexte(famille, regle.cle)
-  return <div className="texte-regle">{t === undefined ? <span className="doux">Chargement…</span> : extraitRegle(t, regle)}</div>
+  return <div className="texte-regle">{t === undefined ? <span className="doux">Chargement…</span> : misEnForme(extraitRegle(t, regle))}</div>
 }
 
 // Lot 5 : une carte de règles à lire une par une (traits d'espèce, aptitudes), texte du SRD à la demande.

@@ -6,6 +6,7 @@ import { SousEcran } from '../../composants/EnTete'
 import { ListeDeroulante } from '../../composants/formulaires'
 import { Carte, Feuille, Ligne } from '../../composants/ui'
 import { useTexte } from '../../composants/TexteRegle'
+import { misEnForme } from '../../composants/TexteMisEnForme'
 import {
   armes, armures, chargerEquipement, classes, chargerEtats, competences, dons, especes, historiques, type EtatSrd, langues, sorts, sousClasses, texteSort,
   type FamilleTextes,
@@ -50,13 +51,13 @@ const Champs = ({ lignes }: { lignes: [string, ReactNode][] }) => (
 const Effets = ({ effets }: { effets?: Effet[] }) => (effets?.length ? <ul className="ref-effets">{effets.map((e, i) => <li key={i}>{decrireEffet(e)}</li>)}</ul> : null)
 function Texte({ famille, cle }: { famille: FamilleTextes; cle: string }) {
   const t = useTexte(famille, cle)
-  return <div className="texte-regle">{t === undefined ? <span className="doux">Chargement…</span> : t || <span className="doux">Pas de texte.</span>}</div>
+  return <div className="texte-regle">{t === undefined ? <span className="doux">Chargement…</span> : t ? misEnForme(t) : <span className="doux">Pas de texte.</span>}</div>
 }
 function TexteDeSort({ id }: { id: string }) {
   const [t, setT] = useState<TexteSort | null>(null)
   useEffect(() => { void texteSort(id).then((x) => setT(x ?? null)) }, [id])
   if (!t) return <p className="doux">Chargement…</p>
-  return <div className="texte-regle">{t.texte}{t.niveauSuperieur && <p><b>Emplacement de niveau supérieur.</b> {t.niveauSuperieur}</p>}{t.ameliorationMineure && <p><b>Amélioration de sort mineur.</b> {t.ameliorationMineure}</p>}</div>
+  return <div className="texte-regle">{misEnForme(t.texte)}{t.niveauSuperieur && <p><b>Emplacement de niveau supérieur.</b> {t.niveauSuperieur}</p>}{t.ameliorationMineure && <p><b>Amélioration de sort mineur.</b> {t.ameliorationMineure}</p>}</div>
 }
 
 function ligneEquipement(l: LigneEquipement, noms: Map<string, string>) {
@@ -183,7 +184,7 @@ function elements(f: Famille, equipement: Objet[], noms: Map<string, string>, et
         {o.type !== 'monture' && <Texte famille="equipement" cle={`objet:${o.id}`} />}
       </>),
     }))
-    case 'etats': return etats.map((e) => ({ id: e.id, nom: e.nom, sous: 'État', details: () => <div className="texte-regle">{e.texte}</div> }))
+    case 'etats': return etats.map((e) => ({ id: e.id, nom: e.nom, sous: 'État', details: () => <div className="texte-regle">{misEnForme(e.texte)}</div> }))
     case 'langues': return langues.map((l) => ({ id: l.id, nom: l.nom, sous: l.rarete === 'courante' ? 'Courante' : 'Rare', details: () => null }))
     case 'competences': return competences.map((c) => ({ id: c.id, nom: c.nom, sous: CARAC[c.carac], details: () => <Texte famille="competences" cle={c.id} /> }))
   }

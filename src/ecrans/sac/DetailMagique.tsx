@@ -3,6 +3,7 @@ import type { Personnage } from '../../donnees/personnage'
 import type { Carac } from '../../referentiel/schemas'
 import { NOM_CARAC, signe } from '../../regles/caracteristiques'
 import { useTexte } from '../../composants/TexteRegle'
+import { misEnForme } from '../../composants/TexteMisEnForme'
 
 type Objet = Personnage['objets'][number]
 
@@ -31,5 +32,5 @@ export function ProprietesMagiques({ o }: { o: Objet }) {
 
 export function TexteObjetMagique({ id }: { id: string }) {
   const t = useTexte('objets-magiques', id)
-  return <div className="texte-regle">{t ?? 'Chargement du texte…'}</div>
+  return <div className="texte-regle">{t === undefined ? 'Chargement du texte…' : misEnForme(t)}</div>
 }
