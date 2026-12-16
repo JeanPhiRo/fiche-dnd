@@ -57,18 +57,5 @@
   "sousClasses": {
     "domaine-de-la-vie": "Le prêtre guérisseur : ses soins sont plus puissants, il soigne tout un groupe avec son Conduit divin et se soigne lui-même en soignant les autres.",
     "champion": "Le guerrier à l'état pur : plus de coups critiques, une forme athlétique et une endurance qui le rend très difficile à abattre."
-  },
-  "aptitudes": {
-    "domaine-de-la-vie:disciple-de-la-vie": "Tes sorts de soins rendent 2 + le niveau du sort en PV de plus.",
-    "domaine-de-la-vie:sorts-du-domaine-de-la-vie": "Des sorts de soin toujours préparés, qui s'ajoutent aux niveaux 3, 5, 7 et 9.",
-    "domaine-de-la-vie:survivance": "Conduit divin : tu répartis 5 × ton niveau de clerc en PV entre les créatures en péril autour de toi.",
-    "domaine-de-la-vie:guerisseur-beni": "Quand tu soignes quelqu'un d'autre avec un emplacement, tu récupères 2 + le niveau de l'emplacement en PV.",
-    "domaine-de-la-vie:guerison-supreme": "Tes dés de soins (sorts et Conduit divin) donnent toujours leur valeur maximale.",
-    "champion:critique-ameliore": "Tes attaques font un coup critique sur 19 ou 20.",
-    "champion:athlete-accompli": "Avantage à l'initiative et aux tests d'Athlétisme ; après un critique, tu te déplaces sans provoquer d'attaque d'opportunité.",
-    "champion:style-de-combat-supplementaire": "Tu choisis un second style de combat.",
-    "champion:heros-du-champ-d-honneur": "En combat, tu regagnes l'Inspiration héroïque au début de ton tour si tu ne l'as pas.",
-    "champion:critique-superieur": "Tes attaques font un coup critique sur 18, 19 ou 20.",
-    "champion:survivant": "Avantage aux jets contre la mort, et tu récupères des PV au début de ton tour quand tu es en péril."
   }
 }

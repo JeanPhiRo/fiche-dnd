@@ -153,9 +153,10 @@ function EtapeSousClasse({ b, ch, changer }: Props) {
         const sc = sousClasses[id]
         return <CarteOption key={id} nom={sc?.nom ?? id} element={id} choisie={ch.sousClasse === id} onClick={() => changer({ sousClasse: id, prepares: [] })}
           resume={<DescriptionSousClasse id={id} />}
-          suite={sc && <ReglesALire nu titre="Règles complètes" regles={sc.aptitudes.map((a) => ({ nom: `${a.nom} (niv. ${a.niveau})`, famille: 'classes' as const, cle: `${id}:${a.id}` }))} />}
-          titreDonne="Capacités"
-          donneNoeuds={(sc?.aptitudes ?? []).map((a) => <AptitudeCourte key={a.id} cle={`${id}:${a.id}`} nom={a.nom} niveau={a.niveau} />)} />
+          // Carte choisie : les capacités deviennent touchables (texte complet) ; sinon, simple liste.
+          suite={sc && <ReglesALire nu titre="Capacités" regles={sc.aptitudes.map((a) => ({ nom: `Niv. ${a.niveau} · ${a.nom}`, famille: 'classes' as const, cle: `${id}:${a.id}` }))} />}
+          titreDonne={ch.sousClasse === id ? undefined : 'Capacités'}
+          donne={ch.sousClasse === id ? undefined : (sc?.aptitudes ?? []).map((a) => `Niv. ${a.niveau} · ${a.nom}`)} />
       })}
       <p className="doux">Une autre sous-classe ? Crée-la dans Plus › Mes contenus, ou importe un pack.</p>
     </>
@@ -235,16 +236,10 @@ function EtapeChoix({ b, ch, changer }: Props) {
   )
 }
 
-// Descriptions courtes : écrites pour l'app (SRD) ou venues du pack (« sc:description », 1re phrase du résumé).
-const premierePhrase = (t: string) => (t.match(/^.*?[.!?](\s|$)/s)?.[0] ?? t).replace(/\*\*/g, '').trim()
+// Description courte : écrite pour l'app (SRD) ou venue du pack (« sous-classe:description »).
 function DescriptionSousClasse({ id }: { id: string }) {
   const t = useTexte('classes', `${id}:description`)
   return <>{(DESCRIPTIONS.sousClasses as Record<string, string>)[id] ?? t ?? ''}</>
-}
-function AptitudeCourte({ cle, nom, niveau }: { cle: string; nom: string; niveau: number }) {
-  const t = useTexte('classes', cle)
-  const court = (DESCRIPTIONS.aptitudes as Record<string, string>)[cle] ?? (t ? premierePhrase(t) : '')
-  return <><b>Niv. {niveau} · {nom}</b>{court && <> : {court}</>}</>
 }
 
 // ---------- 11g Sorts : on ajoute, on ne retire rien ----------
