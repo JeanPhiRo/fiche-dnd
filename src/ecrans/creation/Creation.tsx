@@ -252,7 +252,7 @@ function EtapeCaracteristiques({ b, changer }: Etape) {
       {b.methode === 'standard' && <p className="doux">Place les valeurs 15, 14, 13, 12, 10 et 8, une par caractéristique.</p>}
       {b.methode === 'des' && (
         <Carte titre="Lancer 4d6 pour chaque caractéristique">
-          <Interrupteur titre="J’ai lancé mes vrais dés" consequence="Saisis tes 6 totaux (3 à 18). Pas de relance." actif={b.vraisDes} onChange={(v) => changer({ vraisDes: v, tirages: [], base: {} })} />
+          <Interrupteur titre="J’ai lancé mes vrais dés" consequence="Pour chaque total, lance 4d6, garde les 3 meilleurs dés et additionne-les (de 3 à 18). Pas de relance." actif={b.vraisDes} onChange={(v) => changer({ vraisDes: v, tirages: [], base: {} })} />
           {!b.vraisDes && (b.tirages.length === 6
             ? <p>Tes 6 totaux : <b>{b.tirages.join(', ')}</b>. Pas de relance : place-les ci-dessous.</p>
             : <Bouton variante="plein" large icone="d20" onClick={lancerTout}>Lancer les dés (6 × 4d6)</Bouton>)}
