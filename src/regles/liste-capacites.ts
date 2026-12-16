@@ -80,12 +80,13 @@ export function listeCapacites(p: Personnage): Groupe[] {
       if (a.niveau > n.niveau || /^sous-classe-de-/.test(a.id) || a.id === 'faveur-epique' || a.id === 'amelioration-de-caracteristique') continue
       const o = a.options?.find((x) => x.id === options.get(a.id))
       caps.push({ id: a.id, nom: a.nom, option: o?.nom, niveau: a.niveau, texte: { famille: 'classes', cle: `${c.id}:${a.id}` },
-        applique: [...phrases(p, a.effets), ...phrases(p, o?.effets)], ressource: ress.has(a.id) ? a.id : undefined })
+        // Lot 6c (recette) : l'incantation est gérée par l'app, ne pas dire « à appliquer toi-même ».
+        applique: [...(a.id === 'sorts' ? ['Gérés dans l’écran Sorts'] : []), ...phrases(p, a.effets), ...phrases(p, o?.effets)], ressource: ress.has(a.id) ? a.id : undefined })
     }
     groupes.push({ titre: `${c.nom} ${n.niveau}`, capacites: caps })
     const sc = n.sousClasse ? sousClasses[n.sousClasse] : undefined
     if (sc) groupes.push({ titre: sc.nom, capacites: sc.aptitudes.filter((a) => a.niveau <= n.niveau).map((a) => ({
-      id: a.id, nom: a.nom, niveau: a.niveau, texte: { famille: 'classes', cle: `${sc.id}:${a.id}` }, applique: phrases(p, a.effets), ressource: ress.has(a.id) ? a.id : undefined,
+      id: a.id, nom: a.nom, niveau: a.niveau, texte: { famille: 'classes', cle: `${sc.id}:${a.id}` }, applique: [...(/^sorts-du-/.test(a.id) && sc.sortsToujoursPrepares ? ['Toujours préparés, dans l’écran Sorts'] : []), ...phrases(p, a.effets)], ressource: ress.has(a.id) ? a.id : undefined,
     })) })
   }
   const e = especes[p.origine.espece]
