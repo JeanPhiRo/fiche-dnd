@@ -183,6 +183,6 @@ describe('Conduit divin', () => {
     const { chargerTextes, extraitRegle } = await import('../src/referentiel')
     const t = await chargerTextes('classes')
     expect(o.every((x) => extraitRegle(t[x.regle.cle], x.regle).length > 100)).toBe(true)
-    expect(extraitRegle(t['clerc:conduit-divin'], o[0].regle)).toMatch(/^Étincelle divine\..*[^R]$/s)
+    expect(extraitRegle(t['clerc:conduit-divin'], o[0].regle)).toMatch(/^(\*\*)?Étincelle divine\s*[.:].*[^R]$/s)
   })
 })

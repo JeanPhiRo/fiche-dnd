@@ -55,10 +55,19 @@ export const chargerTextes = (f: FamilleTextes) =>
   (enCours[f] ??= FICHIERS[f]().then((m) => (charges[f] = { ...(m.default as Record<string, string>), ...textesEnPlus[f] })))
 // Où lire une règle dans les textes des classes, et l'extrait à garder (ex. une option du Conduit divin).
 export type Regle = { cle: string; debut?: string; fin?: string }
+// Les repères (« Étincelle divine. ») tolèrent la mise en forme des textes : intertitre en gras,
+// et « : » à la place du point (« **Étincelle divine :** »).
+const echapper = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+function reperer(texte: string, marque: string): number {
+  const nom = marque.replace(/\s*[.:]\s*$/, '')
+  const m = new RegExp(`(\\*\\*)?${echapper(nom)}\\s*[.:]`).exec(texte)
+  return m ? m.index : -1
+}
 export function extraitRegle(texte: string, r: Regle): string {
   if (!r.debut) return texte
-  const i = texte.indexOf(r.debut)
-  const j = r.fin ? texte.indexOf(r.fin) : -1
+  const i = reperer(texte, r.debut)
+  if (i < 0) return texte
+  const j = r.fin ? reperer(texte, r.fin) : -1
   return texte.slice(i, j > i ? j : undefined).trim()
 }
 // Lecture immédiate : undefined tant que la famille n'est pas chargée.

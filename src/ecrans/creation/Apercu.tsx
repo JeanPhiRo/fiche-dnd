@@ -31,10 +31,11 @@ function Texte({ texte }: { texte: string | undefined }) {
 
 // Le passage « **Nom.** … » d'un texte d'aptitude (jusqu'au prochain intertitre).
 export function extraitOption(texte: string, nom: string): string {
-  const i = texte.indexOf(`**${nom}.**`)
-  if (i < 0) return texte
-  const j = texte.indexOf('**', i + nom.length + 5)
-  return texte.slice(i + nom.length + 5, j > i ? j : undefined).trim() // sans l'intertitre, déjà en tête de l'aperçu
+  const m = new RegExp(`\\*\\*${nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[.:]\\*\\*`).exec(texte) // « **Nom.** » ou « **Nom :** »
+  if (!m) return texte
+  const debut = m.index + m[0].length
+  const j = texte.indexOf('**', debut)
+  return texte.slice(debut, j > 0 ? j : undefined).trim() // sans l'intertitre, déjà en tête de l'aperçu
 }
 
 function TexteSort({ id }: { id: string }) {
