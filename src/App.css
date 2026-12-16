@@ -46,7 +46,9 @@ a { color: var(--or); }
 .carte-perso.en-cours { border-color: var(--or); }
 .carte-perso-corps { all: unset; cursor: pointer; flex: 1; display: flex; gap: 12px; align-items: center; }
 .carte-perso-corps small { display: block; font-size: 13px; color: var(--encre-douce); }
-.sort-non-prepare .ligne { opacity: .55; }
+/* lot 6c : plus d’opacité sur le texte (contraste WCAG) ; le texte passe en encre douce, seule l’icône est estompée. */
+.sort-non-prepare .ligne > :first-child { opacity: .55; }
+.sort-non-prepare .ligne-titre, .sort-non-prepare .ligne-titre span { color: var(--encre-douce); font-weight: 500; }
 .sort-non-prepare + .sort-prepare, .sort-prepare + .sort-non-prepare { border-top: 1px dashed var(--bordure-controle); margin-top: 4px; }
 .case.verrouille { opacity: .6; cursor: default; }
 .marque-texte { vertical-align: 1px; margin-right: 6px; }
@@ -80,3 +82,8 @@ a { color: var(--or); }
 .xp-ajout .champ { flex: 1; }
 .xp-ajout .bouton { margin-bottom: 4px; }
 .entete h1, .entete > div:nth-child(2) p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Lot 6c (texte agrandi / petit écran) : l'en-tête passe sur deux lignes plutôt que de déborder. */
+@media (max-width: 359px) {
+  .entete { flex-wrap: wrap; row-gap: 8px; }
+  .entete > div:nth-child(2) { flex-basis: calc(100% - 72px); }
+}

@@ -61,7 +61,7 @@ export function Sac() {
             <span className="jauge"><span style={{ width: `${Math.min(100, (w.total / w.capacite) * 100)}%`, background: w.surcharge ? 'var(--alerte)' : 'var(--or)' }} /></span>
           </button>
         </Carte>
-        <button className="bourse" onClick={() => setOuvert('bourse')} aria-label="Bourse, toucher pour modifier">
+        <button className="bourse" onClick={() => setOuvert('bourse')}>
           {PIECES.map(([k, nom]) => (
             <span key={k} className={`piece piece-${k}`}><span className="chiffre-m">{p.bourse[k]}</span><b>{k}</b><small>{nom}</small></span>
           ))}

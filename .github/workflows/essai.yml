@@ -20,6 +20,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Parcours de bout en bout sur la version construite : Chrome (Android) et WebKit (moteur de Safari, iPhone).
+      # S'ils échouent, l'essai n'est pas publié (décidé au lot 6c).
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test
       - run: npm run build
         env:
           ESSAI: '1'

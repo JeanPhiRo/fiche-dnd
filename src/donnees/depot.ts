@@ -1,6 +1,5 @@
 // Accès aux données : le seul endroit qui lit et écrit la base, et qui contrôle les imports.
 import { Base, PARAMETRES_DEFAUT, type Parametres } from './base'
-import { DEMIR } from './demir'
 import { FORMAT } from './format'
 import type { Personnage, Sauvegarde } from './personnage'
 import type { Lancer } from './base'
@@ -31,6 +30,7 @@ export class Depot {
   // Premier lancement du POC : Demir est déjà là.
   async initialiser() {
     if ((await this.base.personnages.count()) === 0) {
+      const { DEMIR } = await import('./demir') // lot 6c : chargé seulement à la première ouverture (poids au démarrage)
       await this.base.personnages.put({ ...DEMIR, modifieLe: new Date().toISOString() })
       await this.changerParametres({ personnageOuvert: DEMIR.id })
     }
