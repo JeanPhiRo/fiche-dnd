@@ -21,6 +21,7 @@ import {
   BUDGET_POINTS, blocsDeChoix, bloquant, brouillonVide, COUT_POINTS, competencesAcquises, creerPersonnage, lancer4d6, LISTES_INITIE, manque,
   pointsDepenses, sortsDeListe, valeurFinale, valeursAPlacer, type BlocDeChoix, type Brouillon,
 } from '../../regles/creation'
+import { Apercu, type Vu } from './Apercu'
 import './creation.css'
 
 const ETAPES = ['Classe', 'Origine', 'Caractéristiques', 'Choix', 'Détails']
@@ -297,19 +298,34 @@ function EtapeChoix({ b, changer, outilsConnus, nomObjet }: Etape & { outilsConn
   const blocs = blocsDeChoix(b, outilsConnus)
   return (
     <>
-      <p className="doux">Seuls les choix permis sont proposés. Ce que ton historique donne déjà est grisé.</p>
+      <p className="doux">Touche un choix pour le cocher et lire ce qu’il fait. Ce que tu as déjà par ailleurs est grisé.</p>
       {blocs.map((bloc) => <Bloc key={`${bloc.type}-${'source' in bloc ? bloc.source : 'id' in bloc ? bloc.id : ''}`} b={b} bloc={bloc} changer={changer} nomObjet={nomObjet} outilsConnus={outilsConnus} />)}
     </>
   )
 }
 
+// Une phrase par type de choix : à quoi il sert.
+const AIDE_BLOC: Partial<Record<BlocDeChoix['type'], string>> = {
+  competences: 'Tu ajoutes ton bonus de maîtrise aux tests de ces compétences.',
+  outil: 'Tu ajoutes ton bonus de maîtrise quand tu utilises cet outil.',
+  don: 'Un talent en plus, qui donne un avantage précis.',
+  bottes: 'Avec ces armes, tu déclenches un effet spécial quand tu attaques.',
+  mineurs: 'Des sorts que tu lances à volonté, sans dépenser d’emplacement.',
+  prepares: 'Des sorts de niveau 1 que tu lances avec tes emplacements. Tu pourras en changer après un repos long.',
+  langues: 'Tu les parles, les lis et les écris.',
+}
+
 function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: BlocDeChoix; nomObjet: (id: string) => string; outilsConnus: string[] }) {
   const n = manque(b, bloc)
+  const [vu, setVu] = useState<Vu | null>(null)
+  const voir = (v: Vu, action: () => void) => () => { setVu(v); action() }
+  const aide = AIDE_BLOC[bloc.type]
+  const pied = vu && <Apercu vu={vu} onFermer={() => setVu(null)} />
   switch (bloc.type) {
     case 'option':
       return (
-        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1}>
-          {bloc.options.map((o) => <PuceChoix key={o.id} libelle={o.nom} etat={b.options[bloc.id] === o.id ? 'cochee' : 'libre'} onClick={() => changer({ options: { ...b.options, [bloc.id]: o.id } })} />)}
+        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1} pied={pied}>
+          {bloc.options.map((o) => <PuceChoix key={o.id} libelle={o.nom} etat={b.options[bloc.id] === o.id ? 'cochee' : 'libre'} onClick={voir({ type: 'option', cle: `${b.classe}:${bloc.id}`, nom: o.nom }, () => changer({ options: { ...b.options, [bloc.id]: o.id } }))} />)}
         </BlocChoix>
       )
     case 'competences': {
@@ -317,36 +333,36 @@ function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: Bloc
       const comps = b.competences[bloc.source] ?? [], outs = b.outils[bloc.source] ?? []
       const pris = comps.length + outs.length
       return (
-        <BlocChoix titre={bloc.titre} choisis={pris} max={bloc.nombre}>
+        <BlocChoix titre={bloc.titre} choisis={pris} max={bloc.nombre} aide={aide} pied={pied}>
           {bloc.parmi.filter((x) => !outilsConnus.includes(x)).sort(parNom(nomComp)).map((x) => (
             <PuceChoix key={x} libelle={nomComp(x)} etat={acquises.has(x) ? 'acquise' : comps.includes(x) ? 'cochee' : 'libre'} raison={acquises.get(x)}
-              onClick={() => changer({ competences: { ...b.competences, [bloc.source]: comps.includes(x) ? comps.filter((y) => y !== x) : pris < bloc.nombre ? [...comps, x] : comps } })} />
+              onClick={voir({ type: 'competence', id: x, nom: nomComp(x) }, () => changer({ competences: { ...b.competences, [bloc.source]: comps.includes(x) ? comps.filter((y) => y !== x) : pris < bloc.nombre ? [...comps, x] : comps } }))} />
           ))}
           {bloc.outils && bloc.parmi.filter((x) => outilsConnus.includes(x)).sort(parNom(nomObjet)).map((x) => (
             <PuceChoix key={x} libelle={nomObjet(x)} etat={outs.includes(x) ? 'cochee' : 'libre'}
-              onClick={() => changer({ outils: { ...b.outils, [bloc.source]: outs.includes(x) ? outs.filter((y) => y !== x) : pris < bloc.nombre ? [...outs, x] : outs } })} />
+              onClick={voir({ type: 'outil', id: x, nom: nomObjet(x) }, () => changer({ outils: { ...b.outils, [bloc.source]: outs.includes(x) ? outs.filter((y) => y !== x) : pris < bloc.nombre ? [...outs, x] : outs } }))} />
           ))}
         </BlocChoix>
       )
     }
     case 'outil':
       return (
-        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1}>
-          {bloc.parmi.map((x) => <PuceChoix key={x} libelle={nomObjet(x)} etat={b.outils[bloc.source]?.includes(x) ? 'cochee' : 'libre'} onClick={() => changer({ outils: { ...b.outils, [bloc.source]: [x] } })} />)}
+        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1} aide={aide} pied={pied}>
+          {bloc.parmi.map((x) => <PuceChoix key={x} libelle={nomObjet(x)} etat={b.outils[bloc.source]?.includes(x) ? 'cochee' : 'libre'} onClick={voir({ type: 'outil', id: x, nom: nomObjet(x) }, () => changer({ outils: { ...b.outils, [bloc.source]: [x] } }))} />)}
         </BlocChoix>
       )
     case 'don': {
       const valeur = bloc.source === 'espece' ? b.donEspece : b.donStyle
       return (
-        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1}>
+        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1} aide={aide} pied={pied}>
           {bloc.parmi.map((x) => <PuceChoix key={x} libelle={dons[x]?.nom ?? x} etat={valeur === x ? 'cochee' : 'libre'}
-            onClick={() => changer(bloc.source === 'espece' ? { donEspece: x, initie: Object.fromEntries(Object.entries(b.initie).filter(([k]) => k !== 'espece')), outils: Object.fromEntries(Object.entries(b.outils).filter(([k]) => k !== 'doue-espece')) } : { donStyle: x })} />)}
+            onClick={voir({ type: 'don', id: x, nom: dons[x]?.nom ?? x }, () => changer(bloc.source === 'espece' ? { donEspece: x, initie: Object.fromEntries(Object.entries(b.initie).filter(([k]) => k !== 'espece')), outils: Object.fromEntries(Object.entries(b.outils).filter(([k]) => k !== 'doue-espece')) } : { donStyle: x }))} />)}
         </BlocChoix>
       )
     }
     case 'bottes':
       return (
-        <BlocChoix titre={bloc.titre} choisis={b.bottes.length} max={bloc.nombre}>
+        <BlocChoix titre={bloc.titre} choisis={b.bottes.length} max={bloc.nombre} aide={aide}>
           {bloc.parmi.sort(parNom(nomObjet)).map((x) => <PuceChoix key={x} libelle={`${nomObjet(x)} · ${arme(x)?.botte ?? ''}`} etat={b.bottes.includes(x) ? 'cochee' : 'libre'}
             onClick={() => changer({ bottes: basculer(b.bottes, x, bloc.nombre) })} />)}
         </BlocChoix>
@@ -355,9 +371,9 @@ function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: Bloc
     case 'prepares': {
       const cle = bloc.type
       return (
-        <BlocChoix titre={bloc.titre} choisis={b[cle].length} max={bloc.nombre}>
+        <BlocChoix titre={bloc.titre} choisis={b[cle].length} max={bloc.nombre} aide={aide} pied={pied}>
           {bloc.parmi.sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={b[cle].includes(x) ? 'cochee' : 'libre'}
-            onClick={() => changer({ [cle]: basculer(b[cle], x, bloc.nombre) })} />)}
+            onClick={voir({ type: 'sort', id: x, nom: nomSort(x) }, () => changer({ [cle]: basculer(b[cle], x, bloc.nombre) }))} />)}
         </BlocChoix>
       )
     }
@@ -374,13 +390,13 @@ function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: Bloc
           )}
           {i.liste && (
             <>
-              <BlocChoix titre="2 sorts mineurs" choisis={i.mineurs.length} max={2}>
+              <BlocChoix titre="2 sorts mineurs" choisis={i.mineurs.length} max={2} pied={vu && vu.type === 'sort' && sort(vu.id)?.niveau === 0 ? pied : null}>
                 {sortsDeListe(i.liste, 0).sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={deja.includes(x) ? 'acquise' : i.mineurs.includes(x) ? 'cochee' : 'libre'} raison="déjà choisi"
-                  onClick={() => maj({ mineurs: basculer(i.mineurs, x, 2) })} />)}
+                  onClick={voir({ type: 'sort', id: x, nom: nomSort(x) }, () => maj({ mineurs: basculer(i.mineurs, x, 2) }))} />)}
               </BlocChoix>
-              <BlocChoix titre="1 sort de niveau 1, gratuit une fois par repos long" choisis={i.sort ? 1 : 0} max={1}>
+              <BlocChoix titre="1 sort de niveau 1, gratuit une fois par repos long" choisis={i.sort ? 1 : 0} max={1} pied={vu && vu.type === 'sort' && sort(vu.id)?.niveau !== 0 ? pied : null}>
                 {sortsDeListe(i.liste, 1).sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={i.sort === x ? 'cochee' : b.prepares.includes(x) ? 'acquise' : 'libre'} raison="déjà préparé"
-                  onClick={() => maj({ sort: i.sort === x ? null : x })} />)}
+                  onClick={voir({ type: 'sort', id: x, nom: nomSort(x) }, () => maj({ sort: i.sort === x ? null : x }))} />)}
               </BlocChoix>
             </>
           )}
@@ -389,7 +405,7 @@ function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: Bloc
     }
     case 'langues':
       return (
-        <BlocChoix titre="Langues : le commun, plus 2 au choix" choisis={b.langues.length} max={2}>
+        <BlocChoix titre="Langues : le commun, plus 2 au choix" choisis={b.langues.length} max={2} aide={aide}>
           {bloc.parmi.map((x) => <PuceChoix key={x} libelle={nomLangue(x)} etat={b.langues.includes(x) ? 'cochee' : 'libre'} onClick={() => changer({ langues: basculer(b.langues, x, 2) })} />)}
         </BlocChoix>
       )

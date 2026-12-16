@@ -144,3 +144,9 @@ section.carte.avant-apres { display: block; }
 .carte-option-suite .segmente button[aria-checked='true'] { background: var(--surface-creuse); box-shadow: inset 0 0 0 1.5px var(--or); }
 .carte-option.choisie .badge { background: var(--surface); }
 .barre-action.barre-action-haut { position: static; border: 1px solid var(--bordure); border-radius: var(--rayon-m); padding: 12px; }
+.bloc-choix-aide { font-size: 13px; color: var(--encre-douce); margin: -4px 0 8px; }
+.apercu-choix { margin-top: 10px; padding: 10px 12px; border-radius: var(--rayon-s); background: var(--surface-creuse); border-left: 3px solid var(--or); display: grid; gap: 4px; }
+.apercu-choix-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.apercu-choix small { font-size: 13px; color: var(--encre-douce); }
+.apercu-choix .texte-regle { font-size: 14px; }
+.apercu-choix .lien { justify-self: start; }

@@ -69,12 +69,14 @@ export function PuceChoix({ libelle, etat, raison, onClick }: { libelle: string;
   )
 }
 
-export function BlocChoix({ titre, choisis, max, children }: { titre: string; choisis: number; max: number; children: ReactNode }) {
+export function BlocChoix({ titre, choisis, max, children, aide, pied }: { titre: string; choisis: number; max: number; children: ReactNode; aide?: string; pied?: ReactNode }) {
   const complet = choisis >= max
   return (
     <fieldset className="bloc-choix">
       <legend><span>{titre}</span><span className={complet ? 'complet' : ''}>{complet && <Icone nom="coche" taille={14} />}{choisis} / {max}</span></legend>
+      {aide && <p className="bloc-choix-aide">{aide}</p>}
       <div className="puces-choix">{children}</div>
+      {pied}
     </fieldset>
   )
 }
