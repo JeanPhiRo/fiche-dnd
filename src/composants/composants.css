@@ -114,9 +114,9 @@ button.puce { background: transparent; cursor: pointer; min-height: 32px; }
 .avant-apres-ligne { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--bordure); }
 .avant-apres-ligne:last-child { border-bottom: 0; }
 .avant-apres-ligne small { display: block; font-size: 13px; color: var(--encre-douce); }
-.avant-apres-valeurs { font-family: var(--police-titre); font-size: 18px; white-space: nowrap; }
+.avant-apres-valeurs { font-family: var(--police-titre); font-size: 15px; white-space: nowrap; color: var(--encre-douce); display: inline-flex; align-items: baseline; gap: 6px; }
 .avant-apres-valeurs .avant { color: var(--encre-douce); }
-.avant-apres-valeurs .apres { color: var(--or); }
+.avant-apres-valeurs .apres { color: var(--or); font-size: 24px; background: color-mix(in srgb, var(--or) 12%, transparent); border-radius: 8px; padding: 0 8px; }
 .avec-badge-modifie > :first-child { width: 100%; }
 .marque.expertise { margin: 0 3px; }
 section.carte.avant-apres { display: block; }
