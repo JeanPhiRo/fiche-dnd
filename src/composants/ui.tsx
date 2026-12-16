@@ -1,5 +1,5 @@
 // Composants de la charte « Fiche D&D » utilisés par le POC.
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Icone, type NomIcone } from './Icone'
 import './ui.css'
 
@@ -42,18 +42,37 @@ export function Bouton({ children, onClick, variante = 'contour', icone, desacti
 export type Fermer = { onFermer: () => void }
 
 export function Feuille({ titre, sousTitre, onFermer, children, pied, actions }: { titre: ReactNode; sousTitre?: ReactNode; onFermer: () => void; children: ReactNode; pied?: ReactNode; actions?: ReactNode }) {
+  const id = useId()
+  const boite = useRef<HTMLDivElement>(null)
+  const fermer = useRef(onFermer)
+  fermer.current = onFermer
+  // Lot 6c (accessibilité) : le focus entre dans la feuille, y reste (Tab), et revient au bouton d'origine à la fermeture.
+  // Échap ne ferme que la feuille du dessus.
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onFermer()
+    const origine = document.activeElement as HTMLElement | null
+    boite.current?.focus()
+    const k = (e: KeyboardEvent) => {
+      const b = boite.current
+      const feuilles = document.querySelectorAll('.feuille')
+      if (!b || feuilles[feuilles.length - 1] !== b) return
+      if (e.key === 'Escape') { fermer.current(); return }
+      if (e.key !== 'Tab') return
+      const f = [...b.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select, textarea, a[href], [tabindex="0"]')]
+      if (!f.length) return
+      const [premier, dernier] = [f[0], f[f.length - 1]]
+      if (e.shiftKey && (document.activeElement === premier || document.activeElement === b)) { e.preventDefault(); dernier.focus() }
+      else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus() }
+    }
     window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
-  }, [onFermer])
+    return () => { window.removeEventListener('keydown', k); if (origine?.isConnected) origine.focus() }
+  }, [])
   return (
     <div className="voile" onClick={onFermer}>
-      <div className="feuille" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+      <div className="feuille" role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} ref={boite} onClick={(e) => e.stopPropagation()}>
         <div className="poignee" aria-hidden="true" />
         <div className="feuille-tete">
           <div>
-            <h2>{titre}</h2>
+            <h2 id={id}>{titre}</h2>
             {sousTitre && <p className="doux">{sousTitre}</p>}
           </div>
           <span className="feuille-actions">

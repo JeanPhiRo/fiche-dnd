@@ -74,6 +74,7 @@ test('exporter puis réimporter un personnage', async ({ page }) => {
   const [telechargement] = await Promise.all([page.waitForEvent('download'), page.getByText('Exporter Demir').click()])
   const fichier = await telechargement.path()
   await page.locator('input[type=file]').first().setInputFiles(fichier)
+  await expect(page.getByText('Demir existe déjà dans l’app.')).toBeVisible()
   await accessible(page, 'import : doublon')
   await page.getByRole('button', { name: 'Garder les deux' }).click()
   await expect(page.getByText('Demir (import)', { exact: true })).toBeVisible()

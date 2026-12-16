@@ -1,5 +1,6 @@
 // État de l'application (Zustand) : le personnage ouvert, ses réglages, et l'enregistrement automatique.
 import { create } from 'zustand'
+import { annoncer } from '../composants/annonce'
 import type { Parametres } from '../donnees/base'
 import { PARAMETRES_DEFAUT } from '../donnees/base'
 import { Depot } from '../donnees/depot'
@@ -78,6 +79,7 @@ export const useModifier = () => useMagasin((e) => e.modifier)
 export function noterLancer(libelle: string, des: number[], total: number, garde = -1) {
   const p = useMagasin.getState().personnage
   if (!p) return
+  annoncer(`${libelle.replace(/ :.*$/, '')} : ${total}`)
   depot.ajouterLancer({ personnage: p.id, quand: new Date().toISOString(), libelle, des, garde, total }).catch(() => undefined)
 }
 

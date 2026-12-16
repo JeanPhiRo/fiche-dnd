@@ -33,3 +33,25 @@ test('les données restent après un rechargement', async ({ page }) => {
   await expect(page.locator('nav')).toBeVisible()
   await expect(jauge).toHaveText(pv)
 })
+
+test('une feuille prend le focus, le garde et le rend à la fermeture', async ({ page }) => {
+  await ouvrir(page)
+  const tuile = page.getByRole('button', { name: /^CA \d+/ })
+  await tuile.focus()
+  await page.keyboard.press('Enter')
+  const feuille = page.getByRole('dialog')
+  await expect(feuille).toBeFocused()
+  await expect(feuille).toHaveAccessibleName(/classe d’armure|CA/i)
+  for (let i = 0; i < 15; i++) await page.keyboard.press('Tab')
+  expect(await page.evaluate(() => !!document.activeElement?.closest('.feuille'))).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(feuille).toHaveCount(0)
+  await expect(tuile).toBeFocused()
+})
+
+test('un jet de dé est annoncé aux lecteurs d’écran', async ({ page }) => {
+  await ouvrir(page)
+  await page.locator('.ligne', { hasText: 'Javeline' }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: /Lancer/ }).first().click()
+  await expect(page.locator('[aria-live="polite"]').filter({ hasText: /Javeline.*: \d+/ })).toHaveCount(1)
+})

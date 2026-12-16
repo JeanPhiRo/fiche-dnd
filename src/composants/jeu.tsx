@@ -1,6 +1,7 @@
 // Composants de jeu du design system : JaugePV, LigneAttaque, TuileCaracteristique,
 // MarqueurMaitrise, EtoileInspiration, PastillesSort, PuceEtat, PuceEffet, BadgeModifie.
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { annoncer } from './annonce'
 import type { LigneAttaque as Ligne_ } from '../regles/combat'
 import { Icone } from './Icone'
 import { Ligne, Pastilles } from './ui'
@@ -8,6 +9,8 @@ import './composants.css'
 
 export function JaugePV({ actuels, max, temporaires = 0, onClick }: { actuels: number; max: number; temporaires?: number; onClick?: () => void }) {
   const total = max + temporaires
+  const avant = useRef(actuels)
+  useEffect(() => { if (avant.current !== actuels) annoncer(`Points de vie : ${actuels} sur ${max}`); avant.current = actuels }, [actuels, max])
   return (
     <button className="pv" onClick={onClick}>
       <span className="pv-tete"><span className="etiquette">Points de vie</span>{' '}{temporaires > 0 && <span className="badge badge-arcane">+{temporaires} temporaires</span>}</span>{' '}

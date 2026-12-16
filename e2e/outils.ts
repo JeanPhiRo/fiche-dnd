@@ -20,6 +20,7 @@ export async function onglet(page: Page, nom: string) {
 /** Contrôle d'accessibilité automatique (WCAG 2.1 AA) sur ce qui est affiché. */
 export async function accessible(page: Page, ou: string) {
   // Attendre la fin des animations (une feuille qui monte fausse les couleurs mesurées).
+  await page.waitForTimeout(100)
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
   await page.addScriptTag({ content: axe })
   const fautes = await page.evaluate(async () => {

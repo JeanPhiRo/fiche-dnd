@@ -130,3 +130,4 @@
   display: inline-flex; align-items: center; justify-content: center; color: var(--encre-douce); }
 .bascule-nu.actif { color: var(--or); }
 .bascule-nu.actif svg { fill: var(--or); }
+.feuille:focus { outline: none; }
