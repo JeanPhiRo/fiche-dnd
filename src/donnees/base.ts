@@ -28,6 +28,7 @@ export class Base extends Dexie {
   lanceur!: EntityTable<Lancer, 'id'>
   portraits!: EntityTable<Libre, 'id'>
   parametres!: EntityTable<Parametres, 'id'>
+  packs!: EntityTable<Libre, 'id'>
 
   constructor(nom = NOM_BASE) {
     super(nom)
@@ -40,6 +41,8 @@ export class Base extends Dexie {
       portraits: 'id',
       parametres: 'id',
     })
+    // AT v1.2 : 8e magasin, les packs privés (un document par pack). Montée de version sans perte.
+    this.version(2).stores({ packs: 'id' })
   }
 }
 

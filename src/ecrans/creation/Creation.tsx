@@ -1,11 +1,13 @@
 // Lot 3 : l'assistant de création (maquettes 10a à 10n). Chargé seulement quand on l'ouvre.
 // Le brouillon est enregistré à chaque changement : on peut fermer l'app et reprendre plus tard.
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useId, useState, type ReactNode } from 'react'
 import { Bouton, Carte, Compteur, Segmente } from '../../composants/ui'
 import { AssistantEtapes, BarreAction } from '../../composants/structure'
 import { BlocChoix, CarteOption, Champ, Interrupteur, ListeDeroulante, PuceChoix } from '../../composants/formulaires'
 import { SousEcran } from '../../composants/EnTete'
 import { ReglesALire } from '../../composants/TexteRegle'
+// Descriptions courtes écrites pour l'app (hors démarrage : l'assistant est chargé à la demande).
+import DESCRIPTIONS from '../../../referentiel/textes/descriptions-creation.json'
 import { depot, lancer, useMagasin } from '../../etat/magasin'
 import { arme, armure, chargerEquipement, classes, competences, dons, especes, historiques, langues, sort } from '../../referentiel'
 import type { Carac, LigneEquipement, Objet } from '../../referentiel/schemas'
@@ -19,6 +21,7 @@ import {
   BUDGET_POINTS, blocsDeChoix, bloquant, brouillonVide, COUT_POINTS, competencesAcquises, creerPersonnage, lancer4d6, LISTES_INITIE, manque,
   pointsDepenses, sortsDeListe, valeurFinale, valeursAPlacer, type BlocDeChoix, type Brouillon,
 } from '../../regles/creation'
+import { Apercu, type Vu } from './Apercu'
 import './creation.css'
 
 const ETAPES = ['Classe', 'Origine', 'Caractéristiques', 'Choix', 'Détails']
@@ -30,6 +33,7 @@ const nomComp = (id: string) => competences.find((c) => c.id === id)?.nom ?? id
 const nomLangue = (id: string) => langues.find((l) => l.id === id)?.nom ?? id
 const nomSort = (id: string) => sort(id)?.nom ?? id
 const parNom = (nom: (id: string) => string) => (a: string, b: string) => nom(a).localeCompare(nom(b), 'fr')
+const alpha = <T extends { nom: string }>(l: T[]) => [...l].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
 const basculer = (liste: string[], id: string, max: number) => (liste.includes(id) ? liste.filter((x) => x !== id) : liste.length < max ? [...liste, id] : liste)
 
 export function Creation({ retour, versCombat }: { retour: () => void; versCombat: () => void }) {
@@ -69,13 +73,15 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
     <SousEcran titre="Nouveau personnage" onRetour={retour}>
       <div className="pile creation">
         <AssistantEtapes etapes={ETAPES} actuelle={etape === 5 ? 'recap' : etape} />
+        <BarreAction haut libelle={etape === 5 ? ((b.niveauDepart ?? 1) > 1 ? `Créer ${b.nom.trim()}, puis monter au niveau ${b.niveauDepart}` : `Créer ${b.nom.trim()}`) : 'Continuer'} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && !(etape === 1 && raison.startsWith('Répartis')) ? raison : undefined /* l'aide du bonus est déjà dans la carte de l'historique */}
+          onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
         {etape === 0 && <EtapeClasse b={b} changer={changer} />}
-        {etape === 1 && <EtapeOrigine b={b} changer={changer} />}
+        {etape === 1 && <EtapeOrigine b={b} changer={changer} nomObjet={nomObjet} />}
         {etape === 2 && <EtapeCaracteristiques b={b} changer={changer} />}
         {etape === 3 && <EtapeChoix b={b} changer={changer} outilsConnus={outilsConnus} nomObjet={nomObjet} />}
         {etape === 4 && <EtapeDetails b={b} changer={changer} />}
         {etape === 5 && catalogue.length > 0 && <Recapitulatif b={b} catalogue={catalogue} />}
-        <BarreAction libelle={etape === 5 ? ((b.niveauDepart ?? 1) > 1 ? `Créer ${b.nom.trim()}, puis monter au niveau ${b.niveauDepart}` : `Créer ${b.nom.trim()}`) : 'Continuer'} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison ?? undefined}
+        <BarreAction libelle={etape === 5 ? ((b.niveauDepart ?? 1) > 1 ? `Créer ${b.nom.trim()}, puis monter au niveau ${b.niveauDepart}` : `Créer ${b.nom.trim()}`) : 'Continuer'} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && !(etape === 1 && raison.startsWith('Répartis')) ? raison : undefined /* l'aide du bonus est déjà dans la carte de l'historique */}
           onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
         {(b.classe || b.nom) && <button className="lien centre" onClick={recommencer}>Tout recommencer</button>}
       </div>
@@ -86,19 +92,29 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
 type Etape = { b: Brouillon; changer: (m: Partial<Brouillon>) => void }
 
 // ---------- 10a Classe ----------
+// Description courte de chaque classe, écrite pour l'app (le SRD n'en donne pas).
+const DESCRIPTION_CLASSE: Record<string, string> = {
+  clerc: 'Le serviteur d’un dieu : il soigne, protège ses alliés et repousse les morts-vivants grâce à la magie divine. Solide en armure, il tient aussi la ligne de front.',
+  guerrier: 'Le maître des armes et des armures : il frappe plus souvent et plus fort que tout le monde, encaisse les coups et se relève grâce à son Second souffle.',
+}
+
 function EtapeClasse({ b, changer }: Etape) {
   return (
     <>
       <p className="doux">Ta classe décide de ce que tu fais le mieux en aventure.</p>
       {Object.values(classes).map((c) => (
         <CarteOption key={c.id} nom={c.nom} choisie={b.classe === c.id}
+          suite={<ReglesALire nu titre={`Niveau 1 : ${c.nom}`}
+            regles={c.aptitudes.filter((a) => a.niveau === 1).map((a) => ({ nom: a.nom, famille: 'classes' as const, cle: `${c.id}:${a.id}` }))} />}
           onClick={() => changer({ classe: c.id, options: {}, competences: {}, bottes: [], mineurs: [], prepares: [], donStyle: null, equipementClasse: null })}
-          resume={`Dé de vie d${c.deDeVie} · ${c.caracteristiquePrincipale.map((x) => NOM_CARAC[x]).join(c.principaleAuChoix ? ' ou ' : ' et ')} · sauvegardes ${c.sauvegardes.map((x) => NOM_CARAC[x]).join(' et ')}`}
-          donne={[`Armures : ${c.maitrises.armures.map((a) => ({ legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' })[a] ?? a).join(', ')}`,
+          resume={DESCRIPTION_CLASSE[c.id]}
+          titreDonne="Traits de base"
+          donne={[`Dé de vie : d${c.deDeVie}`,
+            `Caractéristique${c.caracteristiquePrincipale.length > 1 && !c.principaleAuChoix ? 's' : ''} principale${c.caracteristiquePrincipale.length > 1 && !c.principaleAuChoix ? 's' : ''} : ${c.caracteristiquePrincipale.map((x) => NOM_CARAC[x]).join(c.principaleAuChoix ? ' ou ' : ' et ')}`,
+            `Maîtrise des jets de sauvegarde : ${c.sauvegardes.map((x) => NOM_CARAC[x]).join(' et ')}`,
+            `Armures : ${c.maitrises.armures.map((a) => ({ legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' })[a] ?? a).join(', ')}`,
             `Armes : ${c.maitrises.armes.map((a) => (a === 'guerre' ? 'de guerre' : a)).join(', ')}`, ...(c.incantation ? [`Sorts (${NOM_CARAC[c.incantation.caracteristique]})`] : [])]} />
       ))}
-      {b.classe && classes[b.classe] && <ReglesALire titre={`Niveau 1 : ${classes[b.classe].nom}`}
-        regles={classes[b.classe].aptitudes.filter((a) => a.niveau === 1).map((a) => ({ nom: a.nom, famille: 'classes' as const, cle: `${b.classe}:${a.id}` }))} />}
       <Carte titre="Bientôt">
         <p className="doux">{AUTRES_CLASSES.join(', ')} : ces classes arrivent avec les prochaines versions.</p>
       </Carte>
@@ -107,7 +123,7 @@ function EtapeClasse({ b, changer }: Etape) {
 }
 
 // ---------- 10b / 10e Origine ----------
-function EtapeOrigine({ b, changer }: Etape) {
+function EtapeOrigine({ b, changer, nomObjet }: Etape & { nomObjet: (id: string) => string }) {
   const [onglet, setOnglet] = useState<'historique' | 'espece'>(b.historique && !b.espece ? 'espece' : 'historique')
   const h = b.historique ? historiques[b.historique] : undefined
   const e = b.espece ? especes[b.espece] : undefined
@@ -118,45 +134,70 @@ function EtapeOrigine({ b, changer }: Etape) {
       <Segmente libelle="Origine" valeur={onglet} onChange={setOnglet} options={[{ id: 'historique', libelle: `Historique${b.historique ? ' ✓' : ''}` }, { id: 'espece', libelle: `Espèce${b.espece ? ' ✓' : ''}` }]} />
       {onglet === 'historique' && (
         <>
-          {Object.values(historiques).map((x) => (
-            <CarteOption key={x.id} nom={x.nom} choisie={b.historique === x.id}
+          {alpha(Object.values(historiques)).map((x) => (
+            <CarteOption key={x.id} nom={x.nom} element={x.id} choisie={b.historique === x.id}
               onClick={() => changer({ historique: x.id, bonus: {}, equipementHistorique: null, initie: {}, outils: {} })}
-              resume={`${x.caracteristiques.map((c) => NOM_CARAC[c]).join(', ')}`}
-              donne={[`Compétences : ${x.competences.map(nomComp).join(', ')}`, `Don : ${dons[x.don.id]?.nom ?? x.don.id}${x.don.liste ? ` (${x.don.liste})` : ''}`]} />
+              resume={x.description ?? (DESCRIPTIONS.historiques as Record<string, string>)[x.id] ?? `Caractéristiques : ${x.caracteristiques.map((c) => NOM_CARAC[c]).join(', ')}`}
+              titreDonne="Traits de base"
+              donne={[`Don : ${dons[x.don.id]?.nom ?? x.don.id}${x.don.liste ? ` (${x.don.liste})` : ''}`,
+                `Maîtrise de compétences : ${x.competences.map(nomComp).join(', ')}`,
+                `Maîtrise d’outil : ${'ref' in x.outil ? nomObjet(x.outil.ref) : x.outil.choix === 'artisan' ? 'outils d’artisan, au choix' : `${nomObjet(x.outil.choix)}, au choix`}`]}
+              suite={h && h.id === x.id && (
+                <div>
+                  <h3>Bonus de caractéristiques</h3>
+                  <Segmente libelle="Répartition" valeur={mode} onChange={(m) => changer({ bonus: m === '111' ? Object.fromEntries(h.caracteristiques.map((c) => [c, 1])) : {} })}
+                    options={[{ id: '21', libelle: '+2 et +1' }, { id: '111', libelle: '+1, +1, +1' }]} />
+                  <p className="doux aide-bonus">Répartis +2 et +1, ou +1 trois fois, sur {h.caracteristiques.map((c) => NOM_CARAC[c]).join(', ').replace(/, ([^,]*)$/, ' et $1')}.</p>
+                  {mode === '21' && (
+                    <>
+                      <p className="etiquette">+2 sur</p>
+                      <div className="puces-choix">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'cochee' : 'libre'}
+                        onClick={() => changer({ bonus: { ...Object.fromEntries(Object.entries(b.bonus).filter(([k, v]) => v === 1 && k !== c)), [c]: 2 } })} />)}</div>
+                      <p className="etiquette">+1 sur</p>
+                      <div className="puces-choix">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'acquise' : b.bonus[c] === 1 ? 'cochee' : 'libre'}
+                        raison="+2" onClick={() => changer({ bonus: { ...Object.fromEntries(Object.entries(b.bonus).filter(([, v]) => v === 2)), [c]: 1 } })} />)}</div>
+                    </>
+                  )}
+                </div>
+              )} />
           ))}
-          {h && (
-            <Carte titre="Bonus de caractéristiques">
-              <Segmente libelle="Répartition" valeur={mode} onChange={(m) => changer({ bonus: m === '111' ? Object.fromEntries(h.caracteristiques.map((c) => [c, 1])) : {} })}
-                options={[{ id: '21', libelle: '+2 et +1' }, { id: '111', libelle: '+1, +1, +1' }]} />
-              {mode === '21' && (
-                <>
-                  <p className="etiquette">+2 sur</p>
-                  <div className="puces-choix">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'cochee' : 'libre'}
-                    onClick={() => changer({ bonus: { ...Object.fromEntries(Object.entries(b.bonus).filter(([k, v]) => v === 1 && k !== c)), [c]: 2 } })} />)}</div>
-                  <p className="etiquette">+1 sur</p>
-                  <div className="puces-choix">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'acquise' : b.bonus[c] === 1 ? 'cochee' : 'libre'}
-                    raison="+2" onClick={() => changer({ bonus: { ...Object.fromEntries(Object.entries(b.bonus).filter(([, v]) => v === 2)), [c]: 1 } })} />)}</div>
-                </>
-              )}
-            </Carte>
-          )}
         </>
       )}
       {onglet === 'espece' && (
         <>
-          {Object.values(especes).map((x) => (
-            <CarteOption key={x.id} nom={x.nom} choisie={b.espece === x.id}
-              onClick={() => changer({ espece: x.id, taille: x.tailles.length === 1 ? (x.tailles[0] as 'P' | 'M') : null, options: Object.fromEntries(Object.entries(b.options).filter(([k]) => !especes[b.espece ?? '']?.traits.some((t) => t.id === k))), donEspece: null, competences: Object.fromEntries(Object.entries(b.competences).filter(([k]) => k === b.classe)) })}
-              resume={`${x.tailles.map((t) => TAILLES[t]).join(' ou ')} · ${formatMetres(x.vitesse)}${x.visionDansLeNoir ? ` · vision dans le noir ${formatMetres(x.visionDansLeNoir)}` : ''}`}
-              donne={[x.traits.map((t) => t.nom).join(', ')]} />
-          ))}
-          {/* Lot 5 : les traits de l'espèce, à lire avant de choisir. */}
-          {e && <ReglesALire titre={`Traits : ${e.nom}`} regles={e.traits.map((t) => ({ nom: t.nom, famille: 'origines' as const, cle: `${e.id}:${t.id}` }))} />}
-          {e && e.tailles.length > 1 && (
-            <Carte titre="Taille">
-              <Segmente libelle="Taille" valeur={b.taille ?? ''} onChange={(t) => changer({ taille: t as 'P' | 'M' })} options={e.tailles.map((t) => ({ id: t, libelle: TAILLES[t] }))} />
-            </Carte>
-          )}
+          {alpha(Object.values(especes)).map((x) => {
+            const lignage = x.traits.find((t) => t.options?.length)
+            return (
+              <CarteOption key={x.id} nom={x.nom} element={x.id} choisie={b.espece === x.id}
+                onClick={() => b.espece !== x.id && changer({ espece: x.id, taille: x.tailles.length === 1 ? (x.tailles[0] as 'P' | 'M') : null, options: Object.fromEntries(Object.entries(b.options).filter(([k]) => !especes[b.espece ?? '']?.traits.some((t) => t.id === k))), donEspece: null, competences: Object.fromEntries(Object.entries(b.competences).filter(([k]) => k === b.classe)) })}
+                resume={x.description ?? (DESCRIPTIONS.especes as Record<string, string>)[x.id] ?? x.traits.map((t) => t.nom).join(', ')}
+                titreDonne="Traits de base"
+                donne={[`Type de créature : ${x.type}`, `Vitesse : ${formatMetres(x.vitesse)}`, `Taille : ${x.tailles.map((t) => TAILLES[t]).join(' ou ')}${x.tailles.length > 1 ? ', au choix' : ''}`]}
+                suite={e && e.id === x.id && (
+                  <div>
+                    {e.tailles.length > 1 && (
+                      <>
+                        <h3>Taille</h3>
+                        <Segmente libelle="Taille" valeur={b.taille ?? ''} onChange={(t) => changer({ taille: t as 'P' | 'M' })} options={e.tailles.map((t) => ({ id: t, libelle: TAILLES[t] }))} />
+                      </>
+                    )}
+                    {lignage && (
+                      <>
+                        <h3>{lignage.nom}</h3>
+                        <div className="pile-serree">
+                          {lignage.options!.map((o) => (
+                            <CarteOption key={o.id} nom={o.nom} choisie={b.options[lignage.id] === o.id} resume={o.description ?? (DESCRIPTIONS.options as Record<string, string>)[o.id] ?? ''}
+                              onClick={() => changer({ options: { ...b.options, [lignage.id]: o.id } })} />
+                          ))}
+                        </div>
+                      </>
+                    )}
+                    {/* Lot 5 : les traits de l'espèce, à lire avant de choisir. */}
+                    <ReglesALire nu titre="Traits spéciaux" regles={e.traits.map((t) => ({ nom: t.nom, famille: 'origines' as const, cle: `${e.id}:${t.id}` }))} />
+                  </div>
+                )} />
+            )
+          })}
         </>
       )}
       {onglet === 'historique' && h && !b.espece && <Bouton large onClick={() => setOnglet('espece')}>Choisir l’espèce</Bouton>}
@@ -165,6 +206,36 @@ function EtapeOrigine({ b, changer }: Etape) {
 }
 
 // ---------- 10g à 10j Caractéristiques ----------
+// Description courte de chaque caractéristique, écrite pour l'app.
+const DESCRIPTION_CARAC: Record<Carac, string> = {
+  for: 'Puissance physique : frapper, porter, sauter.',
+  dex: 'Agilité et réflexes : esquiver, viser, se faufiler.',
+  con: 'Santé et endurance : elle compte dans tes points de vie.',
+  int: 'Mémoire, raisonnement et savoir.',
+  sag: 'Perception, intuition et volonté.',
+  cha: 'Présence et force de caractère : convaincre, impressionner.',
+}
+
+// Saisie des 6 vrais totaux de 4d6 : chaque champ garde son texte pendant la frappe (« 1 » puis « 10 ») ;
+// seules les valeurs de 3 à 18 sont retenues.
+function SaisieTotaux({ onChange }: { onChange: (t: number[]) => void }) {
+  const [textes, setTextes] = useState<string[]>(['', '', '', '', '', ''])
+  const [focus, setFocus] = useState(-1)
+  const id = useId()
+  const valide = (t: string) => t !== '' && Number(t) >= 3 && Number(t) <= 18
+  return (
+    <div className="grille-3">
+      {textes.map((t, i) => (
+        <div key={i} className={`champ${t !== '' && focus !== i && !valide(t) ? ' champ-erreur' : ''}`}>
+          <label htmlFor={`${id}-${i}`}>Total {i + 1}</label>
+          <div className="champ-boite"><input id={`${id}-${i}`} inputMode="numeric" value={t} placeholder="3-18" onFocus={() => setFocus(i)} onBlur={() => setFocus(-1)}
+            onChange={(e) => { const n = [...textes]; n[i] = e.target.value.replace(/\D/g, '').slice(0, 2); setTextes(n); onChange(n.filter(valide).map(Number)) }} /></div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function EtapeCaracteristiques({ b, changer }: Etape) {
   const valeurs = valeursAPlacer(b)
   const restePoints = BUDGET_POINTS - pointsDepenses(b.base)
@@ -180,39 +251,39 @@ function EtapeCaracteristiques({ b, changer }: Etape) {
       <Segmente libelle="Méthode" valeur={b.methode} onChange={(m) => changer({ methode: m, base: m === 'points' ? Object.fromEntries(CARACS.map((c) => [c, 8])) : {} })}
         options={[{ id: 'standard', libelle: 'Tableau' }, { id: 'points', libelle: '27 points' }, { id: 'des', libelle: '4d6' }]} />
       {b.methode === 'standard' && <p className="doux">Place les valeurs 15, 14, 13, 12, 10 et 8, une par caractéristique.</p>}
-      {b.methode === 'points' && <p className={restePoints < 0 ? 'alerte-texte' : 'doux'}>Il te reste <b>{restePoints}</b> point{Math.abs(restePoints) > 1 ? 's' : ''} sur {BUDGET_POINTS}. Chaque valeur va de 8 à 15 ; 14 coûte 7 points et 15 en coûte 9.</p>}
       {b.methode === 'des' && (
-        <Carte titre="Lancer 4d6">
-          <Interrupteur titre="J’ai lancé mes vrais dés" consequence="Saisis tes 6 totaux (3 à 18). Pas de relance." actif={b.vraisDes} onChange={(v) => changer({ vraisDes: v, tirages: [], base: {} })} />
+        <Carte titre="Lancer 4d6 pour chaque caractéristique">
+          <Interrupteur titre="J’ai lancé mes vrais dés" consequence="Pour chaque total, lance 4d6, garde les 3 meilleurs dés et additionne-les (de 3 à 18). Pas de relance." actif={b.vraisDes} onChange={(v) => changer({ vraisDes: v, tirages: [], base: {} })} />
           {!b.vraisDes && (b.tirages.length === 6
             ? <p>Tes 6 totaux : <b>{b.tirages.join(', ')}</b>. Pas de relance : place-les ci-dessous.</p>
             : <Bouton variante="plein" large icone="d20" onClick={lancerTout}>Lancer les dés (6 × 4d6)</Bouton>)}
-          {b.vraisDes && (
-            <div className="grille-3">
-              {Array.from({ length: 6 }, (_, i) => (
-                <Champ key={i} libelle={`Total ${i + 1}`} type="number" valeur={b.tirages[i]?.toString() ?? ''}
-                  onChange={(v) => { const t = [...b.tirages]; const n = Math.round(Number(v)); t[i] = n >= 3 && n <= 18 ? n : NaN; changer({ tirages: t.filter((x) => !Number.isNaN(x)), base: {} }) }} />
-              ))}
-            </div>
-          )}
+          {b.vraisDes && <SaisieTotaux onChange={(t) => changer({ tirages: t, base: {} })} />}
         </Carte>
       )}
       <Carte>
+        <div className="ligne-carac entete-carac"><span className={b.methode === 'points' ? (restePoints < 0 ? 'reste-points alerte-texte' : 'reste-points') : ''}>{b.methode === 'points' ? `Reste ${restePoints} / ${BUDGET_POINTS} points` : ''}</span><span aria-hidden="true">Valeur</span><span aria-hidden="true">Finale</span><span aria-hidden="true">Mod.</span></div>
         {CARACS.map((c) => {
           const final = valeurFinale(b, c)
+          const bonus = b.bonus[c]
           return (
             <div key={c} className="ligne-carac">
-              <span><b>{NOM_CARAC[c]}</b><small>{b.bonus[c] ? `${b.base[c] ?? '–'} + ${b.bonus[c]} (historique) = ${final}` : b.base[c] ?? 'à placer'}</small></span>
+              <span className="nom-carac">
+                <b>{NOM_CARAC[c]}</b>{bonus ? <span className="bonus-historique">+{bonus} historique</span> : null}
+              </span>
+              <span className="valeur-carac">
               {b.methode === 'points'
                 ? <Compteur libelle={NOM_CARAC[c]} valeur={b.base[c] ?? 8} min={8} max={15} onChange={(v) => changer({ base: { ...b.base, [c]: v } })} />
                 : (
-                  <select className="choix-valeur" aria-label={NOM_CARAC[c]} value={b.base[c] ?? ''} disabled={!valeurs.length}
-                    onChange={(e) => changer({ base: { ...b.base, [c]: Number(e.target.value) } })}>
-                    <option value="" disabled>–</option>
-                    {libres(c).map((v) => <option key={v} value={v}>{v}</option>)}
-                  </select>
-                )}
-              <span className="chiffre-m mod">{b.base[c] !== undefined ? signe(modificateur(final)) : ''}</span>
+                    <select className="choix-valeur" aria-label={NOM_CARAC[c]} value={b.base[c] ?? ''} disabled={!valeurs.length}
+                      onChange={(e) => changer({ base: { ...b.base, [c]: Number(e.target.value) } })}>
+                      <option value="" disabled>–</option>
+                      {libres(c).map((v) => <option key={v} value={v}>{v}</option>)}
+                    </select>
+                  )}
+              </span>
+              <span className={`chiffre-m finale${bonus ? ' or-texte' : ''}`}>{b.base[c] !== undefined ? final : ''}</span>
+              <span className={`chiffre-m mod${bonus ? ' or-texte' : ''}`}>{b.base[c] !== undefined ? signe(modificateur(final)) : ''}</span>
+              <small className="description-carac">{DESCRIPTION_CARAC[c]}</small>
             </div>
           )
         })}
@@ -227,19 +298,34 @@ function EtapeChoix({ b, changer, outilsConnus, nomObjet }: Etape & { outilsConn
   const blocs = blocsDeChoix(b, outilsConnus)
   return (
     <>
-      <p className="doux">Seuls les choix permis sont proposés. Ce que ton historique donne déjà est grisé.</p>
+      <p className="doux">Touche un choix pour le cocher et lire ce qu’il fait. Ce que tu as déjà par ailleurs est grisé.</p>
       {blocs.map((bloc) => <Bloc key={`${bloc.type}-${'source' in bloc ? bloc.source : 'id' in bloc ? bloc.id : ''}`} b={b} bloc={bloc} changer={changer} nomObjet={nomObjet} outilsConnus={outilsConnus} />)}
     </>
   )
 }
 
+// Une phrase par type de choix : à quoi il sert.
+const AIDE_BLOC: Partial<Record<BlocDeChoix['type'], string>> = {
+  competences: 'Tu ajoutes ton bonus de maîtrise aux tests de ces compétences.',
+  outil: 'Tu ajoutes ton bonus de maîtrise quand tu utilises cet outil.',
+  don: 'Un talent en plus, qui donne un avantage précis.',
+  bottes: 'Avec ces armes, tu déclenches un effet spécial quand tu attaques.',
+  mineurs: 'Des sorts que tu lances à volonté, sans dépenser d’emplacement.',
+  prepares: 'Des sorts de niveau 1 que tu lances avec tes emplacements. Tu pourras en changer après un repos long.',
+  langues: 'Tu les parles, les lis et les écris.',
+}
+
 function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: BlocDeChoix; nomObjet: (id: string) => string; outilsConnus: string[] }) {
   const n = manque(b, bloc)
+  const [vu, setVu] = useState<Vu | null>(null)
+  const voir = (v: Vu, action: () => void) => () => { setVu(v); action() }
+  const aide = AIDE_BLOC[bloc.type]
+  const pied = vu && <Apercu vu={vu} onFermer={() => setVu(null)} />
   switch (bloc.type) {
     case 'option':
       return (
-        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1}>
-          {bloc.options.map((o) => <PuceChoix key={o.id} libelle={o.nom} etat={b.options[bloc.id] === o.id ? 'cochee' : 'libre'} onClick={() => changer({ options: { ...b.options, [bloc.id]: o.id } })} />)}
+        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1} pied={pied}>
+          {bloc.options.map((o) => <PuceChoix key={o.id} libelle={o.nom} etat={b.options[bloc.id] === o.id ? 'cochee' : 'libre'} onClick={voir({ type: 'option', cle: `${b.classe}:${bloc.id}`, nom: o.nom }, () => changer({ options: { ...b.options, [bloc.id]: o.id } }))} />)}
         </BlocChoix>
       )
     case 'competences': {
@@ -247,36 +333,36 @@ function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: Bloc
       const comps = b.competences[bloc.source] ?? [], outs = b.outils[bloc.source] ?? []
       const pris = comps.length + outs.length
       return (
-        <BlocChoix titre={bloc.titre} choisis={pris} max={bloc.nombre}>
+        <BlocChoix titre={bloc.titre} choisis={pris} max={bloc.nombre} aide={aide} pied={pied}>
           {bloc.parmi.filter((x) => !outilsConnus.includes(x)).sort(parNom(nomComp)).map((x) => (
             <PuceChoix key={x} libelle={nomComp(x)} etat={acquises.has(x) ? 'acquise' : comps.includes(x) ? 'cochee' : 'libre'} raison={acquises.get(x)}
-              onClick={() => changer({ competences: { ...b.competences, [bloc.source]: comps.includes(x) ? comps.filter((y) => y !== x) : pris < bloc.nombre ? [...comps, x] : comps } })} />
+              onClick={voir({ type: 'competence', id: x, nom: nomComp(x) }, () => changer({ competences: { ...b.competences, [bloc.source]: comps.includes(x) ? comps.filter((y) => y !== x) : pris < bloc.nombre ? [...comps, x] : comps } }))} />
           ))}
           {bloc.outils && bloc.parmi.filter((x) => outilsConnus.includes(x)).sort(parNom(nomObjet)).map((x) => (
             <PuceChoix key={x} libelle={nomObjet(x)} etat={outs.includes(x) ? 'cochee' : 'libre'}
-              onClick={() => changer({ outils: { ...b.outils, [bloc.source]: outs.includes(x) ? outs.filter((y) => y !== x) : pris < bloc.nombre ? [...outs, x] : outs } })} />
+              onClick={voir({ type: 'outil', id: x, nom: nomObjet(x) }, () => changer({ outils: { ...b.outils, [bloc.source]: outs.includes(x) ? outs.filter((y) => y !== x) : pris < bloc.nombre ? [...outs, x] : outs } }))} />
           ))}
         </BlocChoix>
       )
     }
     case 'outil':
       return (
-        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1}>
-          {bloc.parmi.map((x) => <PuceChoix key={x} libelle={nomObjet(x)} etat={b.outils[bloc.source]?.includes(x) ? 'cochee' : 'libre'} onClick={() => changer({ outils: { ...b.outils, [bloc.source]: [x] } })} />)}
+        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1} aide={aide} pied={pied}>
+          {bloc.parmi.map((x) => <PuceChoix key={x} libelle={nomObjet(x)} etat={b.outils[bloc.source]?.includes(x) ? 'cochee' : 'libre'} onClick={voir({ type: 'outil', id: x, nom: nomObjet(x) }, () => changer({ outils: { ...b.outils, [bloc.source]: [x] } }))} />)}
         </BlocChoix>
       )
     case 'don': {
       const valeur = bloc.source === 'espece' ? b.donEspece : b.donStyle
       return (
-        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1}>
+        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1} aide={aide} pied={pied}>
           {bloc.parmi.map((x) => <PuceChoix key={x} libelle={dons[x]?.nom ?? x} etat={valeur === x ? 'cochee' : 'libre'}
-            onClick={() => changer(bloc.source === 'espece' ? { donEspece: x, initie: Object.fromEntries(Object.entries(b.initie).filter(([k]) => k !== 'espece')), outils: Object.fromEntries(Object.entries(b.outils).filter(([k]) => k !== 'doue-espece')) } : { donStyle: x })} />)}
+            onClick={voir({ type: 'don', id: x, nom: dons[x]?.nom ?? x }, () => changer(bloc.source === 'espece' ? { donEspece: x, initie: Object.fromEntries(Object.entries(b.initie).filter(([k]) => k !== 'espece')), outils: Object.fromEntries(Object.entries(b.outils).filter(([k]) => k !== 'doue-espece')) } : { donStyle: x }))} />)}
         </BlocChoix>
       )
     }
     case 'bottes':
       return (
-        <BlocChoix titre={bloc.titre} choisis={b.bottes.length} max={bloc.nombre}>
+        <BlocChoix titre={bloc.titre} choisis={b.bottes.length} max={bloc.nombre} aide={aide}>
           {bloc.parmi.sort(parNom(nomObjet)).map((x) => <PuceChoix key={x} libelle={`${nomObjet(x)} · ${arme(x)?.botte ?? ''}`} etat={b.bottes.includes(x) ? 'cochee' : 'libre'}
             onClick={() => changer({ bottes: basculer(b.bottes, x, bloc.nombre) })} />)}
         </BlocChoix>
@@ -284,10 +370,12 @@ function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: Bloc
     case 'mineurs':
     case 'prepares': {
       const cle = bloc.type
+      // Sorts déjà donnés par Initié à la magie : grisés (ils sont toujours préparés, inutile de les choisir deux fois).
+      const parDon = new Set(Object.values(b.initie).flatMap((i) => [...i.mineurs, ...(i.sort ? [i.sort] : [])]))
       return (
-        <BlocChoix titre={bloc.titre} choisis={b[cle].length} max={bloc.nombre}>
-          {bloc.parmi.sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={b[cle].includes(x) ? 'cochee' : 'libre'}
-            onClick={() => changer({ [cle]: basculer(b[cle], x, bloc.nombre) })} />)}
+        <BlocChoix titre={bloc.titre} choisis={b[cle].length} max={bloc.nombre} aide={aide} pied={pied}>
+          {bloc.parmi.sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={b[cle].includes(x) ? 'cochee' : parDon.has(x) ? 'acquise' : 'libre'} raison="Initié à la magie"
+            onClick={voir({ type: 'sort', id: x, nom: nomSort(x) }, () => changer({ [cle]: basculer(b[cle], x, bloc.nombre) }))} />)}
         </BlocChoix>
       )
     }
@@ -304,13 +392,13 @@ function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: Bloc
           )}
           {i.liste && (
             <>
-              <BlocChoix titre="2 sorts mineurs" choisis={i.mineurs.length} max={2}>
+              <BlocChoix titre="2 sorts mineurs" choisis={i.mineurs.length} max={2} pied={vu && vu.type === 'sort' && sort(vu.id)?.niveau === 0 ? pied : null}>
                 {sortsDeListe(i.liste, 0).sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={deja.includes(x) ? 'acquise' : i.mineurs.includes(x) ? 'cochee' : 'libre'} raison="déjà choisi"
-                  onClick={() => maj({ mineurs: basculer(i.mineurs, x, 2) })} />)}
+                  onClick={voir({ type: 'sort', id: x, nom: nomSort(x) }, () => maj({ mineurs: basculer(i.mineurs, x, 2) }))} />)}
               </BlocChoix>
-              <BlocChoix titre="1 sort de niveau 1, gratuit une fois par repos long" choisis={i.sort ? 1 : 0} max={1}>
+              <BlocChoix titre="1 sort de niveau 1, gratuit une fois par repos long" choisis={i.sort ? 1 : 0} max={1} pied={vu && vu.type === 'sort' && sort(vu.id)?.niveau !== 0 ? pied : null}>
                 {sortsDeListe(i.liste, 1).sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={i.sort === x ? 'cochee' : b.prepares.includes(x) ? 'acquise' : 'libre'} raison="déjà préparé"
-                  onClick={() => maj({ sort: i.sort === x ? null : x })} />)}
+                  onClick={voir({ type: 'sort', id: x, nom: nomSort(x) }, () => maj({ sort: i.sort === x ? null : x }))} />)}
               </BlocChoix>
             </>
           )}
@@ -319,7 +407,7 @@ function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: Bloc
     }
     case 'langues':
       return (
-        <BlocChoix titre="Langues : le commun, plus 2 au choix" choisis={b.langues.length} max={2}>
+        <BlocChoix titre="Langues : le commun, plus 2 au choix" choisis={b.langues.length} max={2} aide={aide}>
           {bloc.parmi.map((x) => <PuceChoix key={x} libelle={nomLangue(x)} etat={b.langues.includes(x) ? 'cochee' : 'libre'} onClick={() => changer({ langues: basculer(b.langues, x, 2) })} />)}
         </BlocChoix>
       )
@@ -342,11 +430,32 @@ function texteLigne(l: LigneEquipement, nomObjet: (id: string) => string): strin
 }
 
 // ---------- 10m Détails ----------
+// Alignements : texte du SRD 5.2.1 (descriptions-creation.json), celui choisi en évidence, les neuf à la demande.
+function AideAlignement({ choisi }: { choisi: string }) {
+  const [tous, setTous] = useState(false)
+  const textes = DESCRIPTIONS.alignements as Record<string, string>
+  return (
+    <div className="aide-alignement">
+      <p className="doux">{DESCRIPTIONS.alignementsIntro}</p>
+      {choisi && textes[choisi] && (
+        <div className="apercu-choix"><b>{choisi}</b><div className="texte-regle">{textes[choisi]}</div></div>
+      )}
+      <button className="lien" onClick={() => setTous(!tous)}>{tous ? 'Masquer les neuf alignements' : 'Voir les neuf alignements'}</button>
+      {tous && (
+        <dl className="liste-alignements">
+          {ALIGNEMENTS.map((a) => <div key={a}><dt>{a}</dt><dd>{textes[a]}</dd></div>)}
+        </dl>
+      )}
+    </div>
+  )
+}
+
 function EtapeDetails({ b, changer }: Etape) {
   return (
     <>
       <Champ libelle="Nom" valeur={b.nom} onChange={(v) => changer({ nom: v })} exemple="Demir" />
       <ListeDeroulante libelle="Alignement" valeur={b.alignement} onChange={(v) => changer({ alignement: v })} options={ALIGNEMENTS.map((a) => ({ id: a, libelle: a }))} aide="Facultatif" />
+      <AideAlignement choisi={b.alignement} />
       <Champ libelle="Apparence" long valeur={b.apparence} onChange={(v) => changer({ apparence: v })} exemple="Cheveux, yeux, signes particuliers…" aide="Facultatif" />
       <Carte titre="Niveau de départ" droite={<Compteur libelle="Niveau de départ" valeur={b.niveauDepart ?? 1} min={1} max={20} onChange={(v) => changer({ niveauDepart: v })} />}>
         <p className="doux">{(b.niveauDepart ?? 1) > 1

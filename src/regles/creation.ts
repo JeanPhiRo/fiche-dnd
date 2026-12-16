@@ -16,6 +16,11 @@ export const COUT_POINTS: Record<number, number> = { 8: 0, 9: 1, 10: 2, 11: 3, 1
 export const BUDGET_POINTS = 27
 export const pointsDepenses = (v: Partial<Record<Carac, number>>) => CARACS.reduce((s, c) => s + (COUT_POINTS[v[c] ?? 8] ?? 0), 0)
 // 4d6, on garde les 3 plus grands ; pas de relance.
+// « Un type d'outils d'artisan au choix » (historiques hors SRD, Mes contenus) : les 17 outils d'artisan du SRD.
+const OUTILS_ARTISAN = ['materiel-d-alchimiste', 'materiel-de-brasseur', 'materiel-de-calligraphe', 'materiel-de-peintre', 'outils-de-bricoleur', 'outils-de-cartographe',
+  'outils-de-charpentier', 'outils-de-cordonnier', 'outils-de-forgeron', 'outils-de-joaillier', 'outils-de-macon', 'outils-de-menuisier', 'outils-de-potier',
+  'outils-de-souffleur-de-verre', 'outils-de-tanneur', 'outils-de-tisserand', 'ustensiles-de-cuisinier']
+
 export function lancer4d6(tirer: (faces: number) => number): { des: number[]; total: number } {
   const des = [tirer(6), tirer(6), tirer(6), tirer(6)]
   const garde = [...des].sort((a, b) => b - a).slice(0, 3)
@@ -127,9 +132,8 @@ export function blocsDeChoix(b: Brouillon, outilsConnus: string[] = []): BlocDeC
     if (col['sorts-mineurs']) blocs.push({ type: 'mineurs', titre: 'Sorts mineurs', nombre: col['sorts-mineurs'], parmi: sortsDeListe(c.incantation.liste ?? c.id, 0) })
     if (col['sorts-prepares']) blocs.push({ type: 'prepares', titre: 'Sorts préparés', nombre: col['sorts-prepares'], parmi: sortsDeListe(c.incantation.liste ?? c.id, 1) })
   }
-  // Espèce : taille au choix, options de traits (lignage), compétences, don d'origine.
+  // Espèce : compétences, don d'origine (la taille et le lignage se choisissent à l'étape Origine).
   for (const t of e.traits) {
-    if (t.options?.length) blocs.push({ type: 'option', id: t.id, titre: t.nom, options: t.options.map((o) => ({ id: o.id, nom: o.nom })) })
     for (const x of t.effets ?? []) {
       if (x.type === 'maitrise' && x.domaine === 'competence' && x.choix)
         blocs.push({ type: 'competences', source: t.id, titre: t.nom, nombre: x.choix, parmi: x.parmi ?? COMPETENCES_TOUTES })
@@ -144,7 +148,7 @@ export function blocsDeChoix(b: Brouillon, outilsConnus: string[] = []): BlocDeC
     if (d.id === 'initie-a-la-magie') blocs.push({ type: 'initie', source: d.source, titre: `Initié à la magie (${d.source === 'espece' ? e.nom : h.nom})`, liste: d.liste ?? null })
     if (d.id === 'doue') blocs.push({ type: 'competences', source: `doue-${d.source}`, titre: 'Doué : 3 compétences ou outils', nombre: 3, parmi: [...COMPETENCES_TOUTES, ...outilsConnus], outils: true })
   }
-  if ('choix' in h.outil) blocs.push({ type: 'outil', source: h.id, titre: `Outil (${h.nom})`, parmi: [h.outil.choix] })
+  if ('choix' in h.outil) blocs.push({ type: 'outil', source: h.id, titre: `Outil (${h.nom})`, parmi: h.outil.choix === 'artisan' ? [...OUTILS_ARTISAN] : [h.outil.choix] })
   blocs.push({ type: 'langues', titre: 'Langues', nombre: 2, parmi: langues.filter((l) => l.rarete === 'courante' && l.id !== 'commun').map((l) => l.id) })
   blocs.push({ type: 'equipement', source: 'classe', titre: `Équipement de ${c.nom.toLowerCase()}`, options: (['A', 'B'] as const).flatMap((k) => (c.equipement[k] ? [{ id: k, lignes: c.equipement[k]! }] : [])) })
   blocs.push({ type: 'equipement', source: 'historique', titre: `Équipement (${h.nom})`, options: (['A', 'B'] as const).flatMap((k) => (h.equipement[k] ? [{ id: k, lignes: h.equipement[k]! }] : [])) })
@@ -197,6 +201,8 @@ export function bloquant(b: Brouillon, etape: number, outilsConnus: string[] = [
     if (!bonusValide(b)) return 'Répartis +2 et +1, ou +1 trois fois, sur les caractéristiques de l’historique.'
     if (!b.espece) return 'Choisis une espèce.'
     if (e && e.tailles.length > 1 && !b.taille) return 'Choisis la taille.'
+    const lignage = e?.traits.find((t) => t.options?.length && !b.options[t.id])
+    if (lignage) return `Choisis : ${lignage.nom.toLowerCase()}.`
   }
   if (etape === 2 && !baseValide(b)) return b.methode === 'points' ? `Dépense au plus ${BUDGET_POINTS} points, chaque valeur entre 8 et 15.` : 'Place une valeur sur chaque caractéristique.'
   if (etape === 3) {

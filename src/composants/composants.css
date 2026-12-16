@@ -90,6 +90,16 @@ button.puce { background: transparent; cursor: pointer; min-height: 32px; }
 .carte-option-texte { flex: 1; }
 .carte-option-nom { font-family: var(--police-titre); font-size: 18px; display: flex; align-items: center; gap: 8px; }
 .carte-option-texte small { display: block; font-size: 13px; color: var(--encre-douce); margin-top: 2px; }
+.carte-option-groupe { border: 2px solid var(--or); border-radius: var(--rayon-m); background: var(--surface-creuse); }
+.carte-option-groupe > .carte-option.choisie { border: none; padding: 15px 15px 8px; background: transparent; }
+.carte-option-suite { padding: 0 15px 12px 47px; }
+.carte-option-suite h3 { font-family: var(--police-titre); font-weight: 400; font-size: 15px; margin: 4px 0 2px; color: var(--or); }
+.carte-option-titre { display: block; font-family: var(--police-titre); font-size: 15px; color: var(--or); margin-top: 10px; }
+.carte-option-titre + ul { margin-top: 2px; }
+.carte-option-suite .aide-bonus { font-size: 13px; margin: 6px 0 4px; }
+.carte-option-suite .pile-serree { display: grid; gap: 8px; margin: 4px 0 8px; }
+.carte-option-suite .pile-serree .carte-option { background: var(--surface); }
+.carte-option-suite .pile-serree .carte-option.choisie { background: var(--surface); }
 .carte-option-texte ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
 
 /* — Structure — */
@@ -104,9 +114,9 @@ button.puce { background: transparent; cursor: pointer; min-height: 32px; }
 .avant-apres-ligne { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--bordure); }
 .avant-apres-ligne:last-child { border-bottom: 0; }
 .avant-apres-ligne small { display: block; font-size: 13px; color: var(--encre-douce); }
-.avant-apres-valeurs { font-family: var(--police-titre); font-size: 18px; white-space: nowrap; }
+.avant-apres-valeurs { font-family: var(--police-titre); font-size: 15px; white-space: nowrap; color: var(--encre-douce); display: inline-flex; align-items: baseline; gap: 6px; }
 .avant-apres-valeurs .avant { color: var(--encre-douce); }
-.avant-apres-valeurs .apres { color: var(--or); }
+.avant-apres-valeurs .apres { color: var(--or); font-size: 24px; background: color-mix(in srgb, var(--or) 12%, transparent); border-radius: 8px; padding: 0 8px; }
 .avec-badge-modifie > :first-child { width: 100%; }
 .marque.expertise { margin: 0 3px; }
 section.carte.avant-apres { display: block; }
@@ -128,3 +138,15 @@ section.carte.avant-apres { display: block; }
 .ligne-degats { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; align-items: end; }
 .avatar img { width: 100%; height: 100%; border-radius: 99px; object-fit: cover; }
 .avatar:has(img) { padding: 0; overflow: hidden; }
+/* Dans la carte choisie (fond creusé), les boutons à choix et le badge doivent ressortir. */
+.carte-option-suite .segmente { background: var(--surface); box-shadow: inset 0 0 0 1px var(--bordure-controle); }
+.carte-option-suite .segmente button { color: var(--encre); }
+.carte-option-suite .segmente button[aria-checked='true'] { background: var(--surface-creuse); box-shadow: inset 0 0 0 1.5px var(--or); }
+.carte-option.choisie .badge { background: var(--surface); }
+.barre-action.barre-action-haut { position: static; border: 1px solid var(--bordure); border-radius: var(--rayon-m); padding: 12px; }
+.bloc-choix-aide { font-size: 13px; color: var(--encre-douce); margin: -4px 0 8px; }
+.apercu-choix { margin-top: 10px; padding: 10px 12px; border-radius: var(--rayon-s); background: var(--surface-creuse); border-left: 3px solid var(--or); display: grid; gap: 4px; }
+.apercu-choix-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.apercu-choix small { font-size: 13px; color: var(--encre-douce); }
+.apercu-choix .texte-regle { font-size: 14px; }
+.apercu-choix .lien { justify-self: start; }

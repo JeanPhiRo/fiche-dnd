@@ -3,12 +3,13 @@ import { useEffect, useState } from 'react'
 import { Bascule, Bouton, Calcul, Feuille, Segmente, type Fermer } from '../../composants/ui'
 import { JetD20, JetDes } from '../../composants/Lanceur'
 import { useModifier, usePerso } from '../../etat/magasin'
-import { sort as sortRef, texteSort } from '../../referentiel'
+import { pageDe, sort as sortRef, sourceDe, texteSort } from '../../referentiel'
 import type { TexteSort } from '../../referentiel/schemas'
 import type { Carac } from '../../referentiel/schemas'
 import { NOM_CARAC } from '../../regles/caracteristiques'
 import { CARACS_ORIGINE, choisirCaracOrigine, basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, gratuitDisponible, incantationPour, sortsDOrigine, utiliserGratuit } from '../../regles/sorts'
 import { basculerEpingle } from '../../regles/combat'
+import { misEnForme } from '../../composants/TexteMisEnForme'
 
 
 const libelleCout = (t: string) => t.replace(/^action Bonus/i, 'Action bonus').replace(/^action/i, 'Action').replace(/^réaction/i, 'Réaction')
@@ -16,20 +17,27 @@ const libelleCout = (t: string) => t.replace(/^action Bonus/i, 'Action bonus').r
 // Le texte arrive un instant après l'ouverture (fichier chargé à la demande, puis gardé en mémoire).
 
 function useTexteSort(id: string) {
-  const [t, setT] = useState<TexteSort | null>(null)
+  // undefined : en cours de chargement ; null : pas de texte (pack ou Mes contenus sans texte recopié).
+  const [t, setT] = useState<TexteSort | null | undefined>(undefined)
   useEffect(() => {
     let actif = true
+    setT(undefined)
     texteSort(id).then((x) => { if (actif) setT(x ?? null) })
     return () => { actif = false }
   }, [id])
   return t
 }
 
-function TexteDuSort({ t }: { t: TexteSort | null }) {
-  if (!t) return <div className="texte-regle doux" aria-busy="true">Chargement du texte…</div>
+function TexteDuSort({ t, id }: { t: TexteSort | null | undefined; id: string }) {
+  const page = pageDe(id)
+  const src = sourceDe(id)
+  const ref = src !== 'srd' && <p className="doux">{src === 'pack' ? `Pack${page ? `, p. ${page}` : ''}` : 'Créé par toi dans Mes contenus'}</p>
+  if (t === undefined) return <div className="texte-regle doux" aria-busy="true">Chargement du texte…</div>
+  if (t === null) return <>{ref}<p className="doux">Pas de texte : recopie-le depuis ton livre dans Plus › Mes contenus (« Copier dans Mes contenus »).</p></>
   return (
     <>
-      <div className="texte-regle">{t.texte}</div>
+      {ref}
+      <div className="texte-regle">{misEnForme(t.texte)}</div>
       {t.niveauSuperieur && <div className="texte-regle"><b>Emplacement de niveau supérieur.</b> {t.niveauSuperieur}</div>}
       {t.ameliorationMineure && <div className="texte-regle"><b>Amélioration de sort mineur.</b> {t.ameliorationMineure}</div>}
     </>
@@ -131,7 +139,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
           {(e.soins || e.degats) && <p className="doux">Effet au niveau {niv} : {e.soins ? `${e.soins} PV` : `${e.degats} ${e.typeDegats}`}{e.soins && p.niveaux[0].sousClasse ? ' (Disciple de la Vie compris)' : ''}.</p>}
         </div>
       )}
-      <TexteDuSort t={texte} />
+      <TexteDuSort t={texte} id={id} />
     </Feuille>
   )
 }

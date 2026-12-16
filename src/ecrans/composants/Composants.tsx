@@ -140,7 +140,7 @@ function Catalogue() {
         <div className="pile" role="radiogroup" aria-label="Points de vie">
           <CarteOption nom="Moyenne fixe" resume="5 + Constitution, sans risque" choisie={option === 'moyenne'} onClick={() => setOption('moyenne')} />
           <CarteOption nom="Lancer le dé" resume="1d8 + Constitution" choisie={option === 'jet'} onClick={() => setOption('jet')} donne={['Peut faire plus', 'ou moins']} />
-          <CarteOption nom="Ermite" resume="Historique créé par toi" mesContenus choisie={option === 'ermite'} onClick={() => setOption('ermite')} />
+          <CarteOption nom="Ermite" resume="Historique créé par toi" choisie={option === 'ermite'} onClick={() => setOption('ermite')} />
         </div>
       </Bloc>
       <Bloc nom="CarteAvantApres" role="Ce qu'un choix va changer, ancienne → nouvelle valeur.">

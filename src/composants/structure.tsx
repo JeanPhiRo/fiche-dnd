@@ -21,16 +21,17 @@ export function AssistantEtapes({ etapes, actuelle, prefixe }: { etapes: string[
   )
 }
 
-export function BarreAction({ libelle, onClick, desactive, raison, onRetour }: {
-  libelle: string; onClick: () => void; desactive?: boolean; raison?: string; onRetour?: () => void
+export function BarreAction({ libelle, onClick, desactive, raison, onRetour, haut }: {
+  libelle: string; onClick: () => void; desactive?: boolean; raison?: string; onRetour?: () => void; haut?: boolean
 }) {
   return (
-    <div className="barre-action">
-      {desactive && raison && <p className="doux">{raison}</p>}
+    <div className={`barre-action${haut ? ' barre-action-haut' : ''}`}>
+      {!haut && desactive && raison && <p className="doux">{raison}</p>}
       <div className="barre-action-boutons">
         {onRetour && <Bouton onClick={onRetour}>Retour</Bouton>}
         <Bouton variante="plein" large desactive={desactive} onClick={onClick}>{libelle}</Bouton>
       </div>
+      {haut && desactive && raison && <p className="doux">{raison}</p>}
     </div>
   )
 }

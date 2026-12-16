@@ -5,7 +5,8 @@ import { Bouton, Calcul, Carte, Compteur, Ligne, Segmente } from '../../composan
 import { AssistantEtapes, BarreAction, CarteAvantApres } from '../../composants/structure'
 import { BlocChoix, CarteOption, PuceChoix } from '../../composants/formulaires'
 import { SousEcran } from '../../composants/EnTete'
-import { TexteRegle } from '../../composants/TexteRegle'
+import { ReglesALire, TexteRegle, useTexte } from '../../composants/TexteRegle'
+import DESCRIPTIONS from '../../../referentiel/textes/descriptions-creation.json'
 import { depot, lancer, noterLancer, useMagasin, useModifier, usePerso } from '../../etat/magasin'
 import type { Personnage } from '../../donnees/personnage'
 import { arme, classes, dons, sort, sousClasses } from '../../referentiel'
@@ -19,6 +20,7 @@ import {
   augmentationDuDon, besoinsMontee, choixVide, copieDe, etapesMontee, manqueMontee, monterNiveau, pvDuNiveau, sortsDeSousClasse,
   type Besoins, type ChoixMontee, type Etape,
 } from '../../regles/montee'
+import { Apercu, type Vu } from '../creation/Apercu'
 import '../creation/creation.css'
 import './montee.css'
 
@@ -133,7 +135,9 @@ function EtapePV({ p, b, ch, changer }: Props) {
             { libelle: 'Modificateur de Constitution', valeur: signe(con) },
             ...(ch.pv.valeur + con < 1 ? [{ libelle: 'Au moins 1 PV par niveau', valeur: '', texte: true }] : []),
           ]} total={{ libelle: 'PV gagnés', valeur: `+${gain}` }} />
-          <p className="doux">PV max : {pvMax(p)} → {pvMax(p) + gain}.</p>
+          <div className="pv-avant-apres" aria-label={`PV max : ${pvMax(p)} avant, ${pvMax(p) + gain} après`}>
+            <span>PV max</span><span className="chiffre-m">{pvMax(p)} → {pvMax(p) + gain}</span>
+          </div>
         </Carte>
       )}
     </>
@@ -145,12 +149,16 @@ function EtapeSousClasse({ b, ch, changer }: Props) {
   return (
     <>
       <p className="doux">La sous-classe te suit jusqu’au niveau 20 : elle donne des aptitudes à certains niveaux.</p>
-      {(b.sousClasse ?? []).map((id) => {
+      {[...(b.sousClasse ?? [])].sort((x, y) => (sousClasses[x]?.nom ?? x).localeCompare(sousClasses[y]?.nom ?? y, 'fr')).map((id) => {
         const sc = sousClasses[id]
-        return <CarteOption key={id} nom={sc?.nom ?? id} choisie={ch.sousClasse === id} onClick={() => changer({ sousClasse: id, prepares: [] })}
-          resume={`Aptitudes : ${(sc?.aptitudes ?? []).map((a) => `${a.nom} (niv. ${a.niveau})`).join(', ')}`} />
+        return <CarteOption key={id} nom={sc?.nom ?? id} element={id} choisie={ch.sousClasse === id} onClick={() => changer({ sousClasse: id, prepares: [] })}
+          resume={<DescriptionSousClasse id={id} />}
+          // Carte choisie : les capacités deviennent touchables (texte complet) ; sinon, simple liste.
+          suite={sc && <ReglesALire nu titre="Capacités" regles={sc.aptitudes.map((a) => ({ nom: `Niv. ${a.niveau} · ${a.nom}`, famille: 'classes' as const, cle: `${id}:${a.id}` }))} />}
+          titreDonne={ch.sousClasse === id ? undefined : 'Capacités'}
+          donne={ch.sousClasse === id ? undefined : (sc?.aptitudes ?? []).map((a) => `Niv. ${a.niveau} · ${a.nom}`)} />
       })}
-      <p className="doux">Le SRD donne une sous-classe par classe. Créer la tienne arrivera avec Mes contenus.</p>
+      <p className="doux">Une autre sous-classe ? Crée-la dans Plus › Mes contenus, ou importe un pack.</p>
     </>
   )
 }
@@ -186,7 +194,7 @@ function EtapeAmelioration({ p, b, ch, changer }: Props) {
       <p className="doux">{b.amelioration?.epique ? 'Niveau 19 : un don de faveur épique (il peut monter une caractéristique jusqu’à 30), ou un autre don.' : 'Augmente tes caractéristiques, ou prends un don à la place.'}</p>
       <Carte titre="Choisis">
         {(b.amelioration?.parmi ?? []).map((id) => (
-          <CarteOption key={id} nom={nomDon(id)} resume={resume(id)} choisie={a?.don === id} onClick={() => changer({ amelioration: { don: id, caracs: [] } })} />
+          <CarteOption key={id} nom={nomDon(id)} element={id} resume={resume(id)} choisie={a?.don === id} onClick={() => changer({ amelioration: { don: id, caracs: [] } })} />
         ))}
       </Carte>
       {a && aug && (
@@ -228,6 +236,12 @@ function EtapeChoix({ b, ch, changer }: Props) {
   )
 }
 
+// Description courte : écrite pour l'app (SRD) ou venue du pack (« sous-classe:description »).
+function DescriptionSousClasse({ id }: { id: string }) {
+  const t = useTexte('classes', `${id}:description`)
+  return <>{(DESCRIPTIONS.sousClasses as Record<string, string>)[id] ?? t ?? ''}</>
+}
+
 // ---------- 11g Sorts : on ajoute, on ne retire rien ----------
 function EtapeSorts({ p, b, ch, changer }: Props) {
   const n0 = p.niveaux[0]
@@ -238,18 +252,29 @@ function EtapeSorts({ p, b, ch, changer }: Props) {
       <p className="doux">Tu ajoutes des sorts sans en retirer. Pour changer tes sorts préparés, attends ton prochain repos long.</p>
       {domaine.length > 0 && <Carte titre="Ajoutés d’office, toujours préparés"><p>{domaine.map(nomSort).join(', ')}</p></Carte>}
       {b.mineurs && (
-        <BlocChoix titre={`Sorts mineurs : ${b.mineurs.nombre} de plus`} choisis={ch.mineurs.length} max={b.mineurs.nombre}>
-          {[...b.mineurs.parmi].sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={ch.mineurs.includes(x) ? 'cochee' : 'libre'}
-            onClick={() => changer({ mineurs: basculer(ch.mineurs, x, b.mineurs!.nombre) })} />)}
-        </BlocChoix>
+        <BlocSorts titre={`Sorts mineurs : ${b.mineurs.nombre} de plus`} aide="Des sorts que tu lances à volonté, sans dépenser d’emplacement."
+          parmi={[...b.mineurs.parmi].sort(parNom(nomSort))} choisis={ch.mineurs} max={b.mineurs.nombre} libelle={nomSort}
+          onChange={(mineurs) => changer({ mineurs })} />
       )}
       {b.prepares && (
-        <BlocChoix titre={`Sorts à préparer : ${b.prepares.nombre} de plus (jusqu’au niveau ${b.niveauSortMax})`} choisis={ch.prepares.length} max={b.prepares.nombre}>
-          {[...b.prepares.parmi].sort(parNiveau).map((x) => <PuceChoix key={x} libelle={`${nomSort(x)} · niv. ${sort(x)?.niveau}`} etat={ch.prepares.includes(x) ? 'cochee' : 'libre'}
-            onClick={() => changer({ prepares: basculer(ch.prepares, x, b.prepares!.nombre) })} />)}
-        </BlocChoix>
+        <BlocSorts titre={`Sorts à préparer : ${b.prepares.nombre} de plus (jusqu’au niveau ${b.niveauSortMax})`} aide="Des sorts que tu lances avec tes emplacements. Tu pourras en changer après un repos long."
+          parmi={[...b.prepares.parmi].sort(parNiveau)} choisis={ch.prepares} max={b.prepares.nombre} libelle={(x) => `${nomSort(x)} · niv. ${sort(x)?.niveau}`}
+          onChange={(prepares) => changer({ prepares })} />
       )}
     </>
+  )
+}
+
+// Un bloc de sorts avec, comme à la création, l'aperçu du sort touché (niveau, école, portée, texte).
+function BlocSorts({ titre, aide, parmi, choisis, max, libelle, onChange }: {
+  titre: string; aide: string; parmi: string[]; choisis: string[]; max: number; libelle: (id: string) => string; onChange: (ids: string[]) => void
+}) {
+  const [vu, setVu] = useState<Vu | null>(null)
+  return (
+    <BlocChoix titre={titre} choisis={choisis.length} max={max} aide={aide} pied={vu && <Apercu vu={vu} onFermer={() => setVu(null)} />}>
+      {parmi.map((x) => <PuceChoix key={x} libelle={libelle(x)} etat={choisis.includes(x) ? 'cochee' : 'libre'}
+        onClick={() => { setVu({ type: 'sort', id: x, nom: nomSort(x) }); onChange(basculer(choisis, x, max)) }} />)}
+    </BlocChoix>
   )
 }
 
@@ -289,7 +314,6 @@ function Recapitulatif({ p, b, ch }: Props) {
       <CarteAvantApres lignes={lignes} />
       {nouveaux.length > 0 && <Carte titre="Nouveau"><ul className="liste-simple">{nouveaux.map((n) => <li key={n}>{n}</li>)}</ul></Carte>}
       {sortsAjoutes.length > 0 && <Carte titre="Sorts ajoutés"><p>{sortsAjoutes.join(', ')}</p></Carte>}
-      <p className="doux">PV actuels : {p.pv.actuels} → {q.pv.actuels}.</p>
     </>
   )
 }

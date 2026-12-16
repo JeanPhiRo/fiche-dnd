@@ -2,7 +2,7 @@
 // aptitudes de classe et de sous-classe jusqu'à son niveau (et options choisies), traits d'espèce
 // (et option choisie), dons, objets équipés. Les états sont traités à part (etats.ts).
 import { classes, colonne, dons, especes, sousClasses } from '../referentiel'
-import type { Effet } from '../referentiel/schemas'
+import type { Carac, Effet } from '../referentiel/schemas'
 import type { Ajustement, Personnage } from '../donnees/personnage'
 
 export type Source = { type: 'classe' | 'sous-classe' | 'espece' | 'don' | 'objet'; id: string; nom: string; classe?: string; niveau?: number }
@@ -24,7 +24,9 @@ export function effetsActifs(p: Personnage): EffetActif[] {
     for (const a of sc?.aptitudes ?? []) if (a.niveau <= n.niveau) ajouter(a.effets, { type: 'sous-classe', id: a.id, nom: a.nom, classe: c.id, niveau: n.niveau })
   }
   const e = especes[p.origine.espece]
+  const nivPerso = p.niveaux.reduce((s, n) => s + n.niveau, 0)
   for (const t of e?.traits ?? []) {
+    if (t.niveau && nivPerso < t.niveau) continue // trait qui arrive plus tard (Vol draconique au niveau 5)
     ajouter(t.effets, { type: 'espece', id: t.id, nom: t.nom })
     for (const o of t.options ?? []) if (options.has(o.id)) ajouter(o.effets, { type: 'espece', id: t.id, nom: `${t.nom} : ${o.nom}` })
   }
@@ -56,7 +58,7 @@ export const niveauDeClasse = (p: Personnage, classe: string) => p.niveaux.find(
 // ---------- RM9, RM10 : ressources à utilisations limitées ----------
 export type Ressource = { id: string; nom: string; total: number; restants: number; recharge: 'repos-court' | 'repos-long'; reposCourt: number; source: Source }
 
-export function ressources(p: Personnage, bonusMaitrise: number): Ressource[] {
+export function ressources(p: Personnage, bonusMaitrise: number, mods?: Partial<Record<Carac, number>>): Ressource[] {
   const res: Ressource[] = []
   for (const { effet: e, source } of effetsActifs(p)) {
     if (e.type !== 'utilisations' || res.some((r) => r.id === source.id)) continue
@@ -64,10 +66,11 @@ export function ressources(p: Personnage, bonusMaitrise: number): Ressource[] {
     const n = e.nombre
     const total = typeof n === 'number' ? n
       : n === 'maitrise' ? bonusMaitrise
+      : 'carac' in n ? Math.max(1, mods?.[n.carac] ?? 0)
       : 'colonne' in n ? colonne(source.classe ?? '', niv, n.colonne)
       : Object.entries(n.parNiveau).filter(([k]) => niv >= Number(k)).reduce((m, [, v]) => Math.max(m, v), 0)
     if (total <= 0) continue
-    res.push({ id: source.id, nom: source.nom, total, restants: Math.max(0, total - (p.ressources[source.id] ?? 0)), recharge: e.recharge, reposCourt: e.reposCourt ?? 0, source })
+    res.push({ id: source.id, nom: source.nom, total, restants: Math.max(0, total - (p.ressources[source.id] ?? 0)), recharge: e.courtDesNiveau && niv >= e.courtDesNiveau ? 'repos-court' : e.recharge, reposCourt: e.reposCourt ?? 0, source })
   }
   return res
 }

@@ -1,7 +1,7 @@
 // Export et import de fichiers .json, partagés par Mes personnages et Réglages.
 import { useRef, useState } from 'react'
 import { Bouton, Feuille } from '../../composants/ui'
-import { depot, useMagasin } from '../../etat/magasin'
+import { appliquerPacks, depot, useMagasin } from '../../etat/magasin'
 import { nomFichier, type Sauvegarde } from '../../donnees/depot'
 
 const message = (n: number) => `${n} personnage${n > 1 ? 's' : ''} importé${n > 1 ? 's' : ''}.`
@@ -25,12 +25,13 @@ export const ilYa = (iso: string) => {
 }
 
 // Import : le fichier est vérifié ; si un personnage existe déjà, on demande « Garder les deux » (défaut) ou « Remplacer ».
-export function useImport(apres: (msg: string) => void) {
+export function useImport(apres: (msg: string, erreur?: boolean) => void) {
   const ref = useRef<HTMLInputElement>(null)
   const [attente, setAttente] = useState<{ s: Sauvegarde; doublons: string[] } | null>(null)
   const finir = async (s: Sauvegarde, mode: 'garder' | 'remplacer') => {
     setAttente(null)
     const ids = await depot.ajouterImport(s, mode)
+    await appliquerPacks()
     // La fiche ouverte vient d'être remplacée : on la relit.
     const ouvert = useMagasin.getState().personnage?.id
     if (ouvert && ids.includes(ouvert)) await useMagasin.getState().ouvrir(ouvert)
@@ -43,7 +44,7 @@ export function useImport(apres: (msg: string) => void) {
         e.target.value = ''
         if (!f) return
         const r = await depot.lireImport(await f.text())
-        if (!r.ok) return apres(r.erreur)
+        if (!r.ok) return apres(r.erreur, true)
         if (r.doublons.length) setAttente({ s: r.sauvegarde, doublons: r.doublons })
         else await finir(r.sauvegarde, 'garder')
       }} />

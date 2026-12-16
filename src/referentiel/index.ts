@@ -41,6 +41,8 @@ export const colonne = (classe: string, niveau: number, id: string) => classes[c
 // Les textes : une famille par fichier, gardée en mémoire une fois chargée.
 export type FamilleTextes = 'classes' | 'origines' | 'equipement' | 'competences' | 'objets-magiques'
 const charges: Partial<Record<FamilleTextes, Record<string, string>>> = {}
+// Textes apportés par les packs et Mes contenus (lot 6b), ajoutés à ceux du SRD.
+const textesEnPlus: Partial<Record<FamilleTextes, Record<string, string>>> = {}
 const enCours: Partial<Record<FamilleTextes, Promise<Record<string, string>>>> = {}
 const FICHIERS: Record<FamilleTextes, () => Promise<{ default: unknown }>> = {
   classes: () => import('../../referentiel/textes/classes.json'),
@@ -50,23 +52,43 @@ const FICHIERS: Record<FamilleTextes, () => Promise<{ default: unknown }>> = {
   'objets-magiques': () => import('../../referentiel/textes/objets-magiques.json'),
 }
 export const chargerTextes = (f: FamilleTextes) =>
-  (enCours[f] ??= FICHIERS[f]().then((m) => (charges[f] = m.default as Record<string, string>)))
+  (enCours[f] ??= FICHIERS[f]().then((m) => (charges[f] = { ...(m.default as Record<string, string>), ...textesEnPlus[f] })))
 // Où lire une règle dans les textes des classes, et l'extrait à garder (ex. une option du Conduit divin).
 export type Regle = { cle: string; debut?: string; fin?: string }
+// Les repères (« Étincelle divine. ») tolèrent la mise en forme des textes : intertitre en gras,
+// et « : » à la place du point (« **Étincelle divine :** »).
+const echapper = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+function reperer(texte: string, marque: string): number {
+  const nom = marque.replace(/\s*[.:]\s*$/, '')
+  const m = new RegExp(`(\\*\\*)?${echapper(nom)}\\s*[.:]`).exec(texte)
+  return m ? m.index : -1
+}
 export function extraitRegle(texte: string, r: Regle): string {
   if (!r.debut) return texte
-  const i = texte.indexOf(r.debut)
-  const j = r.fin ? texte.indexOf(r.fin) : -1
+  const i = reperer(texte, r.debut)
+  if (i < 0) return texte
+  const j = r.fin ? reperer(texte, r.fin) : -1
   return texte.slice(i, j > i ? j : undefined).trim()
 }
 // Lecture immédiate : undefined tant que la famille n'est pas chargée.
-export const texteCharge = (f: FamilleTextes, cle: string) => charges[f]?.[cle]
+export const texteCharge = (f: FamilleTextes, cle: string) => charges[f]?.[cle] ?? textesEnPlus[f]?.[cle]
 
 // Le texte des sorts (60 % du référentiel) n'est chargé qu'à la première ouverture d'un sort.
 let textesSorts: Promise<Record<string, TexteSort>> | null = null
 export const chargerTextesSorts = () =>
   (textesSorts ??= import('../../referentiel/textes/sorts.json').then((m) => m.default as Record<string, TexteSort>))
-export const texteSort = async (id: string) => (await chargerTextesSorts())[id]
+const textesSortsEnPlus: Record<string, TexteSort> = {}
+export const texteSort = async (id: string) => textesSortsEnPlus[id] ?? (await chargerTextesSorts())[id]
+
+// ---------- Lot 6b : packs privés et Mes contenus, fusionnés avec le SRD (RM41, RM42) ----------
+// Le moteur lit les mêmes listes ; seule la source (badge) dit d'où vient un élément.
+export type Source = 'srd' | 'pack' | 'mes-contenus'
+const sources = new Map<string, Source>()
+export const sourceDe = (id: string): Source => sources.get(id) ?? 'srd'
+export type Contenus = { sorts?: Sort[]; sousClasses?: SousClasse[]; historiques?: Historique[]; especes?: Espece[]; dons?: Don[] }
+export type Textes = { sorts?: Record<string, TexteSort>; classes?: Record<string, string>; origines?: Record<string, string>; pages?: Record<string, number> }
+const pages = new Map<string, number>()
+export const pageDe = (id: string) => pages.get(id)
 
 // Les 15 états (texte du glossaire) : seulement pour les lire, pas pour calculer (lot 4 : hors du démarrage).
 export type EtatSrd = { id: string; nom: string; texte: string }
@@ -82,3 +104,6 @@ export const chargerEquipement = () =>
 let objetsMagiques: Promise<ObjetMagique[]> | null = null
 export const chargerObjetsMagiques = () =>
   (objetsMagiques ??= import('../../referentiel/objets-magiques.json').then((m) => m.default as ObjetMagique[]))
+
+// Pour referentiel/fusion.ts (chargé seulement si un pack ou un contenu existe).
+export const interne = { parId, charges, textesEnPlus, textesSortsEnPlus, sources, pages }

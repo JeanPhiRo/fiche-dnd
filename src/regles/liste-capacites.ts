@@ -4,7 +4,7 @@ import { classes, dons, especes, langues, sort, sousClasses } from '../referenti
 import type { Effet } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
 import { bonus, degatsAscendance, ressources as ressourcesBrutes } from './effets'
-import { maitriseDe, maitrisesOutils, NOM_CARAC, sauvegardesMaitrisees } from './caracteristiques'
+import { maitriseDe, maitrisesOutils, modificateur, NOM_CARAC, sauvegardesMaitrisees, valeurs } from './caracteristiques'
 import { maitrisesEquipement } from './defense'
 import { formatMetres } from './inventaire'
 import type { FamilleTextes } from '../referentiel'
@@ -23,6 +23,7 @@ export type Groupe = { titre: string; capacites: Capacite[] }
 const CIBLES: Record<string, (v: number) => string> = {
   vitesse: (v) => `Vitesse +${formatMetres(v)}`,
   'pv-max-par-niveau': (v) => `+${v} PV max par niveau`,
+  'pv-max': (v) => `+${v} PV max`,
   'ca-en-armure': (v) => `+${v} à la CA quand tu portes une armure`,
   'attaque-distance': (v) => `+${v} aux attaques avec une arme à distance`,
   'vision-dans-le-noir': (v) => `Vision dans le noir portée à +${formatMetres(v)}`,
@@ -69,7 +70,7 @@ export function visionDansLeNoir(p: Personnage): number {
 
 export function listeCapacites(p: Personnage): Groupe[] {
   const options = new Map(p.choix.filter((c) => c.type === 'option').map((c) => [c.source, c.ref]))
-  const ress = new Set(ressourcesBrutes(p, maitriseDe(p)).map((r) => r.id))
+  const ress = new Set(ressourcesBrutes(p, maitriseDe(p), Object.fromEntries(Object.entries(valeurs(p)).map(([c, v]) => [c, modificateur(v)]))).map((r) => r.id))
   const groupes: Groupe[] = []
   for (const n of p.niveaux) {
     const c = classes[n.classe]

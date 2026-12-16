@@ -2,6 +2,7 @@
 // PuceChoix, LienAjout, CarteOption. Prêts pour la création de personnage et Mes contenus.
 import { useId, type ReactNode } from 'react'
 import { Icone } from './Icone'
+import { sourceDe } from '../referentiel'
 import './composants.css'
 
 type Base = { libelle: string; aide?: ReactNode; erreur?: string }
@@ -68,12 +69,14 @@ export function PuceChoix({ libelle, etat, raison, onClick }: { libelle: string;
   )
 }
 
-export function BlocChoix({ titre, choisis, max, children }: { titre: string; choisis: number; max: number; children: ReactNode }) {
+export function BlocChoix({ titre, choisis, max, children, aide, pied }: { titre: string; choisis: number; max: number; children: ReactNode; aide?: string; pied?: ReactNode }) {
   const complet = choisis >= max
   return (
     <fieldset className="bloc-choix">
       <legend><span>{titre}</span><span className={complet ? 'complet' : ''}>{complet && <Icone nom="coche" taille={14} />}{choisis} / {max}</span></legend>
+      {aide && <p className="bloc-choix-aide">{aide}</p>}
       <div className="puces-choix">{children}</div>
+      {pied}
     </fieldset>
   )
 }
@@ -86,17 +89,28 @@ export function LienAjout({ libelle, onClick, bloc }: { libelle: string; onClick
   )
 }
 
-export function CarteOption({ nom, resume, choisie, onClick, donne, mesContenus }: {
-  nom: string; resume: ReactNode; choisie: boolean; onClick: () => void; donne?: string[]; mesContenus?: boolean
+// RM42 : la source d'un élément qui ne vient pas du SRD (badge discret).
+export const BADGE_SOURCE = { pack: 'Pack', 'mes-contenus': 'Mes contenus' } as const
+export function BadgeSource({ id }: { id: string }) {
+  const s = sourceDe(id)
+  return s === 'srd' ? null : <span className="badge">{BADGE_SOURCE[s]}</span>
+}
+
+// « suite » : ce qui s'affiche DANS la carte, sous le bouton, quand l'option est choisie (règles à lire, etc.).
+export function CarteOption({ nom, resume, choisie, onClick, donne, titreDonne, element, suite }: {
+  nom: string; resume: ReactNode; choisie: boolean; onClick: () => void; donne?: string[]; titreDonne?: string; element?: string; suite?: ReactNode
 }) {
-  return (
+  const bouton = (
     <button className={`carte-option${choisie ? ' choisie' : ''}`} role="radio" aria-checked={choisie} onClick={onClick}>
       <span className="carte-option-rond" aria-hidden="true" />
       <span className="carte-option-texte">
-        <span className="carte-option-nom">{nom}{mesContenus && <span className="badge">Mes contenus</span>}</span>
+        <span className="carte-option-nom">{nom}{element && <BadgeSource id={element} />}</span>
         <small>{resume}</small>
+        {donne && titreDonne && <span className="carte-option-titre">{titreDonne}</span>}
         {donne && <ul>{donne.map((d) => <li key={d}>{d}</li>)}</ul>}
       </span>
     </button>
   )
+  if (!(choisie && suite)) return bouton
+  return <div className="carte-option-groupe">{bouton}<div className="carte-option-suite">{suite}</div></div>
 }
