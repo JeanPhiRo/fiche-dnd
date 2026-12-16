@@ -370,9 +370,11 @@ function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: Bloc
     case 'mineurs':
     case 'prepares': {
       const cle = bloc.type
+      // Sorts déjà donnés par Initié à la magie : grisés (ils sont toujours préparés, inutile de les choisir deux fois).
+      const parDon = new Set(Object.values(b.initie).flatMap((i) => [...i.mineurs, ...(i.sort ? [i.sort] : [])]))
       return (
         <BlocChoix titre={bloc.titre} choisis={b[cle].length} max={bloc.nombre} aide={aide} pied={pied}>
-          {bloc.parmi.sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={b[cle].includes(x) ? 'cochee' : 'libre'}
+          {bloc.parmi.sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={b[cle].includes(x) ? 'cochee' : parDon.has(x) ? 'acquise' : 'libre'} raison="Initié à la magie"
             onClick={voir({ type: 'sort', id: x, nom: nomSort(x) }, () => changer({ [cle]: basculer(b[cle], x, bloc.nombre) }))} />)}
         </BlocChoix>
       )

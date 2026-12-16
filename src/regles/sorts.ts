@@ -59,7 +59,9 @@ export function depenserEmplacement(p: Personnage, niveau: number): Personnage['
 // RM14 : les sorts « toujours préparés » (domaine, don) ne comptent pas dans la limite.
 export function preparation(p: Personnage) {
   const limite = preparesMax(p)
-  const prepares = p.sorts.filter((s) => s.prepare && !s.toujours && (sortRef(s.ref)?.niveau ?? 0) > 0).length
+  // Un sort préparé qui est aussi toujours préparé (ex. choisi deux fois : classe et Initié à la magie) ne coûte rien.
+  const toujoursRefs = new Set(p.sorts.filter((s) => s.toujours).map((s) => s.ref))
+  const prepares = p.sorts.filter((s) => s.prepare && !s.toujours && !toujoursRefs.has(s.ref) && (sortRef(s.ref)?.niveau ?? 0) > 0).length
   // Sorts de niveau 1+ toujours préparés (domaine, don) : hors limite, mais comptés dans l'affichage.
   const toujours = p.sorts.filter((s) => s.toujours && (sortRef(s.ref)?.niveau ?? 0) > 0).length
   return { limite, prepares, depassement: prepares > limite, toujours, affiche: `${prepares + toujours}/${limite + toujours}` }
