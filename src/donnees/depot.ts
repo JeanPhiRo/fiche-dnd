@@ -151,7 +151,10 @@ export class Depot {
   async utilisateursPack(id: string): Promise<string[]> {
     const p = (await this.base.packs.get(id)) as unknown as PackStocke | undefined
     if (!p) return []
-    const ids = (await modulePack()).idsDuPack(p)
+    // Un élément aussi fourni par un autre pack (pack global qui reprend un ancien pack) ne bloque pas le retrait.
+    const { idsDuPack } = await modulePack()
+    const ailleurs = new Set((await this.packs()).filter((x) => x.id !== id).flatMap((x) => idsDuPack(x)))
+    const ids = idsDuPack(p).filter((i) => !ailleurs.has(i))
     return (await this.liste()).filter((x) => { const j = JSON.stringify(x); return ids.some((i) => j.includes(`"${i}"`)) }).map((x) => x.nom)
   }
   async retirerPack(id: string): Promise<{ ok: true } | { ok: false; utilisateurs: string[] }> {

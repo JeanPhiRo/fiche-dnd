@@ -50,7 +50,8 @@ export default function MesContenus({ retour }: { retour: () => void }) {
   const retirer = async (p: PackStocke) => {
     const r = await depot.retirerPack(p.id)
     if (!r.ok) return setMessage(`Impossible de retirer « ${p.nom} » : utilisé par ${r.utilisateurs.join(', ')}.`)
-    oublier(idsDuPack(p))
+    const ailleurs = new Set(packs.filter((x) => x.id !== p.id).flatMap((x) => idsDuPack(x)))
+    oublier(idsDuPack(p).filter((i) => !ailleurs.has(i)))
     setMessage(`« ${p.nom} » retiré.`)
     await relire()
   }
