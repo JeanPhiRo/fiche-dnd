@@ -11,7 +11,7 @@ import './App.css'
 // Page cachée du design system, chargée seulement si on ouvre …/#composants.
 const Composants = lazy(() => import('./ecrans/composants/Composants'))
 // Page cachée du référentiel SRD (…/#referentiel), pour vérifier l'extraction.
-const Referentiel = lazy(() => import('./ecrans/referentiel/Referentiel'))
+const Referentiel = lazy(() => Promise.all([import('./ecrans/referentiel/Referentiel'), import('./referentiel').then((r) => r.chargerClasses())]).then(([m]) => m))
 // L'onglet Plus (repos, personnages, réglages) est chargé à la première ouverture : il ne sert pas au premier écran.
 const Plus = lazy(() => import('./ecrans/plus/Plus').then((m) => ({ default: m.Plus })))
 // Lot 4 : l'assistant de montée de niveau, chargé quand on l'ouvre.
