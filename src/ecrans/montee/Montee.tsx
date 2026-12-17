@@ -119,7 +119,7 @@ function EtapePV({ p, b, ch, changer }: Props) {
         options={[{ id: 'moyenne', libelle: 'Moyenne' }, { id: 'jet', libelle: 'Lancer' }, { id: 'vrai-de', libelle: 'Mon vrai dé' }]} />
       {mode === 'jet' && jet === null && (
         <Carte>
-          <p>L’app lance ton d{b.de}. Le résultat compte : on ne relance pas.</p>
+          <p>Je lance ton d{b.de}. Le résultat compte : on ne relance pas.</p>
           <Bouton variante="plein" large icone="d20" onClick={lancerDe}>Lancer le d{b.de}</Bouton>
         </Carte>
       )}

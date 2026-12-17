@@ -26,7 +26,7 @@ export function FeuilleCarac({ carac, onFermer }: Fermer & { carac: Carac }) {
       <p className="doux">{PHRASE_MOD(v)}</p>
       {principale.map((x) => (
         <p key={x.classe} className="doux"><b>Caractéristique principale de ta classe ({x.classe}).</b>
-          {x.auChoix ? ` Au choix : ${x.auChoix.map((c) => NOM_CARAC[c]).join(' ou ')}. L’app marque la plus haute.` : ''}</p>
+          {x.auChoix ? ` Au choix : ${x.auChoix.map((c) => NOM_CARAC[c]).join(' ou ')}. Je marque la plus haute.` : ''}</p>
       ))}
       <Segmente libelle="Jet" valeur={jet} onChange={setJet} options={[{ id: 'test', libelle: 'Test' }, { id: 'js', libelle: `Sauvegarde${js.maitrise ? ' (maîtrisée)' : ''}` }]} />
       <JetD20 key={jet} libelle={jet === 'js' ? `JS ${NOM_CARAC[carac]}` : NOM_CARAC[carac]} bonus={jet === 'js' ? js.bonus : modificateur(v) + malusEpuisement(p)} jet={jet === 'js' ? 'sauvegarde' : 'test'} carac={carac} />

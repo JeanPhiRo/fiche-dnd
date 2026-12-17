@@ -93,7 +93,7 @@ export function Sac() {
             </label>
           ))}
           <Bouton large onClick={() => modifier((q) => ({ ...q, bourse: toutRegrouper(q.bourse) }))}>Tout regrouper</Bouton>
-          <p className="doux">Échange tes pièces contre de l’or, puis de l’argent et du cuivre pour le reste, sans rien perdre. Ton platine ne bouge pas. Quand tu dépenses, l’app rend déjà la monnaie.</p>
+          <p className="doux">Échange tes pièces contre de l’or, puis de l’argent et du cuivre pour le reste, sans rien perdre. Ton platine ne bouge pas. Quand tu dépenses, je rends déjà la monnaie.</p>
         </Feuille>
       )}
       {objet && (

@@ -52,7 +52,7 @@ export function FeuilleEtat({ id, onFermer }: Fermer & { id: string }) {
         ? <Compteur libelle="Niveau d’épuisement" valeur={p.epuisement} min={0} max={EPUISEMENT_MORTEL} onChange={(v) => modifier((q) => ({ ...q, epuisement: v }))} />
         : <Bouton variante="contour" large onClick={() => { modifier((q) => retirerEtat(q, id)); onFermer() }}>Retirer « {NOMS_ETATS[id]} »</Bouton>}>
       <div className="carte-creuse">
-        <b>Ce que l’app fait pour toi</b>
+        <b>Ce que je fais pour toi</b>
         {applique.length ? <ul>{applique.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="doux">Rien à calculer : lis le texte ci-dessous et applique-le à la table.</p>}
       </div>
       <div className="texte-regle">{texte ?? <span className="doux">Chargement…</span>}</div>

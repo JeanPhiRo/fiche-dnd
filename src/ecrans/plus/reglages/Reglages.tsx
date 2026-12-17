@@ -33,7 +33,7 @@ export function Reglages({ retour, versContenus }: { retour: () => void; versCon
           <p className="etiquette espace-haut">Progression de {p.nom}</p>
           <Segmente libelle="Progression" valeur={p.progression} onChange={(progression) => modifier((q) => ({ ...q, progression }))}
             options={[{ id: 'xp', libelle: 'Points d’expérience' }, { id: 'jalons', libelle: 'Jalons' }]} />
-          <p className="doux">Par jalons, le MJ annonce les niveaux : l’app ne compte plus l’XP.</p>
+          <p className="doux">Par jalons, le MJ annonce les niveaux : je ne compte plus l’XP.</p>
         </Carte>
         <Carte titre="Sauvegarde">
           <p className="doux">{prm.dernierExport ? `Dernier export ${ilYa(prm.dernierExport)}.` : 'Jamais exporté.'} Tes fiches ne vivent que sur ce téléphone. Si tu le perds ou vides le navigateur, seul un export permet de les retrouver.</p>

@@ -488,7 +488,7 @@ function EtapeDetails({ b, changer }: Etape) {
       <Champ libelle="Apparence" long valeur={b.apparence} onChange={(v) => changer({ apparence: v })} exemple="Cheveux, yeux, signes particuliers…" aide="Facultatif" />
       <Carte titre="Niveau de départ" droite={<Compteur libelle="Niveau de départ" valeur={b.niveauDepart ?? 1} min={1} max={20} onChange={(v) => changer({ niveauDepart: v })} />}>
         <p className="doux">{(b.niveauDepart ?? 1) > 1
-          ? `Ton personnage est créé au niveau 1, puis l’app te guide pour chaque niveau jusqu’au ${b.niveauDepart} (PV, améliorations, sorts). Son XP part de ${seuilXp(b.niveauDepart ?? 1).toLocaleString('fr-BE')}.`
+          ? `Ton personnage est créé au niveau 1, puis je te guide pour chaque niveau jusqu’au ${b.niveauDepart} (PV, améliorations, sorts). Son XP part de ${seuilXp(b.niveauDepart ?? 1).toLocaleString('fr-BE')}.`
           : 'Si ton MJ fait commencer la campagne plus haut, augmente ce niveau.'}</p>
       </Carte>
       <p className="doux">Le portrait et la campagne viendront avec le journal de campagne.</p>

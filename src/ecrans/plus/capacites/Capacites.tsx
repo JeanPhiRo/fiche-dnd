@@ -23,7 +23,7 @@ export default function Capacites({ retour }: { retour: () => void }) {
   return (
     <SousEcran titre="Capacités" onRetour={retour}>
       <div className="pile">
-        <p className="doux">Tout ce que {p.nom} sait faire. Touche une ligne pour lire la règle et voir ce que l’app fait pour toi.</p>
+        <p className="doux">Tout ce que {p.nom} sait faire. Touche une ligne pour lire la règle et voir ce que je fais pour toi.</p>
         {groupes.map((g) => (
           <Carte key={g.titre} titre={g.titre}>
             {g.capacites.map((c) => (
@@ -39,7 +39,7 @@ export default function Capacites({ retour }: { retour: () => void }) {
         : ouverte && (
           <Feuille titre={ouverte.nom} sousTitre={[ouverte.option, ouverte.niveau ? `niveau ${ouverte.niveau}` : ''].filter(Boolean).join(' · ') || undefined} onFermer={() => setOuverte(null)}>
             <div className="carte-creuse">
-              <b>Ce que l’app fait pour toi</b>
+              <b>Ce que je fais pour toi</b>
               {ouverte.applique.length ? <ul>{ouverte.applique.map((x) => <li key={x}>{lisible(x)}</li>)}</ul>
                 : <p className="doux">Rien à calculer : lis la règle et applique-la à la table.</p>}
             </div>

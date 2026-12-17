@@ -113,7 +113,7 @@ function Catalogue() {
         <Champ libelle="Prix" valeur="abc" onChange={() => {}} erreur="Écris un nombre, par exemple 15." />
       </Bloc>
       <Bloc nom="ListeDeroulante" role="Choisir dans une liste connue, avec « Autre ».">
-        <ListeDeroulante libelle="Type de dégâts" valeur={liste} onChange={setListe} aide="L’app l’affiche sur la ligne d’attaque."
+        <ListeDeroulante libelle="Type de dégâts" valeur={liste} onChange={setListe} aide="Je l’affiche sur la ligne d’attaque."
           options={[{ id: 'radiant', libelle: 'Radiants' }, { id: 'feu', libelle: 'Feu' }, { id: 'autre', libelle: 'Autre' }]} />
       </Bloc>
       <Bloc nom="Interrupteur" role="Une option qui prend effet tout de suite ; peut ouvrir une zone.">

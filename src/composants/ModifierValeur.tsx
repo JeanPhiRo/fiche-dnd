@@ -30,7 +30,7 @@ export function ModifierValeur(props: ProprietesValeur) {
     return (
       <div className="carte-creuse modifier-valeur">
         <p><b>{nommer ? `${libelle} : ajustement manuel` : 'Ajustement manuel'}</b> · {a.mode === 'ajuster' ? formatDelta(a.valeur) : `valeur fixée à ${format(a.valeur)}`}{a.raison ? ` (${a.raison})` : ''}</p>
-        <p className="doux">Sans lui, l’app calcule {format(calcule)}.</p>
+        <p className="doux">Sans lui, je calcule {format(calcule)}.</p>
         <div className="grille-2">
           <Bouton onClick={() => setOuvert(true)}>Changer</Bouton>
           <Bouton onClick={() => modifier((q) => poserAjustement(q, cle, null))}>Revenir à {format(calcule)}</Bouton>

@@ -94,7 +94,7 @@ export function EditeurObjet({ depart, onFermer, onFini }: { depart: Depart; onF
         options={[{ id: 'objet', libelle: 'Objet' }, { id: 'arme', libelle: 'Arme' }, { id: 'armure', libelle: 'Armure' }]} />
       {b.genre !== 'objet' && (
         <ListeDeroulante libelle={b.genre === 'arme' ? 'Arme de base (SRD)' : 'Armure ou bouclier de base (SRD)'} valeur={b.base} onChange={choisirBase} options={bases}
-          aide="L’app en reprend les dégâts ou la CA, et les propriétés." />
+          aide="J’en reprends les dégâts ou la CA, et les propriétés." />
       )}
       <Champ libelle="Nom" valeur={b.nom} onChange={(nom) => maj({ nom })} exemple="Ex. : corde de chanvre" />
       <div className="champ-ligne"><span>Quantité</span><Compteur libelle="Quantité" valeur={b.quantite} min={1} onChange={(quantite) => maj({ quantite })} /></div>
@@ -145,7 +145,7 @@ export function EditeurObjet({ depart, onFermer, onFini }: { depart: Depart; onF
         </Interrupteur>
       </div>
       {'magique' in depart && !depart.magique.magie && !depart.magique.resistanceAuChoix && (
-        <p className="doux">L’app ne préremplit que les bonus fixes. Lis le texte de l’objet et règle ici ce qui compte pour toi.</p>
+        <p className="doux">Je ne préremplis que les bonus fixes. Lis le texte de l’objet et règle ici ce qui compte pour toi.</p>
       )}
     </Feuille>
   )
