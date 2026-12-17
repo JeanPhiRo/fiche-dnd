@@ -44,7 +44,7 @@ export function Sorts() {
   const carteOrigine = () => (
     <Carte titre="Sorts d’origine" droite="Toujours préparés">
       {sortsOrigine.map(ligne)}
-      <p className="doux">Sorts de ton espèce ou de ton don. Ouvre un sort pour choisir sa caractéristique d’incantation.</p>
+      <p className="doux">Sorts de ton espèce, de ton don ou de ta sous-classe. Ouvre un sort pour voir (ou choisir) sa caractéristique d’incantation.</p>
     </Carte>
   )
 

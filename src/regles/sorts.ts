@@ -159,7 +159,7 @@ export function sortsDOrigine(p: Personnage): SortOrigine[] {
   const res: SortOrigine[] = []
   const total = niveauTotal(p)
   for (const { effet: e, source } of effetsActifs(p))
-    if (e.type === 'sort' && source.type !== 'sous-classe' && total >= (e.niveau ?? 1) && !res.some((x) => x.ref === e.sort))
+    if (e.type === 'sort' && total >= (e.niveau ?? 1) && !res.some((x) => x.ref === e.sort))
       res.push({ ref: e.sort, cle: source.id, nomSource: source.nom.split(' : ').pop()!, gratuit: !!e.gratuit && (sortRef(e.sort)?.niveau ?? 0) > 0 })
   for (const s of p.sorts) if (s.source === 'don' && !res.some((x) => x.ref === s.ref))
     res.push({ ref: s.ref, cle: INITIE, nomSource: 'Initié à la magie', gratuit: (sortRef(s.ref)?.niveau ?? 0) > 0 })
@@ -167,8 +167,15 @@ export function sortsDOrigine(p: Personnage): SortOrigine[] {
 }
 
 const sourceChoix = (cle: string) => `incantation-origine:${cle}`
+// Lot 7b : une aptitude de classe ou de sous-classe peut fixer sa caractéristique (« Sagesse ») : pas de choix.
+export function caracOrigineFixee(p: Personnage, cle: string): Carac | undefined {
+  return p.niveaux.flatMap((n) => [...(classes[n.classe]?.aptitudes ?? []), ...(n.sousClasse ? sousClasses[n.sousClasse]?.aptitudes ?? [] : [])])
+    .find((a) => a.id === cle && a.caracteristiqueIncantation?.length === 1)?.caracteristiqueIncantation?.[0]
+}
 export function caracOrigine(p: Personnage, cle: string): Carac {
   const lu = (src: string) => p.choix.find((c) => c.type === 'option' && c.source === src)?.ref as Carac | undefined
+  const fixe = caracOrigineFixee(p, cle)
+  if (fixe) return fixe
   const choisie = lu(sourceChoix(cle)) ?? lu('incantation-origine')
   if (choisie && CARACS_ORIGINE.includes(choisie)) return choisie
   const n = classeLanceur(p)
