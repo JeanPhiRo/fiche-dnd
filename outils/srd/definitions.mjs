@@ -166,3 +166,142 @@ export const ROUBLARD = {
     fin: 'Origines des',
   },
 }
+
+// Lot 8a : paladin, rôdeur, druide, barde. `emplacementsMax` : les demi-lanceurs n'ont que 5 colonnes d'emplacements.
+// `preparation` (RM53) : 'repos-long' = tout changer ; 'un-repos-long' = un sort par repos long ; 'un-niveau' = un sort par niveau.
+const sort = (id, extra = {}) => ({ type: 'sort', sort: id, toujoursPrepare: true, ...extra })
+const parNiveau = (f) => Object.fromEntries(Array.from({ length: 20 }, (_, i) => [i + 1, f(i + 1)]))
+const terre = (id, nom, sorts) => ({ id, nom, effets: Object.entries(sorts).flatMap(([n, l]) => l.map((s) => sort(s, { niveau: Number(n) }))) })
+
+export const PALADIN = {
+  id: 'paladin',
+  nom: 'Paladin',
+  emplacementsMax: 5,
+  incantation: { caracteristique: 'cha', focaliseur: 'symbole-sacre', preparation: 'un-repos-long', liste: 'paladin' },
+  colonnes: [{ id: 'conduit-divin', nom: 'Conduit divin' }, { id: 'sorts-prepares', nom: 'Sorts préparés' }],
+  aptitudes: {
+    'imposition-des-mains': { effets: [utilisations({ parNiveau: parNiveau((n) => 5 * n) }, 'repos-long'), { type: 'special', code: 'reserve' }] },
+    'bottes-d-arme': don('bottes-d-arme'),
+    'style-de-combat': don('don-style'),
+    'chatiment-de-paladin': { caracteristiqueIncantation: ['cha'], effets: [sort('chatiment-divin', { gratuit: 'repos-long' })] },
+    'conduit-divin': { effets: [utilisations({ colonne: 'conduit-divin' }, 'repos-long', { reposCourt: 1 })] },
+    'amelioration-de-caracteristique': don('don-general'),
+    'attaque-supplementaire': { effets: [{ type: 'special', code: 'attaques', nombre: 2 }] },
+    'fidele-destrier': { caracteristiqueIncantation: ['cha'], effets: [sort('appel-de-destrier', { gratuit: 'repos-long' })] },
+    'aura-de-protection': don('aura-de-protection'),
+    'abjuration-d-ennemis': don('option-conduit-divin'),
+    'frappes-radiantes': don('frappes-radiantes'),
+    'faveur-epique': don('don-epique'),
+  },
+  sousClasse: {
+    id: 'serment-de-devotion',
+    nom: 'Serment de Dévotion',
+    repere: 'Sous-classe de Paladin :',
+    fin: 'Rôdeur',
+    sortsToujoursPrepares: {
+      3: ['bouclier-de-la-foi', 'protection-contre-le-mal-et-le-bien'],
+      5: ['aide', 'zone-de-verite'],
+      9: ['dissipation-de-la-magie', 'lueur-d-espoir'],
+      13: ['gardien-de-la-foi', 'liberte-de-mouvement'],
+      17: ['colonne-de-flamme', 'communion'],
+    },
+    aptitudes: {
+      'arme-sacree': don('option-conduit-divin'),
+      'nimbe-sacre': { effets: [utilisations(1, 'repos-long')] },
+    },
+  },
+}
+
+export const RODEUR = {
+  id: 'rodeur',
+  nom: 'Rôdeur',
+  emplacementsMax: 5,
+  incantation: { caracteristique: 'sag', focaliseur: 'focaliseur-druidique', preparation: 'un-repos-long', liste: 'rodeur' },
+  colonnes: [{ id: 'ennemi-jure', nom: 'Ennemi juré' }, { id: 'sorts-prepares', nom: 'Sorts préparés' }],
+  aptitudes: {
+    'ennemi-jure': { caracteristiqueIncantation: ['sag'], effets: [sort('marque-du-chasseur'), utilisations({ colonne: 'ennemi-jure' }, 'repos-long')] },
+    'bottes-d-arme': don('bottes-d-arme'),
+    'fin-explorateur': { effets: [{ type: 'special', code: 'expertise', nombre: 1 }] },
+    'style-de-combat': don('don-style'),
+    'amelioration-de-caracteristique': don('don-general'),
+    'attaque-supplementaire': { effets: [{ type: 'special', code: 'attaques', nombre: 2 }] },
+    arpenteur: don('deplacement-rapide'),
+    expertise: { effets: [{ type: 'special', code: 'expertise', nombre: 2 }] },
+    infatigable: { effets: [utilisations({ carac: 'sag' }, 'repos-long')] },
+    'faveur-epique': don('don-epique'),
+  },
+  sousClasse: {
+    id: 'chasseur',
+    nom: 'Chasseur',
+    repere: 'Sous-classe de Rôdeur :',
+    fin: 'Roublard',
+    aptitudes: {
+      'proie-du-chasseur': { options: [{ id: 'fleau-des-colosses', nom: 'Fléau des colosses' }, { id: 'briseur-de-hordes', nom: 'Briseur de hordes' }] },
+      'tactiques-defensives': { options: [{ id: 'cauchemar-de-la-horde', nom: 'Cauchemar de la horde' }, { id: 'defense-contre-les-attaques-multiples', nom: 'Défense contre les attaques multiples' }] },
+    },
+  },
+}
+
+export const DRUIDE = {
+  id: 'druide',
+  nom: 'Druide',
+  incantation: { caracteristique: 'sag', focaliseur: 'focaliseur-druidique', preparation: 'repos-long', liste: 'druide' },
+  colonnes: [{ id: 'forme-sauvage', nom: 'Forme sauvage' }, { id: 'sorts-mineurs', nom: 'Sorts mineurs' }, { id: 'sorts-prepares', nom: 'Sorts préparés' }],
+  aptitudes: {
+    druidique: { caracteristiqueIncantation: ['sag'], effets: [sort('communication-avec-les-animaux')] },
+    'ordre-primitif': {
+      options: [
+        { id: 'mage', nom: 'Mage', effets: [{ type: 'special', code: 'sort-mineur-en-plus' }, { type: 'special', code: 'mage-primitif-competences' }] },
+        { id: 'gardien', nom: 'Gardien', effets: [{ type: 'maitrise', domaine: 'armes', valeurs: ['guerre'] }, { type: 'maitrise', domaine: 'armures', valeurs: ['intermediaire'] }] },
+      ],
+    },
+    'forme-sauvage': { effets: [utilisations({ colonne: 'forme-sauvage' }, 'repos-long', { reposCourt: 1 })] },
+    'amelioration-de-caracteristique': don('don-general'),
+    'regain-sauvage': { effets: [utilisations(1, 'repos-long')] },
+    'fureur-elementaire': { options: [{ id: 'frappe-primitive', nom: 'Frappe primitive' }, { id: 'sorts-mineurs-puissants', nom: 'Sorts mineurs puissants' }] },
+    'faveur-epique': don('don-epique'),
+  },
+  sousClasse: {
+    id: 'cercle-de-la-terre',
+    nom: 'Cercle de la Terre',
+    repere: 'Sous-classe de Druide :',
+    fin: 'Ensorceleur',
+    aptitudes: {
+      'sorts-du-cercle-de-la-terre': {
+        caracteristiqueIncantation: ['sag'],
+        options: [
+          terre('terres-arides', 'Terres arides', { 3: ['flou', 'mains-brulantes', 'trait-de-feu'], 5: ['boule-de-feu'], 7: ['fletrissement'], 9: ['mur-de-pierre'] }),
+          terre('terres-polaires', 'Terres polaires', { 3: ['immobilisation-de-personne', 'nappe-de-brouillard', 'rayon-de-givre'], 5: ['tempete-de-neige'], 7: ['tempete-de-grele'], 9: ['cone-de-froid'] }),
+          terre('terres-temperees', 'Terres tempérées', { 3: ['foulee-brumeuse', 'poigne-electrique', 'sommeil'], 5: ['eclair'], 7: ['liberte-de-mouvement'], 9: ['passage-par-les-arbres'] }),
+          terre('terres-tropicales', 'Terres tropicales', { 3: ['aspersion-acide', 'rayon-empoisonne', 'toile-d-araignee'], 5: ['nuage-nauseabond'], 7: ['metamorphose'], 9: ['fleau-d-insectes'] }),
+        ],
+      },
+      'aval-de-la-terre': {},
+      ressourcement: { effets: [utilisations(1, 'repos-long')] },
+    },
+  },
+}
+
+export const BARDE = {
+  id: 'barde',
+  nom: 'Barde',
+  incantation: { caracteristique: 'cha', focaliseur: 'instrument-de-musique', preparation: 'un-niveau', liste: 'barde' },
+  colonnes: [{ id: 'de-bardique', nom: 'Dé bardique', de: 'faces' }, { id: 'sorts-mineurs', nom: 'Sorts mineurs' }, { id: 'sorts-prepares', nom: 'Sorts préparés' }],
+  aptitudes: {
+    'inspiration-bardique': { effets: [utilisations({ carac: 'cha' }, 'repos-long', { courtDesNiveau: 5 }), { type: 'special', code: 'de-bardique' }] },
+    expertise: { effets: [{ type: 'special', code: 'expertise', nombre: 2 }] },
+    'touche-a-tout': don('touche-a-tout'),
+    'amelioration-de-caracteristique': don('don-general'),
+    'secrets-magiques': don('secrets-magiques'),
+    'faveur-epique': don('don-epique'),
+  },
+  sousClasse: {
+    id: 'college-du-savoir',
+    nom: 'Collège du Savoir',
+    repere: 'Sous-classe de Barde :',
+    fin: 'Clerc',
+    aptitudes: {
+      'maitrises-supplementaires': { effets: [{ type: 'maitrise', domaine: 'competence', choix: 3 }] },
+    },
+  },
+}

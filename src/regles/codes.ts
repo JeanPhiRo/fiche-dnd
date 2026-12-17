@@ -29,6 +29,14 @@ export const CODES: Record<string, { traitement: 'calcul' | 'choix' | 'texte'; o
   'esprit-et-corps': { traitement: 'calcul', ou: 'caracteristiques.ts : valeurs (DEX et SAG +4, maximum 25)' },
   expertise: { traitement: 'choix', ou: 'compétences choisies rangées dans p.expertises (création, montée)' },
   'attaque-sournoise': { traitement: 'calcul', ou: 'combat.ts : « + sournoise » sur les armes Finesse ou à distance (dés de la colonne)' },
+  // Lot 8a : paladin, rôdeur, druide, barde.
+  reserve: { traitement: 'calcul', ou: 'feuille de ressource : dépenser N d’un coup (Imposition des mains)' },
+  'aura-de-protection': { traitement: 'calcul', ou: 'caracteristiques.ts : sauvegardes (+ Charisme, minimum +1)' },
+  'frappes-radiantes': { traitement: 'calcul', ou: 'combat.ts : ligneArme (+ 1d8 radiants au corps à corps)' },
+  'de-bardique': { traitement: 'calcul', ou: 'capacites.ts : rappel de l’Inspiration bardique (dé de la colonne)' },
+  'touche-a-tout': { traitement: 'calcul', ou: 'caracteristiques.ts : competencesCalculees et defense.ts : initiative (moitié de la maîtrise)' },
+  'secrets-magiques': { traitement: 'calcul', ou: 'sorts.ts : sortsDeClasse (listes du Barde, du Clerc, du Druide et du Magicien)' },
+  'mage-primitif-competences': { traitement: 'calcul', ou: 'caracteristiques.ts : competencesCalculees (Arcanes, Nature)' },
   // L'app ne suit pas les tours de combat : rappel en texte seulement (décision du lot 2).
   'inspiration-debut-de-tour': { traitement: 'texte', ou: 'Héros du champ d’honneur, affiché en texte' },
   'impact-divin': { traitement: 'texte', ou: 'Impacts bénis : 1d8 nécrotiques ou radiants une fois par tour, affiché en texte' },

@@ -61,10 +61,12 @@ export function classeArmure(p: Personnage): DetailCa {
 }
 
 // Initiative : DEX, + bonus de maîtrise avec Vigilant, − épuisement.
-export function initiative(p: Personnage): { total: number; vigilant: boolean } {
+export function initiative(p: Personnage): { total: number; vigilant: boolean; toucheATout?: number } {
   const vigilant = codeActif(p, 'initiative-maitrise')
-  const calcule = modificateur(valeurs(p).dex) + (vigilant ? maitriseDe(p) : 0) + malusEpuisement(p)
-  return { total: valeurAjustee(p, 'initiative', calcule), vigilant }
+  // Lot 8a : Touche-à-tout (barde) s'ajoute à l'initiative, un test de Dextérité sans maîtrise (sauf avec Vigilant).
+  const toucheATout = !vigilant && codeActif(p, 'touche-a-tout') ? Math.floor(maitriseDe(p) / 2) : 0
+  const calcule = modificateur(valeurs(p).dex) + (vigilant ? maitriseDe(p) : 0) + toucheATout + malusEpuisement(p)
+  return { total: valeurAjustee(p, 'initiative', calcule), vigilant, ...(toucheATout ? { toucheATout } : {}) }
 }
 
 // RM26 : les dégâts consomment d'abord les PV temporaires.

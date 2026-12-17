@@ -1,0 +1,692 @@
+{
+  "id": "druide",
+  "nom": "Druide",
+  "caracteristiquePrincipale": [
+    "sag"
+  ],
+  "deDeVie": 8,
+  "sauvegardes": [
+    "int",
+    "sag"
+  ],
+  "competences": {
+    "nombre": 2,
+    "parmi": [
+      "arcanes",
+      "dressage",
+      "intuition",
+      "medecine",
+      "nature",
+      "perception",
+      "religion",
+      "survie"
+    ]
+  },
+  "maitrises": {
+    "armes": [
+      "courantes"
+    ],
+    "armures": [
+      "legere",
+      "bouclier"
+    ],
+    "outils": []
+  },
+  "equipement": {
+    "A": [
+      {
+        "ref": "armure-de-cuir",
+        "quantite": 1
+      },
+      {
+        "ref": "bouclier",
+        "quantite": 1
+      },
+      {
+        "ref": "serpe",
+        "quantite": 1
+      },
+      {
+        "ref": "focaliseur-druidique",
+        "quantite": 1,
+        "precision": "bâton de combat"
+      },
+      {
+        "ref": "paquetage-d-explorateur",
+        "quantite": 1
+      },
+      {
+        "ref": "materiel-d-herboriste",
+        "quantite": 1
+      },
+      {
+        "pieces": 9,
+        "piece": "po"
+      }
+    ],
+    "B": [
+      {
+        "pieces": 50,
+        "piece": "po"
+      }
+    ]
+  },
+  "incantation": {
+    "caracteristique": "sag",
+    "focaliseur": "focaliseur-druidique",
+    "preparation": "repos-long",
+    "liste": "druide"
+  },
+  "colonnes": [
+    {
+      "id": "forme-sauvage",
+      "nom": "Forme sauvage"
+    },
+    {
+      "id": "sorts-mineurs",
+      "nom": "Sorts mineurs"
+    },
+    {
+      "id": "sorts-prepares",
+      "nom": "Sorts préparés"
+    }
+  ],
+  "sousClasseNiveau": 3,
+  "sousClasses": [
+    "cercle-de-la-terre"
+  ],
+  "progression": [
+    {
+      "niveau": 1,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "sorts",
+          "libelle": "Sorts"
+        },
+        {
+          "id": "druidique",
+          "libelle": "Druidique"
+        },
+        {
+          "id": "ordre-primitif",
+          "libelle": "Ordre primitif"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 0,
+        "sorts-mineurs": 2,
+        "sorts-prepares": 4
+      },
+      "emplacements": [
+        2
+      ]
+    },
+    {
+      "niveau": 2,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "compagnon-sauvage",
+          "libelle": "Compagnon sauvage"
+        },
+        {
+          "id": "forme-sauvage",
+          "libelle": "Forme sauvage"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 2,
+        "sorts-mineurs": 2,
+        "sorts-prepares": 5
+      },
+      "emplacements": [
+        3
+      ]
+    },
+    {
+      "niveau": 3,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "sous-classe-de-druide",
+          "libelle": "Sous-classe de Druide"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 2,
+        "sorts-mineurs": 2,
+        "sorts-prepares": 6
+      },
+      "emplacements": [
+        4,
+        2
+      ]
+    },
+    {
+      "niveau": 4,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 2,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 7
+      },
+      "emplacements": [
+        4,
+        3
+      ]
+    },
+    {
+      "niveau": 5,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "regain-sauvage",
+          "libelle": "Regain sauvage"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 2,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 9
+      },
+      "emplacements": [
+        4,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 6,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 3,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 10
+      },
+      "emplacements": [
+        4,
+        3,
+        3
+      ]
+    },
+    {
+      "niveau": 7,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "fureur-elementaire",
+          "libelle": "Fureur élémentaire"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 3,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 11
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 8,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 3,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 12
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 9,
+      "maitrise": 4,
+      "aptitudes": [],
+      "colonnes": {
+        "forme-sauvage": 3,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 14
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 10,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 3,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 15
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 11,
+      "maitrise": 4,
+      "aptitudes": [],
+      "colonnes": {
+        "forme-sauvage": 3,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 16
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "niveau": 12,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 3,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 16
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "niveau": 13,
+      "maitrise": 5,
+      "aptitudes": [],
+      "colonnes": {
+        "forme-sauvage": 3,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 17
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 14,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 3,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 17
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 15,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "fureur-elementaire-amelioree",
+          "libelle": "Fureur élémentaire améliorée"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 3,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 18
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 16,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 3,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 18
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 17,
+      "maitrise": 6,
+      "aptitudes": [],
+      "colonnes": {
+        "forme-sauvage": 4,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 19
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 18,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "incantation-animale",
+          "libelle": "Incantation animale"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 4,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 20
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 19,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "faveur-epique",
+          "libelle": "Faveur épique"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 4,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 21
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 20,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "archidruide",
+          "libelle": "Archidruide"
+        }
+      ],
+      "colonnes": {
+        "forme-sauvage": 4,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 22
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        1,
+        1
+      ]
+    }
+  ],
+  "aptitudes": [
+    {
+      "id": "sorts",
+      "niveau": 1,
+      "nom": "Sorts"
+    },
+    {
+      "id": "druidique",
+      "niveau": 1,
+      "nom": "Druidique",
+      "caracteristiqueIncantation": [
+        "sag"
+      ],
+      "effets": [
+        {
+          "type": "sort",
+          "sort": "communication-avec-les-animaux",
+          "toujoursPrepare": true
+        }
+      ]
+    },
+    {
+      "id": "ordre-primitif",
+      "niveau": 1,
+      "nom": "Ordre primitif",
+      "options": [
+        {
+          "id": "mage",
+          "nom": "Mage",
+          "effets": [
+            {
+              "type": "special",
+              "code": "sort-mineur-en-plus"
+            },
+            {
+              "type": "special",
+              "code": "mage-primitif-competences"
+            }
+          ]
+        },
+        {
+          "id": "gardien",
+          "nom": "Gardien",
+          "effets": [
+            {
+              "type": "maitrise",
+              "domaine": "armes",
+              "valeurs": [
+                "guerre"
+              ]
+            },
+            {
+              "type": "maitrise",
+              "domaine": "armures",
+              "valeurs": [
+                "intermediaire"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forme-sauvage",
+      "niveau": 2,
+      "nom": "Forme sauvage",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": {
+            "colonne": "forme-sauvage"
+          },
+          "recharge": "repos-long",
+          "reposCourt": 1
+        }
+      ]
+    },
+    {
+      "id": "compagnon-sauvage",
+      "niveau": 2,
+      "nom": "Compagnon sauvage"
+    },
+    {
+      "id": "sous-classe-de-druide",
+      "niveau": 3,
+      "nom": "Sous-classe de Druide"
+    },
+    {
+      "id": "amelioration-de-caracteristique",
+      "niveau": 4,
+      "nom": "Amélioration de caractéristique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-general"
+        }
+      ]
+    },
+    {
+      "id": "regain-sauvage",
+      "niveau": 5,
+      "nom": "Regain sauvage",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": 1,
+          "recharge": "repos-long"
+        }
+      ]
+    },
+    {
+      "id": "fureur-elementaire",
+      "niveau": 7,
+      "nom": "Fureur élémentaire",
+      "options": [
+        {
+          "id": "frappe-primitive",
+          "nom": "Frappe primitive"
+        },
+        {
+          "id": "sorts-mineurs-puissants",
+          "nom": "Sorts mineurs puissants"
+        }
+      ]
+    },
+    {
+      "id": "fureur-elementaire-amelioree",
+      "niveau": 15,
+      "nom": "Fureur élémentaire améliorée"
+    },
+    {
+      "id": "incantation-animale",
+      "niveau": 18,
+      "nom": "Incantation animale"
+    },
+    {
+      "id": "faveur-epique",
+      "niveau": 19,
+      "nom": "Faveur épique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-epique"
+        }
+      ]
+    },
+    {
+      "id": "archidruide",
+      "niveau": 20,
+      "nom": "Archidruide"
+    }
+  ]
+}

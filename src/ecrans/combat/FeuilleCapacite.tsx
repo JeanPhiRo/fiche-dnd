@@ -2,7 +2,7 @@
 // chez ce personnage, et « Utiliser ». Les pastilles ne se touchent pas : elles bougent seulement par
 // Utiliser et par les repos. Juste après un usage, « Annuler » reste proposé quelques secondes.
 import { useEffect, useState } from 'react'
-import { Bouton, Feuille, Pastilles, type Fermer } from '../../composants/ui'
+import { Bouton, Compteur, Feuille, Pastilles, type Fermer } from '../../composants/ui'
 import { EtoileInspiration } from '../../composants/jeu'
 import { TexteRegle } from '../../composants/TexteRegle'
 import { lancer, noterLancer, useModifier, usePerso } from '../../etat/magasin'
@@ -46,11 +46,15 @@ export function FeuilleCapacite({ id, onFermer }: Fermer & { id: string }) {
   const modifier = useModifier()
   const a = useAnnuler()
   const [usage, setUsage] = useState<Usage | null>(null)
+  const [nombre, setNombre] = useState(1)
   const r = ressources(p).find((x) => x.id === id)
   if (!r) return null
+  // Lot 8a : grande réserve (Imposition des mains) : on choisit combien de points dépenser.
+  const reserve = r.total > 10
+  const n = Math.min(nombre, r.restants)
   const regle = regleDe(p, r)
   const utiliser = () => {
-    const u = utiliserRessource(p, id, lancer)
+    const u = utiliserRessource(p, id, lancer, reserve ? n : 1)
     if (!u) return
     if (u.soins) noterLancer(`${r.nom} : 1d10 + ${u.soins.fixe}`, u.soins.des, u.soins.total)
     a.retenir(p)
@@ -64,12 +68,15 @@ export function FeuilleCapacite({ id, onFermer }: Fermer & { id: string }) {
       {RAPPEL[id] && <p>{RAPPEL[id](p).long}</p>}
       {id === 'rage' && p.modes?.includes('rage')
         ? <Bouton variante="contour" large onClick={() => modifier((q) => ({ ...q, modes: (q.modes ?? []).filter((m) => m !== 'rage') }))}>Mettre fin à la rage</Bouton>
-        : <Bouton variante="plein" large desactive={r.restants === 0} onClick={utiliser}>{id === 'rage' ? 'Entrer en rage' : 'Utiliser'}</Bouton>}
+        : <>
+          {reserve && r.restants > 0 && <Compteur libelle="Points à dépenser" valeur={n} min={1} max={r.restants} onChange={setNombre} />}
+          <Bouton variante="plein" large desactive={r.restants === 0} onClick={utiliser}>{id === 'rage' ? 'Entrer en rage' : reserve ? `Utiliser ${n}` : 'Utiliser'}</Bouton>
+        </>}
       {a.possible && usage && (
         <p className="resultat-usage">
           {usage.soins
             ? <>1d10 ({usage.soins.des[0]}) + {usage.soins.fixe} = <b>{usage.soins.total} PV</b> : {usage.soins.avant} → {usage.soins.apres}. </>
-            : id === 'rage' ? <>Te voilà en rage. </> : <>Une utilisation dépensée. </>}
+            : id === 'rage' ? <>Te voilà en rage. </> : reserve ? <>{p.ressources[id] !== undefined ? `${r.restants} points restants. ` : ''}</> : <>Une utilisation dépensée. </>}
           <button className="lien" onClick={annuler}>Annuler</button>
         </p>
       )}

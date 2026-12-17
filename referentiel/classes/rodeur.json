@@ -1,0 +1,684 @@
+{
+  "id": "rodeur",
+  "nom": "Rôdeur",
+  "caracteristiquePrincipale": [
+    "dex",
+    "sag"
+  ],
+  "deDeVie": 10,
+  "sauvegardes": [
+    "for",
+    "dex"
+  ],
+  "competences": {
+    "nombre": 3,
+    "parmi": [
+      "athletisme",
+      "discretion",
+      "dressage",
+      "intuition",
+      "investigation",
+      "nature",
+      "perception",
+      "survie"
+    ]
+  },
+  "maitrises": {
+    "armes": [
+      "courantes",
+      "guerre"
+    ],
+    "armures": [
+      "legere",
+      "intermediaire",
+      "bouclier"
+    ],
+    "outils": []
+  },
+  "equipement": {
+    "A": [
+      {
+        "ref": "armure-de-cuir-cloute",
+        "quantite": 1
+      },
+      {
+        "ref": "cimeterre",
+        "quantite": 1
+      },
+      {
+        "ref": "epee-courte",
+        "quantite": 1
+      },
+      {
+        "ref": "arc-long",
+        "quantite": 1
+      },
+      {
+        "ref": "munitions",
+        "variante": "fleches",
+        "quantite": 20
+      },
+      {
+        "ref": "carquois",
+        "quantite": 1
+      },
+      {
+        "ref": "focaliseur-druidique",
+        "quantite": 1,
+        "precision": "branche de gui"
+      },
+      {
+        "ref": "paquetage-d-explorateur",
+        "quantite": 1
+      },
+      {
+        "pieces": 7,
+        "piece": "po"
+      }
+    ],
+    "B": [
+      {
+        "pieces": 150,
+        "piece": "po"
+      }
+    ]
+  },
+  "incantation": {
+    "caracteristique": "sag",
+    "focaliseur": "focaliseur-druidique",
+    "preparation": "un-repos-long",
+    "liste": "rodeur"
+  },
+  "colonnes": [
+    {
+      "id": "ennemi-jure",
+      "nom": "Ennemi juré"
+    },
+    {
+      "id": "sorts-prepares",
+      "nom": "Sorts préparés"
+    }
+  ],
+  "sousClasseNiveau": 3,
+  "sousClasses": [
+    "chasseur"
+  ],
+  "progression": [
+    {
+      "niveau": 1,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "sorts",
+          "libelle": "Sorts"
+        },
+        {
+          "id": "ennemi-jure",
+          "libelle": "Ennemi juré"
+        },
+        {
+          "id": "bottes-d-arme",
+          "libelle": "Bottes d’arme"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 2,
+        "sorts-prepares": 2,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        2
+      ]
+    },
+    {
+      "niveau": 2,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "fin-explorateur",
+          "libelle": "Fin explorateur"
+        },
+        {
+          "id": "style-de-combat",
+          "libelle": "Style de combat"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 2,
+        "sorts-prepares": 3,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        2
+      ]
+    },
+    {
+      "niveau": 3,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "sous-classe-de-rodeur",
+          "libelle": "Sous-classe de Rôdeur"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 2,
+        "sorts-prepares": 4,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        3
+      ]
+    },
+    {
+      "niveau": 4,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 2,
+        "sorts-prepares": 5,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        3
+      ]
+    },
+    {
+      "niveau": 5,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "attaque-supplementaire",
+          "libelle": "Attaque supplémentaire"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 3,
+        "sorts-prepares": 6,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        2
+      ]
+    },
+    {
+      "niveau": 6,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "arpenteur",
+          "libelle": "Arpenteur"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 3,
+        "sorts-prepares": 6,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        2
+      ]
+    },
+    {
+      "niveau": 7,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 3,
+        "sorts-prepares": 7,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3
+      ]
+    },
+    {
+      "niveau": 8,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 3,
+        "sorts-prepares": 7,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3
+      ]
+    },
+    {
+      "niveau": 9,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "expertise",
+          "libelle": "Expertise"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 4,
+        "sorts-prepares": 9,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 10,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "infatigable",
+          "libelle": "Infatigable"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 4,
+        "sorts-prepares": 9,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 11,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 4,
+        "sorts-prepares": 10,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3
+      ]
+    },
+    {
+      "niveau": 12,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 4,
+        "sorts-prepares": 10,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3
+      ]
+    },
+    {
+      "niveau": 13,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "chasseur-implacable",
+          "libelle": "Chasseur implacable"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 5,
+        "sorts-prepares": 11,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 14,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "voile-de-la-nature",
+          "libelle": "Voile de la nature"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 5,
+        "sorts-prepares": 11,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 15,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 5,
+        "sorts-prepares": 12,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 16,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 5,
+        "sorts-prepares": 12,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 17,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "chasseur-precis",
+          "libelle": "Chasseur précis"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 6,
+        "sorts-prepares": 14,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 18,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "sens-sauvages",
+          "libelle": "Sens sauvages"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 6,
+        "sorts-prepares": 14,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 19,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "faveur-epique",
+          "libelle": "Faveur épique"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 6,
+        "sorts-prepares": 15,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 20,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "tueur-implacable",
+          "libelle": "Tueur implacable"
+        }
+      ],
+      "colonnes": {
+        "ennemi-jure": 6,
+        "sorts-prepares": 15,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2
+      ]
+    }
+  ],
+  "aptitudes": [
+    {
+      "id": "sorts",
+      "niveau": 1,
+      "nom": "Sorts"
+    },
+    {
+      "id": "ennemi-jure",
+      "niveau": 1,
+      "nom": "Ennemi juré",
+      "caracteristiqueIncantation": [
+        "sag"
+      ],
+      "effets": [
+        {
+          "type": "sort",
+          "sort": "marque-du-chasseur",
+          "toujoursPrepare": true
+        },
+        {
+          "type": "utilisations",
+          "nombre": {
+            "colonne": "ennemi-jure"
+          },
+          "recharge": "repos-long"
+        }
+      ]
+    },
+    {
+      "id": "bottes-d-arme",
+      "niveau": 1,
+      "nom": "Bottes d’arme",
+      "effets": [
+        {
+          "type": "special",
+          "code": "bottes-d-arme"
+        }
+      ]
+    },
+    {
+      "id": "fin-explorateur",
+      "niveau": 2,
+      "nom": "Fin explorateur",
+      "effets": [
+        {
+          "type": "special",
+          "code": "expertise",
+          "nombre": 1
+        }
+      ]
+    },
+    {
+      "id": "style-de-combat",
+      "niveau": 2,
+      "nom": "Style de combat",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-style"
+        }
+      ]
+    },
+    {
+      "id": "sous-classe-de-rodeur",
+      "niveau": 3,
+      "nom": "Sous-classe de Rôdeur"
+    },
+    {
+      "id": "amelioration-de-caracteristique",
+      "niveau": 4,
+      "nom": "Amélioration de caractéristique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-general"
+        }
+      ]
+    },
+    {
+      "id": "attaque-supplementaire",
+      "niveau": 5,
+      "nom": "Attaque supplémentaire",
+      "effets": [
+        {
+          "type": "special",
+          "code": "attaques",
+          "nombre": 2
+        }
+      ]
+    },
+    {
+      "id": "arpenteur",
+      "niveau": 6,
+      "nom": "Arpenteur",
+      "effets": [
+        {
+          "type": "special",
+          "code": "deplacement-rapide"
+        }
+      ]
+    },
+    {
+      "id": "expertise",
+      "niveau": 9,
+      "nom": "Expertise",
+      "effets": [
+        {
+          "type": "special",
+          "code": "expertise",
+          "nombre": 2
+        }
+      ]
+    },
+    {
+      "id": "infatigable",
+      "niveau": 10,
+      "nom": "Infatigable",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": {
+            "carac": "sag"
+          },
+          "recharge": "repos-long"
+        }
+      ]
+    },
+    {
+      "id": "chasseur-implacable",
+      "niveau": 13,
+      "nom": "Chasseur implacable"
+    },
+    {
+      "id": "voile-de-la-nature",
+      "niveau": 14,
+      "nom": "Voile de la nature"
+    },
+    {
+      "id": "chasseur-precis",
+      "niveau": 17,
+      "nom": "Chasseur précis"
+    },
+    {
+      "id": "sens-sauvages",
+      "niveau": 18,
+      "nom": "Sens sauvages"
+    },
+    {
+      "id": "faveur-epique",
+      "niveau": 19,
+      "nom": "Faveur épique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-epique"
+        }
+      ]
+    },
+    {
+      "id": "tueur-implacable",
+      "niveau": 20,
+      "nom": "Tueur implacable"
+    }
+  ]
+}

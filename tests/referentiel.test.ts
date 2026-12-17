@@ -35,8 +35,8 @@ describe('Référentiel SRD 5.2.1 FR : schémas et volumes', () => {
     expect(etats.length).toBe(15) // 14 états + Épuisement
     expect(competences.length).toBe(18)
     for (const c of competences) expect((textesCompetences as Record<string, string>)[c.id]?.length, c.id).toBeGreaterThan(20)
-    expect(Object.keys(classes).sort()).toEqual(['barbare', 'clerc', 'guerrier', 'moine', 'roublard'])
-    expect(Object.keys(sousClasses).sort()).toEqual(['champion', 'credo-de-la-paume', 'domaine-de-la-vie', 'voie-du-berserker', 'voleur'])
+    expect(Object.keys(classes).sort()).toEqual(['barbare', 'barde', 'clerc', 'druide', 'guerrier', 'moine', 'paladin', 'rodeur', 'roublard'])
+    expect(Object.keys(sousClasses).sort()).toEqual(['cercle-de-la-terre', 'champion', 'chasseur', 'college-du-savoir', 'credo-de-la-paume', 'domaine-de-la-vie', 'serment-de-devotion', 'voie-du-berserker', 'voleur'])
     expect(Object.keys(especes).length).toBe(9)
     expect(Object.keys(historiques).sort()).toEqual(['acolyte', 'criminel', 'sage', 'soldat'])
     expect(Object.keys(dons).length).toBe(17)

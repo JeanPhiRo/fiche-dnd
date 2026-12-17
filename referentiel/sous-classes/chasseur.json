@@ -1,0 +1,52 @@
+{
+  "id": "chasseur",
+  "classe": "rodeur",
+  "nom": "Chasseur",
+  "aptitudes": [
+    {
+      "id": "savoir-du-chasseur",
+      "niveau": 3,
+      "nom": "Savoir du Chasseur"
+    },
+    {
+      "id": "proie-du-chasseur",
+      "niveau": 3,
+      "nom": "Proie du chasseur",
+      "options": [
+        {
+          "id": "fleau-des-colosses",
+          "nom": "Fléau des colosses"
+        },
+        {
+          "id": "briseur-de-hordes",
+          "nom": "Briseur de hordes"
+        }
+      ]
+    },
+    {
+      "id": "tactiques-defensives",
+      "niveau": 7,
+      "nom": "Tactiques défensives",
+      "options": [
+        {
+          "id": "cauchemar-de-la-horde",
+          "nom": "Cauchemar de la horde"
+        },
+        {
+          "id": "defense-contre-les-attaques-multiples",
+          "nom": "Défense contre les attaques multiples"
+        }
+      ]
+    },
+    {
+      "id": "proie-du-chasseur-superieure",
+      "niveau": 11,
+      "nom": "Proie du chasseur supérieure"
+    },
+    {
+      "id": "defense-de-chasseur-superieure",
+      "niveau": 15,
+      "nom": "Défense de chasseur supérieure"
+    }
+  ]
+}

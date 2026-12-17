@@ -78,7 +78,9 @@ export function ligneArme(p: Personnage, objetId: string, a: Arme): Omit<LigneAt
   const pb = maitriseArme(p, a) ? maitriseDe(p) : 0
   const toucher = mod + pb + style + (magie?.attaque ?? 0) + malusEpuisement(p)
   const fixe = mod + (magie?.degats ?? 0) + rage
-  const enPlus = (magie?.degatsEnPlus ?? []).map((d) => ` + ${d.de} ${d.type}`).join('')
+  // Lot 8a : Frappes radiantes (paladin 11) : + 1d8 radiants aux armes de corps à corps.
+  const radiant = !a.distance && codeActif(p, 'frappes-radiantes') ? ' + 1d8 radiants' : ''
+  const enPlus = (magie?.degatsEnPlus ?? []).map((d) => ` + ${d.de} ${d.type}`).join('') + radiant
   const portee = a.portee ? `${a.portee[0]}/${a.portee[1]} m` : '1,50 m'
   const quantite = objet?.quantite ?? 1
   const sous = a.distance ? `À distance · ${portee}` : a.portee ? `Lancer · ${portee}` : `Corps à corps · ${portee}`

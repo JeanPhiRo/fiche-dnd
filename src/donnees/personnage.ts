@@ -65,6 +65,8 @@ export const Personnage = z.object({
   sortGratuitUtilise: z.boolean(),
   // RM14 : la liste des sorts préparés ne change qu'après un repos long (absent = fermée).
   preparationOuverte: z.boolean().optional(),
+  // Lot 8a (RM53) : sorts retirés depuis l'ouverture (paladin, rôdeur, barde… : un seul remplacement).
+  retraitsPrepares: z.number().int().optional(),
   bourse: z.object({ pp: z.number().int(), po: z.number().int(), pe: z.number().int(), pa: z.number().int(), pc: z.number().int() }),
   objets: z.array(z.object({
     id: z.string(),

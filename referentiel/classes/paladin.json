@@ -1,0 +1,709 @@
+{
+  "id": "paladin",
+  "nom": "Paladin",
+  "caracteristiquePrincipale": [
+    "for",
+    "cha"
+  ],
+  "deDeVie": 10,
+  "sauvegardes": [
+    "sag",
+    "cha"
+  ],
+  "competences": {
+    "nombre": 2,
+    "parmi": [
+      "athletisme",
+      "intimidation",
+      "intuition",
+      "medecine",
+      "persuasion",
+      "religion"
+    ]
+  },
+  "maitrises": {
+    "armes": [
+      "courantes",
+      "guerre"
+    ],
+    "armures": [
+      "legere",
+      "intermediaire",
+      "lourde",
+      "bouclier"
+    ],
+    "outils": []
+  },
+  "equipement": {
+    "A": [
+      {
+        "ref": "cotte-de-mailles",
+        "quantite": 1
+      },
+      {
+        "ref": "bouclier",
+        "quantite": 1
+      },
+      {
+        "ref": "epee-longue",
+        "quantite": 1
+      },
+      {
+        "ref": "javeline",
+        "quantite": 6
+      },
+      {
+        "ref": "symbole-sacre",
+        "quantite": 1
+      },
+      {
+        "ref": "paquetage-d-ecclesiastique",
+        "quantite": 1
+      },
+      {
+        "pieces": 9,
+        "piece": "po"
+      }
+    ],
+    "B": [
+      {
+        "pieces": 150,
+        "piece": "po"
+      }
+    ]
+  },
+  "incantation": {
+    "caracteristique": "cha",
+    "focaliseur": "symbole-sacre",
+    "preparation": "un-repos-long",
+    "liste": "paladin"
+  },
+  "colonnes": [
+    {
+      "id": "conduit-divin",
+      "nom": "Conduit divin"
+    },
+    {
+      "id": "sorts-prepares",
+      "nom": "Sorts préparés"
+    }
+  ],
+  "sousClasseNiveau": 3,
+  "sousClasses": [
+    "serment-de-devotion"
+  ],
+  "progression": [
+    {
+      "niveau": 1,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "bottes-d-arme",
+          "libelle": "Bottes d’arme"
+        },
+        {
+          "id": "imposition-des-mains",
+          "libelle": "Imposition des mains"
+        },
+        {
+          "id": "sorts",
+          "libelle": "Sorts"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 0,
+        "sorts-prepares": 2,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        2
+      ]
+    },
+    {
+      "niveau": 2,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "chatiment-de-paladin",
+          "libelle": "Châtiment de paladin"
+        },
+        {
+          "id": "style-de-combat",
+          "libelle": "Style de combat"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 0,
+        "sorts-prepares": 3,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        2
+      ]
+    },
+    {
+      "niveau": 3,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "conduit-divin",
+          "libelle": "Conduit divin"
+        },
+        {
+          "id": "sous-classe-de-paladin",
+          "libelle": "Sous-classe de Paladin"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 2,
+        "sorts-prepares": 4,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        3
+      ]
+    },
+    {
+      "niveau": 4,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 2,
+        "sorts-prepares": 5,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        3
+      ]
+    },
+    {
+      "niveau": 5,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "attaque-supplementaire",
+          "libelle": "Attaque supplémentaire"
+        },
+        {
+          "id": "fidele-destrier",
+          "libelle": "Fidèle destrier"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 2,
+        "sorts-prepares": 6,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        2
+      ]
+    },
+    {
+      "niveau": 6,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "aura-de-protection",
+          "libelle": "Aura de protection"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 2,
+        "sorts-prepares": 6,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        2
+      ]
+    },
+    {
+      "niveau": 7,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 2,
+        "sorts-prepares": 7,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3
+      ]
+    },
+    {
+      "niveau": 8,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 2,
+        "sorts-prepares": 7,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3
+      ]
+    },
+    {
+      "niveau": 9,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "abjuration-d-ennemis",
+          "libelle": "Abjuration d’ennemis"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 2,
+        "sorts-prepares": 9,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 10,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "aura-de-courage",
+          "libelle": "Aura de courage"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 2,
+        "sorts-prepares": 9,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 11,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "frappes-radiantes",
+          "libelle": "Frappes radiantes"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-prepares": 10,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3
+      ]
+    },
+    {
+      "niveau": 12,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-prepares": 10,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3
+      ]
+    },
+    {
+      "niveau": 13,
+      "maitrise": 5,
+      "aptitudes": [],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-prepares": 11,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 14,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "toucher-reparateur",
+          "libelle": "Toucher réparateur"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-prepares": 11,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 15,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-prepares": 12,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 16,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-prepares": 12,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 17,
+      "maitrise": 6,
+      "aptitudes": [],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-prepares": 14,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 18,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "aura-etendue",
+          "libelle": "Aura étendue"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-prepares": 14,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 19,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "faveur-epique",
+          "libelle": "Faveur épique"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-prepares": 15,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 20,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "conduit-divin": 3,
+        "sorts-prepares": 15,
+        "bottes-d-arme": 2
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2
+      ]
+    }
+  ],
+  "aptitudes": [
+    {
+      "id": "imposition-des-mains",
+      "niveau": 1,
+      "nom": "Imposition des mains",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": {
+            "parNiveau": {
+              "1": 5,
+              "2": 10,
+              "3": 15,
+              "4": 20,
+              "5": 25,
+              "6": 30,
+              "7": 35,
+              "8": 40,
+              "9": 45,
+              "10": 50,
+              "11": 55,
+              "12": 60,
+              "13": 65,
+              "14": 70,
+              "15": 75,
+              "16": 80,
+              "17": 85,
+              "18": 90,
+              "19": 95,
+              "20": 100
+            }
+          },
+          "recharge": "repos-long"
+        },
+        {
+          "type": "special",
+          "code": "reserve"
+        }
+      ]
+    },
+    {
+      "id": "sorts",
+      "niveau": 1,
+      "nom": "Sorts"
+    },
+    {
+      "id": "bottes-d-arme",
+      "niveau": 1,
+      "nom": "Bottes d’arme",
+      "effets": [
+        {
+          "type": "special",
+          "code": "bottes-d-arme"
+        }
+      ]
+    },
+    {
+      "id": "style-de-combat",
+      "niveau": 2,
+      "nom": "Style de combat",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-style"
+        }
+      ]
+    },
+    {
+      "id": "chatiment-de-paladin",
+      "niveau": 2,
+      "nom": "Châtiment de paladin",
+      "caracteristiqueIncantation": [
+        "cha"
+      ],
+      "effets": [
+        {
+          "type": "sort",
+          "sort": "chatiment-divin",
+          "toujoursPrepare": true,
+          "gratuit": "repos-long"
+        }
+      ]
+    },
+    {
+      "id": "conduit-divin",
+      "niveau": 3,
+      "nom": "Conduit divin",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": {
+            "colonne": "conduit-divin"
+          },
+          "recharge": "repos-long",
+          "reposCourt": 1
+        }
+      ]
+    },
+    {
+      "id": "sous-classe-de-paladin",
+      "niveau": 3,
+      "nom": "Sous-classe de Paladin"
+    },
+    {
+      "id": "amelioration-de-caracteristique",
+      "niveau": 4,
+      "nom": "Amélioration de caractéristique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-general"
+        }
+      ]
+    },
+    {
+      "id": "attaque-supplementaire",
+      "niveau": 5,
+      "nom": "Attaque supplémentaire",
+      "effets": [
+        {
+          "type": "special",
+          "code": "attaques",
+          "nombre": 2
+        }
+      ]
+    },
+    {
+      "id": "fidele-destrier",
+      "niveau": 5,
+      "nom": "Fidèle destrier",
+      "caracteristiqueIncantation": [
+        "cha"
+      ],
+      "effets": [
+        {
+          "type": "sort",
+          "sort": "appel-de-destrier",
+          "toujoursPrepare": true,
+          "gratuit": "repos-long"
+        }
+      ]
+    },
+    {
+      "id": "aura-de-protection",
+      "niveau": 6,
+      "nom": "Aura de protection",
+      "effets": [
+        {
+          "type": "special",
+          "code": "aura-de-protection"
+        }
+      ]
+    },
+    {
+      "id": "abjuration-d-ennemis",
+      "niveau": 9,
+      "nom": "Abjuration d’ennemis",
+      "effets": [
+        {
+          "type": "special",
+          "code": "option-conduit-divin"
+        }
+      ]
+    },
+    {
+      "id": "aura-de-courage",
+      "niveau": 10,
+      "nom": "Aura de courage"
+    },
+    {
+      "id": "frappes-radiantes",
+      "niveau": 11,
+      "nom": "Frappes radiantes",
+      "effets": [
+        {
+          "type": "special",
+          "code": "frappes-radiantes"
+        }
+      ]
+    },
+    {
+      "id": "toucher-reparateur",
+      "niveau": 14,
+      "nom": "Toucher réparateur"
+    },
+    {
+      "id": "aura-etendue",
+      "niveau": 18,
+      "nom": "Aura étendue"
+    },
+    {
+      "id": "faveur-epique",
+      "niveau": 19,
+      "nom": "Faveur épique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-epique"
+        }
+      ]
+    }
+  ]
+}
