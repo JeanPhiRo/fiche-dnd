@@ -13,6 +13,10 @@ import { besoinsMontee, choixVide, etapesMontee, manqueMontee, monterNiveau } fr
 import { reposCourt, reposLong, ressources, utiliserRessource } from '../src/regles/repos'
 import { arme } from '../src/referentiel'
 import { KORGA, LIN, SACHA } from './persos/martiaux'
+import { fusionner } from '../src/referentiel/fusion'
+import type { Contenus } from '../src/referentiel'
+import { caracOrigine, caracOrigineFixee, choisirCaracOrigine, sortsDOrigine } from '../src/regles/sorts'
+import { maitrisesOutils } from '../src/regles/caracteristiques'
 
 const ligne = (p: Personnage, objet: string) => ligneArme(p, objet, arme(p.objets.find((o) => o.id === objet)!.ref!)!)
 const a = (p: Personnage, n: number, sousClasse: string, pv: number[]) => ({ ...p, niveaux: [{ ...p.niveaux[0], niveau: n, sousClasse: n >= 3 ? sousClasse : null, pvGagnes: pv.slice(0, n) }], choix: p.choix.filter((c) => c.niveau <= n) })
@@ -173,5 +177,25 @@ describe('Création des martiaux', () => {
     expect(p.objets.map((o) => o.nom)).toContain('Matériel de brasseur')
     expect(p.choix).toContainEqual(expect.objectContaining({ type: 'outils', source: 'moine', refs: ['materiel-de-brasseur'] }))
     expect(epinglesParDefaut(p)).toContain(MAINS_NUES)
+  })
+})
+
+// Lot 7b : sous-classe d'un pack (inventée ici) qui donne des sorts à un non-lanceur avec une caractéristique fixée,
+// et une maîtrise d'outil par effet.
+describe('Sous-classe de pack : sorts à caractéristique fixée, outil par effet', () => {
+  fusionner({ sousClasses: [{ id: 'voie-du-test', classe: 'barbare', nom: 'Voie du Test', aptitudes: [
+    { id: 'murmure-du-test', nom: 'Murmure du test', niveau: 3, caracteristiqueIncantation: ['int'], effets: [{ type: 'sort', sort: 'lumiere', toujoursPrepare: true }] },
+    { id: 'outil-du-test', nom: 'Outil du test', niveau: 3, effets: [{ type: 'maitrise', domaine: 'outil', valeurs: ['materiel-d-herboriste'] }] },
+  ] }] } as Contenus, undefined, 'pack')
+  const p = a(KORGA, 3, 'voie-du-test', [12, 7, 7])
+  it('le sort apparaît en origine, en Intelligence, sans choix possible', () => {
+    const s = sortsDOrigine(p).find((x) => x.ref === 'lumiere')!
+    expect(s.cle).toBe('murmure-du-test')
+    expect(caracOrigineFixee(p, s.cle)).toBe('int')
+    expect(caracOrigine(choisirCaracOrigine(p, s.cle, 'cha'), s.cle)).toBe('int')
+    expect(sortsDOrigine(a(KORGA, 2, 'voie-du-test', [12, 7]))).toEqual([])
+  })
+  it('la maîtrise d’outil vient de l’effet', () => {
+    expect(maitrisesOutils(p)).toContain('materiel-d-herboriste')
   })
 })

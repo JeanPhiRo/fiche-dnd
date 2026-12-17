@@ -7,7 +7,7 @@ import { pageDe, sort as sortRef, sourceDe, texteSort } from '../../referentiel'
 import type { TexteSort } from '../../referentiel/schemas'
 import type { Carac } from '../../referentiel/schemas'
 import { NOM_CARAC } from '../../regles/caracteristiques'
-import { CARACS_ORIGINE, choisirCaracOrigine, basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, gratuitDisponible, incantationPour, sortsDOrigine, utiliserGratuit } from '../../regles/sorts'
+import { CARACS_ORIGINE, caracOrigineFixee, choisirCaracOrigine, basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, gratuitDisponible, incantationPour, sortsDOrigine, utiliserGratuit } from '../../regles/sorts'
 import { basculerEpingle } from '../../regles/combat'
 import { misEnForme } from '../../composants/TexteMisEnForme'
 
@@ -102,10 +102,10 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
       )}
       {origine && (
         <>
-          <p className="doux">Caractéristique d’incantation de tes sorts « {origine.nomSource} » : DD {inc.dd}, attaque {inc.attaque >= 0 ? '+' : '−'}{Math.abs(inc.attaque)}.</p>
-          <Segmente libelle={`Caractéristique d’incantation (${origine.nomSource})`} valeur={inc.carac}
+          <p className="doux">Caractéristique d’incantation de tes sorts « {origine.nomSource} » : {NOM_CARAC[inc.carac]}, DD {inc.dd}, attaque {inc.attaque >= 0 ? '+' : '−'}{Math.abs(inc.attaque)}.</p>
+          {!caracOrigineFixee(p, origine.cle) && <Segmente libelle={`Caractéristique d’incantation (${origine.nomSource})`} valeur={inc.carac}
             onChange={(c) => modifier((q) => choisirCaracOrigine(q, origine.cle, c))}
-            options={CARACS_ORIGINE.map((c) => ({ id: c, libelle: NOM_CARAC[c] }))} />
+            options={CARACS_ORIGINE.map((c) => ({ id: c, libelle: NOM_CARAC[c] }))} />}
         </>
       )}
       <Calcul lignes={[

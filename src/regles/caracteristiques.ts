@@ -75,6 +75,7 @@ export function maitrisesOutils(p: Personnage): string[] {
   if (h && 'ref' in h.outil) f.add(h.outil.ref)
   for (const n of p.niveaux) for (const o of classes[n.classe]?.maitrises.outils ?? []) f.add(o)
   for (const ch of p.choix) if (ch.type === 'outils') for (const o of ch.refs ?? []) f.add(o)
+  for (const { effet: e } of effetsActifs(p)) if (e.type === 'maitrise' && e.domaine === 'outil') for (const o of e.valeurs ?? []) f.add(o)
   return [...f]
 }
 

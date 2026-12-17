@@ -85,6 +85,14 @@ describe('Stockage, retrait et export (RM43 à RM45)', () => {
     await d.supprimer('p_pecheur')
     expect(await d.retirerPack('mini-pack-test')).toEqual({ ok: true })
   })
+  it('retrait permis quand un autre pack fournit les mêmes éléments (pack global)', async () => {
+    const d = depot('retrait-global')
+    await d.ajouterPack(pack())
+    await d.ajouterPack({ ...pack(), id: 'pack-global-test', nom: 'Global' })
+    await d.enregistrer(avecPack as never)
+    expect(await d.retirerPack('mini-pack-test')).toEqual({ ok: true })
+    expect(await d.retirerPack('pack-global-test')).toEqual({ ok: false, utilisateurs: ['Marin'] })
+  })
   it('l’export d’un personnage embarque seulement les éléments qu’il utilise', async () => {
     const d = depot('export')
     await d.ajouterPack(pack())
