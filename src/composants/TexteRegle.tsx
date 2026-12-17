@@ -14,25 +14,8 @@ export function useTexte(famille: FamilleTextes, cle: string) {
   return texte
 }
 
-// Retour JeanPhi du 2026-12-17 : ouvrir ou masquer une règle ne doit pas faire sauter l'écran.
-// La ligne touchée reste à sa place (une autre règle ouverte au-dessus se ferme) ; à l'ouverture, elle monte en haut de la zone.
-function zoneDefilante(el: HTMLElement): HTMLElement {
-  for (let x = el.parentElement; x; x = x.parentElement) {
-    const o = getComputedStyle(x).overflowY
-    if ((o === 'auto' || o === 'scroll') && x.scrollHeight > x.clientHeight) return x
-  }
-  return (document.scrollingElement as HTMLElement) ?? document.documentElement
-}
-export function basculerRegle(el: HTMLElement, ouvre: boolean, changer: () => void) {
-  const avant = el.getBoundingClientRect().top
-  changer()
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (!el.isConnected) return
-    zoneDefilante(el).scrollBy({ top: el.getBoundingClientRect().top - avant })
-    if (ouvre) el.scrollIntoView({ block: 'start', behavior: 'smooth' })
-    el.focus({ preventScroll: true })
-  }))
-}
+import { garderEnPlace as basculerRegle } from './defilement'
+export { basculerRegle }
 
 export function TexteRegle({ famille = 'classes', regle }: { famille?: FamilleTextes; regle: Regle }) {
   const t = useTexte(famille, regle.cle)

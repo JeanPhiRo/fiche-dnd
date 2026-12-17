@@ -2,6 +2,7 @@
 // Un seul aperçu par bloc, texte court d'abord, « Lire la suite » pour le texte complet.
 import { useEffect, useRef, useState } from 'react'
 import { useTexte } from '../../composants/TexteRegle'
+import { garderEnPlace } from '../../composants/defilement'
 import { misEnForme } from '../../composants/TexteMisEnForme'
 import { competences, sort as sortRef, texteSort } from '../../referentiel'
 import { NOM_CARAC } from '../../regles/caracteristiques'
@@ -17,14 +18,15 @@ const COURT = 220
 
 function Texte({ texte }: { texte: string | undefined }) {
   const [tout, setTout] = useState(false)
+  const zone = useRef<HTMLDivElement>(null)
   if (texte === undefined) return <p className="doux">Chargement…</p>
   if (!texte) return null
   const long = texte.length > COURT + 40
   const court = long && !tout ? `${texte.slice(0, COURT).replace(/\s+\S*$/, '')}…` : texte
   return (
     <>
-      <div className="texte-regle">{misEnForme(court)}</div>
-      {long && <button className="lien" onClick={() => setTout(!tout)}>{tout ? 'Réduire' : 'Lire la suite'}</button>}
+      <div className="texte-regle" ref={zone}>{misEnForme(court)}</div>
+      {long && <button className="lien" onClick={(e) => { const b = e.currentTarget; if (zone.current) garderEnPlace(zone.current, tout && 'visible', () => setTout(!tout), b) }}>{tout ? 'Réduire' : 'Lire la suite'}</button>}
     </>
   )
 }

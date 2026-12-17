@@ -4,6 +4,7 @@ import '../journal/journal.css'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Bouton, Carte, Feuille } from '../../../composants/ui'
 import { SousEcran } from '../../../composants/EnTete'
+import { garderEnPlace } from '../../../composants/defilement'
 import { depot } from '../../../etat/magasin'
 import type { ContenuLibre, PackStocke, TypeContenu } from '../../../donnees/depot'
 import { sousClasses, historiques, especes, dons, sort as sortRef, type Contenus } from '../../../referentiel'
@@ -68,7 +69,7 @@ export default function MesContenus({ retour }: { retour: () => void }) {
           <p className="doux">Un pack ajoute les contenus de ton livre (domaines, sorts, historiques, espèces, dons). Il reste sur ce téléphone.</p>
           {packs.map((p) => (
             <div key={p.id} className="bloc-pack">
-              <button className="ligne ligne-compagnon" onClick={() => setOuvert(ouvert === p.id ? null : p.id)} aria-expanded={ouvert === p.id}>
+              <button className="ligne ligne-compagnon" onClick={(e) => garderEnPlace(e.currentTarget, false, () => setOuvert(ouvert === p.id ? null : p.id))} aria-expanded={ouvert === p.id}>
                 <span><b>{p.nom}</b><small>Version {p.version}{p.partiel ? ' · en partie (venu avec un personnage importé)' : ''} · {resumePack(p)}</small></span>
               </button>
               {ouvert === p.id && (
