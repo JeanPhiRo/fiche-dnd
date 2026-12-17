@@ -131,6 +131,7 @@ section.carte.avant-apres { display: block; }
 .modifier-valeur p { margin: 0 0 8px; }
 .modifier-valeur .ligne-compteur { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; }
 .modifier-valeur-lien { display: block; margin-top: 12px; }
+.modifier-valeur .champ { margin-bottom: 16px; }
 .tuile-crayon { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 99px; background: var(--or); color: var(--sur-or); display: grid; place-items: center; }
 .crayon-ligne { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 99px; background: var(--or); color: var(--sur-or); margin-left: 6px; vertical-align: middle; }
 .carte-arcane { border-left: 3px solid var(--arcane); }

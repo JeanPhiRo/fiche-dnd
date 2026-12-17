@@ -14,6 +14,26 @@ export function useTexte(famille: FamilleTextes, cle: string) {
   return texte
 }
 
+// Retour JeanPhi du 2026-12-17 : ouvrir ou masquer une règle ne doit pas faire sauter l'écran.
+// La ligne touchée reste à sa place (une autre règle ouverte au-dessus se ferme) ; à l'ouverture, elle monte en haut de la zone.
+function zoneDefilante(el: HTMLElement): HTMLElement {
+  for (let x = el.parentElement; x; x = x.parentElement) {
+    const o = getComputedStyle(x).overflowY
+    if ((o === 'auto' || o === 'scroll') && x.scrollHeight > x.clientHeight) return x
+  }
+  return (document.scrollingElement as HTMLElement) ?? document.documentElement
+}
+export function basculerRegle(el: HTMLElement, ouvre: boolean, changer: () => void) {
+  const avant = el.getBoundingClientRect().top
+  changer()
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!el.isConnected) return
+    zoneDefilante(el).scrollBy({ top: el.getBoundingClientRect().top - avant })
+    if (ouvre) el.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    el.focus({ preventScroll: true })
+  }))
+}
+
 export function TexteRegle({ famille = 'classes', regle }: { famille?: FamilleTextes; regle: Regle }) {
   const t = useTexte(famille, regle.cle)
   return <div className="texte-regle">{t === undefined ? <span className="doux">Chargement…</span> : misEnForme(extraitRegle(t, regle))}</div>
@@ -25,7 +45,7 @@ export function ReglesALire({ titre, regles, nu }: { titre: string; regles: { no
   const [ouverte, setOuverte] = useState<string | null>(null)
   const lignes = regles.map((r) => (
     <div key={r.cle}>
-      <Ligne titre={r.nom} sous={ouverte === r.cle ? 'Masquer la règle' : 'Lire la règle'} onClick={() => setOuverte(ouverte === r.cle ? null : r.cle)} />
+      <Ligne titre={r.nom} sous={ouverte === r.cle ? 'Masquer la règle' : 'Lire la règle'} onClick={(e) => basculerRegle(e.currentTarget, ouverte !== r.cle, () => setOuverte(ouverte === r.cle ? null : r.cle))} />
       {ouverte === r.cle && <TexteRegle famille={r.famille} regle={{ cle: r.cle }} />}
     </div>
   ))
