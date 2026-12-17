@@ -21,6 +21,14 @@ export const RAPPEL: Record<string, (p: Personnage) => { court: string; long: st
     const dd = 8 + modificateur(valeurs(p).sag) + maitriseDe(p)
     return { court: `DD ${dd}`, long: `DD de sauvegarde de tes techniques : ${dd} (8 + Sagesse + maîtrise). Déluge de coups, Patience défensive, Porté par le vent, puis les techniques des niveaux suivants.` }
   },
+  // Lot 8a.
+  'inspiration-bardique': (p) => {
+    const de = colonne('barde', niveauDeClasse(p, 'barde'), 'de-bardique')
+    return { court: `Action bonus · d${de}`, long: `Action bonus : une créature qui te voit ou t’entend dans un rayon de 18 m reçoit un d${de}. Dans l’heure, quand elle rate un test d20, elle peut le lancer et l’ajouter.` }
+  },
+  'imposition-des-mains': () => ({ court: 'Action bonus · soins puisés dans la réserve', long: 'Action bonus : tu touches une créature (ou toi-même) et tu puises dans la réserve pour lui rendre autant de PV. Tu peux aussi dépenser 5 points pour la débarrasser de l’état Empoisonné.' }),
+  'forme-sauvage': () => ({ court: 'Action bonus · forme de Bête', long: 'Action bonus : tu prends la forme d’une Bête que tu connais, pour la moitié de ton niveau de druide en heures. Tu en reprends une au repos court, toutes au repos long.' }),
+  'ennemi-jure': () => ({ court: 'Marque du chasseur sans emplacement', long: 'Tu lances Marque du chasseur sans dépenser d’emplacement de sort, autant de fois qu’indiqué.' }),
   'connaissance-de-la-pierre': () => ({ court: 'Action bonus · vibrations sur 18 m', long: 'Action bonus : pendant 10 minutes, tu perçois les vibrations sur 18 m, si toi et ce que tu perçois êtes sur ou dans la pierre.' }),
 }
 export const rappelCapacite = (p: Personnage, r: Ressource) => RAPPEL[r.id]?.(p).court

@@ -21,7 +21,11 @@ export function effetsActifs(p: Personnage): EffetActif[] {
       for (const o of a.options ?? []) if (options.has(o.id)) ajouter(o.effets, { ...src, nom: `${a.nom} : ${o.nom}` })
     }
     const sc = n.sousClasse ? sousClasses[n.sousClasse] : undefined
-    for (const a of sc?.aptitudes ?? []) if (a.niveau <= n.niveau) ajouter(a.effets, { type: 'sous-classe', id: a.id, nom: a.nom, classe: c.id, niveau: n.niveau })
+    for (const a of sc?.aptitudes ?? []) if (a.niveau <= n.niveau) {
+      const src = { type: 'sous-classe' as const, id: a.id, nom: a.nom, classe: c.id, niveau: n.niveau }
+      ajouter(a.effets, src)
+      for (const o of a.options ?? []) if (options.has(o.id)) ajouter(o.effets, { ...src, nom: `${a.nom} : ${o.nom}` })
+    }
   }
   const e = especes[p.origine.espece]
   const nivPerso = p.niveaux.reduce((s, n) => s + n.niveau, 0)

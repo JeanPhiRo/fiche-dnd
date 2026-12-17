@@ -1,10 +1,10 @@
 // Lot 6b : fusion des packs et de Mes contenus avec le SRD (RM41, RM42), chargée à la demande
 // (seulement si un pack ou un contenu existe), pour ne pas peser sur le démarrage.
-import { classes, dons, especes, historiques, interne, sorts, sousClasses, type Contenus, type Source, type Textes } from './index'
+import { SOUS_CLASSES_SRD, classes, dons, especes, historiques, interne, sorts, sousClasses, type Contenus, type Source, type Textes } from './index'
 
 const { parId, charges, textesEnPlus, textesSortsEnPlus, sources, pages } = interne
 // Identifiants du SRD, figés avant toute fusion : un pack ne peut pas les remplacer.
-const idsSrd = new Set<string>([...sorts.map((x) => x.id), ...Object.keys(sousClasses), ...Object.keys(historiques), ...Object.keys(especes), ...Object.keys(dons)])
+const idsSrd = new Set<string>([...sorts.map((x) => x.id), ...SOUS_CLASSES_SRD, ...Object.keys(historiques), ...Object.keys(especes), ...Object.keys(dons)])
 export const estSrd = (id: string) => idsSrd.has(id)
 export function fusionner(c: Contenus, t: Textes | undefined, source: Exclude<Source, 'srd'>) {
   for (const x of c.sorts ?? []) if (!idsSrd.has(x.id)) {

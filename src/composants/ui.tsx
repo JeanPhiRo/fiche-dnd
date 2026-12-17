@@ -101,6 +101,8 @@ export function Calcul({ lignes, total }: { lignes: { libelle: ReactNode; valeur
 
 // Pastilles de ressource : pleines = disponibles. Toucher une pastille la dépense ou la rend.
 export function Pastilles({ total, restants, couleur = 'or', onChange, libelle }: { total: number; restants: number; couleur?: 'or' | 'arcane' | 'soin'; onChange?: (restants: number) => void; libelle: string }) {
+  // Lot 8 : une grande réserve (Imposition des mains, 5 PV par niveau) s'affiche en chiffres.
+  if (total > 10) return <span className="pastilles-nombre" aria-label={`${libelle} : ${restants} sur ${total}`}><b>{restants}</b> / {total}</span>
   // Sans onChange, de simples repères (pas de boutons) : la ligne qui les contient peut être un bouton.
   return (
     <span className="pastilles" role="img" aria-label={`${libelle} : ${restants} sur ${total}`}>

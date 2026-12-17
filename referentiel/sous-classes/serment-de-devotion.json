@@ -1,0 +1,67 @@
+{
+  "id": "serment-de-devotion",
+  "classe": "paladin",
+  "nom": "Serment de Dévotion",
+  "sortsToujoursPrepares": {
+    "3": [
+      "bouclier-de-la-foi",
+      "protection-contre-le-mal-et-le-bien"
+    ],
+    "5": [
+      "aide",
+      "zone-de-verite"
+    ],
+    "9": [
+      "dissipation-de-la-magie",
+      "lueur-d-espoir"
+    ],
+    "13": [
+      "gardien-de-la-foi",
+      "liberte-de-mouvement"
+    ],
+    "17": [
+      "colonne-de-flamme",
+      "communion"
+    ]
+  },
+  "aptitudes": [
+    {
+      "id": "sorts-du-serment-de-devotion",
+      "niveau": 3,
+      "nom": "Sorts du Serment de Dévotion"
+    },
+    {
+      "id": "arme-sacree",
+      "niveau": 3,
+      "nom": "Arme sacrée",
+      "effets": [
+        {
+          "type": "special",
+          "code": "option-conduit-divin"
+        }
+      ]
+    },
+    {
+      "id": "aura-de-devotion",
+      "niveau": 7,
+      "nom": "Aura de dévotion"
+    },
+    {
+      "id": "chatiment-de-protection",
+      "niveau": 15,
+      "nom": "Châtiment de protection"
+    },
+    {
+      "id": "nimbe-sacre",
+      "niveau": 20,
+      "nom": "Nimbe sacré",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": 1,
+          "recharge": "repos-long"
+        }
+      ]
+    }
+  ]
+}

@@ -10,7 +10,7 @@ import { sousClasses, historiques, especes, dons, sort as sortRef, type Contenus
 import { fusionner, oublier } from '../../../referentiel/fusion'
 import { idsDuPack, lirePack, resumePack, type Pack } from '../../../donnees/pack'
 
-const Editeur = lazy(() => import('./Editeurs'))
+const Editeur = lazy(() => Promise.all([import('./Editeurs'), import('../../../referentiel').then((r) => r.chargerClasses())]).then(([m]) => m))
 
 export const TYPES: { id: TypeContenu; un: string; plusieurs: string }[] = [
   { id: 'historique', un: 'un historique', plusieurs: 'Historiques' },

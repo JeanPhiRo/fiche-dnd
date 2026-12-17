@@ -9,7 +9,7 @@ import { CARACS, maitrisesCompetences, modificateur, niveauTotal, valeurs } from
 import { armesMaitrisees, sortsDeListe } from './creation'
 import { moyenneDe, pvMax } from './defense'
 import { effetsActifs } from './effets'
-import { estLanceur } from './sorts'
+import { estLanceur, modePreparation } from './sorts'
 // Le léger (seuils d'XP, copies) est dans progression.ts, chargé au démarrage ; ce fichier ne l'est qu'avec l'assistant.
 export * from './progression'
 
@@ -215,6 +215,8 @@ export function monterNiveau(p: Personnage, ch: ChoixMontee, maintenant = new Da
     expertises: [...p.expertises, ...expertises],
     sorts,
     modifieLe: maintenant,
+    // RM53 : barde, ensorceleur, occultiste remplacent un sort préparé à chaque niveau gagné.
+    ...(modePreparation(classes[n0.classe]) === 'un-niveau' ? { preparationOuverte: true, retraitsPrepares: 0 } : {}),
   }
   // RM18 : les PV actuels gagnent ce que le maximum gagne (dé + CON, et la CON augmentée compte pour chaque niveau).
   const gain = pvMax(q) - pvMax(p)

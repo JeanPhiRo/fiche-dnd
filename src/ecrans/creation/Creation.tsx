@@ -27,7 +27,7 @@ import { Apercu, type Vu } from './Apercu'
 import './creation.css'
 
 const ETAPES = ['Classe', 'Origine', 'Caractéristiques', 'Choix', 'Détails']
-const AUTRES_CLASSES = ['Barde', 'Druide', 'Ensorceleur', 'Magicien', 'Occultiste', 'Paladin', 'Rôdeur']
+const AUTRES_CLASSES = ['Ensorceleur', 'Magicien', 'Occultiste']
 const ALIGNEMENTS = ['Loyal bon', 'Neutre bon', 'Chaotique bon', 'Loyal neutre', 'Neutre', 'Chaotique neutre', 'Loyal mauvais', 'Neutre mauvais', 'Chaotique mauvais']
 const TAILLES = { TP: 'Très petite', P: 'Petite', M: 'Moyenne', G: 'Grande' }
 
@@ -100,6 +100,10 @@ const DESCRIPTION_CLASSE: Record<string, string> = {
   guerrier: 'Le maître des armes et des armures : il frappe plus souvent et plus fort que tout le monde, encaisse les coups et se relève grâce à son Second souffle.',
   barbare: 'Le combattant porté par sa fureur : en rage, il frappe plus fort et encaisse mieux que personne, même sans armure.',
   moine: 'L’adepte des arts martiaux : rapide, insaisissable, il se bat à mains nues et puise dans ses points de Credo pour des techniques hors du commun.',
+  barde: 'L’artiste dont la musique et les mots sont magiques : il inspire ses alliés, touche à toutes les compétences et puise dans une liste de sorts très variée.',
+  druide: 'Le gardien de la nature : il lance des sorts tirés des éléments et du monde vivant, et peut prendre la forme d’une bête.',
+  paladin: 'Le guerrier lié par un serment sacré : lourdement armé, il soigne par imposition des mains, châtie ses ennemis d’une énergie divine et protège ses alliés de son aura.',
+  rodeur: 'Le chasseur des terres sauvages : à l’arc ou à la lame, il traque sa proie marquée par la magie et se déplace partout avec aisance.',
   roublard: 'L’expert de la discrétion et des compétences : il frappe là où ça fait mal grâce à son attaque sournoise, et se tire de toutes les situations.',
 }
 

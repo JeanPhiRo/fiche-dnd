@@ -10,7 +10,8 @@ const Journal = lazy(() => import('./journal/Journal'))
 const Compagnons = lazy(() => import('./journal/Compagnons'))
 const Bio = lazy(() => import('./journal/Bio'))
 const MesContenus = lazy(() => import('./contenus/MesContenus'))
-const Creation = lazy(() => import('../creation/Creation').then((m) => ({ default: m.Creation })))
+// La création propose toutes les classes : on les charge avec l'assistant.
+const Creation = lazy(() => Promise.all([import('../creation/Creation'), import('../../referentiel').then((r) => r.chargerClasses())]).then(([m]) => ({ default: m.Creation })))
 
 export type SousPlus = 'menu' | 'repos' | 'persos' | 'reglages' | 'creation' | 'capacites' | 'journal' | 'compagnons' | 'bio' | 'contenus'
 

@@ -19,7 +19,7 @@ const liste = (t) => t.split(/, | et /).map((x) => x.trim()).filter(Boolean)
 // Lit la table « Aptitudes du X » : niveau, bonus, aptitudes, puis `colonnes` valeurs (et 9 emplacements si lanceur).
 function table(nomClasse, colonnes, lanceur) {
   const d = ligne(`Aptitudes du ${nomClasse}`, ligne(`Aptitudes de classe du ${nomClasse}`))
-  const nbFin = colonnes.length + (lanceur ? 9 : 0)
+  const nbFin = colonnes.length + (lanceur ? (typeof lanceur === 'number' ? lanceur : 9) : 0)
   const rangs = []
   const utilisees = new Set([d])
   let tampon = ''
@@ -34,14 +34,14 @@ function table(nomClasse, colonnes, lanceur) {
     tampon = (tampon ? `${tampon} ${l}` : l).replace(/(\+\d+(?:,\d+)?) m(?= |$)/g, '$1')
     const mots = tampon.split(' ')
     const fin = mots.slice(-nbFin)
-    if (mots.length < nbFin + 3 || !fin.every((x) => /^(\d+|—|\+\d+(,\d+)?|\d+d\d+)$/.test(x))) continue
+    if (mots.length < nbFin + 3 || !fin.every((x) => /^(\d+|—|\+\d+(,\d+)?|\d*d\d+)$/.test(x))) continue
     const m = tampon.match(/^(\d+) \+(\d) (.*)$/)
     const corps = m[3].split(' ').slice(0, -nbFin).join(' ')
     // Valeurs : « — » = 0 ; « 3d6 » = 3 dés (ou 6 faces si la colonne a `de: 'faces'`) ; « +2 » = 2 ; « +4,50 » = 4,5.
     const n = (x, c) => {
       if (x === '—') return 0
-      const d = x.match(/^(\d+)d(\d+)$/)
-      if (d) return Number(c?.de === 'faces' ? d[2] : d[1])
+      const d = x.match(/^(\d*)d(\d+)$/)
+      if (d) return Number(c?.de === 'faces' || !d[1] ? d[2] : d[1])
       return Number(x.replace('+', '').replace(',', '.'))
     }
     const vals = fin.map((x, k) => n(x, colonnes[k]))
@@ -87,7 +87,9 @@ function traitsDeBase(nomClasse) {
     ...(champ('Caractéristique principale', 'Dé de vie').includes(' ou ') ? { principaleAuChoix: true } : {}),
     deDeVie: Number(champ('Dé de vie d', ' par niveau')),
     sauvegardes: liste(champ('Maîtrise des jets de sauvegarde', 'Maîtrises de compétence')).map((c) => CARAC[c]),
-    competences: { nombre: Number(comp[1]), parmi: comp[2].split(/, | et /).map(competenceId) },
+    // Barde : « 3 compétences au choix » = parmi toutes.
+    competences: comp ? { nombre: Number(comp[1]), parmi: comp[2].split(/, | et /).map(competenceId) }
+      : { nombre: Number(champ('Maîtrises de compétence', 'Maîtrises d’arme').match(/^(\d) compétences au choix/)[1]), parmi: Object.values(COMP) },
     maitrises: {
       armes: /de guerre/.test(champ('Maîtrises d’arme', 'Formation aux armures')) ? ['courantes', 'guerre'] : ['courantes'],
       armures: ['legere', 'intermediaire', 'lourde', 'bouclier'].filter((a) =>
@@ -101,7 +103,7 @@ function traitsDeBase(nomClasse) {
 // `def` : ce que le texte ne dit pas de façon lisible (colonnes, incantation, choix, effets).
 export function classe(def) {
   const base = traitsDeBase(def.nom)
-  const progression = table(def.nom, def.colonnes, !!def.incantation)
+  const progression = table(def.nom, def.colonnes, def.incantation ? (def.emplacementsMax ?? 9) : 0)
   const dSec = ligne(`Aptitudes de classe du ${def.nom}`)
   const dSous = ligne(def.sousClasse.repere ?? `Sous-classe de ${def.nom} : ${def.sousClasse.nom}`, dSec, true)
   const apt = sections(dSec, dSous, progression.utilisees)

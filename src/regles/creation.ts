@@ -134,7 +134,10 @@ export function blocsDeChoix(b: Brouillon, outilsConnus: string[] = []): BlocDeC
   if (nbBottes) blocs.push({ type: 'bottes', titre: 'Bottes d’arme', nombre: nbBottes, parmi: armesMaitrisees(c.maitrises.armes) })
   if (c.incantation) {
     const col = c.progression[0].colonnes
-    if (col['sorts-mineurs']) blocs.push({ type: 'mineurs', titre: 'Sorts mineurs', nombre: col['sorts-mineurs'], parmi: sortsDeListe(c.incantation.liste ?? c.id, 0) })
+    // Thaumaturge (clerc), Mage (druide) : un sort mineur de plus si l'option est choisie.
+    const enPlus = c.aptitudes.filter((a) => a.niveau === 1).flatMap((a) => a.options ?? [])
+      .filter((o) => Object.values(b.options).includes(o.id) && o.effets?.some((x) => x.type === 'special' && x.code === 'sort-mineur-en-plus')).length
+    if (col['sorts-mineurs']) blocs.push({ type: 'mineurs', titre: 'Sorts mineurs', nombre: col['sorts-mineurs'] + enPlus, parmi: sortsDeListe(c.incantation.liste ?? c.id, 0) })
     if (col['sorts-prepares']) blocs.push({ type: 'prepares', titre: 'Sorts préparés', nombre: col['sorts-prepares'], parmi: sortsDeListe(c.incantation.liste ?? c.id, 1) })
   }
   // Espèce : compétences, don d'origine (la taille et le lignage se choisissent à l'étape Origine).

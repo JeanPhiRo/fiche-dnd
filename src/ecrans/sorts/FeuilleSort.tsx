@@ -57,6 +57,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
   const [niv, setNiv] = useState(String(dispo[0]?.niveau ?? s.niveau))
   const [lance, setLance] = useState<false | 'emplacement' | 'gratuit'>(false)
   const [info, setInfo] = useState<string | null>(null)
+  const [mj, setMj] = useState(false)
   const inc = incantationPour(p, id)
   const e = effetSort(p, s, Number(niv))
   const gratuit = gratuitDisponible(p, id)
@@ -64,6 +65,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
   const epingle = p.favoris.epingles.includes(idLigne)
   const preparer = () => {
     const r = basculerPreparation(p, id)
+    setMj(!r.ok && !!r.mj)
     if (r.ok) { modifier(() => r.perso); setInfo(estPrepare(r.perso, id) ? 'Sort préparé.' : 'Sort retiré de tes sorts préparés.') }
     else setInfo(r.raison)
   }
@@ -92,8 +94,8 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
       {info && (
         <div className="info-ligne" role="status">
           <span>{info}
-            {info.includes('repos long') && (
-              <button className="lien" onClick={() => { modifier((q) => ({ ...q, preparationOuverte: true })); setInfo('Préparation ouverte : touche à nouveau le livre.') }}>
+            {mj && (
+              <button className="lien" onClick={() => { modifier((q) => ({ ...q, preparationOuverte: true, retraitsPrepares: 0 })); setMj(false); setInfo('Préparation ouverte : touche à nouveau le livre.') }}>
                 Le MJ l’autorise : changer quand même
               </button>
             )}

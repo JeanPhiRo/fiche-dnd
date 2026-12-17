@@ -6,6 +6,7 @@ import { PARAMETRES_DEFAUT } from '../donnees/base'
 import { Depot } from '../donnees/depot'
 import type { Personnage } from '../donnees/personnage'
 import { epinglesParDefaut } from '../regles/combat'
+import { chargerClasses } from '../referentiel'
 
 // Fiche d'avant la règle « Combat = épinglés seulement » : on épingle ce qu'elle affichait d'office.
 function initialiserEpingles(p: Personnage | null): Personnage | null {
@@ -46,6 +47,8 @@ export const useMagasin = create<Etat>((set, get) => ({
   async charger() {
     await depot.initialiser()
     await appliquerPacks()
+    // Lot 8 : les classes des personnages présents (le plus souvent une ou deux) se chargent avant le premier écran.
+    await chargerClasses((await depot.liste()).flatMap((x) => x.niveaux.map((n) => n.classe)))
     void depot.purgerCopies()
     const parametres = await depot.parametres()
     const id = parametres.personnageOuvert ?? (await depot.liste())[0]?.id
@@ -53,7 +56,9 @@ export const useMagasin = create<Etat>((set, get) => ({
     set({ pret: true, parametres, personnage })
   },
   async ouvrir(id) {
-    const personnage = initialiserEpingles((await depot.lire(id)) ?? null)
+    const lu = (await depot.lire(id)) ?? null
+    if (lu) await chargerClasses(lu.niveaux.map((n) => n.classe))
+    const personnage = initialiserEpingles(lu)
     await get().regler({ personnageOuvert: id })
     set({ personnage })
   },

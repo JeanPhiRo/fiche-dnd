@@ -19,7 +19,7 @@ export function Sorts() {
   const p = usePerso()
   const modifier = useModifier()
   const [ouvert, setOuvert] = useState<string | null>(null)
-  const [niveauVu, setNiveauVu] = useState('0')
+  const [niveauChoisi, setNiveauVu] = useState<string | null>(null)
   const inc = incantation(p)
   const prep = preparation(p)
   const conc = p.concentration ? sortRef(p.concentration) : null
@@ -41,6 +41,9 @@ export function Sorts() {
     ...[...connus, ...sortsOrigine].filter((x) => x.r.niveau === n).sort(parNom),
     ...autres.filter((x) => x.r.niveau === n).sort(parNom),
   ])
+  // Lot 8a : paladin et rôdeur n'ont pas de sorts mineurs : l'écran s'ouvre sur le niveau 1.
+  const sansMineurs = groupes[0].length === 0 && groupes.length > 1
+  const niveauVu = niveauChoisi ?? (sansMineurs ? '1' : '0')
   const carteOrigine = () => (
     <Carte titre="Sorts d’origine" droite="Toujours préparés">
       {sortsOrigine.map(ligne)}
@@ -93,7 +96,7 @@ export function Sorts() {
           </div>
         )}
         <Segmente libelle="Niveau des sorts" valeur={niveauVu} onChange={setNiveauVu}
-          options={groupes.map((_, n) => ({ id: String(n), libelle: n === 0 ? 'Mineurs' : `Niv. ${n}` }))} />
+          options={groupes.flatMap((_, n) => (n === 0 && sansMineurs ? [] : [{ id: String(n), libelle: n === 0 ? 'Mineurs' : `Niv. ${n}` }]))} />
         {groupes.map((g, n) => String(n) === niveauVu && (
           <Carte key={n} titre={n === 0 ? 'Sorts mineurs' : `Niveau ${n}`} droite={n === 0 ? 'Illimités' : `${g.filter((x) => x.prepare).length} préparés${emplacements(p)[n - 1] ? ` · ${emplacements(p)[n - 1].restants}/${emplacements(p)[n - 1].total} emplacements` : ''}`}>
             {g.map(ligne)}

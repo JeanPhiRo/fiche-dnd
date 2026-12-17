@@ -79,7 +79,7 @@ export function maitrisesOutils(p: Personnage): string[] {
   return [...f]
 }
 
-export type LigneCompetence = { id: string; nom: string; carac: Carac; bonus: number; maitrise: boolean; expertise: boolean; source?: string }
+export type LigneCompetence = { id: string; nom: string; carac: Carac; bonus: number; maitrise: boolean; expertise: boolean; source?: string; autres?: { libelle: string; valeur: number }[] }
 
 export function competencesCalculees(p: Personnage, sansEpuisement = false): LigneCompetence[] {
   const v = valeurs(p)
@@ -87,12 +87,21 @@ export function competencesCalculees(p: Personnage, sansEpuisement = false): Lig
   const sources = maitrisesCompetences(p)
   // Thaumaturge (Ordre divin) : + modificateur de Sagesse (au moins +1) aux tests d'Arcanes et de Religion.
   const thaumaturge = codeActif(p, 'thaumaturge-competences') ? Math.max(1, modificateur(v.sag)) : 0
+  // Lot 8a : Mage (Ordre primitif du druide) : + Sagesse (au moins +1) à Arcanes et Nature ;
+  // Touche-à-tout (barde) : moitié du bonus de maîtrise aux compétences non maîtrisées.
+  const mage = codeActif(p, 'mage-primitif-competences') ? Math.max(1, modificateur(v.sag)) : 0
+  const touche = codeActif(p, 'touche-a-tout') ? Math.floor(pb / 2) : 0
   const malus = sansEpuisement ? 0 : malusEpuisement(p)
   return COMPETENCES.map((c) => {
     const s = sources.find((x) => x.competence === c.id)
     const expertise = p.expertises.includes(c.id)
-    const calcule = modificateur(v[c.carac]) + (s ? pb : 0) + (s && expertise ? pb : 0) + (c.id === 'arcanes' || c.id === 'religion' ? thaumaturge : 0) + malus
-    return { id: c.id, nom: c.nom, carac: c.carac, bonus: valeurAjustee(p, `competence:${c.id}`, calcule), maitrise: !!s, expertise: !!s && expertise, source: s?.source }
+    const autres = [
+      ...(thaumaturge && (c.id === 'arcanes' || c.id === 'religion') ? [{ libelle: 'Thaumaturge (Sagesse)', valeur: thaumaturge }] : []),
+      ...(mage && (c.id === 'arcanes' || c.id === 'nature') ? [{ libelle: 'Mage (Sagesse)', valeur: mage }] : []),
+      ...(touche && !s ? [{ libelle: 'Touche-à-tout', valeur: touche }] : []),
+    ]
+    const calcule = modificateur(v[c.carac]) + (s ? pb : 0) + (s && expertise ? pb : 0) + autres.reduce((t, x) => t + x.valeur, 0) + malus
+    return { id: c.id, nom: c.nom, carac: c.carac, bonus: valeurAjustee(p, `competence:${c.id}`, calcule), maitrise: !!s, expertise: !!s && expertise, source: s?.source, ...(autres.length ? { autres } : {}) }
   })
 }
 
@@ -114,10 +123,12 @@ export function sauvegardes(p: Personnage): Record<Carac, { bonus: number; maitr
   const maitrisees = sauvegardesMaitrisees(p)
   // RM32 : bonus de sauvegarde des objets magiques équipés.
   const objets = p.objets.filter((o) => o.place === 'equipe' && o.magie?.sauvegardes)
+  // Lot 8a (RM58) : Aura de protection du paladin, + Charisme (au moins +1) à ses propres sauvegardes.
+  const aura = codeActif(p, 'aura-de-protection') ? Math.max(1, modificateur(v.cha)) : 0
   const r = {} as Record<Carac, { bonus: number; maitrise: boolean }>
   for (const c of CARACS) {
     const magie = objets.reduce((s, o) => s + (o.magie!.sauvegardes![c] ?? 0), 0)
-    const calcule = modificateur(v[c]) + (maitrisees.includes(c) ? pb : 0) + magie + malusEpuisement(p)
+    const calcule = modificateur(v[c]) + (maitrisees.includes(c) ? pb : 0) + magie + aura + malusEpuisement(p)
     r[c] = { bonus: valeurAjustee(p, `sauvegarde:${c}`, calcule), maitrise: maitrisees.includes(c) }
   }
   return r

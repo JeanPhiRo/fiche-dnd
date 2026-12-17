@@ -1,0 +1,212 @@
+{
+  "id": "cercle-de-la-terre",
+  "classe": "druide",
+  "nom": "Cercle de la Terre",
+  "aptitudes": [
+    {
+      "id": "sorts-du-cercle-de-la-terre",
+      "niveau": 3,
+      "nom": "Sorts du Cercle de la Terre",
+      "caracteristiqueIncantation": [
+        "sag"
+      ],
+      "options": [
+        {
+          "id": "terres-arides",
+          "nom": "Terres arides",
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "flou",
+              "toujoursPrepare": true,
+              "niveau": 3
+            },
+            {
+              "type": "sort",
+              "sort": "mains-brulantes",
+              "toujoursPrepare": true,
+              "niveau": 3
+            },
+            {
+              "type": "sort",
+              "sort": "trait-de-feu",
+              "toujoursPrepare": true,
+              "niveau": 3
+            },
+            {
+              "type": "sort",
+              "sort": "boule-de-feu",
+              "toujoursPrepare": true,
+              "niveau": 5
+            },
+            {
+              "type": "sort",
+              "sort": "fletrissement",
+              "toujoursPrepare": true,
+              "niveau": 7
+            },
+            {
+              "type": "sort",
+              "sort": "mur-de-pierre",
+              "toujoursPrepare": true,
+              "niveau": 9
+            }
+          ]
+        },
+        {
+          "id": "terres-polaires",
+          "nom": "Terres polaires",
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "immobilisation-de-personne",
+              "toujoursPrepare": true,
+              "niveau": 3
+            },
+            {
+              "type": "sort",
+              "sort": "nappe-de-brouillard",
+              "toujoursPrepare": true,
+              "niveau": 3
+            },
+            {
+              "type": "sort",
+              "sort": "rayon-de-givre",
+              "toujoursPrepare": true,
+              "niveau": 3
+            },
+            {
+              "type": "sort",
+              "sort": "tempete-de-neige",
+              "toujoursPrepare": true,
+              "niveau": 5
+            },
+            {
+              "type": "sort",
+              "sort": "tempete-de-grele",
+              "toujoursPrepare": true,
+              "niveau": 7
+            },
+            {
+              "type": "sort",
+              "sort": "cone-de-froid",
+              "toujoursPrepare": true,
+              "niveau": 9
+            }
+          ]
+        },
+        {
+          "id": "terres-temperees",
+          "nom": "Terres tempérées",
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "foulee-brumeuse",
+              "toujoursPrepare": true,
+              "niveau": 3
+            },
+            {
+              "type": "sort",
+              "sort": "poigne-electrique",
+              "toujoursPrepare": true,
+              "niveau": 3
+            },
+            {
+              "type": "sort",
+              "sort": "sommeil",
+              "toujoursPrepare": true,
+              "niveau": 3
+            },
+            {
+              "type": "sort",
+              "sort": "eclair",
+              "toujoursPrepare": true,
+              "niveau": 5
+            },
+            {
+              "type": "sort",
+              "sort": "liberte-de-mouvement",
+              "toujoursPrepare": true,
+              "niveau": 7
+            },
+            {
+              "type": "sort",
+              "sort": "passage-par-les-arbres",
+              "toujoursPrepare": true,
+              "niveau": 9
+            }
+          ]
+        },
+        {
+          "id": "terres-tropicales",
+          "nom": "Terres tropicales",
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "aspersion-acide",
+              "toujoursPrepare": true,
+              "niveau": 3
+            },
+            {
+              "type": "sort",
+              "sort": "rayon-empoisonne",
+              "toujoursPrepare": true,
+              "niveau": 3
+            },
+            {
+              "type": "sort",
+              "sort": "toile-d-araignee",
+              "toujoursPrepare": true,
+              "niveau": 3
+            },
+            {
+              "type": "sort",
+              "sort": "nuage-nauseabond",
+              "toujoursPrepare": true,
+              "niveau": 5
+            },
+            {
+              "type": "sort",
+              "sort": "metamorphose",
+              "toujoursPrepare": true,
+              "niveau": 7
+            },
+            {
+              "type": "sort",
+              "sort": "fleau-d-insectes",
+              "toujoursPrepare": true,
+              "niveau": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aval-de-la-terre",
+      "niveau": 3,
+      "nom": "Aval de la terre"
+    },
+    {
+      "id": "ressourcement",
+      "niveau": 6,
+      "nom": "Ressourcement",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": 1,
+          "recharge": "repos-long"
+        }
+      ]
+    },
+    {
+      "id": "protege-de-dame-nature",
+      "niveau": 10,
+      "nom": "Protégé de dame Nature"
+    },
+    {
+      "id": "sanctuaire-de-dame-nature",
+      "niveau": 14,
+      "nom": "Sanctuaire de dame Nature"
+    }
+  ]
+}

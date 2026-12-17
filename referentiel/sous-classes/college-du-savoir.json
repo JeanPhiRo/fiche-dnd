@@ -1,0 +1,34 @@
+{
+  "id": "college-du-savoir",
+  "classe": "barde",
+  "nom": "Collège du Savoir",
+  "aptitudes": [
+    {
+      "id": "maitrises-supplementaires",
+      "niveau": 3,
+      "nom": "Maîtrises supplémentaires",
+      "effets": [
+        {
+          "type": "maitrise",
+          "domaine": "competence",
+          "choix": 3
+        }
+      ]
+    },
+    {
+      "id": "mots-cinglants",
+      "niveau": 3,
+      "nom": "Mots cinglants"
+    },
+    {
+      "id": "decouvertes-magiques",
+      "niveau": 6,
+      "nom": "Découvertes magiques"
+    },
+    {
+      "id": "competence-hors-pair",
+      "niveau": 14,
+      "nom": "Compétence hors pair"
+    }
+  ]
+}

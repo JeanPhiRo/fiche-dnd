@@ -46,6 +46,8 @@
 .calcul-total .chiffre-m { color: var(--or); font-size: 22px; }
 
 .pastilles { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.pastilles-nombre { font-family: var(--police-titre); white-space: nowrap; flex-shrink: 0; }
+.pastilles-nombre b { font-weight: normal; font-size: 1.15em; color: var(--or); }
 .pastille { width: 22px; height: 22px; border-radius: 99px; border: 1.5px solid var(--or); background: transparent; padding: 0; cursor: pointer; position: relative; }
 .pastille::after { content: ''; position: absolute; inset: -11px; }
 .pastille.pleine { background: var(--or); }

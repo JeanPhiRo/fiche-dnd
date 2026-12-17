@@ -3,6 +3,7 @@ import { classes, sousClasses, type Regle } from '../referentiel'
 import type { Personnage } from '../donnees/personnage'
 import { maitriseDe, modificateur, niveauTotal, valeurs } from './caracteristiques'
 import { appliquerSoins, pvMax } from './defense'
+import { modePreparation } from './sorts'
 import { codeActif, effetsSpeciaux, niveauDeClasse, ressources as ressourcesBrutes, type Ressource } from './effets'
 
 // Capacités à utilisations limitées du personnage (Conduit divin, Second souffle, Fougue…).
@@ -19,10 +20,11 @@ export function changerRessource(p: Personnage, id: string, restants: number): P
 // Utiliser une capacité : une utilisation en moins (rien si plus aucune).
 // Second souffle lance aussi 1d10 + niveau de guerrier et rend ces PV (sans dépasser le max).
 export type Usage = { perso: Personnage; soins?: { des: number[]; fixe: number; total: number; avant: number; apres: number } }
-export function utiliserRessource(p: Personnage, id: string, tirer: (faces: number) => number): Usage | null {
+export function utiliserRessource(p: Personnage, id: string, tirer: (faces: number) => number, nombre = 1): Usage | null {
   const r = ressources(p).find((x) => x.id === id)
   if (!r || r.restants === 0) return null
-  const q = changerRessource(p, id, r.restants - 1)
+  // Lot 8a : une réserve (Imposition des mains) se dépense par plusieurs points à la fois.
+  const q = changerRessource(p, id, Math.max(0, r.restants - Math.max(1, nombre)))
   // Rage : le mode s'active ; on ne peut pas se concentrer en rage.
   if (id === 'rage') return { perso: { ...q, modes: [...new Set([...(q.modes ?? []), 'rage'])], concentration: null } }
   if (id !== 'second-souffle') return { perso: q }
@@ -75,7 +77,8 @@ export function reposLong(p: Personnage): Personnage {
     ressources: {},
     modes: [],
     sortGratuitUtilise: false,
-    preparationOuverte: true,
+    // RM53 : le repos long rouvre la préparation, sauf pour les classes qui changent un sort par niveau.
+    ...(modePreparation(classes[p.niveaux[0].classe]) === 'un-niveau' ? {} : { preparationOuverte: true, retraitsPrepares: 0 }),
     epuisement: Math.max(0, p.epuisement - 1),
     inspiration: ingenieux ? true : p.inspiration,
     jetsContreLaMort: { reussites: 0, echecs: 0 },
@@ -102,9 +105,14 @@ export type OptionConduit = { id: string; nom: string; sous: string; resume: str
 
 export function optionsConduit(p: Personnage, dd: number, modSag: number): OptionConduit[] {
   const niv = niveauDeClasse(p, 'clerc')
-  if (niv === 0) return []
+  const nivPaladin = niveauDeClasse(p, 'paladin')
+  if (niv === 0 && nivPaladin === 0) return []
   const nbDes = 1 + [7, 13, 18].filter((x) => niv >= x).length
-  const res: OptionConduit[] = [
+  // Lot 8a : le Conduit divin du paladin commence par Perception divine.
+  const res: OptionConduit[] = niv === 0 ? [
+    { id: 'perception-divine', nom: 'Perception divine', sous: 'Action bonus · 18 m',
+      resume: 'Pendant 10 minutes, tu sais où se trouvent les Célestes, Fiélons et Morts-vivants à 18 m, et les lieux ou objets consacrés ou profanés.', regle: { cle: 'paladin:conduit-divin', debut: 'Perception divine.' } },
+  ] : [
     { id: 'etincelle-divine', nom: 'Étincelle divine', sous: 'Action · 9 m', des: `${nbDes}d8 + ${modSag}`,
       resume: `${nbDes}d8 + ${modSag} : soigne une créature, ou la blesse (JS Con, DD ${dd}, moitié si réussi).`, regle: { cle: 'clerc:conduit-divin', debut: 'Étincelle divine.', fin: 'Renvoi des morts-vivants.' } },
     { id: 'renvoi-des-morts-vivants', nom: 'Renvoi des morts-vivants', sous: 'Action · 9 m',
@@ -116,6 +124,11 @@ export function optionsConduit(p: Personnage, dd: number, modSag: number): Optio
     if (source.id === 'survivance') {
       res.push({ id: 'survivance', nom: 'Survivance (Vie)', sous: 'Action · 9 m',
         resume: `${5 * niv} PV à répartir entre les alliés en péril, sans dépasser la moitié de leurs PV max.`, regle: { cle: 'domaine-de-la-vie:survivance' } })
+      continue
+    }
+    if (source.type === 'classe') {
+      res.push({ id: source.id, nom: source.nom, sous: classes[source.classe ?? '']?.nom ?? 'Classe',
+        resume: 'Option de ta classe. Touche « Lire la règle » pour savoir ce qu’elle fait.', regle: { cle: `${source.classe}:${source.id}` } })
       continue
     }
     const sc = p.niveaux.find((n) => n.classe === source.classe)?.sousClasse ?? ''

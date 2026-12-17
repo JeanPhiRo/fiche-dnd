@@ -121,16 +121,29 @@ export function effetSort(p: Personnage, s: Sort, niveauEmplacement = s.niveau):
   return res
 }
 
-export type ResultatPreparation = { ok: true; perso: Personnage } | { ok: false; raison: string }
+// `mj` : l'app propose « Le MJ l'autorise : changer quand même ».
+export type ResultatPreparation = { ok: true; perso: Personnage } | { ok: false; raison: string; mj?: boolean }
 
-// RM14 : préparer ou retirer un sort de classe. Seulement après un repos long, dans la limite de la table.
+// RM53 : comment une classe change ses sorts préparés (SRD 5.2.1).
+export type ModePreparation = 'repos-long' | 'un-repos-long' | 'un-niveau'
+export const modePreparation = (c: { incantation?: { preparation: string } } | undefined): ModePreparation =>
+  (['un-repos-long', 'un-niveau'].includes(c?.incantation?.preparation ?? '') ? c!.incantation!.preparation : 'repos-long') as ModePreparation
+
+// RM14, RM53 : préparer ou retirer un sort de classe, dans la limite de la table.
+// Clerc, druide : tout change après un repos long. Paladin, rôdeur : un sort par repos long. Barde : un sort par niveau.
 export function basculerPreparation(p: Personnage, id: string): ResultatPreparation {
   const s = sortRef(id)
   if (!s || s.niveau === 0) return { ok: false, raison: 'Les sorts mineurs sont toujours prêts.' }
   const existant = p.sorts.find((x) => x.ref === id)
-  if (existant?.toujours) return { ok: false, raison: 'Ce sort est toujours préparé : il vient de ton domaine ou d’un don.' }
-  if (!p.preparationOuverte) return { ok: false, raison: 'Tu pourras changer tes sorts préparés après ton prochain repos long.' }
-  if (existant?.prepare) return { ok: true, perso: { ...p, sorts: p.sorts.filter((x) => x.ref !== id) } }
+  if (existant?.toujours) return { ok: false, raison: 'Ce sort est toujours préparé : il vient de ta sous-classe ou d’un don.' }
+  const mode = modePreparation(classes[classeLanceur(p)?.classe ?? ''])
+  const quand = mode === 'un-niveau' ? 'au prochain niveau' : 'après ton prochain repos long'
+  if (!p.preparationOuverte) return { ok: false, raison: `Tu pourras changer tes sorts préparés ${quand}.`, mj: true }
+  if (existant?.prepare) {
+    if (mode !== 'repos-long' && (p.retraitsPrepares ?? 0) >= 1)
+      return { ok: false, raison: `Tu as déjà remplacé un sort : le prochain changement, ce sera ${quand}.`, mj: true }
+    return { ok: true, perso: { ...p, sorts: p.sorts.filter((x) => x.ref !== id), retraitsPrepares: (p.retraitsPrepares ?? 0) + 1 } }
+  }
   const { limite, prepares } = preparation(p)
   if (prepares >= limite) return { ok: false, raison: `Tu as déjà ${prepares} sorts préparés sur ${limite} : retires-en un d’abord.` }
   return { ok: true, perso: { ...p, sorts: [...p.sorts.filter((x) => x.ref !== id), { ref: id, prepare: true, source: 'classe', toujours: false }] } }
@@ -142,9 +155,10 @@ export const estPrepare = (p: Personnage, id: string) => p.sorts.some((x) => x.r
 export function sortsDeClasse(p: Personnage): Sort[] {
   const n = classeLanceur(p)
   if (!n) return []
-  const nom = classes[n.classe].nom
+  // Lot 8a : Secrets magiques (barde 10) ouvre les listes du Clerc, du Druide et du Magicien.
+  const listes = codeActif(p, 'secrets-magiques') ? [classes[n.classe].nom, 'Clerc', 'Druide', 'Magicien'] : [classes[n.classe].nom]
   const max = emplacements(p).length
-  return sorts.filter((s) => s.classes.includes(nom) && s.niveau >= 1 && s.niveau <= max)
+  return sorts.filter((s) => s.classes.some((c) => listes.includes(c)) && s.niveau >= 1 && s.niveau <= max)
 }
 
 // ---------- Sorts d'origine : traits d'espèce (lignage, héritage) et don Initié à la magie ----------

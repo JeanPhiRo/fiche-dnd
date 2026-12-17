@@ -15,7 +15,7 @@ export function FeuilleCompetence({ c: c0, onFermer }: Fermer & { c: LigneCompet
   return (
     <Feuille titre={c.nom} sousTitre={`${c.carac.toUpperCase()}${c.maitrise ? ` · maîtrisée (${c.source})` : ''}`} onFermer={onFermer}>
       <Calcul lignes={[{ libelle: NOM_CARAC[c.carac], valeur: signe(mod) }, ...(c.maitrise ? [{ libelle: 'Maîtrise', valeur: signe(pb) }] : []),
-        ...(c.expertise ? [{ libelle: 'Expertise', valeur: signe(pb) }] : [])]} total={{ libelle: 'Bonus', valeur: signe(c.bonus) }} />
+        ...(c.expertise ? [{ libelle: 'Expertise', valeur: signe(pb) }] : []), ...(c.autres ?? []).map((x) => ({ libelle: x.libelle, valeur: signe(x.valeur) }))]} total={{ libelle: 'Bonus', valeur: signe(c.bonus) }} />
       <JetD20 libelle={c.nom} bonus={c.bonus} jet="test" />
       <ModifierValeur cle={`competence:${c.id}`} libelle={c.nom} lire={(q) => competencesCalculees(q).find((x) => x.id === c.id)!.bonus} min={-10} max={30} />
       <div className="texte-regle">

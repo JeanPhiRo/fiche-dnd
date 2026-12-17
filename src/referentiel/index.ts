@@ -5,16 +5,6 @@ import sortsJson from '../../referentiel/sorts.json'
 import armesJson from '../../referentiel/armes.json'
 import armuresJson from '../../referentiel/armures.json'
 import competencesJson from '../../referentiel/competences.json'
-import clercJson from '../../referentiel/classes/clerc.json'
-import guerrierJson from '../../referentiel/classes/guerrier.json'
-import barbareJson from '../../referentiel/classes/barbare.json'
-import moineJson from '../../referentiel/classes/moine.json'
-import roublardJson from '../../referentiel/classes/roublard.json'
-import vieJson from '../../referentiel/sous-classes/domaine-de-la-vie.json'
-import championJson from '../../referentiel/sous-classes/champion.json'
-import berserkerJson from '../../referentiel/sous-classes/voie-du-berserker.json'
-import paumeJson from '../../referentiel/sous-classes/credo-de-la-paume.json'
-import voleurJson from '../../referentiel/sous-classes/voleur.json'
 import historiquesJson from '../../referentiel/historiques.json'
 import especesJson from '../../referentiel/especes.json'
 import donsJson from '../../referentiel/dons.json'
@@ -28,8 +18,34 @@ export const sorts = sortsJson as Sort[]
 export const armes = armesJson as Arme[]
 export const armures = armuresJson as Armure[]
 export const competences = competencesJson as { id: string; nom: string; carac: 'for' | 'dex' | 'con' | 'int' | 'sag' | 'cha'; }[]
-export const classes: Record<string, Classe> = parCle([barbareJson, clercJson, guerrierJson, moineJson, roublardJson] as Classe[])
-export const sousClasses: Record<string, SousClasse> = parCle([vieJson, championJson, berserkerJson, paumeJson, voleurJson] as SousClasse[])
+// Lot 8 : les classes (et leurs sous-classes du SRD) se chargent à la demande, pas au démarrage.
+// chargerClasses() est appelé avant d'ouvrir un personnage, la création ou la montée ; classes[] est rempli au fur et à mesure.
+export const classes: Record<string, Classe> = {}
+export const sousClasses: Record<string, SousClasse> = {}
+export const NOMS_CLASSES: Record<string, string> = {
+  barbare: 'Barbare', barde: 'Barde', clerc: 'Clerc', druide: 'Druide', ensorceleur: 'Ensorceleur', guerrier: 'Guerrier',
+  magicien: 'Magicien', moine: 'Moine', occultiste: 'Occultiste', paladin: 'Paladin', rodeur: 'Rôdeur', roublard: 'Roublard',
+}
+const fichiersClasses = import.meta.glob<{ default: Classe }>('../../referentiel/classes/*.json')
+const fichiersSousClasses = import.meta.glob<{ default: SousClasse }>('../../referentiel/sous-classes/*.json')
+const fichier = (liste: Record<string, unknown>, id: string) => Object.keys(liste).find((k) => k.endsWith(`/${id}.json`))
+/** Les classes livrées avec l'app (celles qui ont un fichier), dans l'ordre alphabétique. */
+export const CLASSES_DISPONIBLES = Object.keys(fichiersClasses).map((k) => k.replace(/^.*\/|\.json$/g, '')).sort()
+export const SOUS_CLASSES_SRD = Object.keys(fichiersSousClasses).map((k) => k.replace(/^.*\/|\.json$/g, ''))
+export async function chargerClasses(ids: string[] = CLASSES_DISPONIBLES): Promise<void> {
+  await Promise.all([...new Set(ids)].filter((id) => !classes[id]).map(async (id) => {
+    const f = fichier(fichiersClasses, id)
+    if (!f) return
+    const c = structuredClone((await fichiersClasses[f]()).default)
+    for (const sc of c.sousClasses) {
+      const g = fichier(fichiersSousClasses, sc)
+      if (g) sousClasses[sc] = (await fichiersSousClasses[g]()).default
+    }
+    // Sous-classes de pack ou de Mes contenus fusionnées avant le chargement de la classe.
+    for (const sc of Object.values(sousClasses)) if (sc.classe === id && !c.sousClasses.includes(sc.id)) c.sousClasses.push(sc.id)
+    classes[id] = c
+  }))
+}
 export const historiques: Record<string, Historique> = parCle(historiquesJson as Historique[])
 export const especes: Record<string, Espece> = parCle(especesJson as Espece[])
 export const dons: Record<string, Don> = parCle(donsJson as Don[])
