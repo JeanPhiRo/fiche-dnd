@@ -7,6 +7,7 @@ import type { Carac, LigneEquipement, Objet } from '../referentiel/schemas'
 import { CARACS } from './caracteristiques'
 import { seuilXp } from './progression'
 import { pvMax } from './defense'
+import { armeDansCategories } from './categories-armes'
 
 // ---------- RM1 : valeurs de départ ----------
 export type Methode = 'standard' | 'points' | 'des'
@@ -16,6 +17,7 @@ export const COUT_POINTS: Record<number, number> = { 8: 0, 9: 1, 10: 2, 11: 3, 1
 export const BUDGET_POINTS = 27
 export const pointsDepenses = (v: Partial<Record<Carac, number>>) => CARACS.reduce((s, c) => s + (COUT_POINTS[v[c] ?? 8] ?? 0), 0)
 // 4d6, on garde les 3 plus grands ; pas de relance.
+export const OUTIL_DE_CLASSE = '@outil-de-classe'
 // « Un type d'outils d'artisan au choix » (historiques hors SRD, Mes contenus) : les 17 outils d'artisan du SRD.
 const OUTILS_ARTISAN = ['materiel-d-alchimiste', 'materiel-de-brasseur', 'materiel-de-calligraphe', 'materiel-de-peintre', 'outils-de-bricoleur', 'outils-de-cartographe',
   'outils-de-charpentier', 'outils-de-cordonnier', 'outils-de-forgeron', 'outils-de-joaillier', 'outils-de-macon', 'outils-de-menuisier', 'outils-de-potier',
@@ -48,6 +50,8 @@ export type Brouillon = {
   donEspece: string | null // humain, Polyvalent : un don d'origine
   donStyle: string | null // guerrier : un don de style de combat
   bottes: string[]
+  // Lot 7 : roublard, Expertise (deux compétences maîtrisées). Absent dans les brouillons d'avant.
+  expertises?: string[]
   mineurs: string[]
   prepares: string[]
   initie: Record<string, ChoixInitie> // source du don Initié à la magie (historique, humain) → ses sorts
@@ -63,7 +67,7 @@ export type Brouillon = {
 
 export const brouillonVide = (): Brouillon => ({
   etape: 0, classe: null, historique: null, espece: null, bonus: {}, methode: 'standard', base: {}, tirages: [], vraisDes: false,
-  taille: null, options: {}, competences: {}, outils: {}, donEspece: null, donStyle: null, bottes: [], mineurs: [], prepares: [],
+  taille: null, options: {}, competences: {}, outils: {}, donEspece: null, donStyle: null, bottes: [], expertises: [], mineurs: [], prepares: [],
   initie: {}, langues: [], equipementClasse: null, equipementHistorique: null, nom: '', alignement: '', apparence: '', niveauDepart: 1,
 })
 
@@ -98,6 +102,7 @@ export type BlocDeChoix =
   | { type: 'option'; id: string; titre: string; options: { id: string; nom: string }[] }
   | { type: 'competences'; source: string; titre: string; nombre: number; parmi: string[]; outils?: boolean }
   | { type: 'outil'; source: string; titre: string; parmi: string[] }
+  | { type: 'expertise'; titre: string; nombre: number }
   | { type: 'don'; source: 'espece' | 'style'; titre: string; parmi: string[] }
   | { type: 'bottes'; titre: string; nombre: number; parmi: string[] }
   | { type: 'mineurs' | 'prepares'; titre: string; nombre: number; parmi: string[] }
@@ -148,16 +153,20 @@ export function blocsDeChoix(b: Brouillon, outilsConnus: string[] = []): BlocDeC
     if (d.id === 'initie-a-la-magie') blocs.push({ type: 'initie', source: d.source, titre: `Initié à la magie (${d.source === 'espece' ? e.nom : h.nom})`, liste: d.liste ?? null })
     if (d.id === 'doue') blocs.push({ type: 'competences', source: `doue-${d.source}`, titre: 'Doué : 3 compétences ou outils', nombre: 3, parmi: [...COMPETENCES_TOUTES, ...outilsConnus], outils: true })
   }
+  if (c.outilAuChoix) blocs.push({ type: 'outil', source: c.id, titre: `Outil ou instrument (${c.nom})`, parmi: [...OUTILS_ARTISAN, 'instrument-de-musique'] })
   if ('choix' in h.outil) blocs.push({ type: 'outil', source: h.id, titre: `Outil (${h.nom})`, parmi: h.outil.choix === 'artisan' ? [...OUTILS_ARTISAN] : [h.outil.choix] })
+  // Expertise (roublard) : parmi les compétences maîtrisées, une fois les autres blocs remplis.
+  const expertise = c.aptitudes.filter((a) => a.niveau === 1).flatMap((a) => a.effets ?? []).find((x) => x.type === 'special' && x.code === 'expertise')
+  if (expertise?.type === 'special') blocs.push({ type: 'expertise', titre: 'Expertise', nombre: expertise.nombre ?? 2 })
   blocs.push({ type: 'langues', titre: 'Langues', nombre: 2, parmi: langues.filter((l) => l.rarete === 'courante' && l.id !== 'commun').map((l) => l.id) })
   blocs.push({ type: 'equipement', source: 'classe', titre: `Équipement de ${c.nom.toLowerCase()}`, options: (['A', 'B'] as const).flatMap((k) => (c.equipement[k] ? [{ id: k, lignes: c.equipement[k]! }] : [])) })
   blocs.push({ type: 'equipement', source: 'historique', titre: `Équipement (${h.nom})`, options: (['A', 'B'] as const).flatMap((k) => (h.equipement[k] ? [{ id: k, lignes: h.equipement[k]! }] : [])) })
   return blocs
 }
 
-// Armes d'une catégorie maîtrisée (« courantes », « guerre »), pour les bottes d'arme.
+// Armes d'une catégorie maîtrisée, pour les bottes d'arme.
 export function armesMaitrisees(cats: string[]): string[] {
-  return ARMES.filter((a) => (a.categorie === 'courante' && cats.includes('courantes')) || (a.categorie === 'guerre' && cats.includes('guerre'))).map((a) => a.id)
+  return ARMES.filter((a) => armeDansCategories(a, cats)).map((a) => a.id)
 }
 
 // Compétences déjà acquises par l'historique (et par les autres choix), pour les griser (RM22).
@@ -176,12 +185,16 @@ function nomSource(b: Brouillon, source: string): string {
   return source
 }
 
+// Expertises encore valables : une compétence décochée ailleurs perd son expertise.
+export const expertisesValides = (b: Brouillon) => { const m = competencesAcquises(b); return (b.expertises ?? []).filter((x) => m.has(x)) }
+
 // Ce qui manque encore à un bloc (0 = complet).
 export function manque(b: Brouillon, bloc: BlocDeChoix): number {
   switch (bloc.type) {
     case 'option': return b.options[bloc.id] ? 0 : 1
     case 'competences': return Math.max(0, bloc.nombre - (b.competences[bloc.source]?.length ?? 0) - (bloc.outils ? b.outils[bloc.source]?.length ?? 0 : 0))
     case 'outil': return b.outils[bloc.source]?.length ? 0 : 1
+    case 'expertise': return Math.max(0, bloc.nombre - expertisesValides(b).length)
     case 'don': return (bloc.source === 'espece' ? b.donEspece : b.donStyle) ? 0 : 1
     case 'bottes': return Math.max(0, bloc.nombre - b.bottes.length)
     case 'mineurs': return Math.max(0, bloc.nombre - b.mineurs.length)
@@ -253,6 +266,7 @@ export function creerPersonnage(b: Brouillon, catalogue: Objet[], id: string, ma
   for (const [source, ref] of Object.entries(b.options)) choix.push({ niveau: 1, type: 'option', source, ref })
   for (const [source, refs] of Object.entries(b.competences)) if (refs.length) choix.push({ niveau: 1, type: 'competences', source, refs })
   for (const [source, refs] of Object.entries(b.outils)) if (refs.length) choix.push({ niveau: 1, type: 'outils', source, refs })
+  if (expertisesValides(b).length) choix.push({ niveau: 1, type: 'expertise', source: 'expertise', refs: expertisesValides(b) })
   choix.push({ niveau: 1, type: 'don', source: h.id, ref: h.don.id })
   if (b.donEspece) choix.push({ niveau: 1, type: 'don', source: e.id, ref: b.donEspece })
   if (b.donStyle) choix.push({ niveau: 1, type: 'don', source: 'style-de-combat', ref: b.donStyle })
@@ -261,7 +275,9 @@ export function creerPersonnage(b: Brouillon, catalogue: Objet[], id: string, ma
     ...Object.values(b.initie).flatMap((i) => [...i.mineurs, ...(i.sort ? [i.sort] : [])].map((ref) => ({ ref, prepare: true, source: 'don' as const, toujours: true }))),
     ...b.prepares.map((ref) => ({ ref, prepare: true, source: 'classe' as const, toujours: false })),
   ]
+  // « @outil-de-classe » : l'outil ou l'instrument choisi pour la maîtrise de la classe (moine).
   const lignes = [...(c.equipement[b.equipementClasse ?? 'A'] ?? []), ...(h.equipement[b.equipementHistorique ?? 'A'] ?? [])]
+    .flatMap((l) => ('ref' in l && l.ref === OUTIL_DE_CLASSE ? (b.outils[c.id]?.[0] ? [{ ...l, ref: b.outils[c.id][0] }] : []) : [l]))
   const { objets, bourse } = equiper(lignes, catalogue)
   const p: Personnage = {
     id, versionSchema: 1, nom: b.nom.trim(), campagne: null, xp: seuilXp(b.niveauDepart ?? 1), progression: 'xp',
@@ -271,7 +287,7 @@ export function creerPersonnage(b: Brouillon, catalogue: Objet[], id: string, ma
       bonus: Object.fromEntries(Object.entries(b.bonus).filter(([, x]) => x)), langues: ['commun', ...b.langues],
     },
     niveaux: [{ classe: c.id, niveau: 1, sousClasse: null, pvGagnes: [c.deDeVie] }],
-    choix, expertises: [], bottes: b.bottes,
+    choix, expertises: expertisesValides(b), bottes: b.bottes,
     pv: { actuels: 0, temporaires: 0 }, desDeVieDepenses: 0, inspiration: false, epuisement: 0,
     jetsContreLaMort: { reussites: 0, echecs: 0 },
     sorts, emplacementsDepenses: {}, sortGratuitUtilise: false,

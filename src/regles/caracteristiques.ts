@@ -34,8 +34,14 @@ export function valeurs(p: Personnage): Record<Carac, number> {
     const epique = ch.ref ? /^faveur-/.test(ch.ref) : false
     for (const c of ch.refs ?? []) { plus[c] ??= { normal: 0, epique: 0 }; plus[c][epique ? 'epique' : 'normal'] += 1 }
   }
+  // Niveau 20 : Champion primitif (barbare, FOR et CON) et Esprit et corps (moine, DEX et SAG) : +4, maximum 25.
+  const niv20: Partial<Record<Carac, number>> = {
+    ...(codeActif(p, 'champion-primitif') ? { for: 4, con: 4 } : {}),
+    ...(codeActif(p, 'esprit-et-corps') ? { dex: 4, sag: 4 } : {}),
+  }
   for (const c of CARACS) {
-    const base = Math.min(20, p.caracteristiques[c] + (p.origine.bonus[c] ?? 0) + (plus[c]?.normal ?? 0))
+    let base = Math.min(20, p.caracteristiques[c] + (p.origine.bonus[c] ?? 0) + (plus[c]?.normal ?? 0))
+    if (niv20[c]) base = Math.max(base, Math.min(25, base + niv20[c]))
     r[c] = valeurAjustee(p, `carac:${c}`, Math.min(30, base + (plus[c]?.epique ?? 0)))
   }
   return r

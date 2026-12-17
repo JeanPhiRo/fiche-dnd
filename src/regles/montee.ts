@@ -2,10 +2,10 @@
 // demande (besoinsMontee), ce qui manque encore (manqueMontee) et le personnage d'après (monterNiveau).
 // L'assistant n'affiche que les étapes du niveau atteint. Le multiclassage viendra au lot 9 :
 // on monte toujours la première classe.
-import { classes, dons, sort as sortRef, sousClasses } from '../referentiel'
+import { classes, competences as COMPETENCES, dons, sort as sortRef, sousClasses } from '../referentiel'
 import type { Carac, Don } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
-import { CARACS, modificateur, niveauTotal, valeurs } from './caracteristiques'
+import { CARACS, maitrisesCompetences, modificateur, niveauTotal, valeurs } from './caracteristiques'
 import { armesMaitrisees, sortsDeListe } from './creation'
 import { moyenneDe, pvMax } from './defense'
 import { effetsActifs } from './effets'
@@ -26,6 +26,9 @@ export type Besoins = {
   options: { id: string; nom: string; options: { id: string; nom: string }[] }[]
   donStyle: string[] | null
   bottes: Liste | null
+  // Lot 7 : compétences au choix (Savoir primal) et Expertise (roublard niveau 6).
+  competences: (Liste & { source: string; nom: string })[]
+  expertise: Liste | null
   mineurs: Liste | null
   prepares: Liste | null
   niveauSortMax: number
@@ -39,6 +42,8 @@ export type ChoixMontee = {
   options: Record<string, string>
   donStyle?: string
   bottes: string[]
+  competences?: Record<string, string[]>
+  expertises?: string[]
   mineurs: string[]
   prepares: string[]
 }
@@ -98,6 +103,11 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
     ? Object.values(dons).filter((d) => d.categorie === 'style' && !pris.has(d.id)).map((d) => d.id) : null
   const plusBottes = (prog.colonnes['bottes-d-arme'] ?? 0) - (avant.colonnes['bottes-d-arme'] ?? 0)
   const bottes = plusBottes > 0 ? { nombre: plusBottes, parmi: armesMaitrisees(c.maitrises.armes).filter((x) => !p.bottes.includes(x)) } : null
+  const maitrisees = new Set(maitrisesCompetences(p).map((x) => x.competence))
+  const competences = aptitudes.flatMap((a) => (a.effets ?? []).flatMap((e) => (e.type === 'maitrise' && e.domaine === 'competence' && e.choix
+    ? [{ source: a.id, nom: a.nom, nombre: e.choix, parmi: (e.parmi ?? COMPETENCES.map((x) => x.id)).filter((x) => !maitrisees.has(x)) }] : [])))
+  const nbExpertise = aptitudes.flatMap((a) => a.effets ?? []).reduce((s, e) => s + (e.type === 'special' && e.code === 'expertise' ? e.nombre ?? 2 : 0), 0)
+  const expertise = nbExpertise ? { nombre: nbExpertise, parmi: [...maitrisees].filter((x) => !p.expertises.includes(x)) } : null
   let mineurs: Liste | null = null, prepares: Liste | null = null
   const niveauSortMax = prog.emplacements.length
   if (c.incantation) {
@@ -117,7 +127,7 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
     aptitudes: [...aptsClasse.map((a) => ({ id: a.id, nom: a.nom, cle: `${c.id}:${a.id}` })), ...aptsSc.map((a) => ({ id: a.id, nom: a.nom, cle: `${sc}:${a.id}` }))]
       .filter((a) => !/^sous-classe-de-/.test(a.id)),
     sousClasse: !n0.sousClasse && nc === c.sousClasseNiveau ? c.sousClasses : null,
-    amelioration, options, donStyle, bottes, mineurs, prepares, niveauSortMax,
+    amelioration, options, donStyle, bottes, competences, expertise, mineurs, prepares, niveauSortMax,
   }
 }
 
@@ -128,7 +138,7 @@ export function etapesMontee(b: Besoins): Etape[] {
     'pv',
     ...(b.sousClasse ? ['sous-classe' as const] : []),
     ...(b.amelioration ? ['amelioration' as const] : []),
-    ...(b.options.length || b.donStyle || b.bottes ? ['choix' as const] : []),
+    ...(b.options.length || b.donStyle || b.bottes || b.competences.length || b.expertise ? ['choix' as const] : []),
     ...(b.mineurs || b.prepares ? ['sorts' as const] : []),
     'recap',
   ]
@@ -160,6 +170,8 @@ export function manqueMontee(p: Personnage, b: Besoins, etape: Etape, ch: ChoixM
     for (const o of b.options) if (!ch.options[o.id]) return `Choisis une option pour ${o.nom}.`
     if (b.donStyle && !ch.donStyle) return 'Choisis un style de combat.'
     if (b.bottes && ch.bottes.length < b.bottes.nombre) return `Choisis encore ${b.bottes.nombre - ch.bottes.length} botte(s) d’arme.`
+    for (const c of b.competences) if ((ch.competences?.[c.source]?.length ?? 0) < c.nombre) return `Choisis une compétence pour ${c.nom}.`
+    if (b.expertise && (ch.expertises?.length ?? 0) < b.expertise.nombre) return `Choisis encore ${b.expertise.nombre - (ch.expertises?.length ?? 0)} compétence(s) pour l’Expertise.`
   }
   if (etape === 'sorts') {
     if (b.mineurs && ch.mineurs.length < b.mineurs.nombre) return `Choisis encore ${b.mineurs.nombre - ch.mineurs.length} sort(s) mineur(s).`
@@ -183,6 +195,9 @@ export function monterNiveau(p: Personnage, ch: ChoixMontee, maintenant = new Da
   }
   for (const o of b.options) if (ch.options[o.id]) ajout({ niveau: 0, type: 'option', source: o.id, ref: ch.options[o.id] })
   if (b.donStyle && ch.donStyle) ajout({ niveau: 0, type: 'don', source: 'style-de-combat', ref: ch.donStyle })
+  for (const c of b.competences) if (ch.competences?.[c.source]?.length) ajout({ niveau: 0, type: 'competences', source: c.source, refs: ch.competences[c.source] })
+  const expertises = b.expertise ? (ch.expertises ?? []).slice(0, b.expertise.nombre) : []
+  if (expertises.length) ajout({ niveau: 0, type: 'expertise', source: 'expertise', refs: expertises })
   // Sorts : on ajoute sans rien retirer (analyse du lot 4). Les sorts de domaine deviennent « toujours préparés ».
   const domaine = sortsDeSousClasse(sousClasse, n0.sousClasse ? n0.niveau : 0, nc)
   const sorts = [
@@ -197,6 +212,7 @@ export function monterNiveau(p: Personnage, ch: ChoixMontee, maintenant = new Da
     niveaux: [{ ...n0, niveau: nc, sousClasse, pvGagnes: [...n0.pvGagnes, de] }, ...p.niveaux.slice(1)],
     choix,
     bottes: b.bottes ? [...p.bottes, ...ch.bottes] : p.bottes,
+    expertises: [...p.expertises, ...expertises],
     sorts,
     modifieLe: maintenant,
   }

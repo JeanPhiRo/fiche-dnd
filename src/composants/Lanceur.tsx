@@ -76,7 +76,7 @@ export function JetD20({ libelle, bonus, jet = 'libre', carac, nom }: { libelle:
   )
 }
 
-export function JetDes({ formule, libelle, critique = false, nom }: { formule: string; libelle: string; critique?: boolean; nom?: string }) {
+export function JetDes({ formule, libelle, critique = false, nom, bouton }: { formule: string; libelle: string; critique?: boolean; nom?: string; bouton?: string }) {
   const [res, setRes] = useState<ReturnType<typeof lancerFormule> | null>(null)
   const [crit, setCrit] = useState(false)
   const { roule, tour, demarrer } = useRoulement()
@@ -99,7 +99,7 @@ export function JetDes({ formule, libelle, critique = false, nom }: { formule: s
         </div>
       )}
       <div className="grille-2">
-        <Bouton variante="contour" icone="d20" desactive={roule} onClick={() => jeter(false)}>{formule}</Bouton>
+        <Bouton variante="contour" icone="d20" desactive={roule} onClick={() => jeter(false)}>{bouton ?? formule}</Bouton>
         {critique && <Bouton variante="discret" desactive={roule} onClick={() => jeter(true)}>Critique</Bouton>}
       </div>
       {crit && res && !roule && <p className="doux">Coup critique : dés doublés ({f}).</p>}

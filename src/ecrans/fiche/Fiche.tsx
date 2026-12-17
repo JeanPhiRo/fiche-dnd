@@ -28,7 +28,7 @@ export function Fiche() {
 
   const ligneComp = (c: LigneCompetence) => (
     <Ligne key={c.id} onClick={() => setOuvert({ comp: c })}
-      titre={<><MarqueurMaitrise niveau={c.maitrise ? 'maitrise' : 'aucune'} />{c.nom}{c.source && <span className="doux">({c.source})</span>}{estModifie(p, `competence:${c.id}`) && <span className="crayon-ligne" role="img" aria-label="modifiée à la main"><Icone nom="crayon" taille={12} /></span>}</>}
+      titre={<><MarqueurMaitrise niveau={c.expertise ? 'expertise' : c.maitrise ? 'maitrise' : 'aucune'} />{c.nom}{c.source && <span className="doux">({c.source})</span>}{estModifie(p, `competence:${c.id}`) && <span className="crayon-ligne" role="img" aria-label="modifiée à la main"><Icone nom="crayon" taille={12} /></span>}</>}
       droite={<span className="comp-droite"><span className="badge">{c.carac.toUpperCase()}</span><span className="chiffre-m">{signe(c.bonus)}</span></span>} />
   )
 
@@ -49,7 +49,7 @@ export function Fiche() {
           <button className="tuile" onClick={() => setOuvert('maitrise')}><span className="etiquette">Maîtrise</span><span className="chiffre-l">{signe(pb)}</span></button>
           <button className="tuile" onClick={() => setOuvert('passive')}><span className="etiquette">Perception passive</span><span className="chiffre-l">{perceptionPassive(p)}</span></button>
         </div>
-        <Carte titre="Compétences maîtrisées">
+        <Carte titre="Compétences maîtrisées" droite={comps.some((c) => c.expertise) ? <><MarqueurMaitrise niveau="expertise" /> Expertise (maîtrise doublée)</> : undefined}>
           {comps.filter((c) => c.maitrise).map(ligneComp)}
           <button className="lien" onClick={() => setOuvert('toutes')}>Toutes les compétences ({comps.length})</button>
         </Carte>

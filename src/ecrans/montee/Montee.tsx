@@ -9,7 +9,7 @@ import { ReglesALire, TexteRegle, useTexte } from '../../composants/TexteRegle'
 import DESCRIPTIONS from '../../../referentiel/textes/descriptions-creation.json'
 import { depot, lancer, noterLancer, useMagasin, useModifier, usePerso } from '../../etat/magasin'
 import type { Personnage } from '../../donnees/personnage'
-import { arme, classes, dons, sort, sousClasses } from '../../referentiel'
+import { arme, classes, competences as COMPETENCES, dons, sort, sousClasses } from '../../referentiel'
 import type { Carac } from '../../referentiel/schemas'
 import { CARACS, maitriseDe, modificateur, NOM_CARAC, niveauTotal, signe, valeurs } from '../../regles/caracteristiques'
 import { bottesMax, critiqueSur, nombreAttaques } from '../../regles/combat'
@@ -232,9 +232,29 @@ function EtapeChoix({ b, ch, changer }: Props) {
             onClick={() => changer({ bottes: basculer(ch.bottes, x, b.bottes!.nombre) })} />)}
         </BlocChoix>
       )}
+      {b.competences.map((c) => {
+        const pris = ch.competences?.[c.source] ?? []
+        return (
+          <div key={c.source} className="pile">
+            <BlocChoix titre={`${c.nom} : ${c.nombre} compétence${c.nombre > 1 ? 's' : ''}`} choisis={pris.length} max={c.nombre}>
+              {[...c.parmi].sort(parNom(nomCompetence)).map((x) => <PuceChoix key={x} libelle={nomCompetence(x)} etat={pris.includes(x) ? 'cochee' : 'libre'}
+                onClick={() => changer({ competences: { ...ch.competences, [c.source]: basculer(pris, x, c.nombre) } })} />)}
+            </BlocChoix>
+            <TexteRegle regle={{ cle: `${b.classe}:${c.source}` }} />
+          </div>
+        )
+      })}
+      {b.expertise && (
+        <BlocChoix titre={`Expertise : ${b.expertise.nombre} compétences`} choisis={ch.expertises?.length ?? 0} max={b.expertise.nombre}>
+          <p className="doux">Ta maîtrise compte double sur ces compétences. Seules celles que tu maîtrises sont proposées.</p>
+          {[...b.expertise.parmi].sort(parNom(nomCompetence)).map((x) => <PuceChoix key={x} libelle={nomCompetence(x)} etat={ch.expertises?.includes(x) ? 'cochee' : 'libre'}
+            onClick={() => changer({ expertises: basculer(ch.expertises ?? [], x, b.expertise!.nombre) })} />)}
+        </BlocChoix>
+      )}
     </>
   )
 }
+const nomCompetence = (id: string) => COMPETENCES.find((c) => c.id === id)?.nom ?? id
 
 // Description courte : écrite pour l'app (SRD) ou venue du pack (« sous-classe:description »).
 function DescriptionSousClasse({ id }: { id: string }) {

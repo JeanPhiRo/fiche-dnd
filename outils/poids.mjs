@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 
-const LIMITE = 150
+const LIMITE = 160 // relevée de 150 à 160 ko au lot 7 (décision du 16/12/2026)
 const dist = new URL('../dist/', import.meta.url)
 const html = readFileSync(new URL('index.html', dist), 'utf8')
 const base = html.match(/src="([^"]*\/)assets\//)?.[1] ?? '/'

@@ -35,8 +35,8 @@ describe('Référentiel SRD 5.2.1 FR : schémas et volumes', () => {
     expect(etats.length).toBe(15) // 14 états + Épuisement
     expect(competences.length).toBe(18)
     for (const c of competences) expect((textesCompetences as Record<string, string>)[c.id]?.length, c.id).toBeGreaterThan(20)
-    expect(Object.keys(classes).sort()).toEqual(['clerc', 'guerrier'])
-    expect(Object.keys(sousClasses).sort()).toEqual(['champion', 'domaine-de-la-vie'])
+    expect(Object.keys(classes).sort()).toEqual(['barbare', 'clerc', 'guerrier', 'moine', 'roublard'])
+    expect(Object.keys(sousClasses).sort()).toEqual(['champion', 'credo-de-la-paume', 'domaine-de-la-vie', 'voie-du-berserker', 'voleur'])
     expect(Object.keys(especes).length).toBe(9)
     expect(Object.keys(historiques).sort()).toEqual(['acolyte', 'criminel', 'sage', 'soldat'])
     expect(Object.keys(dons).length).toBe(17)
@@ -91,7 +91,7 @@ describe('Référentiel : les références tiennent', () => {
     const eq = await chargerEquipement()
     const connus = new Map([...armes, ...armures, ...eq].map((o) => [o.id, o as { id: string; variantes?: { id: string }[] }]))
     const verifier = (l: LigneEquipement) => {
-      if (!('ref' in l)) return
+      if (!('ref' in l) || l.ref === '@outil-de-classe') return
       expect(connus.has(l.ref), l.ref).toBe(true)
       if (l.variante) expect(connus.get(l.ref)!.variantes?.some((v) => v.id === l.variante), l.variante).toBe(true)
     }

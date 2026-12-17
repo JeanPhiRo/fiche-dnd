@@ -57,6 +57,9 @@ export function Combat({ versSac }: { versSac: () => void }) {
           <div className="puces espace-haut">
             {conc && <><PuceEtat concentration libelle={`Concentration : ${conc.nom}`} />
               <button className="lien" onClick={() => modifier((q) => ({ ...q, concentration: null }))}>Arrêter</button></>}
+            {/* Lot 7 : la rage se voit ici ; on y met fin à la main (le repos la termine aussi). */}
+            {p.modes?.includes('rage') && <><PuceEtat mode libelle="En rage" onClick={() => setOuvert({ capacite: 'rage' })} />
+              <button className="lien" onClick={() => modifier((q) => ({ ...q, modes: (q.modes ?? []).filter((m) => m !== 'rage') }))}>Finir</button></>}
             {p.epuisement > 0 && <PuceEtat libelle={`Épuisement ${p.epuisement}`} onClick={() => setOuvert({ etat: 'epuisement' })} />}
             {p.etats.map((e) => <PuceEtat key={e} libelle={nomEtat(e)} onClick={() => setOuvert({ etat: e })} />)}
             <button className="puce puce-ajout" onClick={() => setOuvert('etats')}>+ État</button>

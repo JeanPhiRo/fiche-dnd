@@ -7,8 +7,14 @@ import armuresJson from '../../referentiel/armures.json'
 import competencesJson from '../../referentiel/competences.json'
 import clercJson from '../../referentiel/classes/clerc.json'
 import guerrierJson from '../../referentiel/classes/guerrier.json'
+import barbareJson from '../../referentiel/classes/barbare.json'
+import moineJson from '../../referentiel/classes/moine.json'
+import roublardJson from '../../referentiel/classes/roublard.json'
 import vieJson from '../../referentiel/sous-classes/domaine-de-la-vie.json'
 import championJson from '../../referentiel/sous-classes/champion.json'
+import berserkerJson from '../../referentiel/sous-classes/voie-du-berserker.json'
+import paumeJson from '../../referentiel/sous-classes/credo-de-la-paume.json'
+import voleurJson from '../../referentiel/sous-classes/voleur.json'
 import historiquesJson from '../../referentiel/historiques.json'
 import especesJson from '../../referentiel/especes.json'
 import donsJson from '../../referentiel/dons.json'
@@ -22,8 +28,8 @@ export const sorts = sortsJson as Sort[]
 export const armes = armesJson as Arme[]
 export const armures = armuresJson as Armure[]
 export const competences = competencesJson as { id: string; nom: string; carac: 'for' | 'dex' | 'con' | 'int' | 'sag' | 'cha'; }[]
-export const classes: Record<string, Classe> = parCle([clercJson, guerrierJson] as Classe[])
-export const sousClasses: Record<string, SousClasse> = parCle([vieJson, championJson] as SousClasse[])
+export const classes: Record<string, Classe> = parCle([barbareJson, clercJson, guerrierJson, moineJson, roublardJson] as Classe[])
+export const sousClasses: Record<string, SousClasse> = parCle([vieJson, championJson, berserkerJson, paumeJson, voleurJson] as SousClasse[])
 export const historiques: Record<string, Historique> = parCle(historiquesJson as Historique[])
 export const especes: Record<string, Espece> = parCle(especesJson as Espece[])
 export const dons: Record<string, Don> = parCle(donsJson as Don[])

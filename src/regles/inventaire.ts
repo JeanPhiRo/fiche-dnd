@@ -1,9 +1,9 @@
 // RM19 (charge), RM21 (monnaie), RM38 (alertes).
 import type { Personnage } from '../donnees/personnage'
-import { armure, especes } from '../referentiel'
+import { armure, colonne, especes } from '../referentiel'
 import { valeurs } from './caracteristiques'
 import { classeArmure } from './defense'
-import { bonus, valeurAjustee } from './effets'
+import { bonus, codeActif, niveauDeClasse, valeurAjustee } from './effets'
 import { effetsEtats } from './etats'
 
 const arrondi = (n: number) => Math.round(n * 10) / 10
@@ -22,7 +22,12 @@ export function poids(p: Personnage) {
 export function vitesse(p: Personnage): { metres: number; raisons: string[] } {
   let v = (especes[p.origine.espece]?.vitesse ?? 9) + bonus(p, 'vitesse')
   const raisons: string[] = []
-  const lourde = p.objets.filter((o) => o.place === 'equipe' && o.ref).map((o) => armure(o.ref!)).find((a) => a?.force)
+  const portees = p.objets.filter((o) => o.place === 'equipe' && o.ref).map((o) => armure(o.ref!)).filter((a) => !!a)
+  // Barbare : Déplacement rapide (+3 m sans armure lourde). Moine : Déplacement sans armure (ni armure ni bouclier).
+  if (codeActif(p, 'deplacement-rapide') && !portees.some((a) => a.categorie === 'lourde')) { v += 3; raisons.push('Déplacement rapide : +3 m') }
+  const sansArmure = colonne('moine', niveauDeClasse(p, 'moine'), 'deplacement-sans-armure')
+  if (codeActif(p, 'deplacement-sans-armure') && sansArmure && !portees.length) { v += sansArmure; raisons.push(`Déplacement sans armure : +${formatMetres(sansArmure)}`) }
+  const lourde = portees.find((a) => a.force)
   if (lourde && valeurs(p).for < lourde.force!) { v -= 3; raisons.push(`${lourde.nom} : Force ${lourde.force} requise`) }
   if (p.epuisement) { v -= 1.5 * p.epuisement; raisons.push(`Épuisement ${p.epuisement}`) }
   if (poids(p).surcharge) { v = Math.min(v, 1.5); raisons.push('Surcharge') }

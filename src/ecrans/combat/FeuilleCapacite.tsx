@@ -14,7 +14,7 @@ import { RAPPEL, rechargeTexte } from '../../regles/capacites'
 const DUREE_ANNULER = 8000
 
 // Ce qu'un usage peut changer, gardé pour pouvoir revenir en arrière.
-type Avant = Pick<Personnage, 'ressources' | 'pv' | 'inspiration'>
+type Avant = Pick<Personnage, 'ressources' | 'pv' | 'inspiration' | 'modes' | 'concentration'>
 export function useAnnuler() {
   const modifier = useModifier()
   const [avant, setAvant] = useState<Avant | null>(null)
@@ -24,7 +24,7 @@ export function useAnnuler() {
     return () => clearTimeout(t)
   }, [avant])
   return {
-    retenir: (p: Personnage) => setAvant({ ressources: p.ressources, pv: p.pv, inspiration: p.inspiration }),
+    retenir: (p: Personnage) => setAvant({ ressources: p.ressources, pv: p.pv, inspiration: p.inspiration, modes: p.modes, concentration: p.concentration }),
     possible: avant !== null,
     annuler: () => { if (avant) modifier((q) => ({ ...q, ...avant })); setAvant(null) },
     oublier: () => setAvant(null),
@@ -62,12 +62,14 @@ export function FeuilleCapacite({ id, onFermer }: Fermer & { id: string }) {
     <Feuille titre={r.nom} sousTitre={`${r.restants} sur ${r.total} · ${rechargeTexte(r)}`} onFermer={onFermer}>
       <div className="champ-ligne"><span className="etiquette">Utilisations</span><Pastilles libelle={r.nom} total={r.total} restants={r.restants} /></div>
       {RAPPEL[id] && <p>{RAPPEL[id](p).long}</p>}
-      <Bouton variante="plein" large desactive={r.restants === 0} onClick={utiliser}>Utiliser</Bouton>
+      {id === 'rage' && p.modes?.includes('rage')
+        ? <Bouton variante="contour" large onClick={() => modifier((q) => ({ ...q, modes: (q.modes ?? []).filter((m) => m !== 'rage') }))}>Mettre fin à la rage</Bouton>
+        : <Bouton variante="plein" large desactive={r.restants === 0} onClick={utiliser}>{id === 'rage' ? 'Entrer en rage' : 'Utiliser'}</Bouton>}
       {a.possible && usage && (
         <p className="resultat-usage">
           {usage.soins
             ? <>1d10 ({usage.soins.des[0]}) + {usage.soins.fixe} = <b>{usage.soins.total} PV</b> : {usage.soins.avant} → {usage.soins.apres}. </>
-            : <>Une utilisation dépensée. </>}
+            : id === 'rage' ? <>Te voilà en rage. </> : <>Une utilisation dépensée. </>}
           <button className="lien" onClick={annuler}>Annuler</button>
         </p>
       )}

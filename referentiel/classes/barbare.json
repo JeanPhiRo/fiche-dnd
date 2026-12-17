@@ -1,0 +1,599 @@
+{
+  "id": "barbare",
+  "nom": "Barbare",
+  "caracteristiquePrincipale": [
+    "for"
+  ],
+  "deDeVie": 12,
+  "sauvegardes": [
+    "for",
+    "con"
+  ],
+  "competences": {
+    "nombre": 2,
+    "parmi": [
+      "athletisme",
+      "dressage",
+      "intimidation",
+      "nature",
+      "perception",
+      "survie"
+    ]
+  },
+  "maitrises": {
+    "armes": [
+      "courantes",
+      "guerre"
+    ],
+    "armures": [
+      "legere",
+      "intermediaire",
+      "bouclier"
+    ],
+    "outils": []
+  },
+  "equipement": {
+    "A": [
+      {
+        "ref": "hache-a-deux-mains",
+        "quantite": 1
+      },
+      {
+        "ref": "hachette",
+        "quantite": 4
+      },
+      {
+        "ref": "paquetage-d-explorateur",
+        "quantite": 1
+      },
+      {
+        "pieces": 15,
+        "piece": "po"
+      }
+    ],
+    "B": [
+      {
+        "pieces": 75,
+        "piece": "po"
+      }
+    ]
+  },
+  "colonnes": [
+    {
+      "id": "rages",
+      "nom": "Rages"
+    },
+    {
+      "id": "degats-de-rage",
+      "nom": "Dégâts de Rage"
+    },
+    {
+      "id": "bottes-d-arme",
+      "nom": "Bottes d’arme"
+    }
+  ],
+  "sousClasseNiveau": 3,
+  "sousClasses": [
+    "voie-du-berserker"
+  ],
+  "progression": [
+    {
+      "niveau": 1,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "rage",
+          "libelle": "Rage"
+        },
+        {
+          "id": "bottes-d-arme",
+          "libelle": "Bottes d’arme"
+        },
+        {
+          "id": "defense-sans-armure",
+          "libelle": "Défense sans armure"
+        }
+      ],
+      "colonnes": {
+        "rages": 2,
+        "degats-de-rage": 2,
+        "bottes-d-arme": 2
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 2,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "sens-du-danger",
+          "libelle": "Sens du danger"
+        },
+        {
+          "id": "temerite",
+          "libelle": "Témérité"
+        }
+      ],
+      "colonnes": {
+        "rages": 2,
+        "degats-de-rage": 2,
+        "bottes-d-arme": 2
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 3,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "savoir-primal",
+          "libelle": "Savoir primal"
+        },
+        {
+          "id": "sous-classe-de-barbare",
+          "libelle": "Sous-classe de Barbare"
+        }
+      ],
+      "colonnes": {
+        "rages": 3,
+        "degats-de-rage": 2,
+        "bottes-d-arme": 2
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 4,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "rages": 3,
+        "degats-de-rage": 2,
+        "bottes-d-arme": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 5,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "attaque-supplementaire",
+          "libelle": "Attaque supplémentaire"
+        },
+        {
+          "id": "deplacement-rapide",
+          "libelle": "Déplacement rapide"
+        }
+      ],
+      "colonnes": {
+        "rages": 3,
+        "degats-de-rage": 2,
+        "bottes-d-arme": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 6,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "rages": 4,
+        "degats-de-rage": 2,
+        "bottes-d-arme": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 7,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "bond-instinctif",
+          "libelle": "Bond agressif"
+        },
+        {
+          "id": "instinct-sauvage",
+          "libelle": "Instinct sauvage"
+        }
+      ],
+      "colonnes": {
+        "rages": 4,
+        "degats-de-rage": 2,
+        "bottes-d-arme": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 8,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "rages": 4,
+        "degats-de-rage": 2,
+        "bottes-d-arme": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 9,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "coup-brutal",
+          "libelle": "Coup brutal"
+        }
+      ],
+      "colonnes": {
+        "rages": 4,
+        "degats-de-rage": 3,
+        "bottes-d-arme": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 10,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "rages": 4,
+        "degats-de-rage": 3,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 11,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "rage-implacable",
+          "libelle": "Rage implacable"
+        }
+      ],
+      "colonnes": {
+        "rages": 4,
+        "degats-de-rage": 3,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 12,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "rages": 5,
+        "degats-de-rage": 3,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 13,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "coup-brutal-ameliore",
+          "libelle": "Coup brutal amélioré"
+        }
+      ],
+      "colonnes": {
+        "rages": 5,
+        "degats-de-rage": 3,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 14,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "rages": 5,
+        "degats-de-rage": 3,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 15,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "rage-persistante",
+          "libelle": "Rage persistante"
+        }
+      ],
+      "colonnes": {
+        "rages": 5,
+        "degats-de-rage": 3,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 16,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "rages": 5,
+        "degats-de-rage": 4,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 17,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "coup-brutal-ameliore-17",
+          "libelle": "Coup brutal amélioré"
+        }
+      ],
+      "colonnes": {
+        "rages": 6,
+        "degats-de-rage": 4,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 18,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "puissance-indomptable",
+          "libelle": "Puissance indomptable"
+        }
+      ],
+      "colonnes": {
+        "rages": 6,
+        "degats-de-rage": 4,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 19,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "faveur-epique",
+          "libelle": "Faveur épique"
+        }
+      ],
+      "colonnes": {
+        "rages": 6,
+        "degats-de-rage": 4,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 20,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "champion-primitif",
+          "libelle": "Champion primitif"
+        }
+      ],
+      "colonnes": {
+        "rages": 6,
+        "degats-de-rage": 4,
+        "bottes-d-arme": 4
+      },
+      "emplacements": []
+    }
+  ],
+  "aptitudes": [
+    {
+      "id": "rage",
+      "niveau": 1,
+      "nom": "Rage",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": {
+            "colonne": "rages"
+          },
+          "recharge": "repos-long",
+          "reposCourt": 1
+        },
+        {
+          "type": "special",
+          "code": "rage"
+        }
+      ]
+    },
+    {
+      "id": "defense-sans-armure",
+      "niveau": 1,
+      "nom": "Défense sans armure",
+      "effets": [
+        {
+          "type": "special",
+          "code": "defense-sans-armure-con"
+        }
+      ]
+    },
+    {
+      "id": "bottes-d-arme",
+      "niveau": 1,
+      "nom": "Bottes d’arme",
+      "effets": [
+        {
+          "type": "special",
+          "code": "bottes-d-arme"
+        }
+      ]
+    },
+    {
+      "id": "sens-du-danger",
+      "niveau": 2,
+      "nom": "Sens du danger"
+    },
+    {
+      "id": "temerite",
+      "niveau": 2,
+      "nom": "Témérité"
+    },
+    {
+      "id": "sous-classe-de-barbare",
+      "niveau": 3,
+      "nom": "Sous-classe de Barbare"
+    },
+    {
+      "id": "savoir-primal",
+      "niveau": 3,
+      "nom": "Savoir primal",
+      "effets": [
+        {
+          "type": "maitrise",
+          "domaine": "competence",
+          "choix": 1,
+          "parmi": [
+            "athletisme",
+            "dressage",
+            "intimidation",
+            "nature",
+            "perception",
+            "survie"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amelioration-de-caracteristique",
+      "niveau": 4,
+      "nom": "Amélioration de caractéristique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-general"
+        }
+      ]
+    },
+    {
+      "id": "attaque-supplementaire",
+      "niveau": 5,
+      "nom": "Attaque supplémentaire",
+      "effets": [
+        {
+          "type": "special",
+          "code": "attaques",
+          "nombre": 2
+        }
+      ]
+    },
+    {
+      "id": "deplacement-rapide",
+      "niveau": 5,
+      "nom": "Déplacement rapide",
+      "effets": [
+        {
+          "type": "special",
+          "code": "deplacement-rapide"
+        }
+      ]
+    },
+    {
+      "id": "instinct-sauvage",
+      "niveau": 7,
+      "nom": "Instinct sauvage"
+    },
+    {
+      "id": "bond-instinctif",
+      "niveau": 7,
+      "nom": "Bond instinctif"
+    },
+    {
+      "id": "coup-brutal",
+      "niveau": 9,
+      "nom": "Coup brutal"
+    },
+    {
+      "id": "rage-implacable",
+      "niveau": 11,
+      "nom": "Rage implacable"
+    },
+    {
+      "id": "coup-brutal-ameliore",
+      "niveau": 13,
+      "nom": "Coup brutal amélioré"
+    },
+    {
+      "id": "rage-persistante",
+      "niveau": 15,
+      "nom": "Rage persistante"
+    },
+    {
+      "id": "coup-brutal-ameliore-17",
+      "niveau": 17,
+      "nom": "Coup brutal amélioré"
+    },
+    {
+      "id": "puissance-indomptable",
+      "niveau": 18,
+      "nom": "Puissance indomptable"
+    },
+    {
+      "id": "faveur-epique",
+      "niveau": 19,
+      "nom": "Faveur épique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-epique"
+        }
+      ]
+    },
+    {
+      "id": "champion-primitif",
+      "niveau": 20,
+      "nom": "Champion primitif",
+      "effets": [
+        {
+          "type": "special",
+          "code": "champion-primitif"
+        }
+      ]
+    }
+  ]
+}

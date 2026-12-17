@@ -1,0 +1,32 @@
+{
+  "id": "voleur",
+  "classe": "roublard",
+  "nom": "Voleur",
+  "aptitudes": [
+    {
+      "id": "mains-lestes",
+      "niveau": 3,
+      "nom": "Mains lestes"
+    },
+    {
+      "id": "monte-en-l-air",
+      "niveau": 3,
+      "nom": "Monte-en-l’air"
+    },
+    {
+      "id": "furtivite-supreme",
+      "niveau": 9,
+      "nom": "Furtivité suprême"
+    },
+    {
+      "id": "utilisation-d-objets-magiques",
+      "niveau": 13,
+      "nom": "Utilisation d’objets magiques"
+    },
+    {
+      "id": "reflexes-de-voleur",
+      "niveau": 17,
+      "nom": "Réflexes de voleur"
+    }
+  ]
+}
