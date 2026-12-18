@@ -31,7 +31,8 @@ export function FeuilleAttaque({ ligne, onFermer }: Fermer & { ligne: LigneAttaq
         ...(a.botte ? [{ libelle: `Botte d’arme : ${a.botte.nom}`, valeur: `DD ${a.botte.dd}` }] : [])]} />
       {objet && (objet.magie || objet.objetMagique) && <Suspense fallback={null}><DetailMagique o={objet} /></Suspense>}
       <JetD20 nom={a.nom} libelle="Pour toucher" bonus={a.bonus ?? 0} jet="attaque" />
-      <JetDes nom={a.nom} formule={a.degats} libelle={`Dégâts ${a.typeDegats ?? ''}`} critique />
+      <JetDes nom={a.nom} formule={a.degats} libelle={a.degatsEnPlus ? 'Dégâts au total' : `Dégâts ${a.typeDegats ?? ''}`} critique
+        parties={a.degatsEnPlus && [{ formule: a.degatsBase ?? a.degats, type: a.typeDegats ?? '' }, ...a.degatsEnPlus.map((d) => ({ formule: d.de, type: d.type }))]} />
       {a.sournoise && <>
         <p className="doux">Attaque sournoise : une fois par tour, si tu as l’Avantage, ou si un allié est à 1,50 m de la cible. Pas avec le Désavantage.</p>
         <JetDes nom={`${a.nom} : attaque sournoise`} formule={a.sournoise} libelle="Dégâts de l’attaque sournoise" bouton={`+ sournoise ${a.sournoise}`} critique />

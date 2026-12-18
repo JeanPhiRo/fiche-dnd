@@ -147,3 +147,6 @@
 
 /* Retour JeanPhi du 2026-12-18 : « Critique » en or. */
 .bouton.bouton-critique { color: var(--or); border-color: var(--or); }
+/* Retour JeanPhi du 2026-12-18 : dégâts de plusieurs types, un total par type sous le total général. */
+.resultat { flex-wrap: wrap; }
+.resultat .degats-types { flex-basis: 100%; list-style: none; margin: 0; padding: 8px 0 0; border-top: 1px solid var(--bordure); display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
