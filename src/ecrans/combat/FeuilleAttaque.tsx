@@ -24,7 +24,9 @@ export function FeuilleAttaque({ ligne, onFermer }: Fermer & { ligne: LigneAttaq
         onClick={() => { modifier((q) => basculerEpingle(q, a.id)); setInfo(epingle ? 'Retiré des épinglés de l’écran Combat.' : 'Épinglé sur l’écran Combat.') }} />}>
       {info && <div className="info-ligne" role="status"><span>{info}</span></div>}
       <Calcul lignes={[{ libelle: 'Attaque', valeur: a.annonce,
-          note: a.detailAttaque }, { libelle: 'Dégâts', valeur: `${a.degats} ${a.typeDegats ?? ''}`, note: a.detailDegats },
+          note: a.detailAttaque }, { libelle: 'Dégâts', valeur: `${a.degatsBase ?? a.degats} ${a.typeDegats ?? ''}`, note: a.detailDegats },
+        // Retour JeanPhi du 2026-12-18 : un type de dégâts par ligne.
+        ...(a.degatsEnPlus ?? []).map((d) => ({ libelle: 'En plus', valeur: `${d.de} ${d.type}` })),
         ...(a.critique ? [{ libelle: 'Coup critique', valeur: `${a.critique} ou plus` }] : []),
         ...(a.botte ? [{ libelle: `Botte d’arme : ${a.botte.nom}`, valeur: `DD ${a.botte.dd}` }] : [])]} />
       {objet && (objet.magie || objet.objetMagique) && <Suspense fallback={null}><DetailMagique o={objet} /></Suspense>}
