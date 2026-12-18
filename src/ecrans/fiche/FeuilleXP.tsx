@@ -6,7 +6,7 @@ import { Champ, Interrupteur } from '../../composants/formulaires'
 import { useMagasin, useModifier, usePerso } from '../../etat/magasin'
 import { niveauTotal } from '../../regles/caracteristiques'
 import { peutMonter, seuilXp } from '../../regles/progression'
-import { libelleClasses, libelleSousClasses } from '../../regles/identite'
+import { libelleClasses, libelleHistorique, libelleSousClasses } from '../../regles/identite'
 
 const nb = (n: number) => n.toLocaleString('fr-BE')
 
@@ -24,7 +24,7 @@ export default function FeuilleXP({ onFermer }: { onFermer: () => void }) {
   const monter = () => { onFermer(); ouvrirMontee() }
 
   return (
-    <Feuille titre={`Niveau ${niv}`} sousTitre={[libelleClasses(p), ...libelleSousClasses(p), jalons ? 'progression par jalons' : `${nb(p.xp)} XP`].join(' · ')} onFermer={onFermer}>
+    <Feuille titre={`Niveau ${niv}`} sousTitre={<>{[libelleClasses(p), ...libelleSousClasses(p)].join(' · ')}<br />Historique : {libelleHistorique(p)}<br />{jalons ? 'Progression par jalons' : `${nb(p.xp)} XP`}</>} onFermer={onFermer}>
       {!jalons && (
         <>
           {seuil !== null && (

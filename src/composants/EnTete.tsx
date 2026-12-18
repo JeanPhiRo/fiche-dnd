@@ -2,7 +2,7 @@ import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Icone } from './Icone'
 import { usePerso } from '../etat/magasin'
 import { usePortrait } from './usePortrait'
-import { libelleClasses, libelleEspece, libelleHistorique, libelleSousClasses } from '../regles/identite'
+import { libelleClasses, libelleEspece, libelleSousClasses } from '../regles/identite'
 import { monteeProposee, seuilXp } from '../regles/progression'
 import { niveauTotal } from '../regles/caracteristiques'
 
@@ -31,7 +31,7 @@ export function EnTete({ sous, droite }: { sous?: ReactNode; droite?: ReactNode 
       <div className="avatar" aria-hidden="true">{portrait ? <img src={portrait} alt="" /> : p.nom[0]}</div>
       <div>
         <h1>{p.nom}</h1>
-        <p>{sous ?? [libelleEspece(p), libelleHistorique(p)].join(' · ')}</p>
+        <p>{sous ?? libelleEspece(p)}</p>
       </div>
       {/* Demande de JeanPhi (lot 4) : classe et niveau bien visibles, l'XP en dessous ; ouvre la feuille Expérience. */}
       <button className={`niveau-bloc${proposee ? ' proposee' : ''}`} onClick={xp.ouvrir}
