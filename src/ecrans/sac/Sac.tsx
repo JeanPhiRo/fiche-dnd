@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Bandeau, Bascule, Bouton, Calcul, Carte, Compteur, Feuille, Ligne, Segmente } from '../../composants/ui'
 import { useModifier, usePerso } from '../../etat/magasin'
 import { arme as armeRef, armure as armureRef } from '../../referentiel'
@@ -35,18 +35,29 @@ export function Sac() {
   const w = poids(p)
   const mainsNues = ligneMainsNues(p)
   const surcharge = alertes(p).find((a) => a.id === 'surcharge')
-  const liste = (place: 'equipe' | 'sac') =>
-    p.objets.filter((o) => o.place === place).sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map((o) => {
-      const ligne = (
-        <Ligne key={o.id} onClick={() => setOuvert({ objet: o.id })}
-          titre={<>{o.nom}{o.quantite > 1 && <span className="doux">× {o.quantite}</span>}</>} sous={description(p, o) || undefined}
-          droite={<small>{o.poidsKg * o.quantite ? formatKg(o.poidsKg * o.quantite) : '—'}</small>} />
-      )
-      // Arme : épingle pour la mettre sur l'écran Combat (épingler l'équipe, désépingler la range dans le sac).
-      return o.ref && armeRef(o.ref)
-        ? <div key={o.id} className="avec-epingle">{ligne}<Epingle id={`arme:${o.id}`} nom={o.nom} /></div>
-        : ligne
+  const ligneObjet = (o: Objet) => {
+    const ligne = (
+      <Ligne key={o.id} onClick={() => setOuvert({ objet: o.id })}
+        titre={<>{o.nom}{o.quantite > 1 && <span className="doux">× {o.quantite}</span>}</>} sous={description(p, o) || undefined}
+        droite={<small>{o.poidsKg * o.quantite ? formatKg(o.poidsKg * o.quantite) : '—'}</small>} />
+    )
+    // Arme : épingle pour la mettre sur l'écran Combat (épingler l'équipe, désépingler la range dans le sac).
+    return o.ref && armeRef(o.ref)
+      ? <div key={o.id} className="avec-epingle">{ligne}<Epingle id={`arme:${o.id}`} nom={o.nom} /></div>
+      : ligne
+  }
+  // Retour JeanPhi du 2026-12-18 : chaque liste est classée par type (armes, armures, objets).
+  const typeDe = (o: Objet) => (o.ref && armeRef(o.ref) ? 'armes' : o.ref && armureRef(o.ref) ? 'armures' : 'objets')
+  const TYPES = [['armes', 'Armes'], ['armures', 'Armures et boucliers'], ['objets', 'Objets']] as const
+  const liste = (place: 'equipe' | 'sac', enTete?: ReactNode) => {
+    const objets = p.objets.filter((o) => o.place === place).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+    return TYPES.map(([t, titre]) => {
+      const du = objets.filter((o) => typeDe(o) === t)
+      const debut = t === 'armes' ? enTete : null
+      if (!du.length && !debut) return null
+      return <div key={t} className="groupe-sac"><h3 className="etiquette">{titre}</h3>{debut}{du.map(ligneObjet)}</div>
     })
+  }
   const objet = ouvert && typeof ouvert === 'object' && 'objet' in ouvert ? p.objets.find((o) => o.id === ouvert.objet) : undefined
   const aModifier = ouvert && typeof ouvert === 'object' && 'modifier' in ouvert ? p.objets.find((o) => o.id === ouvert.modifier) : undefined
   const changerObjet = (id: string, f: (o: Objet) => Objet | null) =>
@@ -76,8 +87,7 @@ export function Sac() {
         {vue === 'equipe' ? (
           <Carte>
             {/* Moine : l'attaque à mains nues (Arts martiaux) s'épingle comme une arme. */}
-            {mainsNues && <div className="avec-epingle"><Ligne titre="Mains nues" sous={`Arts martiaux · ${mainsNues.degats} ${mainsNues.typeDegats}`} /><Epingle id={MAINS_NUES} nom="Mains nues" /></div>}
-            {liste('equipe')}
+            {liste('equipe', mainsNues && <div className="avec-epingle"><Ligne titre="Mains nues" sous={`Arts martiaux · ${mainsNues.degats} ${mainsNues.typeDegats}`} /><Epingle id={MAINS_NUES} nom="Mains nues" /></div>)}
             {!mainsNues && !p.objets.some((o) => o.place === 'equipe') && <p className="doux">Rien d’équipé.</p>}
           </Carte>
         ) : (
