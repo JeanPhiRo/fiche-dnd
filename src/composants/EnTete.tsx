@@ -30,16 +30,15 @@ export function EnTete({ droite }: { droite?: ReactNode }) {
   const portrait = usePortrait(p.portrait)
   const xpActuel = p.progression === 'jalons' ? 'Jalons' : `${nb(p.xp)} XP`
   const xpSeuil = p.progression !== 'jalons' && niv < 20 ? `sur ${nb(seuilXp(niv + 1))}` : null
-  // Retour JeanPhi du 2026-12-18 : même en-tête sur tous les écrans. Nom ; espèce · historique ; classe · sous-classe ;
-  // à droite, l'XP dans un cadre qui ouvre la feuille Niveau (et la montée quand elle est proposée).
+  // Retour JeanPhi du 2026-12-18 : même en-tête sur tous les écrans. 1re ligne : portrait, nom, cadre XP (ouvre la
+  // feuille Niveau et la montée), lanceur de dés. 2e ligne, toute la largeur : espèce · classe niveau · sous-classe · historique.
   const classes = p.niveaux.map((n) => [`${nomClasse(n.classe)} ${n.niveau}`, n.sousClasse ? nomSousClasse(n.sousClasse) : ''].filter(Boolean).join(' · ')).join(' / ')
+  const identite = [libelleEspece(p), classes, libelleHistorique(p)].filter(Boolean).join(' · ')
   return (
     <header className="entete">
       <div className="avatar" aria-hidden="true">{portrait ? <img src={portrait} alt="" /> : p.nom[0]}</div>
       <div>
         <h1>{p.nom}</h1>
-        <p>{[libelleEspece(p), libelleHistorique(p)].join(' · ')}</p>
-        <p className="entete-classe">{classes}</p>
       </div>
       <button className={`niveau-bloc${proposee ? ' proposee' : ''}`} onClick={xp.ouvrir}>
         <span className="niveau-xp-chiffre">{xpActuel}</span>
@@ -48,6 +47,7 @@ export function EnTete({ droite }: { droite?: ReactNode }) {
         {proposee && <span className="pastille-montee" aria-hidden="true" />}
       </button>
       {droite ?? <button className="rond" aria-label="Lanceur de dés" onClick={() => setDe(true)}><Icone nom="d20" /></button>}
+      <p className="entete-identite">{identite}</p>
       {xp.feuille}
       {de && <Suspense fallback={null}><LanceurLibre onFermer={() => setDe(false)} /></Suspense>}
     </header>

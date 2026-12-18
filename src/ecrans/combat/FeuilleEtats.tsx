@@ -71,11 +71,11 @@ export function FeuilleEtat({ id, onFermer }: Fermer & { id: string }) {
 }
 
 // Retour JeanPhi du 2026-12-18 : la puce « Concentration » ouvre sa feuille : la règle, le sort d'origine, et « Arrêter ».
-// Texte du glossaire du SRD 5.2.1 FR (CC-BY-4.0), intertitres au format « **Nom :** ».
-const TEXTE_CONCENTRATION = 'Certains sorts et effets nécessitent la Concentration pour rester actifs, comme stipulé dans leur description. Si son créateur perd sa Concentration, l’effet prend fin. Si l’effet affiche une durée maximale, son descriptif indique combien de temps son créateur peut se concentrer sur lui : jusqu’à 1 minute, 1 heure, ou autre durée. Le créateur peut rompre volontairement sa Concentration à tout moment (pas d’action requise). Les facteurs ci-après brisent la Concentration. **Autre effet nécessitant la Concentration :** Vous perdez la Concentration sur un effet dès l’instant où vous commencez à lancer un sort nécessitant la Concentration ou activez un autre effet qui la requiert. **Dégâts :** Si vous subissez des dégâts, vous devez réussir un jet de sauvegarde de Constitution pour maintenir votre Concentration. Le DD est égal à 10 ou à la moitié des dégâts subis (arrondir à l’inférieur), le nombre le plus élevé étant retenu, jusqu’à un DD maximal de 30. **Neutralisé ou mort :** Votre Concentration prend fin si vous subissez l’état Neutralisé ou si vous mourez.'
+// Texte du glossaire du SRD 5.2.1 FR (CC-BY-4.0) : referentiel/etats.json, entrée « concentration ».
 
 export function FeuilleConcentration({ onFermer }: Fermer) {
   const p = usePerso()
+  const texte = useEtats().find((e) => e.id === 'concentration')?.texte
   const modifier = useModifier()
   const s = p.concentration ? sortRef(p.concentration) : null
   return (
@@ -95,7 +95,7 @@ export function FeuilleConcentration({ onFermer }: Fermer) {
           <li>Je l’arrête si tu tombes à 0 PV ou subis un état qui te neutralise</li>
         </ul>
       </div>
-      <div className="texte-regle">{misEnForme(TEXTE_CONCENTRATION)}</div>
+      {texte && <div className="texte-regle">{misEnForme(texte)}</div>}
     </Feuille>
   )
 }

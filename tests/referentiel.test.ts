@@ -32,7 +32,7 @@ describe('Référentiel SRD 5.2.1 FR : schémas et volumes', () => {
     expect(sorts.length).toBe(338)
     expect(armes.length).toBe(38)
     expect(armures.length).toBe(13)
-    expect(etats.length).toBe(15) // 14 états + Épuisement
+    expect(etats.length).toBe(16) // 14 états + Épuisement + Concentration (glossaire)
     expect(competences.length).toBe(18)
     for (const c of competences) expect((textesCompetences as Record<string, string>)[c.id]?.length, c.id).toBeGreaterThan(20)
     expect(Object.keys(classes).sort()).toEqual(['barbare', 'barde', 'clerc', 'druide', 'guerrier', 'moine', 'paladin', 'rodeur', 'roublard'])

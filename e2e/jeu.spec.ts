@@ -26,7 +26,7 @@ test('monter Demir au niveau 4 puis annuler', async ({ page }) => {
   await continuer(page)
   await accessible(page, 'montée : récapitulatif')
   await page.getByRole('button', { name: /Valider le niveau 4/ }).first().click()
-  await expect(page.locator('.entete-classe')).toHaveText('Clerc 4 · Domaine de la Vie')
+  await expect(page.locator('.entete-identite')).toContainText('Clerc 4 · Domaine de la Vie')
 
   // Annuler depuis Mes personnages
   await onglet(page, 'Plus')
@@ -36,7 +36,7 @@ test('monter Demir au niveau 4 puis annuler', async ({ page }) => {
   await page.getByText(/Annuler la montée au niveau 4/).click()
   await page.getByRole('button', { name: 'Revenir au niveau 3' }).click()
   await onglet(page, 'Combat')
-  await expect(page.locator('.entete-classe')).toHaveText('Clerc 3 · Domaine de la Vie')
+  await expect(page.locator('.entete-identite')).toContainText('Clerc 3 · Domaine de la Vie')
   expect(erreurs).toEqual([])
 })
 

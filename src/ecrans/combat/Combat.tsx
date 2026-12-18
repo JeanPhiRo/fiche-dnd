@@ -57,8 +57,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
           </div>
           {/* Lot 5 (14a) : états en rouge, concentration en arcane, et de quoi en ajouter. */}
           <div className="puces espace-haut">
-            {conc && <><PuceEtat concentration libelle={`Concentration : ${conc.nom}`} onClick={() => setOuvert('concentration')} />
-              <button className="lien" onClick={() => modifier((q) => ({ ...q, concentration: null }))}>Arrêter</button></>}
+            {conc && <PuceEtat concentration libelle={`Concentration : ${conc.nom}`} onClick={() => setOuvert('concentration')} />}
             {/* Lot 7 : la rage se voit ici ; on y met fin à la main (le repos la termine aussi). */}
             {p.modes?.includes('rage') && <><PuceEtat mode libelle="En rage" onClick={() => setOuvert({ capacite: 'rage' })} />
               <button className="lien" onClick={() => modifier((q) => ({ ...q, modes: (q.modes ?? []).filter((m) => m !== 'rage') }))}>Finir</button></>}
