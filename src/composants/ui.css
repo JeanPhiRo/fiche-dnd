@@ -45,6 +45,9 @@
 .calcul { background: var(--surface-creuse); border-radius: var(--rayon-s); padding: 4px 12px; }
 .calcul-ligne { display: flex; justify-content: space-between; align-items: center; min-height: 40px; border-bottom: 1px solid var(--bordure); }
 .calcul-ligne:last-child { border-bottom: 0; }
+/* Retour JeanPhi du 2026-12-18 : précision discrète sous une valeur, alignée à droite. */
+.calcul-ligne:has(.calcul-note) { flex-wrap: wrap; }
+.calcul-note { flex-basis: 100%; text-align: right; font-size: 12px; color: var(--encre-douce); margin: -6px 0 6px; }
 .calcul-total { font-weight: 600; }
 .calcul-total .chiffre-m { color: var(--or); font-size: 22px; }
 

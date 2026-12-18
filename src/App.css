@@ -72,6 +72,7 @@ a { color: var(--or); }
 .niveau-bloc { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: none; min-height: 44px; justify-content: center;
   padding: 4px 10px; border: 1px solid var(--bordure); border-radius: var(--rayon-s); background: var(--surface); color: var(--encre); cursor: pointer; font: inherit; }
 .niveau-classe { font: 17px var(--police-titre); line-height: 1.1; white-space: nowrap; }
+.niveau-sous-classe { font-size: 12px; color: var(--encre); max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .niveau-xp { font-size: 12px; color: var(--encre-douce); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .niveau-bloc.proposee { border-color: var(--or); box-shadow: var(--ombre-lueur); }
 .niveau-bloc.proposee .niveau-xp { color: var(--or); font-weight: 600; }

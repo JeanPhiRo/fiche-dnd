@@ -15,6 +15,7 @@ export type LigneAttaque = {
   badge: string // « Attaque » ou « JS Dex »
   annonce: string // ce que le joueur annonce : « +3 » ou « DD 13 »
   bonus: number | null // bonus du d20 d'attaque, null pour une sauvegarde
+  maitrise?: number // arme : bonus de maîtrise compté dans l'attaque (0 = arme non maîtrisée)
   degats: string // formule : « 1d6 + 1 »
   typeDegats?: string
   cible?: string // pour une sauvegarde : la caractéristique visée
@@ -87,7 +88,7 @@ export function ligneArme(p: Personnage, objetId: string, a: Arme): Omit<LigneAt
   const nb = nombreAttaques(p)
   const crit = critiqueSur(p)
   return {
-    id: `arme:${objetId}`, nom: objet?.nom || a.nom, genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher,
+    id: `arme:${objetId}`, nom: objet?.nom || a.nom, genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher, maitrise: pb,
     degats: `${deArme}${fixe ? ` ${fixe > 0 ? '+' : '−'} ${Math.abs(fixe)}` : ''}${enPlus}`, typeDegats: a.degats.type,
     portee, sous: `${sous}${quantite > 1 ? ` · reste ${quantite}` : ''}${nb > 1 ? ` · ${nb} attaques` : ''}${sournoise ? ` · +${sournoise}d6 sournoise` : ''}${rage ? ' · en rage' : ''}`, cout: 'action', objet: objetId,
     ...(p.bottes.includes(a.id) ? { botte: { nom: a.botte, dd: 8 + mod + maitriseDe(p) } } : {}),
@@ -111,7 +112,7 @@ export function ligneMainsNues(p: Personnage): Omit<LigneAttaque, 'epingle'> | n
   const fixe = mod + rage
   const nb = nombreAttaques(p)
   return {
-    id: MAINS_NUES, nom: 'Mains nues', genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher,
+    id: MAINS_NUES, nom: 'Mains nues', genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher, maitrise: maitriseDe(p),
     degats: `1d${am}${fixe ? ` ${fixe > 0 ? '+' : '−'} ${Math.abs(fixe)}` : ''}`, typeDegats: 'contondants', portee: '1,50 m',
     sous: `Arts martiaux · 1,50 m${nb > 1 ? ` · ${nb} attaques` : ''} · aussi en action bonus`, cout: 'action',
     ...(critiqueSur(p) < 20 ? { critique: critiqueSur(p) } : {}),

@@ -88,11 +88,11 @@ export function Feuille({ titre, sousTitre, onFermer, children, pied, actions }:
 }
 
 // Bloc de calcul : « d'où vient ce chiffre », ligne par ligne, puis le total.
-export function Calcul({ lignes, total }: { lignes: { libelle: ReactNode; valeur: string; texte?: boolean }[]; total?: { libelle: string; valeur: string } }) {
+export function Calcul({ lignes, total }: { lignes: { libelle: ReactNode; valeur: string; texte?: boolean; note?: string }[]; total?: { libelle: string; valeur: string } }) {
   return (
     <div className="calcul">
       {lignes.map((l, i) => (
-        <div className={`calcul-ligne${l.texte ? ' calcul-texte' : ''}`} key={i}><span>{l.libelle}</span><span className={l.texte ? '' : 'chiffre-m'}>{l.valeur}</span></div>
+        <div className={`calcul-ligne${l.texte ? ' calcul-texte' : ''}`} key={i}><span>{l.libelle}</span><span className={l.texte ? '' : 'chiffre-m'}>{l.valeur}</span>{l.note && <small className="calcul-note">{l.note}</small>}</div>
       ))}
       {total && <div className="calcul-ligne calcul-total"><span>{total.libelle}</span><span className="chiffre-m">{total.valeur}</span></div>}
     </div>

@@ -104,7 +104,7 @@ export function JetDes({ formule, libelle, critique = false, nom, bouton }: { fo
       )}
       <div className="grille-2">
         <Bouton variante="contour" icone="d20" desactive={roule} onClick={() => jeter(false)}>{bouton ?? formule}</Bouton>
-        {critique && <Bouton variante="discret" desactive={roule} onClick={() => jeter(true)}>Critique</Bouton>}
+        {critique && <Bouton variante="contour" desactive={roule} onClick={() => jeter(true)}>Critique</Bouton>}
       </div>
       {crit && res && !roule && <p className="doux">Coup critique : dés doublés ({f}).</p>}
     </div>

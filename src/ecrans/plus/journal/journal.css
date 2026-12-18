@@ -33,5 +33,5 @@
 .bloc-effet { border: 1px solid var(--bordure); border-radius: var(--rayon-m); padding: 10px; display: grid; gap: 8px; }
 
 /* Retour JeanPhi du 2026-12-18 : ce qui enlève des dés est entouré de rouge. */
-.tuile-de.tuile-vider { border: 1.5px dashed var(--danger); color: var(--danger); }
+.tuile-de.tuile-vider { border: 1.5px dashed var(--danger); }
 .puce-resume.puce-enlever { border: 1.5px solid var(--danger); color: var(--danger); font-weight: 600; }
