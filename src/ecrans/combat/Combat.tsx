@@ -94,6 +94,11 @@ export function Combat({ versSac }: { versSac: () => void }) {
         </Carte>
 
         <Carte titre="Ressources">
+          {/* Retour JeanPhi du 2026-12-18 : les dés de vie en tête de liste. */}
+          <div className="ressource">
+            <span><b>Dés de vie (d{ddv.faces})</b><small>À dépenser au repos court</small></span>
+            <Pastilles libelle="Dés de vie" total={ddv.total} restants={ddv.restants} couleur="soin" />
+          </div>
           {emp.map((e) => <PastillesSort key={e.niveau} niveau={e.niveau} total={e.total} restants={e.restants} />)}
           {res.map((r) => (
             <button className="ressource" key={r.id} onClick={() => setOuvert(r.id === 'conduit-divin' ? 'conduit' : { capacite: r.id })}>
@@ -105,10 +110,6 @@ export function Combat({ versSac }: { versSac: () => void }) {
             <span><b>Inspiration héroïque</b><small>{p.inspiration ? 'Relance un d20' : 'Le MJ te la donne'}</small></span>
             <EtoileInspiration disponible={p.inspiration} taille={24} />
           </button>
-          <div className="ressource">
-            <span><b>Dés de vie (d{ddv.faces})</b><small>À dépenser au repos court</small></span>
-            <Pastilles libelle="Dés de vie" total={ddv.total} restants={ddv.restants} couleur="soin" />
-          </div>
         </Carte>
       </main>
 
