@@ -75,12 +75,12 @@ export default function LanceurLibre({ onFermer }: { onFermer: () => void }) {
             {!!c[f] && <span className="compte">{c[f]}</span>}
           </button>
         ))}
-        <button className="tuile-de" onClick={() => { setC({}); setBonus(0); setResultat(null) }} aria-label="Tout enlever"><Icone nom="fermer" /><small>Vider</small></button>
+        <button className="tuile-de tuile-vider" onClick={() => { setC({}); setBonus(0); setResultat(null) }} aria-label="Tout enlever"><Icone nom="fermer" /><small>Vider</small></button>
       </div>
       {nb > 0 && (
         <div className="puces">
           {FACES.filter((f) => c[f]).map((f) => (
-            <button key={f} className="puce-resume" onClick={() => ajouter(f, -1)} aria-label={`Enlever un d${f}`}>− d{f}</button>
+            <button key={f} className="puce-resume puce-enlever" onClick={() => ajouter(f, -1)} aria-label={`Enlever un d${f}`}>− d{f}</button>
           ))}
         </div>
       )}
