@@ -29,7 +29,7 @@ export function FeuilleCarac({ carac, onFermer }: Fermer & { carac: Carac }) {
           {x.auChoix ? ` Au choix : ${x.auChoix.map((c) => NOM_CARAC[c]).join(' ou ')}. Je marque la plus haute.` : ''}</p>
       ))}
       <Segmente libelle="Jet" valeur={jet} onChange={setJet} options={[{ id: 'test', libelle: 'Test' }, { id: 'js', libelle: `Sauvegarde${js.maitrise ? ' (maîtrisée)' : ''}` }]} />
-      <JetD20 key={jet} libelle={jet === 'js' ? `JS ${NOM_CARAC[carac]}` : NOM_CARAC[carac]} bonus={jet === 'js' ? js.bonus : modificateur(v) + malusEpuisement(p)} jet={jet === 'js' ? 'sauvegarde' : 'test'} carac={carac} />
+      <JetD20 key={`jet-${jet}`} libelle={jet === 'js' ? `JS ${NOM_CARAC[carac]}` : NOM_CARAC[carac]} bonus={jet === 'js' ? js.bonus : modificateur(v) + malusEpuisement(p)} jet={jet === 'js' ? 'sauvegarde' : 'test'} carac={carac} />
       {jet === 'js'
         ? <ModifierValeur key="js" cle={`sauvegarde:${carac}`} libelle={`JS ${NOM_CARAC[carac]}`} lire={(q) => sauvegardes(q)[carac].bonus} min={-10} max={30} />
         : <ModifierValeur key="v" cle={`carac:${carac}`} libelle={NOM_CARAC[carac]} lire={(q) => valeurs(q)[carac]} min={1} max={30} />}
