@@ -7,6 +7,7 @@ import { basculerEpingle, ligneArme, rangerObjet, ligneMainsNues, MAINS_NUES } f
 import { alertes, formatKg, poids, toutRegrouper } from '../../regles/inventaire'
 import { EnTete } from '../../composants/EnTete'
 import { Epingle } from '../../composants/Epingle'
+import { Icone } from '../../composants/Icone'
 
 // Ajouter et modifier : chargés à la première ouverture (hors démarrage).
 const FeuilleAjout = lazy(() => import('./AjoutObjet').then((m) => ({ default: m.FeuilleAjout })))
@@ -32,6 +33,7 @@ export function Sac() {
   const fermer = () => setOuvert(null)
   // Retour JeanPhi du 2026-12-18 : sous les pièces, un choix Équipé / Dans le sac ; une seule liste à la fois.
   const [vue, setVue] = useState<'equipe' | 'sac'>('equipe')
+  const [info, setInfo] = useState<string | null>(null)
   const w = poids(p)
   const mainsNues = ligneMainsNues(p)
   const surcharge = alertes(p).find((a) => a.id === 'surcharge')
@@ -42,9 +44,17 @@ export function Sac() {
         droite={<small>{o.poidsKg * o.quantite ? formatKg(o.poidsKg * o.quantite) : '—'}</small>} />
     )
     // Arme : épingle pour la mettre sur l'écran Combat (épingler l'équipe, désépingler la range dans le sac).
-    return o.ref && armeRef(o.ref)
-      ? <div key={o.id} className="avec-epingle">{ligne}<Epingle id={`arme:${o.id}`} nom={o.nom} /></div>
-      : ligne
+    if (o.ref && armeRef(o.ref)) return <div key={o.id} className="avec-epingle">{ligne}<Epingle id={`arme:${o.id}`} nom={o.nom} /></div>
+    // Retour JeanPhi du 2026-12-18 : armure, bouclier, objet : une main pour l'équiper, un sac pour le ranger, sans passer par sa feuille.
+    const equipe = o.place === 'equipe'
+    return (
+      <div key={o.id} className="avec-epingle">{ligne}
+        <button className="bascule-nu" aria-label={equipe ? `Ranger ${o.nom} dans le sac` : `Équiper ${o.nom}`} title={equipe ? 'Ranger dans le sac' : 'Équiper'}
+          onClick={() => { modifier((q) => rangerObjet(q, o.id, equipe ? 'sac' : 'equipe')); setInfo(`${o.nom} : ${equipe ? 'rangé dans le sac' : 'équipé'}.`) }}>
+          <Icone nom={equipe ? 'sac' : 'main'} />
+        </button>
+      </div>
+    )
   }
   // Retour JeanPhi du 2026-12-18 : chaque liste est classée par type (armes, armures, objets).
   const typeDe = (o: Objet) => (o.ref && armeRef(o.ref) ? 'armes' : o.ref && armureRef(o.ref) ? 'armures' : 'objets')
@@ -80,10 +90,11 @@ export function Sac() {
             <span key={k} className={`piece piece-${k}`}><span className="chiffre-m">{p.bourse[k]}</span><b>{k}</b><small>{nom}</small></span>
           ))}
         </button>
-        <Segmente libelle="Liste d’objets" valeur={vue} onChange={setVue} options={[
+        <Segmente libelle="Liste d’objets" valeur={vue} onChange={(v) => { setVue(v); setInfo(null) }} options={[
           { id: 'equipe', libelle: <>Équipé<span className="segmente-detail">{formatKg(w.equipe)}</span></> },
           { id: 'sac', libelle: <>Dans le sac<span className="segmente-detail">{formatKg(w.sac)}</span></> },
         ]} />
+        {info && <div className="info-ligne" role="status"><span>{info}</span></div>}
         {vue === 'equipe' ? (
           <Carte>
             {/* Moine : l'attaque à mains nues (Arts martiaux) s'épingle comme une arme. */}
