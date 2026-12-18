@@ -87,7 +87,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
           <Tuile libelle="Vitesse" valeur={formatMetres(v.metres)} alerte={v.metres < 9} modifie={estModifie(p, 'vitesse')} onClick={() => setOuvert('vit')} />
         </div>
 
-        <Carte titre="Attaques" droite="Toucher pour lancer">
+        <Carte titre="Attaques">
           {favoris.map((l) => <LigneAttaque key={l.id} l={l} desavantage={desavAttaque && l.genre === 'Attaque'} onClick={() => setOuvert({ ligne: l })} />)}
           {favoris.length === 0 && <p className="doux">Rien d’épinglé. Épingle tes sorts préparés dans Sorts et tes armes équipées dans le Sac pour les retrouver ici.</p>}
           <LegendeCouts />
