@@ -84,7 +84,7 @@ export function Sac() {
         </Feuille>
       )}
       {ouvert === 'bourse' && (
-        <Feuille titre="Bourse" sousTitre="1 po = 10 pa = 100 pc · 1 pp = 10 po · 1 pe = 5 pa" onFermer={fermer} pied={<Bouton variante="plein" large onClick={fermer}>Terminé</Bouton>}>
+        <Feuille titre="Bourse" sousTitre={<>1 po = 10 pa = 100 pc<br />1 pp = 10 po<br />1 pe = 5 pa</>} onFermer={fermer} pied={<Bouton variante="plein" large onClick={fermer}>Terminé</Bouton>}>
           {PIECES.map(([k, nom]) => (
             <label key={k} className="champ-ligne">
               <span><b>{k}</b> <span className="doux">{nom}</span></span>
@@ -93,7 +93,6 @@ export function Sac() {
             </label>
           ))}
           <Bouton large onClick={() => modifier((q) => ({ ...q, bourse: toutRegrouper(q.bourse) }))}>Tout regrouper</Bouton>
-          <p className="doux">Échange tes pièces contre de l’or, puis de l’argent et du cuivre pour le reste, sans rien perdre. Ton platine ne bouge pas. Quand tu dépenses, je rends déjà la monnaie.</p>
         </Feuille>
       )}
       {objet && (
