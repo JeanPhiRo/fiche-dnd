@@ -30,6 +30,8 @@ export function Sac() {
   const modifier = useModifier()
   const [ouvert, setOuvert] = useState<null | 'bourse' | 'ajout' | 'charge' | { objet: string } | { modifier: string }>(null)
   const fermer = () => setOuvert(null)
+  // Retour JeanPhi du 2026-12-18 : sous les pièces, un choix Équipé / Dans le sac ; une seule liste à la fois.
+  const [vue, setVue] = useState<'equipe' | 'sac'>('equipe')
   const w = poids(p)
   const mainsNues = ligneMainsNues(p)
   const surcharge = alertes(p).find((a) => a.id === 'surcharge')
@@ -67,12 +69,23 @@ export function Sac() {
             <span key={k} className={`piece piece-${k}`}><span className="chiffre-m">{p.bourse[k]}</span><b>{k}</b><small>{nom}</small></span>
           ))}
         </button>
-        <Carte titre="Équipé" droite={formatKg(w.equipe)}>
-          {/* Moine : l'attaque à mains nues (Arts martiaux) s'épingle comme une arme. */}
-          {mainsNues && <div className="avec-epingle"><Ligne titre="Mains nues" sous={`Arts martiaux · ${mainsNues.degats} ${mainsNues.typeDegats}`} /><Epingle id={MAINS_NUES} nom="Mains nues" /></div>}
-          {liste('equipe')}
-        </Carte>
-        <Carte titre="Dans le sac" droite={formatKg(w.sac)}>{liste('sac')}</Carte>
+        <Segmente libelle="Liste d’objets" valeur={vue} onChange={setVue} options={[
+          { id: 'equipe', libelle: <>Équipé<span className="segmente-detail">{formatKg(w.equipe)}</span></> },
+          { id: 'sac', libelle: <>Dans le sac<span className="segmente-detail">{formatKg(w.sac)}</span></> },
+        ]} />
+        {vue === 'equipe' ? (
+          <Carte>
+            {/* Moine : l'attaque à mains nues (Arts martiaux) s'épingle comme une arme. */}
+            {mainsNues && <div className="avec-epingle"><Ligne titre="Mains nues" sous={`Arts martiaux · ${mainsNues.degats} ${mainsNues.typeDegats}`} /><Epingle id={MAINS_NUES} nom="Mains nues" /></div>}
+            {liste('equipe')}
+            {!mainsNues && !p.objets.some((o) => o.place === 'equipe') && <p className="doux">Rien d’équipé.</p>}
+          </Carte>
+        ) : (
+          <Carte>
+            {liste('sac')}
+            {!p.objets.some((o) => o.place === 'sac') && <p className="doux">Ton sac est vide.</p>}
+          </Carte>
+        )}
         <Bouton large icone="ajout" onClick={() => setOuvert('ajout')}>Ajouter un objet</Bouton>
       </main>
 
@@ -115,7 +128,7 @@ export function Sac() {
         </Feuille>
       )}
       <Suspense fallback={null}>
-        {ouvert === 'ajout' && <FeuilleAjout onFermer={fermer} />}
+        {ouvert === 'ajout' && <FeuilleAjout place={vue} onFermer={fermer} />}
         {aModifier && <EditeurObjet depart={{ objet: aModifier }} onFermer={() => setOuvert({ objet: aModifier.id })} />}
       </Suspense>
     </>
