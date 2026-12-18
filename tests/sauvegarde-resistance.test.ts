@@ -25,3 +25,21 @@ describe('Résistances avec leur source', () => {
     expect(resistancesDetaillees(avecAnneau('equipe'))).toContainEqual({ degats: 'feu', sources: [{ nom: 'Anneau de protection', type: 'objet' }] }))
   it('rien quand l’objet est dans le sac', () => expect(resistancesDetaillees(avecAnneau('sac')).some((r) => r.degats === 'feu')).toBe(false))
 })
+
+describe('Épingle et place d’une arme (retour du 2026-12-18)', async () => {
+  const { basculerEpingle, rangerObjet } = await import('../src/regles/combat')
+  const o4 = (p: typeof DEMIR) => p.objets.find((o) => o.id === 'o4')!
+  it('désépingler range dans le sac, épingler équipe', () => {
+    const id = 'arme:o4'
+    const pin = DEMIR.favoris.epingles.includes(id) ? DEMIR : basculerEpingle(DEMIR, id)
+    expect(o4(pin).place).toBe('equipe')
+    const sans = basculerEpingle(pin, id)
+    expect(sans.favoris.epingles).not.toContain(id)
+    expect(o4(sans).place).toBe('sac')
+    expect(o4(basculerEpingle(sans, id)).place).toBe('equipe')
+  })
+  it('ranger dans le sac retire l’épingle', () => {
+    const pin = DEMIR.favoris.epingles.includes('arme:o4') ? DEMIR : basculerEpingle(DEMIR, 'arme:o4')
+    expect(rangerObjet(pin, 'o4', 'sac').favoris.epingles).not.toContain('arme:o4')
+  })
+})

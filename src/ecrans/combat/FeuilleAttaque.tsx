@@ -21,7 +21,7 @@ export function FeuilleAttaque({ ligne, onFermer }: Fermer & { ligne: LigneAttaq
   return (
     <Feuille titre={a.nom} sousTitre={a.sous} onFermer={onFermer}
       actions={<Bascule nu actif={epingle} icone="epingle" libelleActif="Désépingler de l’écran Combat" libelleInactif="Épingler sur l’écran Combat"
-        onClick={() => { modifier((q) => basculerEpingle(q, a.id)); setInfo(epingle ? 'Retiré des épinglés de l’écran Combat.' : 'Épinglé sur l’écran Combat.') }} />}>
+        onClick={() => { modifier((q) => basculerEpingle(q, a.id)); setInfo(epingle ? 'Retiré de l’écran Combat et rangé dans le sac.' : 'Épinglé sur l’écran Combat et équipé.') }} />}>
       {info && <div className="info-ligne" role="status"><span>{info}</span></div>}
       <Calcul lignes={[{ libelle: 'Attaque', valeur: a.annonce,
           note: a.detailAttaque }, { libelle: 'Dégâts', valeur: `${a.degatsBase ?? a.degats} ${a.typeDegats ?? ''}`, note: a.detailDegats },

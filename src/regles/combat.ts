@@ -195,5 +195,14 @@ export function epinglesParDefaut(p: Personnage): string[] {
 // RM24 : épingler ou désépingler une ligne de la carte Attaques (« arme:o4 », « sort:injonction »).
 export function basculerEpingle(p: Personnage, id: string): Personnage {
   const epingle = p.favoris.epingles.includes(id)
-  return { ...p, favoris: { ...p.favoris, epingles: epingle ? p.favoris.epingles.filter((x) => x !== id) : [...p.favoris.epingles, id] } }
+  const q = { ...p, favoris: { ...p.favoris, epingles: epingle ? p.favoris.epingles.filter((x) => x !== id) : [...p.favoris.epingles, id] } }
+  // Retour JeanPhi du 2026-12-18 : épingler une arme l'équipe ; la désépingler la range dans le sac.
+  const objet = id.startsWith('arme:') ? id.slice(5) : null
+  return objet ? { ...q, objets: q.objets.map((o) => (o.id === objet ? { ...o, place: epingle ? 'sac' as const : 'equipe' as const } : o)) } : q
+}
+
+// Ranger une arme dans le sac la retire aussi de l'écran Combat (son épingle part avec elle).
+export function rangerObjet(p: Personnage, id: string, place: 'equipe' | 'sac'): Personnage {
+  const q = { ...p, objets: p.objets.map((o) => (o.id === id ? { ...o, place } : o)) }
+  return place === 'sac' ? { ...q, favoris: { ...q.favoris, epingles: q.favoris.epingles.filter((x) => x !== `arme:${id}`) } } : q
 }
