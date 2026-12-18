@@ -52,7 +52,7 @@ export function Sac() {
 
   return (
     <>
-      <EnTete sous={`Tout ce que porte ${p.nom}`} />
+      <EnTete />
       <main className="contenu pile">
         {surcharge && <Bandeau titre={surcharge.titre} texte={surcharge.texte} action="Pourquoi cette limite ?" onAction={() => setOuvert('charge')} />}
         <Carte>

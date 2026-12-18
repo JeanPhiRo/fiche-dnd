@@ -71,7 +71,7 @@ export function Sorts() {
   if (!estLanceur(p))
     return (
       <>
-        <EnTete sous="Sorts" />
+        <EnTete />
         <main className="contenu pile">
           {origine.length ? (
             <>
@@ -86,7 +86,7 @@ export function Sorts() {
 
   return (
     <>
-      <EnTete sous={`${NOM_CARAC[inc.carac]} · DD ${inc.dd} · attaque ${signe(inc.attaque)}`} />
+      <EnTete />
       <main className="contenu pile">
         {conc && (
           <div className="bandeau-arcane">
@@ -94,10 +94,13 @@ export function Sorts() {
             <button className="lien" onClick={() => modifier((q) => ({ ...q, concentration: null }))}>Arrêter</button>
           </div>
         )}
-        {/* Retour JeanPhi du 2026-12-18 : le compteur quitte l'en-tête (il poussait le bloc Classe sur le nom). */}
-        <div className="ligne-prepares">
-          <span className={`compteur-prepares${prep.depassement ? ' trop' : ''}`} aria-label={`Sorts préparés : ${prep.affiche}`}>Préparés <span className="chiffre-m">{prep.affiche}</span></span>
-        </div>
+        {/* Retour JeanPhi du 2026-12-18 : une carte compacte au-dessus des niveaux (incantation, DD, attaque, préparés) ; elle ouvre la feuille Incantation. */}
+        <button className="carte-incantation" onClick={() => setOuvert('#incantation')}>
+          <span><small>Incantation</small><b>{NOM_CARAC[inc.carac]}{(estModifie(p, 'dd-sorts') || estModifie(p, 'attaque-sorts')) && <span className="crayon-ligne" aria-hidden="true"><Icone nom="crayon" taille={12} /></span>}</b></span>
+          <span><small>DD</small><b className="chiffre-m">{inc.dd}</b></span>
+          <span><small>Attaque</small><b className="chiffre-m">{signe(inc.attaque)}</b></span>
+          <span className={prep.depassement ? 'trop' : ''}><small>Préparés</small><b className="chiffre-m">{prep.affiche}</b></span>
+        </button>
         <Segmente libelle="Niveau des sorts" valeur={niveauVu} onChange={setNiveauVu}
           options={groupes.flatMap((_, n) => (n === 0 && sansMineurs ? [] : [{ id: String(n), libelle: n === 0 ? 'Mineurs' : `Niv. ${n}` }]))} />
         {groupes.map((g, n) => String(n) === niveauVu && (
@@ -105,10 +108,6 @@ export function Sorts() {
             {g.map(ligne)}
           </Carte>
         ))}
-        <Carte>
-          <Ligne onClick={() => setOuvert('#incantation')} icone="etincelle" titre={<>Incantation : {NOM_CARAC[inc.carac]}{(estModifie(p, 'dd-sorts') || estModifie(p, 'attaque-sorts')) && <span className="crayon-ligne" role="img" aria-label="modifiée à la main"><Icone nom="crayon" taille={12} /></span>}</>}
-            sous="Ton DD de sauvegarde et ton bonus d’attaque de sort" droite={<span className="chiffre-m">DD {inc.dd} · {signe(inc.attaque)}</span>} />
-        </Carte>
         <p className="legende"><span className="marque plein" /> Préparé <span className="marque" /> Non préparé</p>
         <p className="legende"><span className="cle cout-action" />Action <span className="cle cout-bonus" />Action bonus <span className="cle cout-reaction" />Réaction</p>
       </main>

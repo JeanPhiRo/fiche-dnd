@@ -62,7 +62,15 @@ a { color: var(--or); }
 .option-conduit .lien { align-self: flex-start; min-height: 36px; padding: 0; }
 .place-epingle { width: var(--cible-tactile); flex: none; }
 .compteur-prepares { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--surface-creuse); font-weight: 600; flex: none; }
-.ligne-prepares { display: flex; justify-content: flex-end; }
+.carte-incantation { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 4px;
+  padding: 8px 12px; border: 1px solid var(--bordure); border-radius: var(--rayon-m); background: var(--surface); }
+.carte-incantation > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.carte-incantation > span + span { border-left: 1px solid var(--bordure); padding-left: 8px; }
+.carte-incantation small { font-size: 12px; color: var(--encre-douce); }
+.carte-incantation b { font-weight: 600; white-space: nowrap; }
+.carte-incantation b.chiffre-m { font-weight: 400; }
+.carte-incantation .trop b { color: var(--danger); }
+.carte-incantation:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
 .compteur-prepares.trop { color: var(--danger); }
 
 /* Version d'essai : un rappel discret mais toujours visible */
@@ -72,8 +80,8 @@ a { color: var(--or); }
 /* Lot 4 : montée de niveau */
 .niveau-bloc { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: none; min-height: 44px; justify-content: center;
   padding: 4px 10px; border: 1px solid var(--bordure); border-radius: var(--rayon-s); background: var(--surface); color: var(--encre); cursor: pointer; font: inherit; }
-.niveau-classe { font: 17px var(--police-titre); line-height: 1.1; white-space: nowrap; }
-.niveau-sous-classe { font-size: 12px; color: var(--encre); max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.niveau-xp-chiffre { font: 17px var(--police-titre); line-height: 1.1; white-space: nowrap; }
+.entete p.entete-classe { color: var(--encre); }
 .niveau-xp { font-size: 12px; color: var(--encre-douce); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .niveau-bloc.proposee { border-color: var(--or); box-shadow: var(--ombre-lueur); }
 .niveau-bloc.proposee .niveau-xp { color: var(--or); font-weight: 600; }

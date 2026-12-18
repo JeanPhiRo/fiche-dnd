@@ -16,6 +16,7 @@ const FeuilleCapacite = lazy(() => import('./FeuilleCapacite').then((m) => ({ de
 const FeuilleInspiration = lazy(() => import('./FeuilleCapacite').then((m) => ({ default: m.FeuilleInspiration })))
 const FeuilleAjouterEtat = lazy(() => import('./FeuilleEtats').then((m) => ({ default: m.FeuilleAjouterEtat })))
 const FeuilleEtat = lazy(() => import('./FeuilleEtats').then((m) => ({ default: m.FeuilleEtat })))
+const FeuilleConcentration = lazy(() => import('./FeuilleEtats').then((m) => ({ default: m.FeuilleConcentration })))
 const FeuilleConduit = lazy(() => import('./FeuilleConduit').then((m) => ({ default: m.FeuilleConduit })))
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleAttaque } from './FeuilleAttaque'
@@ -25,7 +26,7 @@ import { FeuillePV } from './FeuillePV'
 import { FeuilleVitesse } from './FeuilleVitesse'
 import { sonVingt } from '../../composants/son'
 
-type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | 'inspiration' | 'etats' | { etat: string } | { capacite: string } | { ligne: TypeLigne }
+type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | 'inspiration' | 'etats' | 'concentration' | { etat: string } | { capacite: string } | { ligne: TypeLigne }
 
 export function Combat({ versSac }: { versSac: () => void }) {
   const p = usePerso()
@@ -56,7 +57,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
           </div>
           {/* Lot 5 (14a) : états en rouge, concentration en arcane, et de quoi en ajouter. */}
           <div className="puces espace-haut">
-            {conc && <><PuceEtat concentration libelle={`Concentration : ${conc.nom}`} />
+            {conc && <><PuceEtat concentration libelle={`Concentration : ${conc.nom}`} onClick={() => setOuvert('concentration')} />
               <button className="lien" onClick={() => modifier((q) => ({ ...q, concentration: null }))}>Arrêter</button></>}
             {/* Lot 7 : la rage se voit ici ; on y met fin à la main (le repos la termine aussi). */}
             {p.modes?.includes('rage') && <><PuceEtat mode libelle="En rage" onClick={() => setOuvert({ capacite: 'rage' })} />
@@ -118,6 +119,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
         {ouvert === 'conduit' && <FeuilleConduit onFermer={fermer} />}
         {ouvert === 'inspiration' && <FeuilleInspiration onFermer={fermer} />}
         {ouvert === 'etats' && <FeuilleAjouterEtat onFermer={fermer} />}
+        {ouvert === 'concentration' && <FeuilleConcentration onFermer={fermer} />}
         {ouvert && typeof ouvert === 'object' && 'etat' in ouvert && <FeuilleEtat id={ouvert.etat} onFermer={fermer} />}
         {ouvert && typeof ouvert === 'object' && 'capacite' in ouvert && <FeuilleCapacite id={ouvert.capacite} onFermer={fermer} />}
       </Suspense>
