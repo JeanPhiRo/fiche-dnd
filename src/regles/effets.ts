@@ -64,6 +64,16 @@ export const resistances = (p: Personnage) =>
     ...(enMode(p, 'rage') && codeActif(p, 'rage') ? RESISTANCES_RAGE : []),
   ])]
 
+// Retour JeanPhi du 2026-12-18 : chaque résistance avec ce qui la donne (objet équipé, trait, aptitude, Rage).
+export function resistancesDetaillees(p: Personnage): { degats: string; sources: { nom: string; type: Source['type'] | 'mode' }[] }[] {
+  const m = new Map<string, { nom: string; type: Source['type'] | 'mode' }[]>()
+  const ajouter = (d: string, src: { nom: string; type: Source['type'] | 'mode' }) => m.set(d, [...(m.get(d) ?? []), src])
+  for (const x of effetsActifs(p)) if (x.effet.type === 'resistance')
+    ajouter(x.effet.degats === 'ascendance' ? degatsAscendance(p) ?? 'selon ton ascendance' : x.effet.degats, { nom: x.source.nom, type: x.source.type })
+  if (enMode(p, 'rage') && codeActif(p, 'rage')) for (const d of RESISTANCES_RAGE) ajouter(d, { nom: 'Rage', type: 'mode' })
+  return [...m].map(([degats, sources]) => ({ degats, sources }))
+}
+
 export const niveauDeClasse = (p: Personnage, classe: string) => p.niveaux.find((n) => n.classe === classe)?.niveau ?? 0
 
 // ---------- RM9, RM10 : ressources à utilisations limitées ----------

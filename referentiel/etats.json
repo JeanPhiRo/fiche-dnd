@@ -78,5 +78,10 @@
     "id": "petrifie",
     "nom": "Pétrifié",
     "texte": "Tant que vous avez l’état Pétrifié, vous subissez les effets suivants. **Transformé en substance inanimée :** Vous êtes transformé, ainsi que les objets non magiques que vous portez, en une substance inanimée et dense (généralement de la pierre). Votre poids est décuplé et vous n’êtes plus soumis au vieillissement. **Neutralisé :** Vous subissez l’état Neutralisé. **Vitesse 0 :** Votre Vitesse est de 0 et ne peut pas augmenter. **Effet sur les attaques :** Les jets d’attaque contre vous ont l’Avantage. **Effet sur les jets de sauvegarde :** Vous ratez automatiquement vos jets de sauvegarde de Force et de Dextérité. **Résistance aux dégâts :** Vous avez la Résistance à tous les dégâts. **Immunité contre le poison :** Vous avez l’Immunité contre l’état Empoisonné."
+  },
+  {
+    "id": "resistance",
+    "nom": "Résistance",
+    "texte": "Certains objets et créatures présentent une Résistance ou une Vulnérabilité à certains types de dégâts. Si vous bénéficiez de la Résistance à un type de dégâts, ces dégâts sont réduits de moitié contre vous. Si vous présentez une Vulnérabilité à un type de dégâts, ils sont doublés contre vous. Exemple : si vous avez la Résistance aux dégâts de froid, ces dégâts sont réduits de moitié contre vous, et si vous avez la Vulnérabilité aux dégâts de feu, ceux-ci sont doublés contre vous. **Pas de cumul :** Si plusieurs Résistances ou Vulnérabilités affectent un même type de dégâts, une seule Résistance ou Vulnérabilité est prise en compte. Exemple : si vous avez la Résistance aux dégâts nécrotiques ainsi que la Résistance à tous les dégâts, les dégâts nécrotiques sont simplement réduits de moitié contre vous."
   }
 ]

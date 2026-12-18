@@ -134,6 +134,19 @@ export function sauvegardes(p: Personnage): Record<Carac, { bonus: number; maitr
   return r
 }
 
+// Retour JeanPhi du 2026-12-18 : d'où vient le bonus d'un jet de sauvegarde, ligne par ligne (objets magiques nommés).
+export function detailSauvegarde(p: Personnage, c: Carac): { libelle: string; valeur: number }[] {
+  const v = valeurs(p)
+  const lignes = [{ libelle: `Modificateur de ${NOM_CARAC[c]}`, valeur: modificateur(v[c]) }]
+  if (sauvegardesMaitrisees(p).includes(c)) lignes.push({ libelle: 'Maîtrise', valeur: maitriseDe(p) })
+  for (const o of p.objets) if (o.place === 'equipe' && o.magie?.sauvegardes?.[c]) lignes.push({ libelle: o.nom, valeur: o.magie.sauvegardes[c]! })
+  if (codeActif(p, 'aura-de-protection')) lignes.push({ libelle: 'Aura de protection (Charisme)', valeur: Math.max(1, modificateur(v.cha)) })
+  if (malusEpuisement(p)) lignes.push({ libelle: 'Épuisement', valeur: malusEpuisement(p) })
+  const ecart = sauvegardes(p)[c].bonus - lignes.reduce((t, l) => t + l.valeur, 0)
+  if (ecart) lignes.push({ libelle: 'Ajustement manuel', valeur: ecart })
+  return lignes
+}
+
 // La Perception passive n'est pas un jet de d20 : l'épuisement ne la touche pas.
 export const perceptionPassive = (p: Personnage) =>
   valeurAjustee(p, 'perception-passive', 10 + competencesCalculees(p, true).find((c) => c.id === 'perception')!.bonus)

@@ -6,6 +6,7 @@ import { useModifier, usePerso } from '../../etat/magasin'
 import { chargerEtats, sort as sortRef, type EtatSrd } from '../../referentiel'
 import { appliquerEtat, ceQueLAppFait, etatsInclus, EPUISEMENT_MORTEL, nomEtat, NOMS_ETATS, retirerEtat } from '../../regles/etats'
 import { formatMetres } from '../../regles/inventaire'
+import { resistancesDetaillees } from '../../regles/effets'
 import { misEnForme } from '../../composants/TexteMisEnForme'
 
 function useEtats() {
@@ -95,6 +96,21 @@ export function FeuilleConcentration({ onFermer }: Fermer) {
           <li>Je l’arrête si tu tombes à 0 PV ou subis un état qui te neutralise</li>
         </ul>
       </div>
+      {texte && <div className="texte-regle">{misEnForme(texte)}</div>}
+    </Feuille>
+  )
+}
+
+// Retour JeanPhi du 2026-12-18 : une résistance se voit avec les états ; sa feuille dit ce qui la donne (objet équipé, trait…).
+const ORIGINE_RESISTANCE = { objet: 'Objet équipé', espece: 'Trait d’espèce', don: 'Don', classe: 'Aptitude de classe', 'sous-classe': 'Aptitude de sous-classe', mode: 'Mode' } as const
+export function FeuilleResistance({ degats, onFermer }: Fermer & { degats: string }) {
+  const p = usePerso()
+  const r = resistancesDetaillees(p).find((x) => x.degats === degats)
+  const texte = useEtats().find((e) => e.id === 'resistance')?.texte
+  return (
+    <Feuille titre={`Résistance : ${degats}`} sousTitre="Les dégâts de ce type sont réduits de moitié" onFermer={onFermer}>
+      {r && <Calcul lignes={r.sources.map((x) => ({ libelle: ORIGINE_RESISTANCE[x.type], valeur: x.nom, texte: true }))} />}
+      <p className="doux">Elle dure tant que sa source est là : un objet compte seulement s’il est équipé. Pour l’enlever, range l’objet dans le sac.</p>
       {texte && <div className="texte-regle">{misEnForme(texte)}</div>}
     </Feuille>
   )

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { Bandeau, Bouton, Carte, Pastilles, Tuile } from '../../composants/ui'
-import { estModifie } from '../../regles/effets'
+import { estModifie, resistancesDetaillees } from '../../regles/effets'
 import { useModifier, usePerso, lancer, noterLancer } from '../../etat/magasin'
 import { sort as sortRef } from '../../referentiel'
 import { attaques, type LigneAttaque as TypeLigne } from '../../regles/combat'
@@ -17,6 +17,7 @@ const FeuilleInspiration = lazy(() => import('./FeuilleCapacite').then((m) => ({
 const FeuilleAjouterEtat = lazy(() => import('./FeuilleEtats').then((m) => ({ default: m.FeuilleAjouterEtat })))
 const FeuilleEtat = lazy(() => import('./FeuilleEtats').then((m) => ({ default: m.FeuilleEtat })))
 const FeuilleConcentration = lazy(() => import('./FeuilleEtats').then((m) => ({ default: m.FeuilleConcentration })))
+const FeuilleResistance = lazy(() => import('./FeuilleEtats').then((m) => ({ default: m.FeuilleResistance })))
 const FeuilleConduit = lazy(() => import('./FeuilleConduit').then((m) => ({ default: m.FeuilleConduit })))
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleAttaque } from './FeuilleAttaque'
@@ -26,7 +27,7 @@ import { FeuillePV } from './FeuillePV'
 import { FeuilleVitesse } from './FeuilleVitesse'
 import { sonVingt } from '../../composants/son'
 
-type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | 'inspiration' | 'etats' | 'concentration' | { etat: string } | { capacite: string } | { ligne: TypeLigne }
+type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | 'inspiration' | 'etats' | 'concentration' | { etat: string } | { resistance: string } | { capacite: string } | { ligne: TypeLigne }
 
 export function Combat({ versSac }: { versSac: () => void }) {
   const p = usePerso()
@@ -41,6 +42,8 @@ export function Combat({ versSac }: { versSac: () => void }) {
   const ddv = desDeVie(p)
   const al = alertes(p)
   const conc = p.concentration ? sortRef(p.concentration) : null
+  // Les résistances données seulement par la Rage restent dans la puce « En rage ».
+  const resist = resistancesDetaillees(p).filter((r) => r.sources.some((x) => x.type !== 'mode'))
   const desavAttaque = contrainteJet(p, 'attaque').desavantage.length > 0
 
   return (
@@ -59,6 +62,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
           <div className="puces espace-haut">
             {conc && <PuceEtat concentration libelle={`Concentration : ${conc.nom}`} onClick={() => setOuvert('concentration')} />}
             {/* Lot 7 : la rage se voit ici ; on y met fin à la main (le repos la termine aussi). */}
+            {resist.map((r) => <PuceEtat key={r.degats} concentration libelle={`Résistance : ${r.degats}`} onClick={() => setOuvert({ resistance: r.degats })} />)}
             {p.modes?.includes('rage') && <><PuceEtat mode libelle="En rage" onClick={() => setOuvert({ capacite: 'rage' })} />
               <button className="lien" onClick={() => modifier((q) => ({ ...q, modes: (q.modes ?? []).filter((m) => m !== 'rage') }))}>Finir</button></>}
             {p.epuisement > 0 && <PuceEtat libelle={`Épuisement ${p.epuisement}`} onClick={() => setOuvert({ etat: 'epuisement' })} />}
@@ -119,6 +123,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
         {ouvert === 'inspiration' && <FeuilleInspiration onFermer={fermer} />}
         {ouvert === 'etats' && <FeuilleAjouterEtat onFermer={fermer} />}
         {ouvert === 'concentration' && <FeuilleConcentration onFermer={fermer} />}
+        {ouvert && typeof ouvert === 'object' && 'resistance' in ouvert && <FeuilleResistance degats={ouvert.resistance} onFermer={fermer} />}
         {ouvert && typeof ouvert === 'object' && 'etat' in ouvert && <FeuilleEtat id={ouvert.etat} onFermer={fermer} />}
         {ouvert && typeof ouvert === 'object' && 'capacite' in ouvert && <FeuilleCapacite id={ouvert.capacite} onFermer={fermer} />}
       </Suspense>
