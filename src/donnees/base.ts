@@ -13,6 +13,8 @@ export type Parametres = {
   brouillonCreation?: unknown
   // Lot 6a : façon de gagner ses PV à la montée de niveau, proposée par défaut dans l'assistant.
   pvMontee?: 'moyenne' | 'jet' | 'vrai-de'
+  // 2026-12-18 : fanfare quand le dé tombe sur 20 (absent = allumé).
+  sonVingt?: boolean
 }
 export type Lancer = { id?: number; personnage: string; quand: string; libelle: string; des: number[]; garde: number; total: number }
 type Libre = { id: string; [cle: string]: unknown }

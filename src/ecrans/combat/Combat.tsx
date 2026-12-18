@@ -23,6 +23,7 @@ import { FeuilleCA } from './FeuilleCA'
 import { FeuilleInitiative } from './FeuilleInitiative'
 import { FeuillePV } from './FeuillePV'
 import { FeuilleVitesse } from './FeuilleVitesse'
+import { sonVingt } from '../../composants/son'
 
 type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | 'inspiration' | 'etats' | { etat: string } | { capacite: string } | { ligne: TypeLigne }
 
@@ -73,7 +74,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
               <span>Réussites <Pastilles libelle="Réussites" total={3} restants={p.jetsContreLaMort.reussites} couleur="soin" /></span>
               <span>Échecs <Pastilles libelle="Échecs" total={3} restants={p.jetsContreLaMort.echecs} couleur="or" /></span>
             </div>
-            <Bouton variante="plein" large icone="d20" onClick={() => modifier((q) => { const de = lancer(20); noterLancer('Jet contre la mort : d20', [de], de); const r = jetContreLaMort(q, de); return { ...q, pv: r.pv, jetsContreLaMort: r.jetsContreLaMort } })}>
+            <Bouton variante="plein" large icone="d20" onClick={() => modifier((q) => { const de = lancer(20); noterLancer('Jet contre la mort : d20', [de], de); if (de === 20) sonVingt(); const r = jetContreLaMort(q, de); return { ...q, pv: r.pv, jetsContreLaMort: r.jetsContreLaMort } })}>
               Lancer un jet contre la mort
             </Bouton>
             {p.jetsContreLaMort.echecs >= 3 && <p className="doux">Trois échecs : ton personnage meurt. Un soin magique ou une résurrection reste possible.</p>}

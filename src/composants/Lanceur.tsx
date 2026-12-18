@@ -5,6 +5,7 @@ import { signe } from '../regles/caracteristiques'
 import { formuleCritique, lancerD20, lancerFormule, type Mode } from '../regles/des'
 import { contrainteJet, type TypeJet } from '../regles/etats'
 import { Bouton, Segmente } from './ui'
+import { sonVingt } from './son'
 
 const DUREE = 1200 // durée du roulement, en ms (charte : animations marquées mais bridées)
 const mouvementReduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -17,12 +18,14 @@ export function useRoulement() {
   const [, setTic] = useState(0)
   const minuteur = useRef<number[]>([])
   useEffect(() => () => minuteur.current.forEach(clearTimeout), [])
-  const demarrer = (apres: () => void) => {
+  // `apres` renvoie true quand le d20 gardé est un 20 naturel : la fanfare joue quand le dé se pose.
+  const demarrer = (apres: () => void | boolean) => {
     minuteur.current.forEach(clearTimeout)
-    apres()
+    const vingt = apres() === true
     setTour((t) => t + 1)
-    if (mouvementReduit()) return
+    if (mouvementReduit()) { if (vingt) sonVingt(); return }
     setRoule(true)
+    if (vingt) minuteur.current.push(window.setTimeout(sonVingt, DUREE))
     // Les faces changent de moins en moins vite, comme un dé qui ralentit avant de s'arrêter.
     for (let t = 140, pas = 140; t < DUREE - 100; pas *= 1.18, t += pas) minuteur.current.push(window.setTimeout(() => setTic((x) => x + 1), t))
     minuteur.current.push(window.setTimeout(() => { setRoule(false); navigator.vibrate?.(25) }, DUREE))
@@ -69,6 +72,7 @@ export function JetD20({ libelle, bonus, jet = 'libre', carac, nom }: { libelle:
         const r = lancerD20(mode, lancer)
         setRes(r)
         noterLancer(`${nom ? `${nom} · ` : ''}${libelle} : d20 ${signe(bonus)}${mode === 'normal' ? '' : mode === 'avantage' ? ' (avantage)' : ' (désavantage)'}`, r.des, r.des[r.garde] + bonus, r.garde)
+        return r.des[r.garde] === 20
       })}>
         {res ? 'Relancer' : `Lancer le d20 ${signe(bonus)}`}
       </Bouton>

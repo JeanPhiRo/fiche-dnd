@@ -56,7 +56,7 @@ export default function LanceurLibre({ onFermer }: { onFermer: () => void }) {
   const { roule, tour, demarrer } = useRoulement()
   const lancerTout = async () => {
     const r = lancerLibre(c, bonus, seulD20 ? mode : 'normal', lancer)
-    demarrer(() => setResultat(r))
+    demarrer(() => { setResultat(r); return seulD20 && r.des[r.ecarte === null ? 0 : 1 - r.ecarte] === 20 })
     const libelle = `${formule}${seulD20 && mode !== 'normal' ? ` (${mode === 'avantage' ? 'avantage' : 'désavantage'})` : ''}`
     const l: Lancer = { personnage: p.id, quand: new Date().toISOString(), libelle, des: r.des, garde: r.ecarte === null ? -1 : 1 - r.ecarte, total: r.total }
     await depot.ajouterLancer(l)

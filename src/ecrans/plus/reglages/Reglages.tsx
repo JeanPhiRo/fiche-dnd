@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { Bouton, Carte, Segmente } from '../../../composants/ui'
 import { Installer } from '../../../composants/Installer'
+import { Interrupteur } from '../../../composants/formulaires'
+import { jouerFanfare } from '../../../composants/son'
 import { depot, useMagasin, useModifier, usePerso } from '../../../etat/magasin'
 import { SousEcran } from '../../../composants/EnTete'
 import { ilYa, partager, useImport } from '../sauvegarde'
@@ -24,6 +26,10 @@ export function Reglages({ retour, versContenus }: { retour: () => void; versCon
           <p className="etiquette">Thème</p>
           <Segmente libelle="Thème" valeur={prm.theme} onChange={(theme) => void regler({ theme })}
             options={[{ id: 'systeme', libelle: 'Automatique' }, { id: 'clair', libelle: 'Clair' }, { id: 'sombre', libelle: 'Sombre' }]} />
+          <div className="espace-haut">
+            <Interrupteur titre="Son du 20 naturel" consequence="Une petite fanfare quand le dé tombe sur 20" actif={prm.sonVingt !== false}
+              onChange={(v) => { void regler({ sonVingt: v }); if (v) jouerFanfare() }} />
+          </div>
         </Carte>
         <Carte titre="Règles de jeu">
           <p className="etiquette">Points de vie à la montée de niveau</p>
