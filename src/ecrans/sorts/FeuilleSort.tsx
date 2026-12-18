@@ -38,8 +38,8 @@ function TexteDuSort({ t, id }: { t: TexteSort | null | undefined; id: string })
     <>
       {ref}
       <div className="texte-regle">{misEnForme(t.texte)}</div>
-      {t.niveauSuperieur && <div className="texte-regle"><b>Emplacement de niveau supérieur.</b> {t.niveauSuperieur}</div>}
-      {t.ameliorationMineure && <div className="texte-regle"><b>Amélioration de sort mineur.</b> {t.ameliorationMineure}</div>}
+      {t.niveauSuperieur && <div className="texte-regle">{misEnForme(`**Emplacement de niveau supérieur :** ${t.niveauSuperieur}`)}</div>}
+      {t.ameliorationMineure && <div className="texte-regle">{misEnForme(`**Amélioration de sort mineur :** ${t.ameliorationMineure}`)}</div>}
     </>
   )
 }
