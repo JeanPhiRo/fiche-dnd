@@ -6,6 +6,7 @@ import { useModifier, usePerso } from '../../etat/magasin'
 import { chargerEtats, type EtatSrd } from '../../referentiel'
 import { appliquerEtat, ceQueLAppFait, EPUISEMENT_MORTEL, NOMS_ETATS, retirerEtat } from '../../regles/etats'
 import { formatMetres } from '../../regles/inventaire'
+import { misEnForme } from '../../composants/TexteMisEnForme'
 
 function useEtats() {
   const [etats, setEtats] = useState<EtatSrd[]>([])
@@ -55,7 +56,7 @@ export function FeuilleEtat({ id, onFermer }: Fermer & { id: string }) {
         <b>Ce que je fais pour toi</b>
         {applique.length ? <ul>{applique.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="doux">Rien à calculer : lis le texte ci-dessous et applique-le à la table.</p>}
       </div>
-      <div className="texte-regle">{texte ?? <span className="doux">Chargement…</span>}</div>
+      <div className="texte-regle">{texte !== undefined ? misEnForme(texte) : <span className="doux">Chargement…</span>}</div>
     </Feuille>
   )
 }
