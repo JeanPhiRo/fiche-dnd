@@ -62,6 +62,7 @@ a { color: var(--or); }
 .option-conduit .lien { align-self: flex-start; min-height: 36px; padding: 0; }
 .place-epingle { width: var(--cible-tactile); flex: none; }
 .compteur-prepares { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--surface-creuse); font-weight: 600; flex: none; }
+.ligne-prepares { display: flex; justify-content: flex-end; }
 .compteur-prepares.trop { color: var(--danger); }
 
 /* Version d'essai : un rappel discret mais toujours visible */

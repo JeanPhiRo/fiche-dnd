@@ -86,8 +86,7 @@ export function Sorts() {
 
   return (
     <>
-      <EnTete sous={`${NOM_CARAC[inc.carac]} · DD ${inc.dd} · attaque ${signe(inc.attaque)}`}
-        droite={<span className={`compteur-prepares${prep.depassement ? ' trop' : ''}`} aria-label={`Sorts préparés : ${prep.affiche}`}>Préparés <span className="chiffre-m">{prep.affiche}</span></span>} />
+      <EnTete sous={`${NOM_CARAC[inc.carac]} · DD ${inc.dd} · attaque ${signe(inc.attaque)}`} />
       <main className="contenu pile">
         {conc && (
           <div className="bandeau-arcane">
@@ -95,6 +94,10 @@ export function Sorts() {
             <button className="lien" onClick={() => modifier((q) => ({ ...q, concentration: null }))}>Arrêter</button>
           </div>
         )}
+        {/* Retour JeanPhi du 2026-12-18 : le compteur quitte l'en-tête (il poussait le bloc Classe sur le nom). */}
+        <div className="ligne-prepares">
+          <span className={`compteur-prepares${prep.depassement ? ' trop' : ''}`} aria-label={`Sorts préparés : ${prep.affiche}`}>Préparés <span className="chiffre-m">{prep.affiche}</span></span>
+        </div>
         <Segmente libelle="Niveau des sorts" valeur={niveauVu} onChange={setNiveauVu}
           options={groupes.flatMap((_, n) => (n === 0 && sansMineurs ? [] : [{ id: String(n), libelle: n === 0 ? 'Mineurs' : `Niv. ${n}` }]))} />
         {groupes.map((g, n) => String(n) === niveauVu && (
