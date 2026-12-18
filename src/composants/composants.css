@@ -77,7 +77,7 @@ button.puce { background: transparent; cursor: pointer; min-height: 32px; }
 .puce-cochee { border: 2px solid var(--or); background: var(--surface-creuse); }
 .puce-cochee svg { color: var(--or); }
 /* État inclus par un autre (Neutralisé par Paralysé…) : affiché, pas modifiable ici. */
-.puce-incluse { opacity: .62; }
+.puce-incluse { opacity: .62; border-style: dashed !important; }
 .puce-choix.puce-incluse { cursor: default; }
 .puce-choix.puce-incluse small { font-size: 12px; color: var(--encre-douce); margin-left: 4px; }
 .puce-acquise { border-style: dashed; color: var(--encre-douce); cursor: default; }
