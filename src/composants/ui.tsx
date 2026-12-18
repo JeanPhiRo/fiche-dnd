@@ -29,9 +29,9 @@ export function Tuile({ libelle, valeur, onClick, alerte, modifie }: { libelle: 
 }
 
 type Variante = 'plein' | 'contour' | 'danger' | 'soin' | 'discret'
-export function Bouton({ children, onClick, variante = 'contour', icone, desactive, type = 'button', large }: { children: ReactNode; onClick?: () => void; variante?: Variante; icone?: NomIcone; desactive?: boolean; type?: 'button' | 'submit'; large?: boolean }) {
+export function Bouton({ children, onClick, variante = 'contour', icone, desactive, type = 'button', large, classe }: { children: ReactNode; onClick?: () => void; variante?: Variante; icone?: NomIcone; desactive?: boolean; type?: 'button' | 'submit'; large?: boolean; classe?: string }) {
   return (
-    <button type={type} className={`bouton bouton-${variante}${large ? ' bouton-large' : ''}`} onClick={onClick} disabled={desactive}>
+    <button type={type} className={`bouton bouton-${variante}${large ? ' bouton-large' : ''}${classe ? ` ${classe}` : ''}`} onClick={onClick} disabled={desactive}>
       {icone && <Icone nom={icone} taille={18} />}
       {children}
     </button>
@@ -88,11 +88,11 @@ export function Feuille({ titre, sousTitre, onFermer, children, pied, actions }:
 }
 
 // Bloc de calcul : « d'où vient ce chiffre », ligne par ligne, puis le total.
-export function Calcul({ lignes, total }: { lignes: { libelle: ReactNode; valeur: string; texte?: boolean }[]; total?: { libelle: string; valeur: string } }) {
+export function Calcul({ lignes, total }: { lignes: { libelle: ReactNode; valeur: string; texte?: boolean; note?: string }[]; total?: { libelle: string; valeur: string } }) {
   return (
     <div className="calcul">
       {lignes.map((l, i) => (
-        <div className={`calcul-ligne${l.texte ? ' calcul-texte' : ''}`} key={i}><span>{l.libelle}</span><span className={l.texte ? '' : 'chiffre-m'}>{l.valeur}</span></div>
+        <div className={`calcul-ligne${l.texte ? ' calcul-texte' : ''}`} key={i}><span>{l.libelle}</span><span className={l.texte ? '' : 'chiffre-m'}>{l.valeur}</span>{l.note && <small className="calcul-note">{l.note}</small>}</div>
       ))}
       {total && <div className="calcul-ligne calcul-total"><span>{total.libelle}</span><span className="chiffre-m">{total.valeur}</span></div>}
     </div>
@@ -117,7 +117,7 @@ export function Pastilles({ total, restants, couleur = 'or', onChange, libelle }
   )
 }
 
-export function Segmente<T extends string>({ options, valeur, onChange, libelle }: { options: { id: T; libelle: string }[]; valeur: T; onChange: (v: T) => void; libelle: string }) {
+export function Segmente<T extends string>({ options, valeur, onChange, libelle }: { options: { id: T; libelle: ReactNode }[]; valeur: T; onChange: (v: T) => void; libelle: string }) {
   return (
     <div className="segmente" role="radiogroup" aria-label={libelle}>
       {options.map((o) => (

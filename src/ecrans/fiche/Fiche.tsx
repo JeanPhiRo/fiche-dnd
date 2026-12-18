@@ -10,7 +10,6 @@ import { BadgeModifie } from '../../composants/jeu'
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleCarac } from './FeuilleCarac'
 import { FeuilleCompetence } from './FeuilleCompetence'
-import { libelleEspece, libelleHistorique } from '../../regles/identite'
 
 
 type Ouvert = null | { carac: Carac } | { comp: LigneCompetence } | 'toutes' | 'maitrise' | 'passive'
@@ -34,7 +33,7 @@ export function Fiche() {
 
   return (
     <>
-      <EnTete sous={`${libelleEspece(p)} · ${libelleHistorique(p)}`} />
+      <EnTete />
       <main className="contenu pile">
         <Carte titre="Caractéristiques" droite={<><MarqueurMaitrise niveau="maitrise" /> Sauvegarde maîtrisée</>}>
           <div className="grille-3">

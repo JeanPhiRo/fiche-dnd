@@ -2,11 +2,14 @@ import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Icone } from './Icone'
 import { usePerso } from '../etat/magasin'
 import { usePortrait } from './usePortrait'
-import { libelleClasses, libelleEspece, libelleSousClasses } from '../regles/identite'
+import { libelleEspece, libelleHistorique } from '../regles/identite'
+import { classes as refClasses, NOMS_CLASSES, sousClasses as refSousClasses } from '../referentiel'
 import { monteeProposee, seuilXp } from '../regles/progression'
 import { niveauTotal } from '../regles/caracteristiques'
 
 const nb = (n: number) => n.toLocaleString('fr-BE')
+const nomClasse = (id: string) => refClasses[id]?.nom ?? NOMS_CLASSES[id] ?? id
+const nomSousClasse = (id: string) => refSousClasses[id]?.nom ?? id
 const FeuilleXP = lazy(() => import('../ecrans/fiche/FeuilleXP'))
 const LanceurLibre = lazy(() => import('./LanceurLibre'))
 
@@ -17,7 +20,7 @@ export function useFeuilleXP() {
   return { ouvrir: () => setOuverte(true), feuille }
 }
 
-export function EnTete({ sous, droite }: { sous?: ReactNode; droite?: ReactNode }) {
+export function EnTete({ droite }: { droite?: ReactNode }) {
   const p = usePerso()
   const [de, setDe] = useState(false)
   const xp = useFeuilleXP()
@@ -25,23 +28,26 @@ export function EnTete({ sous, droite }: { sous?: ReactNode; droite?: ReactNode 
   const proposee = monteeProposee(p)
   const niv = niveauTotal(p)
   const portrait = usePortrait(p.portrait)
-  const texteXp = p.progression === 'jalons' ? 'Jalons' : `${nb(p.xp)}${niv < 20 ? ` / ${nb(seuilXp(niv + 1))}` : ''} XP`
+  const xpActuel = p.progression === 'jalons' ? 'Jalons' : `${nb(p.xp)} XP`
+  const xpSeuil = p.progression !== 'jalons' && niv < 20 ? `sur ${nb(seuilXp(niv + 1))}` : null
+  // Retour JeanPhi du 2026-12-18 : même en-tête sur tous les écrans. 1re ligne : portrait, nom, cadre XP (ouvre la
+  // feuille Niveau et la montée), lanceur de dés. 2e ligne, toute la largeur : espèce · classe niveau · sous-classe · historique.
+  const classes = p.niveaux.map((n) => [`${nomClasse(n.classe)} ${n.niveau}`, n.sousClasse ? nomSousClasse(n.sousClasse) : ''].filter(Boolean).join(' · ')).join(' / ')
+  const identite = [libelleEspece(p), classes, libelleHistorique(p)].filter(Boolean).join(' · ')
   return (
     <header className="entete">
       <div className="avatar" aria-hidden="true">{portrait ? <img src={portrait} alt="" /> : p.nom[0]}</div>
       <div>
         <h1>{p.nom}</h1>
-        <p>{sous ?? [libelleEspece(p), ...libelleSousClasses(p)].join(' · ')}</p>
       </div>
-      {/* Demande de JeanPhi (lot 4) : classe et niveau bien visibles, l'XP en dessous ; ouvre la feuille Expérience. */}
-      <button className={`niveau-bloc${proposee ? ' proposee' : ''}`} onClick={xp.ouvrir}
-        >
-        <span className="niveau-classe">{libelleClasses(p)}</span>{' '}
-        <span className="niveau-xp">{texteXp}</span>
+      <button className={`niveau-bloc${proposee ? ' proposee' : ''}`} onClick={xp.ouvrir}>
+        <span className="niveau-xp-chiffre">{xpActuel}</span>
+        {xpSeuil && <span className="niveau-xp">{xpSeuil}</span>}
         {proposee && <span className="sr-only">, niveau {niv + 1} disponible</span>}
         {proposee && <span className="pastille-montee" aria-hidden="true" />}
       </button>
       {droite ?? <button className="rond" aria-label="Lanceur de dés" onClick={() => setDe(true)}><Icone nom="d20" /></button>}
+      <p className="entete-identite">{identite}</p>
       {xp.feuille}
       {de && <Suspense fallback={null}><LanceurLibre onFermer={() => setDe(false)} /></Suspense>}
     </header>

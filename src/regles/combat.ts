@@ -15,6 +15,11 @@ export type LigneAttaque = {
   badge: string // « Attaque » ou « JS Dex »
   annonce: string // ce que le joueur annonce : « +3 » ou « DD 13 »
   bonus: number | null // bonus du d20 d'attaque, null pour une sauvegarde
+  maitrise?: number // arme : bonus de maîtrise compté dans l'attaque (0 = arme non maîtrisée)
+  detailAttaque?: string // arme : d'où vient le bonus d'attaque (« Force +3 · maîtrise +2 · magie +1 »)
+  detailDegats?: string // arme : d'où vient le bonus fixe des dégâts
+  degatsBase?: string // arme : les dégâts de l'arme seule (« 1d8 + 3 »), quand d'autres dégâts s'y ajoutent
+  degatsEnPlus?: { de: string; type: string }[] // arme : dégâts d'un autre type (propriété magique, Frappes radiantes)
   degats: string // formule : « 1d6 + 1 »
   typeDegats?: string
   cible?: string // pour une sauvegarde : la caractéristique visée
@@ -31,6 +36,9 @@ export type LigneAttaque = {
   rage?: number // dégâts de Rage déjà comptés dans les dégâts
   frenesie?: string // Frénésie (Berserker) : dés en plus une fois par tour, lancés à part
 }
+
+// Retour JeanPhi du 2026-12-18 : le détail d'un bonus, en clair (« Force +3 · maîtrise +2 · magie +1 ») ; les zéros sont omis.
+const detail = (parts: [string, number][]) => parts.filter(([, n]) => n).map(([l, n]) => `${l} ${signe(n)}`).join(' · ')
 
 // Lot 7 : ce qui s'ajoute aux armes selon la classe.
 const sansArmureNiBouclier = (p: Personnage) => !p.objets.some((o) => o.place === 'equipe' && o.ref && armureRef(o.ref))
@@ -78,17 +86,23 @@ export function ligneArme(p: Personnage, objetId: string, a: Arme): Omit<LigneAt
   const pb = maitriseArme(p, a) ? maitriseDe(p) : 0
   const toucher = mod + pb + style + (magie?.attaque ?? 0) + malusEpuisement(p)
   const fixe = mod + (magie?.degats ?? 0) + rage
+  const carac = mod === fo && !(a.distance && !finesse && !am) ? 'Force' : 'Dextérité'
+  const detailAttaque = [detail([[carac, mod], ['maîtrise', pb], ['Archerie', style], ['magie', magie?.attaque ?? 0], ['épuisement', malusEpuisement(p)]]) || `${carac} +0`,
+    pb ? '' : 'arme non maîtrisée'].filter(Boolean).join(' · ')
+  const detailDegats = detail([[carac, mod], ['magie', magie?.degats ?? 0], ['Rage', rage]])
   // Lot 8a : Frappes radiantes (paladin 11) : + 1d8 radiants aux armes de corps à corps.
   const radiant = !a.distance && codeActif(p, 'frappes-radiantes') ? ' + 1d8 radiants' : ''
   const enPlus = (magie?.degatsEnPlus ?? []).map((d) => ` + ${d.de} ${d.type}`).join('') + radiant
+  const autres = [...(magie?.degatsEnPlus ?? []).map((d) => ({ de: d.de, type: d.type })), ...(radiant ? [{ de: '1d8', type: 'radiants' }] : [])]
+  const base = `${deArme}${fixe ? ` ${fixe > 0 ? '+' : '−'} ${Math.abs(fixe)}` : ''}`
   const portee = a.portee ? `${a.portee[0]}/${a.portee[1]} m` : '1,50 m'
   const quantite = objet?.quantite ?? 1
   const sous = a.distance ? `À distance · ${portee}` : a.portee ? `Lancer · ${portee}` : `Corps à corps · ${portee}`
   const nb = nombreAttaques(p)
   const crit = critiqueSur(p)
   return {
-    id: `arme:${objetId}`, nom: objet?.nom || a.nom, genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher,
-    degats: `${deArme}${fixe ? ` ${fixe > 0 ? '+' : '−'} ${Math.abs(fixe)}` : ''}${enPlus}`, typeDegats: a.degats.type,
+    id: `arme:${objetId}`, nom: objet?.nom || a.nom, genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher, maitrise: pb, detailAttaque, ...(detailDegats ? { detailDegats } : {}),
+    degats: `${base}${enPlus}`, typeDegats: a.degats.type, ...(autres.length ? { degatsBase: base, degatsEnPlus: autres } : {}),
     portee, sous: `${sous}${quantite > 1 ? ` · reste ${quantite}` : ''}${nb > 1 ? ` · ${nb} attaques` : ''}${sournoise ? ` · +${sournoise}d6 sournoise` : ''}${rage ? ' · en rage' : ''}`, cout: 'action', objet: objetId,
     ...(p.bottes.includes(a.id) ? { botte: { nom: a.botte, dd: 8 + mod + maitriseDe(p) } } : {}),
     ...(crit < 20 ? { critique: crit } : {}),
@@ -109,9 +123,12 @@ export function ligneMainsNues(p: Personnage): Omit<LigneAttaque, 'epingle'> | n
   const rage = mod === fo ? degatsDeRage(p) : 0
   const toucher = mod + maitriseDe(p) + malusEpuisement(p)
   const fixe = mod + rage
+  const carac = mod === fo ? 'Force' : 'Dextérité'
+  const detailAttaque = detail([[carac, mod], ['maîtrise', maitriseDe(p)], ['épuisement', malusEpuisement(p)]])
+  const detailDegats = detail([[carac, mod], ['Rage', rage]])
   const nb = nombreAttaques(p)
   return {
-    id: MAINS_NUES, nom: 'Mains nues', genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher,
+    id: MAINS_NUES, nom: 'Mains nues', genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher, maitrise: maitriseDe(p), detailAttaque, ...(detailDegats ? { detailDegats } : {}),
     degats: `1d${am}${fixe ? ` ${fixe > 0 ? '+' : '−'} ${Math.abs(fixe)}` : ''}`, typeDegats: 'contondants', portee: '1,50 m',
     sous: `Arts martiaux · 1,50 m${nb > 1 ? ` · ${nb} attaques` : ''} · aussi en action bonus`, cout: 'action',
     ...(critiqueSur(p) < 20 ? { critique: critiqueSur(p) } : {}),
@@ -178,5 +195,17 @@ export function epinglesParDefaut(p: Personnage): string[] {
 // RM24 : épingler ou désépingler une ligne de la carte Attaques (« arme:o4 », « sort:injonction »).
 export function basculerEpingle(p: Personnage, id: string): Personnage {
   const epingle = p.favoris.epingles.includes(id)
-  return { ...p, favoris: { ...p.favoris, epingles: epingle ? p.favoris.epingles.filter((x) => x !== id) : [...p.favoris.epingles, id] } }
+  const q = { ...p, favoris: { ...p.favoris, epingles: epingle ? p.favoris.epingles.filter((x) => x !== id) : [...p.favoris.epingles, id] } }
+  // Retour JeanPhi du 2026-12-18 : épingler une arme l'équipe ; la désépingler la range dans le sac.
+  const objet = id.startsWith('arme:') ? id.slice(5) : null
+  return objet ? { ...q, objets: q.objets.map((o) => (o.id === objet ? { ...o, place: epingle ? 'sac' as const : 'equipe' as const } : o)) } : q
+}
+
+// Équiper une arme l'épingle sur l'écran Combat ; la ranger dans le sac retire son épingle (décidé par JeanPhi le 2026-12-18).
+export function rangerObjet(p: Personnage, id: string, place: 'equipe' | 'sac'): Personnage {
+  const q = { ...p, objets: p.objets.map((o) => (o.id === id ? { ...o, place } : o)) }
+  const o = q.objets.find((x) => x.id === id)
+  if (!o?.ref || !armeRef(o.ref)) return q
+  const sans = q.favoris.epingles.filter((x) => x !== `arme:${id}`)
+  return { ...q, favoris: { ...q.favoris, epingles: place === 'sac' ? sans : [...sans, `arme:${id}`] } }
 }

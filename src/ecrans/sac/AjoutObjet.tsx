@@ -7,6 +7,7 @@ import { armes, armures, chargerEquipement, chargerObjetsMagiques } from '../../
 import type { Objet as ObjetSrd, ObjetMagique } from '../../referentiel/schemas'
 import type { Personnage } from '../../donnees/personnage'
 import { formatKg } from '../../regles/inventaire'
+import { rangerObjet } from '../../regles/combat'
 import { EditeurObjet, type Depart } from './EditeurObjet'
 
 type Objet = Personnage['objets'][number]
@@ -14,7 +15,7 @@ const kg = (t: string) => Number(t.replace(',', '.').replace(/[^\d.]/g, '')) || 
 const CATEGORIE: Record<string, string> = { legere: 'Armure légère', intermediaire: 'Armure intermédiaire', lourde: 'Armure lourde', bouclier: 'Bouclier' }
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
-export function FeuilleAjout({ onFermer }: { onFermer: () => void }) {
+export function FeuilleAjout({ onFermer, place = 'sac' }: { onFermer: () => void; place?: 'equipe' | 'sac' }) {
   const modifier = useModifier()
   const [q, setQ] = useState('')
   const [editeur, setEditeur] = useState<Depart | null>(null)
@@ -31,7 +32,9 @@ export function FeuilleAjout({ onFermer }: { onFermer: () => void }) {
   ].filter((x) => q.length > 1 && norm(x.nom).includes(norm(q))).slice(0, 15)
 
   const ajouter = (o: Omit<Objet, 'id' | 'quantite' | 'place'>) => {
-    modifier((p) => ({ ...p, objets: [...p.objets, { ...o, id: `o_${crypto.randomUUID().slice(0, 8)}`, quantite: 1, place: 'sac' }] }))
+    const id = `o_${crypto.randomUUID().slice(0, 8)}`
+    // Ajoutée depuis « Équipé », une arme est équipée, donc épinglée.
+    modifier((p) => rangerObjet({ ...p, objets: [...p.objets, { ...o, id, quantite: 1, place }] }, id, place))
     onFermer()
   }
 

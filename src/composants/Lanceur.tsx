@@ -80,16 +80,24 @@ export function JetD20({ libelle, bonus, jet = 'libre', carac, nom }: { libelle:
   )
 }
 
-export function JetDes({ formule, libelle, critique = false, nom, bouton }: { formule: string; libelle: string; critique?: boolean; nom?: string; bouton?: string }) {
-  const [res, setRes] = useState<ReturnType<typeof lancerFormule> | null>(null)
+// Retour JeanPhi du 2026-12-18 : avec plusieurs types de dégâts (« parties »), chaque type est lancé à part et son total
+// est affiché, pour appliquer une résistance ou une immunité du monstre à un seul type.
+type Partie = { formule: string; type: string }
+export function JetDes({ formule, libelle, critique = false, nom, bouton, parties }: { formule: string; libelle: string; critique?: boolean; nom?: string; bouton?: string; parties?: Partie[] }) {
+  const [res, setRes] = useState<(ReturnType<typeof lancerFormule> & { types?: { type: string; total: number }[] }) | null>(null)
   const [crit, setCrit] = useState(false)
   const { roule, tour, demarrer } = useRoulement()
   const f = crit ? formuleCritique(formule) : formule
   const jeter = (c: boolean) => demarrer(() => {
     const fo = c ? formuleCritique(formule) : formule
-    const r = lancerFormule(fo, lancer)
+    let r: NonNullable<typeof res>
+    if (parties && parties.length > 1) {
+      const morceaux = parties.map((x) => ({ type: x.type, ...lancerFormule(c ? formuleCritique(x.formule) : x.formule, lancer) }))
+      r = { des: morceaux.flatMap((m) => m.des), fixe: morceaux.reduce((t, m) => t + m.fixe, 0), total: morceaux.reduce((t, m) => t + Math.max(0, m.total), 0),
+        types: morceaux.map((m) => ({ type: m.type, total: Math.max(0, m.total) })) }
+    } else r = lancerFormule(fo, lancer)
     setCrit(c); setRes(r)
-    noterLancer(`${nom ? `${nom} · ` : ''}${libelle.trim()} : ${fo}${c ? ' (critique)' : ''}`, r.des.map((d) => d.valeur), Math.max(0, r.total))
+    noterLancer(`${nom ? `${nom} · ` : ''}${libelle.trim()} : ${fo}${c ? ' (critique)' : ''}${r.types ? ` (${r.types.map((t) => `${t.total} ${t.type}`).join(', ')})` : ''}`, r.des.map((d) => d.valeur), Math.max(0, r.total))
   })
   return (
     <div className="lanceur">
@@ -100,11 +108,14 @@ export function JetDes({ formule, libelle, critique = false, nom, bouton }: { fo
             {res.fixe !== 0 && <span className="chiffre-m doux">{signe(res.fixe)}</span>}
           </div>
           <div className={`total${roule ? ' attente' : ' apparait'}`}><span className="chiffre-xl">{roule ? '…' : Math.max(0, res.total)}</span><span className="doux">{libelle}</span></div>
+          {res.types && !roule && (
+            <ul className="degats-types">{res.types.map((t, i) => <li key={i}><span className="chiffre-m">{t.total}</span> {t.type}</li>)}</ul>
+          )}
         </div>
       )}
       <div className="grille-2">
         <Bouton variante="contour" icone="d20" desactive={roule} onClick={() => jeter(false)}>{bouton ?? formule}</Bouton>
-        {critique && <Bouton variante="discret" desactive={roule} onClick={() => jeter(true)}>Critique</Bouton>}
+        {critique && <Bouton variante="contour" classe="bouton-critique" desactive={roule} onClick={() => jeter(true)}>Critique</Bouton>}
       </div>
       {crit && res && !roule && <p className="doux">Coup critique : dés doublés ({f}).</p>}
     </div>

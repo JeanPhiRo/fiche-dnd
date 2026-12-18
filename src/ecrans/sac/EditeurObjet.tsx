@@ -1,5 +1,6 @@
 // Objet libre complet et modification d'un objet (maquette 6g, RM32) : Objet / Arme / Armure,
 // base SRD, propriétés magiques (bonus, sauvegardes, dégâts en plus, résistances). Chargé à la demande.
+import { rangerObjet } from '../../regles/combat'
 import { useState } from 'react'
 import { Bouton, Compteur, Feuille, Segmente } from '../../composants/ui'
 import { Champ, Interrupteur, ListeDeroulante, PuceChoix } from '../../composants/formulaires'
@@ -83,7 +84,11 @@ export function EditeurObjet({ depart, onFermer, onFini }: { depart: Depart; onF
       ...(b.prix.trim() ? { prix: b.prix.trim() } : {}), ...(b.description.trim() ? { description: b.description.trim() } : {}),
       ...(b.objetMagique ? { objetMagique: b.objetMagique } : {}), ...(magie ? { magie } : {}),
     }
-    modifier((p) => ({ ...p, objets: existant ? p.objets.map((x) => (x.id === o.id ? o : x)) : [...p.objets, o] }))
+    // Équiper une arme l'épingle sur Combat, la ranger dans le sac la désépingle.
+    modifier((p) => {
+      const q = { ...p, objets: existant ? p.objets.map((x) => (x.id === o.id ? o : x)) : [...p.objets, o] }
+      return !existant || existant.place !== o.place ? rangerObjet(q, o.id, o.place) : q
+    })
     ;(onFini ?? onFermer)()
   }
 

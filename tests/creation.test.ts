@@ -113,6 +113,13 @@ describe('Un guerrier archer elfe sylvestre', () => {
     const o = p.objets.find((x) => x.ref === 'arc-long')!
     expect(ligneArme(p, o.id, arme('arc-long')!)).toMatchObject({ annonce: '+7', degats: '1d8 + 3', botte: { nom: 'Ralentissement' } })
   })
+  it('détail du calcul : d’où vient chaque bonus (attaque et dégâts)', () => {
+    const o = p.objets.find((x) => x.ref === 'arc-long')!
+    expect(ligneArme(p, o.id, arme('arc-long')!)).toMatchObject({ detailAttaque: 'Dextérité +3 · maîtrise +2 · Archerie +2', detailDegats: 'Dextérité +3' })
+    const magique = { ...p, objets: p.objets.map((x) => (x.id === o.id ? { ...x, magie: { attaque: 1, degats: 1, degatsEnPlus: [{ de: '1d6', type: 'feu' }] } } : x)) }
+    expect(ligneArme(magique, o.id, arme('arc-long')!)).toMatchObject({ annonce: '+8', detailAttaque: 'Dextérité +3 · maîtrise +2 · Archerie +2 · magie +1', detailDegats: 'Dextérité +3 · magie +1',
+      degats: '1d8 + 4 + 1d6 feu', degatsBase: '1d8 + 4', degatsEnPlus: [{ de: '1d6', type: 'feu' }] })
+  })
   it('flèches comptées à l’unité', () => expect(p.objets.find((o) => o.nom === 'Flèches')).toMatchObject({ quantite: 20, poidsKg: 0.025 }))
   it('équipement B de l’historique : 50 po en plus des 11 po du guerrier', () => expect(p.bourse.po).toBe(61))
   it('le lignage sylvestre donne Druidisme', () => expect(sortsAccordes(p).map((s) => s.ref)).toContain('druidisme'))

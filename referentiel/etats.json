@@ -25,6 +25,11 @@
     "texte": "Tant que vous avez l’état Charmé, vous subissez les effets suivants. **Ne pas nuire au charmeur :** Vous ne pouvez pas attaquer votre « charmeur » ni le cibler avec des aptitudes ou effets magiques qui infligent des dégâts. **Interaction avec Avantage :** Le charmeur a l’Avantage aux tests de caractéristique d’interaction sociale avec vous."
   },
   {
+    "id": "concentration",
+    "nom": "Concentration",
+    "texte": "Certains sorts et effets nécessitent de la Concentration pour rester actifs. Si son créateur perd sa Concentration, l’effet prend fin. L’effet peut afficher une durée maximale : jusqu’à 1 minute, 1 heure, ou autre durée. Le créateur peut rompre volontairement sa Concentration à tout moment (pas d’action requise). Les facteurs ci-après brisent la Concentration. **Autre effet nécessitant la Concentration :** Vous perdez la Concentration sur un effet dès l’instant où vous commencez à lancer un sort nécessitant également de la Concentration. **Dégâts :** Si vous subissez des dégâts, vous devez réussir un jet de sauvegarde de Constitution pour maintenir votre Concentration. Le DD est égal à 10 ou à la moitié des dégâts subis (arrondir à l’inférieur), le nombre le plus élevé étant retenu, jusqu’à un DD maximal de 30. **Neutralisé ou mort :** Votre Concentration prend fin si vous subissez l’état Neutralisé ou si vous mourez."
+  },
+  {
     "id": "effraye",
     "nom": "Effrayé",
     "texte": "Tant que vous avez l’état Effrayé, vous subissez les effets suivants. **Effet sur les attaques et les caractéristique :** Vous subissez le Désavantage aux tests de caractéristique et aux jets d’attaque tant que la source de votre effroi est dans votre champ de vision. **Impossible d’approcher :** Vous ne pouvez pas vous rapprocher volontairement de la source de votre effroi."
@@ -73,5 +78,10 @@
     "id": "petrifie",
     "nom": "Pétrifié",
     "texte": "Tant que vous avez l’état Pétrifié, vous subissez les effets suivants. **Transformé en substance inanimée :** Vous êtes transformé, ainsi que les objets non magiques que vous portez, en une substance inanimée et dense (généralement de la pierre). Votre poids est décuplé et vous n’êtes plus soumis au vieillissement. **Neutralisé :** Vous subissez l’état Neutralisé. **Vitesse 0 :** Votre Vitesse est de 0 et ne peut pas augmenter. **Effet sur les attaques :** Les jets d’attaque contre vous ont l’Avantage. **Effet sur les jets de sauvegarde :** Vous ratez automatiquement vos jets de sauvegarde de Force et de Dextérité. **Résistance aux dégâts :** Vous avez la Résistance à tous les dégâts. **Immunité contre le poison :** Vous avez l’Immunité contre l’état Empoisonné."
+  },
+  {
+    "id": "resistance",
+    "nom": "Résistance",
+    "texte": "Certains objets et créatures présentent une Résistance ou une Vulnérabilité à certains types de dégâts. Si vous bénéficiez de la Résistance à un type de dégâts, ces dégâts sont réduits de moitié contre vous. Si vous présentez une Vulnérabilité à un type de dégâts, ils sont doublés contre vous. Exemple : si vous avez la Résistance aux dégâts de froid, ces dégâts sont réduits de moitié contre vous, et si vous avez la Vulnérabilité aux dégâts de feu, ceux-ci sont doublés contre vous. **Pas de cumul :** Si plusieurs Résistances ou Vulnérabilités affectent un même type de dégâts, une seule Résistance ou Vulnérabilité est prise en compte. Exemple : si vous avez la Résistance aux dégâts nécrotiques ainsi que la Résistance à tous les dégâts, les dégâts nécrotiques sont simplement réduits de moitié contre vous."
   }
 ]

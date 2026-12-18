@@ -57,7 +57,7 @@ function TexteDeSort({ id }: { id: string }) {
   const [t, setT] = useState<TexteSort | null>(null)
   useEffect(() => { void texteSort(id).then((x) => setT(x ?? null)) }, [id])
   if (!t) return <p className="doux">Chargement…</p>
-  return <div className="texte-regle">{misEnForme(t.texte)}{t.niveauSuperieur && <p><b>Emplacement de niveau supérieur.</b> {t.niveauSuperieur}</p>}{t.ameliorationMineure && <p><b>Amélioration de sort mineur.</b> {t.ameliorationMineure}</p>}</div>
+  return <div className="texte-regle">{misEnForme(t.texte)}{t.niveauSuperieur && misEnForme(`**Emplacement de niveau supérieur :** ${t.niveauSuperieur}`)}{t.ameliorationMineure && misEnForme(`**Amélioration de sort mineur :** ${t.ameliorationMineure}`)}</div>
 }
 
 function ligneEquipement(l: LigneEquipement, noms: Map<string, string>) {

@@ -34,6 +34,9 @@
 .feuille-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: var(--espace-3); }
 .feuille-tete h2 { font-size: 22px; }
 .feuille-corps { overflow-y: auto; display: flex; flex-direction: column; gap: var(--espace-3); padding-bottom: 4px; }
+/* Retour JeanPhi du 2026-12-18 : on défile au doigt ou à la molette, sans barre de défilement visible. */
+.feuille-corps { scrollbar-width: none; }
+.feuille-corps::-webkit-scrollbar { display: none; }
 .feuille-pied { display: flex; gap: var(--espace-2); padding-top: var(--espace-3); }
 .feuille-pied > * { flex: 1; }
 @keyframes monte { from { transform: translateY(40px); opacity: .4; } }
@@ -42,6 +45,9 @@
 .calcul { background: var(--surface-creuse); border-radius: var(--rayon-s); padding: 4px 12px; }
 .calcul-ligne { display: flex; justify-content: space-between; align-items: center; min-height: 40px; border-bottom: 1px solid var(--bordure); }
 .calcul-ligne:last-child { border-bottom: 0; }
+/* Retour JeanPhi du 2026-12-18 : précision discrète sous une valeur, alignée à droite. */
+.calcul-ligne:has(.calcul-note) { flex-wrap: wrap; }
+.calcul-note { flex-basis: 100%; text-align: right; font-size: 12px; color: var(--encre-douce); margin: -6px 0 6px; }
 .calcul-total { font-weight: 600; }
 .calcul-total .chiffre-m { color: var(--or); font-size: 22px; }
 
@@ -61,6 +67,9 @@
 .segmente { display: flex; gap: 6px; background: var(--surface-creuse); border-radius: var(--rayon-rond); padding: 3px; }
 .segmente button { flex: 1; min-height: 40px; border: 0; border-radius: var(--rayon-rond); background: var(--surface); color: var(--encre); font-weight: 600; cursor: pointer;
   box-shadow: inset 0 0 0 1px var(--bordure-controle); }
+/* 2026-12-18 : précision sous l'option (« 3 restants » pour un niveau d'emplacement). */
+.segmente-detail { display: block; font-size: 12px; font-weight: 400; color: var(--encre-douce); line-height: 1.2; }
+.segmente button:has(.segmente-detail) { padding: 4px 2px; }
 .segmente button[aria-checked='true'] { background: color-mix(in srgb, var(--or) 18%, var(--surface)); color: var(--encre); box-shadow: inset 0 0 0 2px var(--or); }
 
 .compteur { display: inline-flex; align-items: center; gap: 10px; }
@@ -135,3 +144,9 @@
 .bascule-nu.actif { color: var(--or); }
 .bascule-nu.actif svg { fill: var(--or); }
 .feuille:focus { outline: none; }
+
+/* Retour JeanPhi du 2026-12-18 : « Critique » en or. */
+.bouton.bouton-critique { color: var(--or); border-color: var(--or); }
+/* Retour JeanPhi du 2026-12-18 : dégâts de plusieurs types, un total par type sous le total général. */
+.resultat { flex-wrap: wrap; }
+.resultat .degats-types { flex-basis: 100%; list-style: none; margin: 0; padding: 8px 0 0; border-top: 1px solid var(--bordure); display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
