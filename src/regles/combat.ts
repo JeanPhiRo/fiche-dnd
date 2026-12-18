@@ -16,6 +16,8 @@ export type LigneAttaque = {
   annonce: string // ce que le joueur annonce : « +3 » ou « DD 13 »
   bonus: number | null // bonus du d20 d'attaque, null pour une sauvegarde
   maitrise?: number // arme : bonus de maîtrise compté dans l'attaque (0 = arme non maîtrisée)
+  detailAttaque?: string // arme : d'où vient le bonus d'attaque (« Force +3 · maîtrise +2 · magie +1 »)
+  detailDegats?: string // arme : d'où vient le bonus fixe des dégâts
   degats: string // formule : « 1d6 + 1 »
   typeDegats?: string
   cible?: string // pour une sauvegarde : la caractéristique visée
@@ -32,6 +34,9 @@ export type LigneAttaque = {
   rage?: number // dégâts de Rage déjà comptés dans les dégâts
   frenesie?: string // Frénésie (Berserker) : dés en plus une fois par tour, lancés à part
 }
+
+// Retour JeanPhi du 2026-12-18 : le détail d'un bonus, en clair (« Force +3 · maîtrise +2 · magie +1 ») ; les zéros sont omis.
+const detail = (parts: [string, number][]) => parts.filter(([, n]) => n).map(([l, n]) => `${l} ${signe(n)}`).join(' · ')
 
 // Lot 7 : ce qui s'ajoute aux armes selon la classe.
 const sansArmureNiBouclier = (p: Personnage) => !p.objets.some((o) => o.place === 'equipe' && o.ref && armureRef(o.ref))
@@ -79,6 +84,10 @@ export function ligneArme(p: Personnage, objetId: string, a: Arme): Omit<LigneAt
   const pb = maitriseArme(p, a) ? maitriseDe(p) : 0
   const toucher = mod + pb + style + (magie?.attaque ?? 0) + malusEpuisement(p)
   const fixe = mod + (magie?.degats ?? 0) + rage
+  const carac = mod === fo && !(a.distance && !finesse && !am) ? 'Force' : 'Dextérité'
+  const detailAttaque = [detail([[carac, mod], ['maîtrise', pb], ['Archerie', style], ['magie', magie?.attaque ?? 0], ['épuisement', malusEpuisement(p)]]) || `${carac} +0`,
+    pb ? '' : 'arme non maîtrisée'].filter(Boolean).join(' · ')
+  const detailDegats = detail([[carac, mod], ['magie', magie?.degats ?? 0], ['Rage', rage]])
   // Lot 8a : Frappes radiantes (paladin 11) : + 1d8 radiants aux armes de corps à corps.
   const radiant = !a.distance && codeActif(p, 'frappes-radiantes') ? ' + 1d8 radiants' : ''
   const enPlus = (magie?.degatsEnPlus ?? []).map((d) => ` + ${d.de} ${d.type}`).join('') + radiant
@@ -88,7 +97,7 @@ export function ligneArme(p: Personnage, objetId: string, a: Arme): Omit<LigneAt
   const nb = nombreAttaques(p)
   const crit = critiqueSur(p)
   return {
-    id: `arme:${objetId}`, nom: objet?.nom || a.nom, genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher, maitrise: pb,
+    id: `arme:${objetId}`, nom: objet?.nom || a.nom, genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher, maitrise: pb, detailAttaque, ...(detailDegats ? { detailDegats } : {}),
     degats: `${deArme}${fixe ? ` ${fixe > 0 ? '+' : '−'} ${Math.abs(fixe)}` : ''}${enPlus}`, typeDegats: a.degats.type,
     portee, sous: `${sous}${quantite > 1 ? ` · reste ${quantite}` : ''}${nb > 1 ? ` · ${nb} attaques` : ''}${sournoise ? ` · +${sournoise}d6 sournoise` : ''}${rage ? ' · en rage' : ''}`, cout: 'action', objet: objetId,
     ...(p.bottes.includes(a.id) ? { botte: { nom: a.botte, dd: 8 + mod + maitriseDe(p) } } : {}),
@@ -110,9 +119,12 @@ export function ligneMainsNues(p: Personnage): Omit<LigneAttaque, 'epingle'> | n
   const rage = mod === fo ? degatsDeRage(p) : 0
   const toucher = mod + maitriseDe(p) + malusEpuisement(p)
   const fixe = mod + rage
+  const carac = mod === fo ? 'Force' : 'Dextérité'
+  const detailAttaque = detail([[carac, mod], ['maîtrise', maitriseDe(p)], ['épuisement', malusEpuisement(p)]])
+  const detailDegats = detail([[carac, mod], ['Rage', rage]])
   const nb = nombreAttaques(p)
   return {
-    id: MAINS_NUES, nom: 'Mains nues', genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher, maitrise: maitriseDe(p),
+    id: MAINS_NUES, nom: 'Mains nues', genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher, maitrise: maitriseDe(p), detailAttaque, ...(detailDegats ? { detailDegats } : {}),
     degats: `1d${am}${fixe ? ` ${fixe > 0 ? '+' : '−'} ${Math.abs(fixe)}` : ''}`, typeDegats: 'contondants', portee: '1,50 m',
     sous: `Arts martiaux · 1,50 m${nb > 1 ? ` · ${nb} attaques` : ''} · aussi en action bonus`, cout: 'action',
     ...(critiqueSur(p) < 20 ? { critique: critiqueSur(p) } : {}),

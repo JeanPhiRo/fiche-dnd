@@ -1,11 +1,13 @@
 // Feuille d'une ligne d'attaque de Combat (une ligne de sort ouvre la feuille du sort).
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Bascule, Calcul, Feuille, type Fermer } from '../../composants/ui'
 import { FeuilleSort } from '../sorts/FeuilleSort'
 import { JetD20, JetDes } from '../../composants/Lanceur'
-import { signe } from '../../regles/caracteristiques'
 import { basculerEpingle, type LigneAttaque } from '../../regles/combat'
 import { useModifier, usePerso } from '../../etat/magasin'
+
+// Propriétés magiques de l'arme et texte de l'objet magique du SRD : le même bloc que dans le Sac.
+const DetailMagique = lazy(() => import('../sac/DetailMagique'))
 
 export function FeuilleAttaque({ ligne, onFermer }: Fermer & { ligne: LigneAttaque }) {
   const p = usePerso()
@@ -15,16 +17,17 @@ export function FeuilleAttaque({ ligne, onFermer }: Fermer & { ligne: LigneAttaq
   const a = ligne
   // Retour JeanPhi du 2026-12-18 : on peut désépingler une arme depuis sa feuille, comme un sort.
   const epingle = p.favoris.epingles.includes(a.id)
+  const objet = a.objet ? p.objets.find((o) => o.id === a.objet) : undefined
   return (
     <Feuille titre={a.nom} sousTitre={a.sous} onFermer={onFermer}
       actions={<Bascule nu actif={epingle} icone="epingle" libelleActif="Désépingler de l’écran Combat" libelleInactif="Épingler sur l’écran Combat"
         onClick={() => { modifier((q) => basculerEpingle(q, a.id)); setInfo(epingle ? 'Retiré des épinglés de l’écran Combat.' : 'Épinglé sur l’écran Combat.') }} />}>
       {info && <div className="info-ligne" role="status"><span>{info}</span></div>}
       <Calcul lignes={[{ libelle: 'Attaque', valeur: a.annonce,
-          note: a.maitrise === undefined ? undefined : a.maitrise ? `dont bonus de maîtrise ${signe(a.maitrise)}` : 'sans bonus de maîtrise : arme non maîtrisée' }, { libelle: 'Dégâts', valeur: `${a.degats} ${a.typeDegats ?? ''}` },
+          note: a.detailAttaque }, { libelle: 'Dégâts', valeur: `${a.degats} ${a.typeDegats ?? ''}`, note: a.detailDegats },
         ...(a.critique ? [{ libelle: 'Coup critique', valeur: `${a.critique} ou plus` }] : []),
-        ...(a.rage ? [{ libelle: 'Dont dégâts de Rage', valeur: signe(a.rage) }] : []),
         ...(a.botte ? [{ libelle: `Botte d’arme : ${a.botte.nom}`, valeur: `DD ${a.botte.dd}` }] : [])]} />
+      {objet && (objet.magie || objet.objetMagique) && <Suspense fallback={null}><DetailMagique o={objet} /></Suspense>}
       <JetD20 nom={a.nom} libelle="Pour toucher" bonus={a.bonus ?? 0} jet="attaque" />
       <JetDes nom={a.nom} formule={a.degats} libelle={`Dégâts ${a.typeDegats ?? ''}`} critique />
       {a.sournoise && <>
