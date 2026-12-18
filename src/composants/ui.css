@@ -144,3 +144,6 @@
 .bascule-nu.actif { color: var(--or); }
 .bascule-nu.actif svg { fill: var(--or); }
 .feuille:focus { outline: none; }
+
+/* Retour JeanPhi du 2026-12-18 : « Critique » en or. */
+.bouton.bouton-critique { color: var(--or); border-color: var(--or); }

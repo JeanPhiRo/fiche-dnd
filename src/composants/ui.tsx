@@ -29,9 +29,9 @@ export function Tuile({ libelle, valeur, onClick, alerte, modifie }: { libelle: 
 }
 
 type Variante = 'plein' | 'contour' | 'danger' | 'soin' | 'discret'
-export function Bouton({ children, onClick, variante = 'contour', icone, desactive, type = 'button', large }: { children: ReactNode; onClick?: () => void; variante?: Variante; icone?: NomIcone; desactive?: boolean; type?: 'button' | 'submit'; large?: boolean }) {
+export function Bouton({ children, onClick, variante = 'contour', icone, desactive, type = 'button', large, classe }: { children: ReactNode; onClick?: () => void; variante?: Variante; icone?: NomIcone; desactive?: boolean; type?: 'button' | 'submit'; large?: boolean; classe?: string }) {
   return (
-    <button type={type} className={`bouton bouton-${variante}${large ? ' bouton-large' : ''}`} onClick={onClick} disabled={desactive}>
+    <button type={type} className={`bouton bouton-${variante}${large ? ' bouton-large' : ''}${classe ? ` ${classe}` : ''}`} onClick={onClick} disabled={desactive}>
       {icone && <Icone nom={icone} taille={18} />}
       {children}
     </button>
