@@ -27,12 +27,12 @@
   {
     "id": "effraye",
     "nom": "Effrayé",
-    "texte": "Tant que vous avez l’état Effrayé, vous subissez les effets suivants. **Effet sur les attaques et les tests de caractéristique :** Vous subissez le Désavantage aux tests de caractéristique et aux jets d’attaque tant que la source de votre effroi est dans votre champ de vision. **Impossible d’approcher :** Vous ne pouvez pas vous rapprocher volontairement de la source de votre effroi."
+    "texte": "Tant que vous avez l’état Effrayé, vous subissez les effets suivants. **Effet sur les attaques et les caractéristique :** Vous subissez le Désavantage aux tests de caractéristique et aux jets d’attaque tant que la source de votre effroi est dans votre champ de vision. **Impossible d’approcher :** Vous ne pouvez pas vous rapprocher volontairement de la source de votre effroi."
   },
   {
     "id": "empoisonne",
     "nom": "Empoisonné",
-    "texte": "Tant que vous avez l’état Empoisonné, vous subissez l’effet suivant. **Effet sur les attaques et les tests de caractéristique :** Vous subissez le Désavantage aux jets d’attaque et aux tests de caractéristique."
+    "texte": "Tant que vous avez l’état Empoisonné, vous subissez l’effet suivant. **Effet sur les attaques et les caractéristique :** Vous subissez le Désavantage aux jets d’attaque et aux tests de caractéristique."
   },
   {
     "id": "entrave",
