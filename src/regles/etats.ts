@@ -32,10 +32,25 @@ export function effetsEtats(p: Personnage): EffetsEtats {
   return r
 }
 
+// Retour JeanPhi du 2026-12-18 : un état qui en entraîne un autre.
+// INCLUS : l'autre état est affiché (coché, grisé, « inclus par X ») sans être enregistré : il part avec l'état qui l'apporte,
+// sauf si le joueur l'avait coché lui-même. Ses effets viennent déjà de TABLE.
+export const INCLUS: Record<string, string[]> = { etourdi: ['neutralise'], inconscient: ['neutralise'], paralyse: ['neutralise'], petrifie: ['neutralise'] }
+// AJOUTES : l'autre état est vraiment coché et reste ensuite (SRD 2024 : on reste À terre en reprenant conscience).
+const AJOUTES: Record<string, string[]> = { inconscient: ['a-terre'] }
+
+/** Les états inclus par un autre et pas cochés eux-mêmes : id → états qui les apportent (dans l'ordre des états du perso). */
+export function etatsInclus(p: Personnage): Record<string, string[]> {
+  const r: Record<string, string[]> = {}
+  for (const e of p.etats) for (const i of INCLUS[e] ?? []) if (!p.etats.includes(i)) (r[i] ??= []).push(e)
+  return r
+}
+
 // RM12 : un état qui neutralise brise la concentration.
 export function appliquerEtat(p: Personnage, etat: string): Personnage {
   if (p.etats.includes(etat)) return p
-  const q = { ...p, etats: [...p.etats, etat] }
+  const ajout = [etat, ...(AJOUTES[etat] ?? [])].filter((e, i, l) => !p.etats.includes(e) && l.indexOf(e) === i)
+  const q = { ...p, etats: [...p.etats, ...ajout] }
   return effetsEtats(q).neutralise.length ? { ...q, concentration: null } : q
 }
 export const retirerEtat = (p: Personnage, etat: string): Personnage => ({ ...p, etats: p.etats.filter((e) => e !== etat) })
@@ -58,7 +73,11 @@ const PHRASES: Record<keyof EffetsEtats, string> = {
   echecJsForDex: 'Tes sauvegardes de Force et de Dextérité ratent d’office',
   neutralise: 'Tu ne peux plus agir ; ta concentration s’arrête',
 }
-export const ceQueLAppFait = (etat: string): string[] => (TABLE[etat] ?? []).map((k) => PHRASES[k])
+export const ceQueLAppFait = (etat: string): string[] => [
+  ...(TABLE[etat] ?? []).map((k) => PHRASES[k]),
+  ...(INCLUS[etat] ?? []).map((e) => `${nomEtat(e)} est inclus : il partira avec cet état`),
+  ...(AJOUTES[etat] ?? []).map((e) => `Je coche aussi ${nomEtat(e)}, qui reste quand cet état prend fin`),
+]
 
 // RM11 : l'épuisement (2024) : −2 par niveau à tous les d20, −1,50 m de vitesse par niveau, mort au niveau 6.
 export const EPUISEMENT_MORTEL = 6

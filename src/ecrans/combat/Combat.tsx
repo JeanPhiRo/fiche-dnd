@@ -11,7 +11,7 @@ import { signe } from '../../regles/caracteristiques'
 import { emplacements } from '../../regles/sorts'
 import { desDeVie, ressources } from '../../regles/repos'
 import { rappelCapacite, rechargeTexte } from '../../regles/capacites'
-import { contrainteJet, EPUISEMENT_MORTEL, nomEtat } from '../../regles/etats'
+import { contrainteJet, EPUISEMENT_MORTEL, etatsInclus, nomEtat } from '../../regles/etats'
 const FeuilleCapacite = lazy(() => import('./FeuilleCapacite').then((m) => ({ default: m.FeuilleCapacite })))
 const FeuilleInspiration = lazy(() => import('./FeuilleCapacite').then((m) => ({ default: m.FeuilleInspiration })))
 const FeuilleAjouterEtat = lazy(() => import('./FeuilleEtats').then((m) => ({ default: m.FeuilleAjouterEtat })))
@@ -62,6 +62,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
               <button className="lien" onClick={() => modifier((q) => ({ ...q, modes: (q.modes ?? []).filter((m) => m !== 'rage') }))}>Finir</button></>}
             {p.epuisement > 0 && <PuceEtat libelle={`Épuisement ${p.epuisement}`} onClick={() => setOuvert({ etat: 'epuisement' })} />}
             {p.etats.map((e) => <PuceEtat key={e} libelle={nomEtat(e)} onClick={() => setOuvert({ etat: e })} />)}
+            {Object.keys(etatsInclus(p)).map((e) => <PuceEtat key={e} inclus libelle={nomEtat(e)} onClick={() => setOuvert({ etat: e })} />)}
             <button className="puce puce-ajout" onClick={() => setOuvert('etats')}>+ État</button>
           </div>
         </Carte>

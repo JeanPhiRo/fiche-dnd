@@ -75,8 +75,8 @@ export function PastillesSort({ niveau, total, restants, onChange }: { niveau: n
   )
 }
 
-export function PuceEtat({ libelle, concentration, mode, onClick }: { libelle: string; concentration?: boolean; mode?: boolean; onClick?: () => void }) {
-  return <button className={`puce ${concentration ? 'puce-arcane' : mode ? 'puce-or' : 'puce-danger'}`} onClick={onClick} disabled={!onClick}>{libelle}</button>
+export function PuceEtat({ libelle, concentration, mode, inclus, onClick }: { libelle: string; concentration?: boolean; mode?: boolean; inclus?: boolean; onClick?: () => void }) {
+  return <button className={`puce ${concentration ? 'puce-arcane' : mode ? 'puce-or' : 'puce-danger'}${inclus ? ' puce-incluse' : ''}`} onClick={onClick} disabled={!onClick}>{libelle}</button>
 }
 
 export function PuceEffet({ libelle, onRetirer }: { libelle: string; onRetirer?: () => void }) {
