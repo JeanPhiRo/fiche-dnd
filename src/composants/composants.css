@@ -145,9 +145,7 @@ section.carte.avant-apres { display: block; }
 .avatar img { width: 100%; height: 100%; border-radius: 99px; object-fit: cover; }
 .avatar:has(img) { padding: 0; overflow: hidden; }
 /* Dans la carte choisie (fond creusé), les boutons à choix et le badge doivent ressortir. */
-.carte-option-suite .segmente { background: var(--surface); box-shadow: inset 0 0 0 1px var(--bordure-controle); }
-.carte-option-suite .segmente button { color: var(--encre); }
-.carte-option-suite .segmente button[aria-checked='true'] { background: var(--surface-creuse); box-shadow: inset 0 0 0 1.5px var(--or); }
+.carte-option-suite .segmente { background: transparent; padding: 0; }
 .carte-option.choisie .badge { background: var(--surface); }
 .barre-action.barre-action-haut { position: static; border: 1px solid var(--bordure); border-radius: var(--rayon-m); padding: 12px; }
 .bloc-choix-aide { font-size: 13px; color: var(--encre-douce); margin: -4px 0 8px; }

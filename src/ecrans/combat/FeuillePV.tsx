@@ -41,7 +41,7 @@ export function FeuillePV({ mode: initial, onFermer }: Fermer & { mode: 'degats'
         {mode === 'degats' ? `Retirer ${valeur || ''} PV` : mode === 'soins' ? `Rendre ${valeur || ''} PV` : `Ajouter ${valeur || ''} PV temporaires`}</Bouton>}>
       <Segmente libelle="Type" valeur={mode} onChange={setMode}
         options={[{ id: 'degats', libelle: 'Dégâts' }, { id: 'soins', libelle: 'Soins' }, { id: 'temporaires', libelle: 'Temporaires' }]} />
-      <input className="saisie-nombre" inputMode="numeric" pattern="[0-9]*" autoFocus aria-label="Nombre de points de vie" placeholder="0" value={n}
+      <input className="saisie-nombre" inputMode="numeric" pattern="[0-9]*" autoFocus aria-label="Nombre de points de vie" value={n}
         onChange={(e) => setN(e.target.value.replace(/\D/g, ''))} onKeyDown={(e) => e.key === 'Enter' && appliquer()} />
       <p className="doux">
         {mode === 'degats' ? 'Les PV temporaires partent en premier.' : mode === 'soins' ? 'Jamais au-delà du maximum.' : 'Ils ne s’additionnent pas : on garde le plus grand nombre.'}
