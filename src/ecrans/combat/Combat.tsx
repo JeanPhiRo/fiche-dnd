@@ -11,7 +11,7 @@ import { signe } from '../../regles/caracteristiques'
 import { emplacements } from '../../regles/sorts'
 import { desDeVie, ressources } from '../../regles/repos'
 import { rappelCapacite, rechargeTexte } from '../../regles/capacites'
-import { contrainteJet, EPUISEMENT_MORTEL, nomEtat } from '../../regles/etats'
+import { contrainteJet, EPUISEMENT_MORTEL, etatsInclus, nomEtat } from '../../regles/etats'
 const FeuilleCapacite = lazy(() => import('./FeuilleCapacite').then((m) => ({ default: m.FeuilleCapacite })))
 const FeuilleInspiration = lazy(() => import('./FeuilleCapacite').then((m) => ({ default: m.FeuilleInspiration })))
 const FeuilleAjouterEtat = lazy(() => import('./FeuilleEtats').then((m) => ({ default: m.FeuilleAjouterEtat })))
@@ -23,6 +23,7 @@ import { FeuilleCA } from './FeuilleCA'
 import { FeuilleInitiative } from './FeuilleInitiative'
 import { FeuillePV } from './FeuillePV'
 import { FeuilleVitesse } from './FeuilleVitesse'
+import { sonVingt } from '../../composants/son'
 
 type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | 'inspiration' | 'etats' | { etat: string } | { capacite: string } | { ligne: TypeLigne }
 
@@ -62,6 +63,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
               <button className="lien" onClick={() => modifier((q) => ({ ...q, modes: (q.modes ?? []).filter((m) => m !== 'rage') }))}>Finir</button></>}
             {p.epuisement > 0 && <PuceEtat libelle={`Épuisement ${p.epuisement}`} onClick={() => setOuvert({ etat: 'epuisement' })} />}
             {p.etats.map((e) => <PuceEtat key={e} libelle={nomEtat(e)} onClick={() => setOuvert({ etat: e })} />)}
+            {Object.keys(etatsInclus(p)).map((e) => <PuceEtat key={e} inclus libelle={nomEtat(e)} onClick={() => setOuvert({ etat: e })} />)}
             <button className="puce puce-ajout" onClick={() => setOuvert('etats')}>+ État</button>
           </div>
         </Carte>
@@ -72,7 +74,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
               <span>Réussites <Pastilles libelle="Réussites" total={3} restants={p.jetsContreLaMort.reussites} couleur="soin" /></span>
               <span>Échecs <Pastilles libelle="Échecs" total={3} restants={p.jetsContreLaMort.echecs} couleur="or" /></span>
             </div>
-            <Bouton variante="plein" large icone="d20" onClick={() => modifier((q) => { const de = lancer(20); noterLancer('Jet contre la mort : d20', [de], de); const r = jetContreLaMort(q, de); return { ...q, pv: r.pv, jetsContreLaMort: r.jetsContreLaMort } })}>
+            <Bouton variante="plein" large icone="d20" onClick={() => modifier((q) => { const de = lancer(20); noterLancer('Jet contre la mort : d20', [de], de); if (de === 20) sonVingt(); const r = jetContreLaMort(q, de); return { ...q, pv: r.pv, jetsContreLaMort: r.jetsContreLaMort } })}>
               Lancer un jet contre la mort
             </Bouton>
             {p.jetsContreLaMort.echecs >= 3 && <p className="doux">Trois échecs : ton personnage meurt. Un soin magique ou une résurrection reste possible.</p>}

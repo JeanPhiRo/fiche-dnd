@@ -14,6 +14,9 @@ export function useTexte(famille: FamilleTextes, cle: string) {
   return texte
 }
 
+import { garderEnPlace as basculerRegle } from './defilement'
+export { basculerRegle }
+
 export function TexteRegle({ famille = 'classes', regle }: { famille?: FamilleTextes; regle: Regle }) {
   const t = useTexte(famille, regle.cle)
   return <div className="texte-regle">{t === undefined ? <span className="doux">Chargement…</span> : misEnForme(extraitRegle(t, regle))}</div>
@@ -25,7 +28,7 @@ export function ReglesALire({ titre, regles, nu }: { titre: string; regles: { no
   const [ouverte, setOuverte] = useState<string | null>(null)
   const lignes = regles.map((r) => (
     <div key={r.cle}>
-      <Ligne titre={r.nom} sous={ouverte === r.cle ? 'Masquer la règle' : 'Lire la règle'} onClick={() => setOuverte(ouverte === r.cle ? null : r.cle)} />
+      <Ligne titre={r.nom} sous={ouverte === r.cle ? 'Masquer la règle' : 'Lire la règle'} onClick={(e) => basculerRegle(e.currentTarget, ouverte !== r.cle, () => setOuverte(ouverte === r.cle ? null : r.cle))} />
       {ouverte === r.cle && <TexteRegle famille={r.famille} regle={{ cle: r.cle }} />}
     </div>
   ))

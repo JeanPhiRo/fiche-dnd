@@ -56,7 +56,7 @@ export default function LanceurLibre({ onFermer }: { onFermer: () => void }) {
   const { roule, tour, demarrer } = useRoulement()
   const lancerTout = async () => {
     const r = lancerLibre(c, bonus, seulD20 ? mode : 'normal', lancer)
-    demarrer(() => setResultat(r))
+    demarrer(() => { setResultat(r); return seulD20 && r.des[r.ecarte === null ? 0 : 1 - r.ecarte] === 20 })
     const libelle = `${formule}${seulD20 && mode !== 'normal' ? ` (${mode === 'avantage' ? 'avantage' : 'désavantage'})` : ''}`
     const l: Lancer = { personnage: p.id, quand: new Date().toISOString(), libelle, des: r.des, garde: r.ecarte === null ? -1 : 1 - r.ecarte, total: r.total }
     await depot.ajouterLancer(l)
@@ -75,12 +75,12 @@ export default function LanceurLibre({ onFermer }: { onFermer: () => void }) {
             {!!c[f] && <span className="compte">{c[f]}</span>}
           </button>
         ))}
-        <button className="tuile-de" onClick={() => { setC({}); setBonus(0); setResultat(null) }} aria-label="Tout enlever"><Icone nom="fermer" /><small>Vider</small></button>
+        <button className="tuile-de tuile-vider" onClick={() => { setC({}); setBonus(0); setResultat(null) }} aria-label="Tout enlever"><Icone nom="fermer" /><small>Vider</small></button>
       </div>
       {nb > 0 && (
         <div className="puces">
           {FACES.filter((f) => c[f]).map((f) => (
-            <button key={f} className="puce-resume" onClick={() => ajouter(f, -1)} aria-label={`Enlever un d${f}`}>− d{f}</button>
+            <button key={f} className="puce-resume puce-enlever" onClick={() => ajouter(f, -1)} aria-label={`Enlever un d${f}`}>− d{f}</button>
           ))}
         </div>
       )}

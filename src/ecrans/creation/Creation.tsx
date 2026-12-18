@@ -7,6 +7,7 @@ import { AssistantEtapes, BarreAction } from '../../composants/structure'
 import { BlocChoix, CarteOption, Champ, Interrupteur, ListeDeroulante, PuceChoix } from '../../composants/formulaires'
 import { SousEcran } from '../../composants/EnTete'
 import { ReglesALire } from '../../composants/TexteRegle'
+import { garderEnPlace } from '../../composants/defilement'
 // Descriptions courtes écrites pour l'app (hors démarrage : l'assistant est chargé à la demande).
 import DESCRIPTIONS from '../../../referentiel/textes/descriptions-creation.json'
 import { depot, lancer, useMagasin } from '../../etat/magasin'
@@ -468,7 +469,7 @@ function AideAlignement({ choisi }: { choisi: string }) {
       {choisi && textes[choisi] && (
         <div className="apercu-choix"><b>{choisi}</b><div className="texte-regle">{textes[choisi]}</div></div>
       )}
-      <button className="lien" onClick={() => setTous(!tous)}>{tous ? 'Masquer les neuf alignements' : 'Voir les neuf alignements'}</button>
+      <button className="lien" onClick={(e) => garderEnPlace(e.currentTarget, false, () => setTous(!tous))}>{tous ? 'Masquer les neuf alignements' : 'Voir les neuf alignements'}</button>
       {tous && (
         <dl className="liste-alignements">
           {ALIGNEMENTS.map((a) => <div key={a}><dt>{a}</dt><dd>{textes[a]}</dd></div>)}
@@ -487,7 +488,7 @@ function EtapeDetails({ b, changer }: Etape) {
       <Champ libelle="Apparence" long valeur={b.apparence} onChange={(v) => changer({ apparence: v })} exemple="Cheveux, yeux, signes particuliers…" aide="Facultatif" />
       <Carte titre="Niveau de départ" droite={<Compteur libelle="Niveau de départ" valeur={b.niveauDepart ?? 1} min={1} max={20} onChange={(v) => changer({ niveauDepart: v })} />}>
         <p className="doux">{(b.niveauDepart ?? 1) > 1
-          ? `Ton personnage est créé au niveau 1, puis l’app te guide pour chaque niveau jusqu’au ${b.niveauDepart} (PV, améliorations, sorts). Son XP part de ${seuilXp(b.niveauDepart ?? 1).toLocaleString('fr-BE')}.`
+          ? `Ton personnage est créé au niveau 1, puis je te guide pour chaque niveau jusqu’au ${b.niveauDepart} (PV, améliorations, sorts). Son XP part de ${seuilXp(b.niveauDepart ?? 1).toLocaleString('fr-BE')}.`
           : 'Si ton MJ fait commencer la campagne plus haut, augmente ce niveau.'}</p>
       </Carte>
       <p className="doux">Le portrait et la campagne viendront avec le journal de campagne.</p>

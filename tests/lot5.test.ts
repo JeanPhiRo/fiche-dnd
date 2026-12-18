@@ -19,11 +19,12 @@ import { BRANN } from './persos/brann'
 
 const avec = (p: Personnage, ...etats: string[]) => etats.reduce(appliquerEtat, p)
 
+// Inconscient coche aussi À terre (retour du 2026-12-18), d'où le désavantage aux attaques.
 describe('États (RM28) : un test par état', () => {
   const attendu: Record<string, { attaque?: boolean; test?: boolean; jsDex?: boolean; vitesse0?: boolean; neutralise?: boolean }> = {
     'a-terre': { attaque: true }, agrippe: { vitesse0: true }, assourdi: {}, aveugle: { attaque: true }, charme: {},
     effraye: { attaque: true, test: true }, empoisonne: { attaque: true, test: true }, entrave: { attaque: true, vitesse0: true },
-    etourdi: { jsDex: true, neutralise: true }, inconscient: { jsDex: true, vitesse0: true, neutralise: true }, invisible: {},
+    etourdi: { jsDex: true, neutralise: true }, inconscient: { attaque: true, jsDex: true, vitesse0: true, neutralise: true }, invisible: {},
     neutralise: { neutralise: true }, paralyse: { jsDex: true, vitesse0: true, neutralise: true }, petrifie: { jsDex: true, vitesse0: true, neutralise: true },
   }
   it('les 14 états du SRD', () => expect(Object.keys(NOMS_ETATS).sort()).toEqual(Object.keys(attendu).sort()))

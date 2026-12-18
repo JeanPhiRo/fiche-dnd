@@ -28,7 +28,7 @@ export default function FormulaireValeur({ cle, libelle, min = -99, max = 999, p
       <Segmente libelle="Façon de modifier" valeur={mode} onChange={setMode}
         options={[{ id: 'ajuster', libelle: 'Ajuster' }, { id: 'remplacer', libelle: 'Remplacer' }]} />
       <p className="doux">{mode === 'ajuster'
-        ? 'Un bonus ou un malus que l’app ne connaît pas. Il s’ajoute au calcul et le suit quand tu changes d’équipement ou de niveau.'
+        ? 'Un bonus ou un malus que je ne connais pas. Il s’ajoute à mon calcul et le suit quand tu changes d’équipement ou de niveau.'
         : 'La valeur est figée : elle ne bouge plus, même si le calcul change.'}</p>
       <div className="ligne-compteur">
         <span>{mode === 'ajuster' ? 'Ajustement' : 'Valeur'}</span>
@@ -36,7 +36,7 @@ export default function FormulaireValeur({ cle, libelle, min = -99, max = 999, p
           ? <Compteur libelle="Ajustement" valeur={delta} onChange={setDelta} min={-20 * pas} max={20 * pas} pas={pas} format={formatDelta} />
           : <Compteur libelle="Valeur" valeur={fixe} onChange={setFixe} min={min} max={max} pas={pas} format={format} />}
       </div>
-      <p>Calcul de l’app : <b>{format(calcule)}</b> · résultat : <b className="chiffre-m">{format(resultat)}</b></p>
+      <p>Mon calcul : <b>{format(calcule)}</b> · résultat : <b className="chiffre-m">{format(resultat)}</b></p>
       <Champ libelle="Raison (facultatif)" valeur={raison} onChange={setRaison} exemple="Ex. : bénédiction du MJ" />
       <div className="grille-2">
         <Bouton onClick={onFini}>Annuler</Bouton>

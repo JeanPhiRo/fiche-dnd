@@ -31,3 +31,7 @@
 .liste-pack { list-style: none; padding: 0; margin: 0; }
 .liste-pack li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--bordure); }
 .bloc-effet { border: 1px solid var(--bordure); border-radius: var(--rayon-m); padding: 10px; display: grid; gap: 8px; }
+
+/* Retour JeanPhi du 2026-12-18 : ce qui enlève des dés est entouré de rouge. */
+.tuile-de.tuile-vider { border: 1.5px solid var(--danger); color: var(--danger); }
+.puce-resume.puce-enlever { border: 1.5px solid var(--danger); color: var(--danger); font-weight: 600; }

@@ -5,7 +5,7 @@ import { Bouton, Calcul, Carte, Compteur, Ligne, Segmente } from '../../composan
 import { AssistantEtapes, BarreAction, CarteAvantApres } from '../../composants/structure'
 import { BlocChoix, CarteOption, PuceChoix } from '../../composants/formulaires'
 import { SousEcran } from '../../composants/EnTete'
-import { ReglesALire, TexteRegle, useTexte } from '../../composants/TexteRegle'
+import { basculerRegle, ReglesALire, TexteRegle, useTexte } from '../../composants/TexteRegle'
 import DESCRIPTIONS from '../../../referentiel/textes/descriptions-creation.json'
 import { depot, lancer, noterLancer, useMagasin, useModifier, usePerso } from '../../etat/magasin'
 import type { Personnage } from '../../donnees/personnage'
@@ -87,7 +87,7 @@ function Annonce({ p, b, cible }: { p: Personnage; b: Besoins; cible: number }) 
         <Carte titre="Ce que le niveau t’apporte">
           {b.aptitudes.map((a) => (
             <div key={a.cle}>
-              <Ligne titre={a.nom} sous={lire === a.cle ? 'Masquer la règle' : 'Lire la règle'} onClick={() => setLire(lire === a.cle ? null : a.cle)} />
+              <Ligne titre={a.nom} sous={lire === a.cle ? 'Masquer la règle' : 'Lire la règle'} onClick={(e) => basculerRegle(e.currentTarget, lire !== a.cle, () => setLire(lire === a.cle ? null : a.cle))} />
               {lire === a.cle && <TexteRegle regle={{ cle: a.cle }} />}
             </div>
           ))}
@@ -119,7 +119,7 @@ function EtapePV({ p, b, ch, changer }: Props) {
         options={[{ id: 'moyenne', libelle: 'Moyenne' }, { id: 'jet', libelle: 'Lancer' }, { id: 'vrai-de', libelle: 'Mon vrai dé' }]} />
       {mode === 'jet' && jet === null && (
         <Carte>
-          <p>L’app lance ton d{b.de}. Le résultat compte : on ne relance pas.</p>
+          <p>Je lance ton d{b.de}. Le résultat compte : on ne relance pas.</p>
           <Bouton variante="plein" large icone="d20" onClick={lancerDe}>Lancer le d{b.de}</Bouton>
         </Carte>
       )}

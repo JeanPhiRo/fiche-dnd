@@ -76,6 +76,10 @@ button.puce { background: transparent; cursor: pointer; min-height: 32px; }
   color: var(--encre); font: inherit; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .puce-cochee { border: 2px solid var(--or); background: var(--surface-creuse); }
 .puce-cochee svg { color: var(--or); }
+/* État inclus par un autre (Neutralisé par Paralysé…) : affiché, pas modifiable ici. */
+.puce-incluse { opacity: .62; border-style: dashed !important; }
+.puce-choix.puce-incluse { cursor: default; }
+.puce-choix.puce-incluse small { font-size: 12px; color: var(--encre-douce); margin-left: 4px; }
 .puce-acquise { border-style: dashed; color: var(--encre-douce); cursor: default; }
 
 .ajout-lien { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: var(--cible-tactile); color: var(--or); font-weight: 600; font-size: 14px; }
@@ -131,6 +135,7 @@ section.carte.avant-apres { display: block; }
 .modifier-valeur p { margin: 0 0 8px; }
 .modifier-valeur .ligne-compteur { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; }
 .modifier-valeur-lien { display: block; margin-top: 12px; }
+.modifier-valeur .champ { margin-bottom: 16px; }
 .tuile-crayon { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 99px; background: var(--or); color: var(--sur-or); display: grid; place-items: center; }
 .crayon-ligne { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 99px; background: var(--or); color: var(--sur-or); margin-left: 6px; vertical-align: middle; }
 .carte-arcane { border-left: 3px solid var(--arcane); }
@@ -140,9 +145,7 @@ section.carte.avant-apres { display: block; }
 .avatar img { width: 100%; height: 100%; border-radius: 99px; object-fit: cover; }
 .avatar:has(img) { padding: 0; overflow: hidden; }
 /* Dans la carte choisie (fond creusé), les boutons à choix et le badge doivent ressortir. */
-.carte-option-suite .segmente { background: var(--surface); box-shadow: inset 0 0 0 1px var(--bordure-controle); }
-.carte-option-suite .segmente button { color: var(--encre); }
-.carte-option-suite .segmente button[aria-checked='true'] { background: var(--surface-creuse); box-shadow: inset 0 0 0 1.5px var(--or); }
+.carte-option-suite .segmente { background: transparent; padding: 0; }
 .carte-option.choisie .badge { background: var(--surface); }
 .barre-action.barre-action-haut { position: static; border: 1px solid var(--bordure); border-radius: var(--rayon-m); padding: 12px; }
 .bloc-choix-aide { font-size: 13px; color: var(--encre-douce); margin: -4px 0 8px; }

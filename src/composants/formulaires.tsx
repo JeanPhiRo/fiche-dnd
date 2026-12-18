@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from 'react'
 import { Icone } from './Icone'
 import { sourceDe } from '../referentiel'
+import { garderEnPlace } from './defilement'
 import './composants.css'
 
 type Base = { libelle: string; aide?: ReactNode; erreur?: string }
@@ -101,7 +102,7 @@ export function CarteOption({ nom, resume, choisie, onClick, donne, titreDonne, 
   nom: string; resume: ReactNode; choisie: boolean; onClick: () => void; donne?: string[]; titreDonne?: string; element?: string; suite?: ReactNode
 }) {
   const bouton = (
-    <button className={`carte-option${choisie ? ' choisie' : ''}`} role="radio" aria-checked={choisie} onClick={onClick}>
+    <button className={`carte-option${choisie ? ' choisie' : ''}`} role="radio" aria-checked={choisie} onClick={(e) => garderEnPlace(e.currentTarget, !!suite && !choisie && 'haut', onClick)}>
       <span className="carte-option-rond" aria-hidden="true" />
       <span className="carte-option-texte">
         <span className="carte-option-nom">{nom}{element && <BadgeSource id={element} />}</span>
@@ -111,6 +112,7 @@ export function CarteOption({ nom, resume, choisie, onClick, donne, titreDonne, 
       </span>
     </button>
   )
-  if (!(choisie && suite)) return bouton
-  return <div className="carte-option-groupe">{bouton}<div className="carte-option-suite">{suite}</div></div>
+  // Toujours le même emballage : le bouton n'est pas recréé quand la carte s'ouvre (il garde sa place et le focus).
+  const ouverte = choisie && !!suite
+  return <div className={ouverte ? 'carte-option-groupe' : undefined}>{bouton}{ouverte && <div className="carte-option-suite">{suite}</div>}</div>
 }

@@ -96,7 +96,7 @@ function Effets({ effets, onChange }: { effets: Effet[]; onChange: (e: Effet[]) 
   const [type, setType] = useState<Effet['type'] | ''>('')
   return (
     <div className="pile">
-      <p className="doux">Ce que l’app calcule pour toi. Le reste (« quand un allié… ») reste dans le texte.</p>
+      <p className="doux">Ce que je calcule pour toi. Le reste (« quand un allié… ») reste dans le texte.</p>
       {effets.map((e, i) => <EditeurEffet key={i} e={e} onChange={(x) => onChange(effets.map((y, j) => (j === i ? x : y)))} onRetirer={() => onChange(effets.filter((_, j) => j !== i))} />)}
       <ListeDeroulante libelle="Ajouter un effet" valeur={type} options={TYPES_EFFET} onChange={(t) => { onChange([...effets, effetVide(t)]); setType('') }} />
     </div>
@@ -262,7 +262,7 @@ export default function Editeur({ type, contenu, onFermer, onFini }: { type: Typ
           <Champ libelle="Durée" valeur={String(el.duree)} onChange={(duree) => maj({ duree })} exemple="instantanée, 1 minute" />
           <Interrupteur titre="Concentration" actif={!!el.concentration} onChange={(concentration) => maj({ concentration })} />
           <Interrupteur titre="Rituel" actif={!!el.rituel} onChange={(rituel) => maj({ rituel })} />
-          <Carte titre="Ce que l’app calcule">
+          <Carte titre="Ce que je calcule">
             <Segmente libelle="Jet" valeur={calcul.type} onChange={(t) => maj({ calcul: { ...calcul, type: t, carac: t === 'sauvegarde' ? calcul.carac ?? 'dex' : undefined } })}
               options={[{ id: 'attaque', libelle: 'Attaque' }, { id: 'sauvegarde', libelle: 'Sauvegarde' }, { id: 'aucun', libelle: 'Aucun' }]} />
             {calcul.type === 'sauvegarde' && <ListeDeroulante libelle="Sauvegarde de la cible" valeur={calcul.carac ?? 'dex'} onChange={(carac) => maj({ calcul: { ...calcul, carac } })} options={CARACS.map((c) => ({ id: c.id, libelle: c.nom }))} />}
@@ -278,7 +278,7 @@ export default function Editeur({ type, contenu, onFermer, onFini }: { type: Typ
           <ListeDeroulante libelle="Catégorie" valeur={String(el.categorie)} onChange={(categorie) => maj({ categorie })}
             options={[{ id: 'origine', libelle: 'Origine' }, { id: 'general', libelle: 'Général' }, { id: 'style', libelle: 'Style de combat' }, { id: 'epique', libelle: 'Faveur épique' }]} />
           <Champ libelle="Prérequis" valeur={(el.prerequis as string[]).join(', ')} exemple="niveau 4, Sagesse 13 ou plus" onChange={(t) => maj({ prerequis: t.split(',').map((s) => s.trim()).filter(Boolean) })}
-            aide="Séparés par des virgules. L’app vérifie « niveau N » et « Sagesse 13 ou plus » ; le reste est affiché pour information." />
+            aide="Séparés par des virgules. Je vérifie « niveau N » et « Sagesse 13 ou plus » ; le reste est affiché pour information." />
           <Interrupteur titre="Répétable" actif={!!el.repetable} onChange={(repetable) => maj({ repetable })} />
           <Champ libelle="Texte du don" long aide={RECOPIE} valeur={texte} onChange={setTexte} />
           <Carte titre="Effets"><Effets effets={el.effets as Effet[]} onChange={(effets) => maj({ effets })} /></Carte>

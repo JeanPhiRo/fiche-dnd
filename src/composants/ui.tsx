@@ -151,7 +151,7 @@ export function Bandeau({ titre, texte, action, onAction }: { titre: string; tex
   )
 }
 
-export function Ligne({ titre, sous, droite, icone, onClick, cout }: { titre: ReactNode; sous?: ReactNode; droite?: ReactNode; icone?: NomIcone; onClick?: () => void; cout?: 'action' | 'bonus' | 'reaction' | 'autre' }) {
+export function Ligne({ titre, sous, droite, icone, onClick, cout }: { titre: ReactNode; sous?: ReactNode; droite?: ReactNode; icone?: NomIcone; onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void; cout?: 'action' | 'bonus' | 'reaction' | 'autre' }) {
   return (
     <button className="ligne" onClick={onClick}>
       {icone && <span className={`ligne-icone cout-${cout ?? 'autre'}`}><Icone nom={icone} /></span>}
