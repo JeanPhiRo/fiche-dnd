@@ -20,6 +20,8 @@ export function FeuilleConduit({ onFermer }: Fermer) {
   return (
     <Feuille titre="Conduit divin" sousTitre={`${cd.restants} sur ${cd.total} · +1 au repos court, tout au repos long`} onFermer={onFermer}>
       <div className="champ-ligne"><span className="etiquette">Charges</span><Pastilles libelle="Conduit divin" total={cd.total} restants={cd.restants} /></div>
+      {/* Retour JeanPhi du 2026-12-18 : la consigne en haut, sous les charges. */}
+      <p className="doux">Tu choisis l’effet à chaque utilisation. « Utiliser » dépense une charge.{cd.restants === 0 ? ' Plus de charge : repos court ou long.' : ''}</p>
       {optionsConduit(p, inc.dd, inc.mod).map((o) => (
         <div key={o.id} className="option-conduit">
           <div className="option-tete">
@@ -34,7 +36,6 @@ export function FeuilleConduit({ onFermer }: Fermer) {
           {lire === o.id && <TexteRegle regle={o.regle} />}
         </div>
       ))}
-      <p className="doux">Tu choisis l’effet à chaque utilisation. « Utiliser » dépense une charge.{cd.restants === 0 ? ' Plus de charge : repos court ou long.' : ''}</p>
     </Feuille>
   )
 }

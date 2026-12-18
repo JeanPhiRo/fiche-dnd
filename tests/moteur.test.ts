@@ -184,5 +184,7 @@ describe('Conduit divin', () => {
     const t = await chargerTextes('classes')
     expect(o.every((x) => extraitRegle(t[x.regle.cle], x.regle).length > 100)).toBe(true)
     expect(extraitRegle(t['clerc:conduit-divin'], o[0].regle)).toMatch(/^(\*\*)?Étincelle divine\s*[.:].*[^R]$/s)
+    // Retour JeanPhi du 2026-12-18 : chaque option ne montre que son texte (le nom de la suivante figure aussi dans l’introduction).
+    expect(extraitRegle(t['clerc:conduit-divin'], o[0].regle)).not.toMatch(/Renvoi des morts-vivants\s*[.:]/)
   })
 })
