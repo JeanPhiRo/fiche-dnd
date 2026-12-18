@@ -118,7 +118,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
       ]} />
       {s.calcul.type === 'sauvegarde' && <p>La cible fait un jet de sauvegarde de <b>{NOM_CARAC[s.calcul.carac as Carac]}</b> contre ton <b>DD {inc.dd}</b>.</p>}
       {prepare && s.niveau > 0 && !lance && dispo.length > 1 && (
-        <Segmente libelle="Niveau d’emplacement" valeur={niv} onChange={setNiv} options={dispo.map((d) => ({ id: String(d.niveau), libelle: `Niv. ${d.niveau}` }))} />
+        <Segmente libelle="Niveau d’emplacement" valeur={niv} onChange={setNiv} options={dispo.map((d) => ({ id: String(d.niveau), libelle: <>Niv. {d.niveau}<small className="segmente-detail">{d.restants} restant{d.restants > 1 ? 's' : ''}</small></> }))} />
       )}
       {!prepare ? (
         <p className="doux">Prépare ce sort pour pouvoir le lancer.</p>

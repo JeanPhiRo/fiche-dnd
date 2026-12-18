@@ -67,6 +67,9 @@
 .segmente { display: flex; gap: 6px; background: var(--surface-creuse); border-radius: var(--rayon-rond); padding: 3px; }
 .segmente button { flex: 1; min-height: 40px; border: 0; border-radius: var(--rayon-rond); background: var(--surface); color: var(--encre); font-weight: 600; cursor: pointer;
   box-shadow: inset 0 0 0 1px var(--bordure-controle); }
+/* 2026-12-18 : précision sous l'option (« 3 restants » pour un niveau d'emplacement). */
+.segmente-detail { display: block; font-size: 12px; font-weight: 400; color: var(--encre-douce); line-height: 1.2; }
+.segmente button:has(.segmente-detail) { padding: 4px 2px; }
 .segmente button[aria-checked='true'] { background: color-mix(in srgb, var(--or) 18%, var(--surface)); color: var(--encre); box-shadow: inset 0 0 0 2px var(--or); }
 
 .compteur { display: inline-flex; align-items: center; gap: 10px; }

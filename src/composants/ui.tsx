@@ -117,7 +117,7 @@ export function Pastilles({ total, restants, couleur = 'or', onChange, libelle }
   )
 }
 
-export function Segmente<T extends string>({ options, valeur, onChange, libelle }: { options: { id: T; libelle: string }[]; valeur: T; onChange: (v: T) => void; libelle: string }) {
+export function Segmente<T extends string>({ options, valeur, onChange, libelle }: { options: { id: T; libelle: ReactNode }[]; valeur: T; onChange: (v: T) => void; libelle: string }) {
   return (
     <div className="segmente" role="radiogroup" aria-label={libelle}>
       {options.map((o) => (
