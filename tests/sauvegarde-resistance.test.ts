@@ -42,4 +42,9 @@ describe('Épingle et place d’une arme (retour du 2026-12-18)', async () => {
     const pin = DEMIR.favoris.epingles.includes('arme:o4') ? DEMIR : basculerEpingle(DEMIR, 'arme:o4')
     expect(rangerObjet(pin, 'o4', 'sac').favoris.epingles).not.toContain('arme:o4')
   })
+  it('équiper épingle (une seule fois)', () => {
+    const range = rangerObjet(DEMIR, 'o4', 'sac')
+    const equipe = rangerObjet(rangerObjet(range, 'o4', 'equipe'), 'o4', 'equipe')
+    expect(equipe.favoris.epingles.filter((x) => x === 'arme:o4')).toHaveLength(1)
+  })
 })

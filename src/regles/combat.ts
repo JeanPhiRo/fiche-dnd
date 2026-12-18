@@ -201,8 +201,11 @@ export function basculerEpingle(p: Personnage, id: string): Personnage {
   return objet ? { ...q, objets: q.objets.map((o) => (o.id === objet ? { ...o, place: epingle ? 'sac' as const : 'equipe' as const } : o)) } : q
 }
 
-// Ranger une arme dans le sac la retire aussi de l'écran Combat (son épingle part avec elle).
+// Équiper une arme l'épingle sur l'écran Combat ; la ranger dans le sac retire son épingle (décidé par JeanPhi le 2026-12-18).
 export function rangerObjet(p: Personnage, id: string, place: 'equipe' | 'sac'): Personnage {
   const q = { ...p, objets: p.objets.map((o) => (o.id === id ? { ...o, place } : o)) }
-  return place === 'sac' ? { ...q, favoris: { ...q.favoris, epingles: q.favoris.epingles.filter((x) => x !== `arme:${id}`) } } : q
+  const o = q.objets.find((x) => x.id === id)
+  if (!o?.ref || !armeRef(o.ref)) return q
+  const sans = q.favoris.epingles.filter((x) => x !== `arme:${id}`)
+  return { ...q, favoris: { ...q.favoris, epingles: place === 'sac' ? sans : [...sans, `arme:${id}`] } }
 }

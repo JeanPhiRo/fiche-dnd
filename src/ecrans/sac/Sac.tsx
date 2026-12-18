@@ -121,7 +121,7 @@ export function Sac() {
           <div className="champ-ligne"><span>Quantité</span><Compteur libelle="Quantité" valeur={objet.quantite} min={1} onChange={(n) => changerObjet(objet.id, (o) => ({ ...o, quantite: n }))} /></div>
           <div className="champ-ligne"><span>Poids</span><span>{formatKg(objet.poidsKg)} l’unité</span></div>
           {objet.ref && armureRef(objet.ref) && <p className="doux">Équipée, elle compte dans ta CA. Dans le sac, elle ne compte plus.</p>}
-          {objet.ref && armeRef(objet.ref) && <p className="doux">L’épingler l’équipe et la met dans la carte Attaques de l’écran Combat ; la désépingler la range dans le sac.</p>}
+          {objet.ref && armeRef(objet.ref) && <p className="doux">Équipée, elle est épinglée sur l’écran Combat. Dans le sac, elle n’y est plus. L’épingle fait la même chose.</p>}
           {objet.prix && <div className="champ-ligne"><span>Prix</span><span>{objet.prix}</span></div>}
           {objet.description && <div className="texte-regle">{objet.description}</div>}
           {(objet.magie || objet.objetMagique) && <Suspense fallback={null}><DetailMagique o={objet} /></Suspense>}
