@@ -25,7 +25,6 @@ export default function Capacites() {
     <>
       <EnTete />
       <main className="contenu pile">
-        <p className="doux">Tout ce que {p.nom} sait faire. Touche une ligne pour lire la règle et voir ce que je fais pour toi.</p>
         {groupes.map((g) => (
           <Carte key={g.titre} titre={g.titre}>
             {g.capacites.map((c) => (
