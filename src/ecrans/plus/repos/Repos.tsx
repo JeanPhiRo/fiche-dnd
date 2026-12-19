@@ -70,7 +70,7 @@ export function Repos({ retour }: { retour: () => void }) {
   }
 
   return (
-    <SousEcran perso titre="Repos" onRetour={retour}>
+    <SousEcran perso titre="Repos">
       <div className="pile">
         <p className="doux">Ce que {p.nom} récupère, d’après sa fiche actuelle :</p>
         <Carte titre="Repos court" droite="1 heure">

@@ -8,13 +8,13 @@ import { ChoixPortrait } from '../../../composants/Portrait'
 import { useModifier, usePerso } from '../../../etat/magasin'
 import { ALIGNEMENTS } from '../../../regles/journal'
 
-export default function Bio({ retour }: { retour: () => void }) {
+export default function Bio() {
   const p = usePerso()
   const modifier = useModifier()
   const [nom, setNom] = useState(p.nom)
   const id = (x: Partial<typeof p.identite>) => modifier((q) => ({ ...q, identite: { ...q.identite, ...x } }))
   return (
-    <SousEcran perso titre="Notes et bio" onRetour={retour}>
+    <SousEcran perso titre="Notes et bio">
       <div className="pile">
         <Carte titre="Portrait">
           <ChoixPortrait id={p.portrait} nom={p.nom} onChange={(portrait) => modifier((q) => ({ ...q, portrait }))} />

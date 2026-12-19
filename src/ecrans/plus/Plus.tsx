@@ -15,12 +15,12 @@ export type SousPlus = 'menu' | 'repos' | 'persos' | 'reglages' | 'creation' | '
 
 export function Plus({ ecran, aller, versCombat }: { ecran: SousPlus; aller: (e: SousPlus) => void; versCombat: () => void }) {
   if (ecran === 'creation') return <Suspense fallback={null}><Creation retour={() => aller('persos')} versCombat={() => { aller('menu'); versCombat() }} /></Suspense>
-  if (ecran === 'journal') return <Suspense fallback={null}><Journal retour={() => aller('menu')} /></Suspense>
-  if (ecran === 'bio') return <Suspense fallback={null}><Bio retour={() => aller('menu')} /></Suspense>
-  if (ecran === 'contenus') return <Suspense fallback={null}><MesContenus retour={() => aller('menu')} /></Suspense>
+  if (ecran === 'journal') return <Suspense fallback={null}><Journal /></Suspense>
+  if (ecran === 'bio') return <Suspense fallback={null}><Bio /></Suspense>
+  if (ecran === 'contenus') return <Suspense fallback={null}><MesContenus /></Suspense>
   if (ecran === 'repos') return <Repos retour={() => aller('menu')} />
   if (ecran === 'persos') return <Personnages retour={() => aller('menu')} creer={() => aller('creation')} />
-  if (ecran === 'reglages') return <Reglages retour={() => aller('menu')} versContenus={() => aller('contenus')} />
+  if (ecran === 'reglages') return <Reglages versContenus={() => aller('contenus')} />
   return (
     <>
       <EnTete />
@@ -28,7 +28,7 @@ export function Plus({ ecran, aller, versCombat }: { ecran: SousPlus; aller: (e:
         <Carte>
           <Ligne icone="lune" titre="Repos" sous="Court ou long, avec ce que tu récupères" onClick={() => aller('repos')} />
           <Ligne icone="livre" titre="Notes et bio" sous="Histoire, apparence, portrait" onClick={() => aller('bio')} />
-          <Ligne icone="parchemin" titre="Journal" sous="Ta campagne, ses compagnons, tes notes de séance et le résumé" onClick={() => aller('journal')} />
+          <Ligne icone="parchemin" titre="Journal de campagne" sous="Ta campagne, ses compagnons, tes notes de séance et le résumé" onClick={() => aller('journal')} />
           <Ligne icone="personnes" titre="Mes personnages" sous="Changer de fiche, exporter, importer" onClick={() => aller('persos')} />
           <Ligne icone="livre" titre="Mes contenus" sous="Packs de ton livre, historiques, espèces, sorts et dons créés par toi" onClick={() => aller('contenus')} />
           <Ligne icone="reglages" titre="Réglages" sous="Apparence, sauvegarde, à propos" onClick={() => aller('reglages')} />

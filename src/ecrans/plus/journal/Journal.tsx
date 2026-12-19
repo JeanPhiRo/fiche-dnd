@@ -16,14 +16,14 @@ const nomType = (t: TypePoint) => TYPES_POINT.find((x) => x.id === t)!.nom
 
 type Vue = null | { note: Note; nouvelle?: boolean } | { lire: string } | { point: EntreeResume; type: string } | { compagnon: Compagnon } | 'infos' | 'nouvelle' | 'campagnes'
 
-export default function Journal({ retour }: { retour: () => void }) {
+export default function Journal() {
   const p = usePerso()
   const { campagne: c, charge, changer } = useCampagne()
   const modifier = useModifier()
   const rejoindre = (id: string | null) => modifier((q) => ({ ...q, campagne: id }))
   const [vue, setVue] = useState<Vue>(null)
   const fermer = () => setVue(null)
-  if (!charge) return <SousEcran perso titre="Journal" onRetour={retour}><p className="doux">Chargement…</p></SousEcran>
+  if (!charge) return <SousEcran perso titre="Journal de campagne"><p className="doux">Chargement…</p></SousEcran>
 
   const notes = c ? notesTriees(c) : []
   const groupes = c ? resume(c) : []
@@ -31,7 +31,7 @@ export default function Journal({ retour }: { retour: () => void }) {
   const lue = vue && typeof vue === 'object' && 'lire' in vue ? c?.notes.find((n) => n.id === vue.lire) : undefined
 
   return (
-    <SousEcran perso titre="Journal" onRetour={retour}>
+    <SousEcran perso titre="Journal de campagne">
       <div className="pile">
         {c ? (
           <Carte titre={c.nom} droite={<button className="lien" onClick={() => setVue('campagnes')}>Changer</button>}>
