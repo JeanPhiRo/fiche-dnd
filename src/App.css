@@ -100,3 +100,4 @@ a { color: var(--or); }
 /* Retour JeanPhi du 2026-12-18 : Sac classé par type. */
 .groupe-sac + .groupe-sac { margin-top: 12px; }
 .groupe-sac h3.etiquette { margin: 4px 0 2px; }
+.mention-place { color: var(--or); font-weight: 600; }

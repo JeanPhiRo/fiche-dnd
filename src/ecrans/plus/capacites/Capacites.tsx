@@ -2,7 +2,7 @@
 // puis le texte du SRD. Les capacités à utilisations limitées gardent leurs pastilles et « Utiliser ».
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Carte, Feuille, Ligne } from '../../../composants/ui'
-import { SousEcran } from '../../../composants/EnTete'
+import { EnTete } from '../../../composants/EnTete'
 import { TexteRegle } from '../../../composants/TexteRegle'
 import { usePerso } from '../../../etat/magasin'
 import { chargerEquipement } from '../../../referentiel'
@@ -12,7 +12,8 @@ const FeuilleCapacite = lazy(() => import('../../combat/FeuilleCapacite').then((
 
 const MOTS: Record<string, string> = { ...CATEGORIES_ARMES, legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' }
 
-export default function Capacites({ retour }: { retour: () => void }) {
+// Retour JeanPhi du 2026-12-19 : Capacités devient un onglet de la barre du bas, avec l'en-tête commun.
+export default function Capacites() {
   const p = usePerso()
   const [ouverte, setOuverte] = useState<Capacite | null>(null)
   const [noms, setNoms] = useState<Map<string, string>>(new Map())
@@ -21,8 +22,9 @@ export default function Capacites({ retour }: { retour: () => void }) {
   const lisible = (t: string) => t.split(', ').map((x) => MOTS[x] ?? noms.get(x) ?? x).join(', ')
   const groupes = listeCapacites(p)
   return (
-    <SousEcran titre="Capacités" onRetour={retour}>
-      <div className="pile">
+    <>
+      <EnTete />
+      <main className="contenu pile">
         <p className="doux">Tout ce que {p.nom} sait faire. Touche une ligne pour lire la règle et voir ce que je fais pour toi.</p>
         {groupes.map((g) => (
           <Carte key={g.titre} titre={g.titre}>
@@ -33,7 +35,7 @@ export default function Capacites({ retour }: { retour: () => void }) {
             ))}
           </Carte>
         ))}
-      </div>
+      </main>
       {ouverte?.ressource
         ? <Suspense fallback={null}><FeuilleCapacite id={ouverte.ressource} onFermer={() => setOuverte(null)} /></Suspense>
         : ouverte && (
@@ -46,6 +48,6 @@ export default function Capacites({ retour }: { retour: () => void }) {
             {ouverte.texte && <TexteRegle famille={ouverte.texte.famille} regle={{ cle: ouverte.texte.cle }} />}
           </Feuille>
         )}
-    </SousEcran>
+    </>
   )
 }
