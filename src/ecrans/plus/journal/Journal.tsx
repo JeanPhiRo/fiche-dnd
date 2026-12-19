@@ -333,13 +333,31 @@ function ChoixMotCle({ valeur, existants, onChange }: { valeur: string; existant
   )
 }
 
+// Création ou modification d'un point clé, dans sa propre feuille (retour JeanPhi du 2026-12-19).
+function FeuillePoint({ pt: pt0, nouveau, existants, onFermer, onEnregistrer, onRetirer }: {
+  pt: PointCle; nouveau: boolean; existants: (t: TypePoint) => string[]; onFermer: () => void; onEnregistrer: (pt: PointCle) => void; onRetirer: () => void
+}) {
+  const [pt, setPt] = useState(pt0)
+  const maj = (x: Partial<PointCle>) => setPt((v) => ({ ...v, ...x }))
+  const ok = !!pt.texte.trim()
+  return (
+    <Feuille titre={nouveau ? 'Nouveau point clé' : 'Modifier le point clé'} onFermer={onFermer}
+      pied={<Bouton variante="plein" large desactive={!ok} onClick={() => onEnregistrer({ type: pt.type, texte: pt.texte.trim(), ...(pt.description?.trim() ? { description: pt.description.trim() } : {}) })}>{ok ? 'Enregistrer' : 'Choisis un mot clé'}</Bouton>}>
+      <ListeDeroulante libelle="Type" valeur={pt.type} onChange={(type) => maj({ type, texte: '' })} options={TYPES_POINT.map((t) => ({ id: t.id, libelle: t.nom }))} />
+      <ChoixMotCle key={pt.type} valeur={pt.texte} existants={existants(pt.type)} onChange={(texte) => maj({ texte })} />
+      <Champ libelle="Description" long valeur={pt.description ?? ''} onChange={(description) => maj({ description })} exemple="Ce que cette séance t’a appris." />
+      {!nouveau && <button className="lien lien-danger" onClick={onRetirer}>Retirer ce point clé de la note</button>}
+    </Feuille>
+  )
+}
+
 function EditeurNote({ note, campagne, nouvelle, onFermer, onEnregistrer, onSupprimer }: {
   note: Note; campagne: Campagne; nouvelle: boolean; onFermer: () => void; onEnregistrer: (n: Note) => void; onSupprimer: () => void
 }) {
   const [n, setN] = useState(note)
   const [confirmer, setConfirmer] = useState(false)
   const maj = (x: Partial<Note>) => setN((v) => ({ ...v, ...x }))
-  const majPoint = (i: number, x: Partial<PointCle>) => maj({ points: n.points.map((pt, k) => (k === i ? { ...pt, ...x } : pt)) })
+  const [point, setPoint] = useState<null | { i: number | null; pt: PointCle }>(null)
   const propre = (): Note => ({ ...n, titre: n.titre.trim(), recit: n.recit.trim(), points: n.points.filter((pt) => pt.texte.trim()).map((pt) => ({ type: pt.type, texte: pt.texte.trim(), ...(pt.description?.trim() ? { description: pt.description.trim() } : {}) })) })
   const vide = !n.titre.trim() && !n.recit.trim() && !n.points.some((pt) => pt.texte.trim())
   // Les mots clés des autres notes et ceux déjà saisis dans celle-ci.
@@ -355,15 +373,19 @@ function EditeurNote({ note, campagne, nouvelle, onFermer, onEnregistrer, onSupp
       </div>
       <Champ libelle="Récit" long valeur={n.recit} onChange={(recit) => maj({ recit })} exemple="Ce qui s’est passé, en vrac." />
       <h4 className="sous-titre">Points clés</h4>
-      {n.points.map((pt, i) => (
-        <div key={i} className="bloc-effet">
-          <ListeDeroulante libelle="Type" valeur={pt.type} onChange={(type) => majPoint(i, { type, texte: '' })} options={TYPES_POINT.map((t) => ({ id: t.id, libelle: t.nom }))} />
-          <ChoixMotCle key={pt.type} valeur={pt.texte} existants={existants(pt.type, i)} onChange={(texte) => majPoint(i, { texte })} />
-          <Champ libelle="Description" long valeur={pt.description ?? ''} onChange={(description) => majPoint(i, { description })} exemple="Ce que cette séance t’a appris sur lui." />
-          <button className="lien lien-danger" onClick={() => maj({ points: n.points.filter((_, k) => k !== i) })}>Retirer ce point clé</button>
+      {n.points.length > 0 && (
+        <div className="liste-points">
+          {n.points.map((pt, i) => (
+            <Ligne key={i} titre={pt.texte} sous={[nomType(pt.type), pt.description].filter(Boolean).join(' · ')} onClick={() => setPoint({ i, pt })} />
+          ))}
         </div>
-      ))}
-      <button className="lien" onClick={() => maj({ points: [...n.points, { type: n.points.at(-1)?.type ?? 'pnj', texte: '' }] })}>+ Ajouter un point clé (PNJ, lieu, indice, objet, quête)</button>
+      )}
+      <button className="lien" onClick={() => setPoint({ i: null, pt: { type: n.points.at(-1)?.type ?? 'pnj', texte: '' } })}>+ Ajouter un point clé (PNJ, lieu, indice, objet, quête)</button>
+      {point && (
+        <FeuillePoint pt={point.pt} nouveau={point.i === null} existants={(type) => existants(type, point.i ?? -1)} onFermer={() => setPoint(null)}
+          onEnregistrer={(pt) => { maj({ points: point.i === null ? [...n.points, pt] : n.points.map((x, k) => (k === point.i ? pt : x)) }); setPoint(null) }}
+          onRetirer={() => { maj({ points: n.points.filter((_, k) => k !== point.i) }); setPoint(null) }} />
+      )}
       {!nouvelle && (confirmer
         ? <div className="grille-2"><Bouton onClick={() => setConfirmer(false)}>Garder</Bouton><Bouton variante="danger" onClick={onSupprimer}>Supprimer pour de bon</Bouton></div>
         : <button className="lien lien-danger" onClick={() => setConfirmer(true)}>Supprimer cette note</button>)}
