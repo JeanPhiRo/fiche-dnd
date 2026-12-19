@@ -126,7 +126,6 @@ export default function Journal() {
               </button>
               <div className="actions-campagne">
                 <Bouton onClick={() => setEcran({ nom: 'detail', id: c.id })}>Consulter</Bouton>
-                <Bouton icone="crayon" onClick={() => setFeuille({ modifier: c.id })}>Modifier</Bouton>
                 <Bouton variante="danger" onClick={() => setFeuille({ supprimer: c.id })}>Supprimer</Bouton>
               </div>
             </Carte>
