@@ -30,7 +30,7 @@ export default function Journal() {
   useEffect(() => { void depot.campagnes().then(setToutes) }, [])
   useEffect(() => { window.scrollTo(0, 0) }, [ecran])
   const fermer = () => setFeuille(null)
-  if (!toutes) return <SousEcran perso titre="Journal de campagne"><p className="doux">Chargement…</p></SousEcran>
+  if (!toutes) return <SousEcran perso><p className="doux">Chargement…</p></SousEcran>
 
   const parId = new Map(toutes.map((c) => [c.id, c]))
   const miennes = participationsTriees(p).filter((x) => parId.has(x.id))
@@ -87,22 +87,20 @@ export default function Journal() {
     if (ecran.nom === 'points') return <EcranPoints c={c} retour={versDetail} />
     const nbPoints = resume(c).reduce((s, g) => s + g.entrees.length, 0)
     return (
-      <SousEcran perso titre={c.nom} onRetour={() => setEcran({ nom: 'liste' })}>
+      <SousEcran perso titre={c.nom} sousTitre={part.niveauFin === null ? libelleNiveaux(part) : `${libelleNiveaux(part)} · terminée`} onRetour={() => setEcran({ nom: 'liste' })}>
         <div className="pile">
-          <Carte titre="Campagne" droite={<Statut part={part} />}>
-            {c.description && <p className="recit">{c.description}</p>}
-            <div className="bloc-touchable">
-              <span className="etiquette">En bref</span>
-              <span className={c.enBref ? 'recit' : 'doux'}>{c.enBref || 'Pas encore de résumé.'}</span>
-            </div>
-            <p className="doux">{libelleNiveaux(part)}</p>
-            <div className="grille-2">
-              <Bouton icone="crayon" onClick={() => setFeuille({ modifier: c.id })}>Modifier</Bouton>
-              {part.niveauFin === null
-                ? <Bouton onClick={() => setFeuille({ terminer: c.id })}>Terminer</Bouton>
-                : <Bouton onClick={() => modifier((q) => reprendreCampagne(q, c.id))}>Reprendre</Bouton>}
-            </div>
+          <Carte titre="Description">
+            <p className={c.description ? 'recit' : 'doux'}>{c.description || 'Pas encore de description.'}</p>
           </Carte>
+          <Carte titre="En bref">
+            <p className={c.enBref ? 'recit' : 'doux'}>{c.enBref || 'Pas encore de résumé.'}</p>
+          </Carte>
+          <div className="grille-2">
+            <Bouton icone="crayon" onClick={() => setFeuille({ modifier: c.id })}>Modifier</Bouton>
+            {part.niveauFin === null
+              ? <Bouton onClick={() => setFeuille({ terminer: c.id })}>Clôturer</Bouton>
+              : <Bouton onClick={() => modifier((q) => reprendreCampagne(q, c.id))}>Reprendre</Bouton>}
+          </div>
           <Carte>
             <Ligne icone="parchemin" titre="Notes" sous={c.notes.length ? pluriel(c.notes.length, 'note') : 'Aucune note pour l’instant'} onClick={() => setEcran({ nom: 'notes', id: c.id })} />
             <Ligne icone="personnes" titre="Compagnons" sous={c.compagnons.length ? pluriel(c.compagnons.length, 'compagnon') : 'Aucun compagnon pour l’instant'} onClick={() => setEcran({ nom: 'compagnons', id: c.id })} />
@@ -115,7 +113,7 @@ export default function Journal() {
   }
 
   return (
-    <SousEcran perso titre="Journal de campagne">
+    <SousEcran perso>
       <div className="pile">
         {miennes.length === 0 && <p className="doux">{p.nom} ne joue encore aucune campagne.</p>}
         {miennes.map((part) => {
@@ -278,9 +276,9 @@ function FeuilleInfos({ c, part, niveau, onFermer, onEnregistrer }: { c?: Campag
 function FeuilleTerminer({ nom, campagne, niveau, debut, onFermer, onTerminer }: { nom: string; campagne: string; niveau: number; debut: number; onFermer: () => void; onTerminer: (n: number) => void }) {
   const [n, setN] = useState(Math.max(niveau, debut))
   return (
-    <Feuille titre="Terminer la campagne" sousTitre={campagne} onFermer={onFermer}
-      pied={<Bouton variante="plein" large onClick={() => onTerminer(n)}>Terminer au niveau {n}</Bouton>}>
-      <p>{nom} termine la campagne au niveau {n}. Tu pourras la reprendre plus tard.</p>
+    <Feuille titre="Clôturer la campagne" sousTitre={campagne} onFermer={onFermer}
+      pied={<Bouton variante="plein" large onClick={() => onTerminer(n)}>Clôturer au niveau {n}</Bouton>}>
+      <p>{nom} clôture la campagne au niveau {n}. Tu pourras la reprendre plus tard.</p>
       <div className="champ-ligne"><span>Niveau de fin</span>
         <Compteur libelle="Niveau de fin" valeur={n} min={debut} max={20} onChange={setN} />
       </div>
