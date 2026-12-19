@@ -27,7 +27,7 @@ export default function Bio() {
     annoncer('Notes et bio enregistrées')
   }
   return (
-    <SousEcran perso titre="Notes et bio">
+    <SousEcran perso>
       <div className="pile">
         <Carte titre="Portrait">
           <ChoixPortrait id={b.portrait} nom={b.nom} onChange={(portrait) => maj({ portrait })} />

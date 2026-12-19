@@ -70,9 +70,8 @@ export function Repos({ retour }: { retour: () => void }) {
   }
 
   return (
-    <SousEcran perso titre="Repos">
+    <SousEcran perso>
       <div className="pile">
-        <p className="doux">Ce que {p.nom} récupère, d’après sa fiche actuelle :</p>
         <Carte titre="Repos court" droite="1 heure">
           <ul className="liste">
             <li>Dépenser des dés de vie pour regagner des PV ({d.restants} d{d.faces} disponibles)</li>

@@ -28,17 +28,19 @@ export function Sorts() {
   // Chaque niveau : d'abord les sorts préparés (marqués), puis le reste de la liste de clerc, en retrait.
   // Les sorts d'origine (espèce, Initié à la magie) sont rangés avec leur niveau, étiquetés par leur source
   // (décidé par JeanPhi le 2026-12-16 : plus d'onglet « Origine »). Un non-lanceur garde sa carte « Sorts d'origine ».
-  type Entree = { r: Sort; etiquette?: string; gratuit?: boolean; prepare: boolean }
+  type Entree = { r: Sort; etiquette?: string; gratuit?: boolean; prepare: boolean; toujours?: boolean }
   const origine = sortsDOrigine(p)
   const estOrigine = (ref: string) => origine.some((o) => o.ref === ref)
-  const connus: Entree[] = p.sorts.filter((s) => s.prepare && !estOrigine(s.ref)).map((s) => ({ r: sortRef(s.ref)!, etiquette: SOURCE[s.source], prepare: true })).filter((x) => x.r)
+  const connus: Entree[] = p.sorts.filter((s) => s.prepare && !estOrigine(s.ref)).map((s) => ({ r: sortRef(s.ref)!, etiquette: SOURCE[s.source], prepare: true, toujours: s.toujours })).filter((x) => x.r)
   const autres: Entree[] = sortsDeClasse(p).filter((s) => !estPrepare(p, s.id) && !estOrigine(s.id)).map((r) => ({ r, prepare: false }))
   const parNom = (a: Entree, b: Entree) => a.r.nom.localeCompare(b.r.nom, 'fr')
-  const sortsOrigine: Entree[] = origine.map((o) => ({ r: sortRef(o.ref)!, etiquette: o.nomSource, gratuit: o.gratuit, prepare: true }))
+  const sortsOrigine: Entree[] = origine.map((o) => ({ r: sortRef(o.ref)!, etiquette: o.nomSource, gratuit: o.gratuit, prepare: true, toujours: true }))
     .filter((x) => x.r).sort((a, b) => a.r.niveau - b.r.niveau || parNom(a, b))
   const niveauHaut = Math.max(niveauMax, ...sortsOrigine.map((x) => x.r.niveau))
   const groupes = Array.from({ length: niveauHaut + 1 }, (_, n) => [
-    ...[...connus, ...sortsOrigine].filter((x) => x.r.niveau === n).sort(parNom),
+    // Retour JeanPhi du 2026-12-19 : les sorts toujours préparés en tête, avec un cadenas.
+    ...[...connus, ...sortsOrigine].filter((x) => x.r.niveau === n && x.toujours).sort(parNom),
+    ...connus.filter((x) => x.r.niveau === n && !x.toujours).sort(parNom),
     ...autres.filter((x) => x.r.niveau === n).sort(parNom),
   ])
   // Lot 8a : paladin et rôdeur n'ont pas de sorts mineurs : l'écran s'ouvre sur le niveau 1.
@@ -51,7 +53,7 @@ export function Sorts() {
     </Carte>
   )
 
-  const ligne = ({ r, etiquette, gratuit, prepare }: Entree) => {
+  const ligne = ({ r, etiquette, gratuit, prepare, toujours }: Entree) => {
     const e = effetSort(p, r)
     const inc = incantationPour(p, r.id)
     const droite = r.calcul.type === 'sauvegarde' ? `DD ${inc.dd}` : r.calcul.type === 'attaque' ? signe(inc.attaque) : e.soins ?? null
@@ -59,7 +61,7 @@ export function Sorts() {
     return (
       <div key={r.id} className={`avec-epingle ${prepare ? 'sort-prepare' : 'sort-non-prepare'}`}>
         <Ligne onClick={() => setOuvert(r.id)} icone={r.calcul.degats ? 'flamme' : r.calcul.soins ? 'coeur' : 'etincelle'} cout={cout(r.incantation)}
-          titre={<><span>{r.niveau > 0 && <span className={`marque marque-texte${prepare ? ' plein' : ''}`} aria-label={prepare ? 'préparé' : 'non préparé'} />}{r.nom}</span>
+          titre={<><span>{toujours ? <span className="marque-toujours" role="img" aria-label="toujours préparé"><Icone nom="cadenas" taille={14} /></span> : r.niveau > 0 && <span className={`marque marque-texte${prepare ? ' plein' : ''}`} aria-label={prepare ? 'préparé' : 'non préparé'} />}{r.nom}</span>
             {etiquette && <span className="doux">({etiquette})</span>}{p.concentration === r.id && <span className="badge badge-arcane">en cours</span>}</>}
           sous={[libelleCout(r.incantation), r.portee, r.concentration ? 'concentration' : '', gratuit ? 'gratuit 1×/repos long' : ''].filter(Boolean).join(' · ')}
           droite={droite ? <><span className="chiffre-m">{droite}</span>{sous2 && <small>{sous2}</small>}</> : undefined} />
@@ -97,9 +99,9 @@ export function Sorts() {
         {/* Retour JeanPhi du 2026-12-18 : une carte compacte au-dessus des niveaux (incantation, DD, attaque, préparés) ; elle ouvre la feuille Incantation. */}
         <button className="carte-incantation" onClick={() => setOuvert('#incantation')}>
           <span><small>Incantation</small><b>{NOM_CARAC[inc.carac]}{(estModifie(p, 'dd-sorts') || estModifie(p, 'attaque-sorts')) && <span className="crayon-ligne" aria-hidden="true"><Icone nom="crayon" taille={12} /></span>}</b></span>
-          <span><small>DD</small><b className="chiffre-m">{inc.dd}</b></span>
-          <span><small>Attaque</small><b className="chiffre-m">{signe(inc.attaque)}</b></span>
-          <span className={prep.depassement ? 'trop' : ''}><small>Préparés</small><b className="chiffre-m">{prep.affiche}</b></span>
+          <span><small>DD</small><b>{inc.dd}</b></span>
+          <span><small>Attaque</small><b>{signe(inc.attaque)}</b></span>
+          <span className={prep.depassement ? 'trop' : ''}><small>Préparés</small><b>{prep.affiche}</b></span>
         </button>
         <Segmente libelle="Niveau des sorts" valeur={niveauVu} onChange={setNiveauVu}
           options={groupes.flatMap((_, n) => (n === 0 && sansMineurs ? [] : [{ id: String(n), libelle: n === 0 ? 'Mineurs' : `Niv. ${n}` }]))} />
@@ -108,7 +110,7 @@ export function Sorts() {
             {g.map(ligne)}
           </Carte>
         ))}
-        <p className="legende"><span className="marque plein" /> Préparé <span className="marque" /> Non préparé</p>
+        <p className="legende"><span className="marque-toujours"><Icone nom="cadenas" taille={14} /></span> Toujours préparé <span className="marque plein" /> Préparé <span className="marque" /> Non préparé</p>
         <p className="legende"><span className="cle cout-action" />Action <span className="cle cout-bonus" />Action bonus <span className="cle cout-reaction" />Réaction</p>
       </main>
       {ouvert === '#incantation' && (

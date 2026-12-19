@@ -162,3 +162,4 @@ section.carte.avant-apres { display: block; }
 .liste-alignements { margin: 0; display: grid; gap: 10px; }
 .liste-alignements dt { font-weight: 600; font-size: 14px; }
 .liste-alignements dd { margin: 2px 0 0; font-size: 13px; color: var(--encre-douce); line-height: 1.45; }
+.marque-toujours { display: inline-flex; color: var(--or); margin-right: 6px; vertical-align: -2px; }
