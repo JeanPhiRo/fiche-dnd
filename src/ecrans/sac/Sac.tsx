@@ -43,9 +43,7 @@ export function Sac() {
         titre={<>{o.nom}{o.quantite > 1 && <span className="doux">× {o.quantite}</span>}</>} sous={description(p, o) || undefined}
         droite={<small>{o.poidsKg * o.quantite ? formatKg(o.poidsKg * o.quantite) : '—'}</small>} />
     )
-    // Arme équipée : son épingle (la retirer la range dans le sac). Tout le reste, et les armes du sac :
-    // une main pour équiper, une besace pour ranger (retour JeanPhi du 2026-12-19).
-    if (o.ref && armeRef(o.ref) && o.place === 'equipe') return <div key={o.id} className="avec-epingle">{ligne}<Epingle id={`arme:${o.id}`} nom={o.nom} /></div>
+    // Retour JeanPhi du 2026-12-19 : plus d'épingle sur les armes ; une main pour équiper, une besace pour ranger.
     return (
       <div key={o.id} className="avec-epingle">{ligne}
         <BoutonPlace id={o.id} nom={o.nom} place={o.place} apres={(v) => setInfo(`${o.nom} : ${v === 'sac' ? 'rangé dans le sac' : 'équipé'}.`)} />
@@ -128,7 +126,7 @@ export function Sac() {
       {objet && (
         <Feuille titre={objet.nom} sousTitre={<>{description(p, objet) || 'Objet'}<br /><span className="mention-place">{objet.place === 'equipe' ? 'Équipé' : 'Dans le sac'}</span></>} onFermer={fermer}
           actions={<BoutonPlace id={objet.id} nom={objet.nom} place={objet.place} />}
-          pied={<div className="grille-2"><Bouton variante="danger" onClick={() => { changerObjet(objet.id, () => null); fermer() }}>Retirer du sac</Bouton>
+          pied={<div className="grille-2"><Bouton variante="danger" onClick={() => { changerObjet(objet.id, () => null); fermer() }}>Jeter</Bouton>
             <Bouton icone="crayon" onClick={() => setOuvert({ modifier: objet.id })}>Modifier</Bouton></div>}>
           <div className="champ-ligne"><span>Quantité</span><Compteur libelle="Quantité" valeur={objet.quantite} min={1} onChange={(n) => changerObjet(objet.id, (o) => ({ ...o, quantite: n }))} /></div>
           <div className="champ-ligne"><span>Poids</span><span>{formatKg(objet.poidsKg)} l’unité</span></div>
