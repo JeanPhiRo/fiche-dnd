@@ -14,7 +14,7 @@ export default function Bio({ retour }: { retour: () => void }) {
   const [nom, setNom] = useState(p.nom)
   const id = (x: Partial<typeof p.identite>) => modifier((q) => ({ ...q, identite: { ...q.identite, ...x } }))
   return (
-    <SousEcran titre="Notes et bio" onRetour={retour}>
+    <SousEcran perso titre="Notes et bio" onRetour={retour}>
       <div className="pile">
         <Carte titre="Portrait">
           <ChoixPortrait id={p.portrait} nom={p.nom} onChange={(portrait) => modifier((q) => ({ ...q, portrait }))} />

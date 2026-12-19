@@ -22,10 +22,10 @@ export default function Compagnons({ retour }: { retour: () => void }) {
   const p = usePerso()
   const { campagne: c, charge, changer } = useCampagne()
   const [edite, setEdite] = useState<Compagnon | null>(null)
-  if (!charge) return <SousEcran titre="Compagnons" onRetour={retour}><p className="doux">Chargement…</p></SousEcran>
+  if (!charge) return <SousEcran perso titre="Compagnons" onRetour={retour}><p className="doux">Chargement…</p></SousEcran>
   const liste = [...(c?.compagnons ?? [])].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
   return (
-    <SousEcran titre="Compagnons" onRetour={retour}>
+    <SousEcran perso titre="Compagnons" onRetour={retour}>
       <div className="pile">
         <p className="doux">{c ? `Les compagnons de ${p.nom} dans « ${c.nom} ».` : `Ton premier compagnon crée « Ma campagne » pour ${p.nom}.`}</p>
         {liste.length > 0 && (

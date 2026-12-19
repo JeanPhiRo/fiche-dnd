@@ -29,7 +29,7 @@ export function Repos({ retour }: { retour: () => void }) {
 
   if (etape === 'court')
     return (
-      <SousEcran titre="Repos court" onRetour={() => setEtape('choix')}>
+      <SousEcran perso titre="Repos court" onRetour={() => setEtape('choix')}>
         <div className="pile">
           <Carte titre="Dés de vie" droite={`${d.restants} sur ${d.total} · d${d.faces} ${d.modCon >= 0 ? '+' : '−'} ${Math.abs(d.modCon)}`}>
             <p className="pv-chiffres"><span className="chiffre-xl">{p.pv.actuels}</span><span className="chiffre-m doux">/ {max} PV</span></p>
@@ -53,7 +53,7 @@ export function Repos({ retour }: { retour: () => void }) {
   if (etape === 'long') {
     const ch = changementsReposLong(p)
     return (
-      <SousEcran titre="Repos long" onRetour={() => setEtape('choix')}>
+      <SousEcran perso titre="Repos long" onRetour={() => setEtape('choix')}>
         <div className="pile">
           <Carte titre="Ce qui change">
             {ch.length === 0 && <p className="doux">Rien à récupérer : tout est déjà au maximum.</p>}
@@ -70,7 +70,7 @@ export function Repos({ retour }: { retour: () => void }) {
   }
 
   return (
-    <SousEcran titre="Repos" onRetour={retour}>
+    <SousEcran perso titre="Repos" onRetour={retour}>
       <div className="pile">
         <p className="doux">Ce que {p.nom} récupère, d’après sa fiche actuelle :</p>
         <Carte titre="Repos court" droite="1 heure">

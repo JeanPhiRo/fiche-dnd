@@ -18,14 +18,14 @@ export default function Journal({ retour }: { retour: () => void }) {
   const { campagne: c, charge, changer } = useCampagne()
   const [vue, setVue] = useState<Vue>(null)
   const fermer = () => setVue(null)
-  if (!charge) return <SousEcran titre="Journal" onRetour={retour}><p className="doux">Chargement…</p></SousEcran>
+  if (!charge) return <SousEcran perso titre="Journal" onRetour={retour}><p className="doux">Chargement…</p></SousEcran>
 
   const notes = c ? notesTriees(c) : []
   const groupes = c ? resume(c) : []
   const lue = vue && typeof vue === 'object' && 'lire' in vue ? c?.notes.find((n) => n.id === vue.lire) : undefined
 
   return (
-    <SousEcran titre="Journal" onRetour={retour}>
+    <SousEcran perso titre="Journal" onRetour={retour}>
       <div className="pile">
         <Carte titre={c?.nom ?? 'Pas encore de campagne'} droite={<button className="lien" onClick={() => setVue('campagnes')}>{c ? 'Changer' : 'Choisir'}</button>}>
           {c ? (
