@@ -149,7 +149,8 @@ function Statut({ part }: { part: Participation }) {
 // Écran Notes d'une campagne : Nouvelle note, puis les notes de la plus récente à la plus ancienne.
 function EcranNotes({ c, retour, changer }: { c: Campagne; retour: () => void; changer: (f: (c: Campagne) => Campagne) => void }) {
   const [vue, setVue] = useState<null | { note: Note; nouvelle?: boolean } | { lire: string }>(null)
-  const fermer = () => setVue(null)
+  const [supprimer, setSupprimer] = useState(false)
+  const fermer = () => { setVue(null); setSupprimer(false) }
   const notes = notesTriees(c)
   const lue = vue && 'lire' in vue ? c.notes.find((n) => n.id === vue.lire) : undefined
   return (
@@ -167,15 +168,18 @@ function EcranNotes({ c, retour, changer }: { c: Campagne; retour: () => void; c
       </div>
       {lue && (
         <Feuille titre={lue.titre || 'Sans titre'} sousTitre={dateLisible(lue.date)} onFermer={fermer}
-          pied={<Bouton large icone="crayon" onClick={() => setVue({ note: lue })}>Modifier</Bouton>}>
+          pied={supprimer
+            ? <div className="grille-2"><Bouton onClick={() => setSupprimer(false)}>Garder</Bouton><Bouton variante="danger" onClick={() => { changer((x) => ({ ...x, notes: x.notes.filter((y) => y.id !== lue.id) })); setSupprimer(false); fermer() }}>Supprimer pour de bon</Bouton></div>
+            : <div className="grille-2"><Bouton icone="crayon" onClick={() => setVue({ note: lue })}>Modifier</Bouton><Bouton variante="danger" onClick={() => setSupprimer(true)}>Supprimer</Bouton></div>}>
           {lue.recit && <div className="texte-regle recit">{lue.recit}</div>}
           {lue.points.length > 0 && <PointsDeNote points={lue.points} />}
+          {supprimer && <p><b>Supprimer cette note ?</b> Elle sera effacée, sans retour possible.</p>}
         </Feuille>
       )}
       {vue && 'note' in vue && (
         <EditeurNote note={vue.note} campagne={c} nouvelle={!!vue.nouvelle} onFermer={fermer}
           onEnregistrer={(n) => { changer((x) => ({ ...x, notes: x.notes.some((y) => y.id === n.id) ? x.notes.map((y) => (y.id === n.id ? n : y)) : [...x.notes, n] })); fermer() }}
-          onSupprimer={() => { changer((x) => ({ ...x, notes: x.notes.filter((y) => y.id !== vue.note.id) })); fermer() }} />
+          />
       )}
     </SousEcran>
   )
@@ -307,13 +311,21 @@ function FeuilleRejoindre({ campagnes, onFermer, rejoindre }: { campagnes: Campa
   )
 }
 
+// Points clés d'une note, regroupés par type : le type en titre or, puis « Mot clé : description ».
 function PointsDeNote({ points }: { points: PointCle[] }) {
   return (
-    <ul className="points-note">
-      {points.map((pt, i) => (
-        <li key={i}><span className="puce-resume"><small>{nomType(pt.type)}</small> {pt.texte}</span>{pt.description && <span className="recit">{pt.description}</span>}</li>
+    <>
+      {TYPES_POINT.filter((t) => points.some((pt) => pt.type === t.id)).map((t) => (
+        <div key={t.id} className="groupe-points">
+          <h4 className="sous-titre">{t.pluriel}</h4>
+          <ul className="points-note">
+            {points.filter((pt) => pt.type === t.id).map((pt, i) => (
+              <li key={i}><b>{pt.texte}</b>{pt.description && <> : {pt.description}</>}</li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
+    </>
   )
 }
 
@@ -351,11 +363,10 @@ function FeuillePoint({ pt: pt0, nouveau, existants, onFermer, onEnregistrer, on
   )
 }
 
-function EditeurNote({ note, campagne, nouvelle, onFermer, onEnregistrer, onSupprimer }: {
-  note: Note; campagne: Campagne; nouvelle: boolean; onFermer: () => void; onEnregistrer: (n: Note) => void; onSupprimer: () => void
+function EditeurNote({ note, campagne, nouvelle, onFermer, onEnregistrer }: {
+  note: Note; campagne: Campagne; nouvelle: boolean; onFermer: () => void; onEnregistrer: (n: Note) => void
 }) {
   const [n, setN] = useState(note)
-  const [confirmer, setConfirmer] = useState(false)
   const maj = (x: Partial<Note>) => setN((v) => ({ ...v, ...x }))
   const [point, setPoint] = useState<null | { i: number | null; pt: PointCle }>(null)
   const propre = (): Note => ({ ...n, titre: n.titre.trim(), recit: n.recit.trim(), points: n.points.filter((pt) => pt.texte.trim()).map((pt) => ({ type: pt.type, texte: pt.texte.trim(), ...(pt.description?.trim() ? { description: pt.description.trim() } : {}) })) })
@@ -373,6 +384,7 @@ function EditeurNote({ note, campagne, nouvelle, onFermer, onEnregistrer, onSupp
       </div>
       <Champ libelle="Récit" long valeur={n.recit} onChange={(recit) => maj({ recit })} exemple="Ce qui s’est passé, en vrac." />
       <h4 className="sous-titre">Points clés</h4>
+      <Bouton icone="ajout" onClick={() => setPoint({ i: null, pt: { type: n.points.at(-1)?.type ?? 'pnj', texte: '' } })}>Ajouter un point clé</Bouton>
       {n.points.length > 0 && (
         <div className="liste-points">
           {n.points.map((pt, i) => (
@@ -380,15 +392,11 @@ function EditeurNote({ note, campagne, nouvelle, onFermer, onEnregistrer, onSupp
           ))}
         </div>
       )}
-      <button className="lien" onClick={() => setPoint({ i: null, pt: { type: n.points.at(-1)?.type ?? 'pnj', texte: '' } })}>+ Ajouter un point clé (PNJ, lieu, indice, objet, quête)</button>
       {point && (
         <FeuillePoint pt={point.pt} nouveau={point.i === null} existants={(type) => existants(type, point.i ?? -1)} onFermer={() => setPoint(null)}
           onEnregistrer={(pt) => { maj({ points: point.i === null ? [...n.points, pt] : n.points.map((x, k) => (k === point.i ? pt : x)) }); setPoint(null) }}
           onRetirer={() => { maj({ points: n.points.filter((_, k) => k !== point.i) }); setPoint(null) }} />
       )}
-      {!nouvelle && (confirmer
-        ? <div className="grille-2"><Bouton onClick={() => setConfirmer(false)}>Garder</Bouton><Bouton variante="danger" onClick={onSupprimer}>Supprimer pour de bon</Bouton></div>
-        : <button className="lien lien-danger" onClick={() => setConfirmer(true)}>Supprimer cette note</button>)}
     </Feuille>
   )
 }
