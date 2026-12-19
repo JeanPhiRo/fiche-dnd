@@ -93,7 +93,7 @@ export const Personnage = z.object({
   favoris: z.object({ epingles: z.array(z.string()), retires: z.array(z.string()), initialises: z.boolean().optional() }),
   // RM33 : valeurs modifiées à la main (clé : « ca », « initiative », « competence:perception »…).
   ajustements: z.record(z.string(), Ajustement).optional(),
-  identite: z.object({ alignement: z.string(), apparence: z.string(), histoire: z.string() }),
+  identite: z.object({ alignement: z.string(), apparence: z.string(), histoire: z.string(), taille: z.string().optional() }),
   // Lot 6a : identifiant de l'image dans le magasin portraits (facultatif).
   portrait: z.string().optional(),
   modifieLe: z.string(),
