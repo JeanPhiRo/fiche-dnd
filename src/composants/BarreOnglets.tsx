@@ -1,11 +1,12 @@
 import { Icone, type NomIcone } from './Icone'
 import './BarreOnglets.css'
 
-export type Onglet = 'combat' | 'fiche' | 'sorts' | 'sac' | 'plus'
+export type Onglet = 'combat' | 'fiche' | 'capacites' | 'sorts' | 'sac' | 'plus'
 
 const ONGLETS: { id: Onglet; libelle: string; icone: NomIcone }[] = [
   { id: 'combat', libelle: 'Combat', icone: 'bouclier' },
   { id: 'fiche', libelle: 'Fiche', icone: 'parchemin' },
+  { id: 'capacites', libelle: 'Capacités', icone: 'etoile' },
   { id: 'sorts', libelle: 'Sorts', icone: 'etincelle' },
   { id: 'sac', libelle: 'Sac', icone: 'sac' },
   { id: 'plus', libelle: 'Plus', icone: 'plus' },

@@ -3,7 +3,7 @@ import { ouvrir, onglet, accessible } from './outils'
 
 test('les cinq onglets s’affichent, sans erreur et accessibles', async ({ page }) => {
   const erreurs = await ouvrir(page)
-  for (const nom of ['Combat', 'Fiche', 'Sorts', 'Sac', 'Plus']) {
+  for (const nom of ['Combat', 'Fiche', 'Capacités', 'Sorts', 'Sac', 'Plus']) {
     await onglet(page, nom)
     await expect(page.locator('main')).not.toBeEmpty()
     await accessible(page, nom)

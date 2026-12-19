@@ -13,6 +13,8 @@ const Composants = lazy(() => import('./ecrans/composants/Composants'))
 // Page cachée du référentiel SRD (…/#referentiel), pour vérifier l'extraction.
 const Referentiel = lazy(() => Promise.all([import('./ecrans/referentiel/Referentiel'), import('./referentiel').then((r) => r.chargerClasses())]).then(([m]) => m))
 // L'onglet Plus (repos, personnages, réglages) est chargé à la première ouverture : il ne sert pas au premier écran.
+// Capacités : onglet chargé à la première ouverture.
+const Capacites = lazy(() => import('./ecrans/plus/capacites/Capacites'))
 const Plus = lazy(() => import('./ecrans/plus/Plus').then((m) => ({ default: m.Plus })))
 // Lot 4 : l'assistant de montée de niveau, chargé quand on l'ouvre.
 const Montee = lazy(() => import('./ecrans/montee/Montee'))
@@ -56,6 +58,7 @@ export function App() {
       {erreur && <p className="erreur-globale" role="alert">{erreur}</p>}
       {onglet === 'combat' && <Combat versSac={() => setOnglet('sac')} />}
       {onglet === 'fiche' && <Fiche />}
+      {onglet === 'capacites' && <Suspense fallback={null}><Capacites /></Suspense>}
       {onglet === 'sorts' && <Sorts />}
       {onglet === 'sac' && <Sac />}
       {onglet === 'plus' && <Suspense fallback={null}><Plus ecran={sousPlus} aller={setSousPlus} versCombat={() => setOnglet('combat')} /></Suspense>}
