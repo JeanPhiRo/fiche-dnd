@@ -333,14 +333,14 @@ function PointsDeNote({ points }: { points: PointCle[] }) {
 }
 
 const NOUVEAU = '__nouveau'
-// Mot clé d'un point : ceux déjà employés pour ce type dans la campagne, ou un nouveau.
+// Mot clé d'un point : ceux déjà employés pour ce type dans la campagne, ou un nouveau (choix par défaut, retour du 2026-12-19).
 function ChoixMotCle({ valeur, existants, onChange }: { valeur: string; existants: string[]; onChange: (v: string) => void }) {
-  const [nouveau, setNouveau] = useState(!existants.length || (!!valeur && !existants.includes(valeur)))
+  const [nouveau, setNouveau] = useState(!valeur || !existants.includes(valeur))
   return (
     <>
       {existants.length > 0 && (
         <ListeDeroulante libelle="Mot clé" valeur={nouveau ? NOUVEAU : valeur}
-          options={[{ id: '', libelle: 'Choisis…' }, ...existants.map((m) => ({ id: m, libelle: m })), { id: NOUVEAU, libelle: 'Nouveau mot clé…' }]}
+          options={[...existants.map((m) => ({ id: m, libelle: m })), { id: NOUVEAU, libelle: 'Nouveau mot clé…' }]}
           onChange={(v) => { if (v === NOUVEAU) { setNouveau(true); onChange('') } else { setNouveau(false); onChange(v) } }} />
       )}
       {nouveau && <Champ libelle={existants.length ? 'Nouveau mot clé' : 'Mot clé'} valeur={valeur} onChange={onChange} exemple="Sildar Hallwinter" />}
