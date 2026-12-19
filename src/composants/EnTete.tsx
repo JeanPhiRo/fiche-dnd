@@ -54,12 +54,25 @@ export function EnTete({ droite }: { droite?: ReactNode }) {
   )
 }
 
-export function SousEcran({ titre, onRetour, children }: { titre: string; onRetour: () => void; children: ReactNode }) {
+export function SousEcran({ titre, sousTitre, onRetour, perso, children }: { titre?: string; sousTitre?: string; onRetour?: () => void; perso?: boolean; children: ReactNode }) {
+  // Retour JeanPhi du 2026-12-19 : les écrans ouverts depuis le menu Plus n'ont pas de bouton retour (l'onglet Plus y ramène).
+  // Retour JeanPhi du 2026-12-19 : les écrans du personnage (Repos, Notes et bio, Journal, Compagnons) gardent
+  // l'en-tête habituel, avec le titre de l'écran en dessous. Mes personnages, Mes contenus et Réglages n'en ont pas.
+  if (perso) return (
+    <>
+      <EnTete />
+      {titre && <div className="titre-ecran">
+        {onRetour && <button className="rond" aria-label="Retour" onClick={onRetour}><Icone nom="retour" /></button>}
+        <div><h2>{titre}</h2>{sousTitre && <p className="doux">{sousTitre}</p>}</div>
+      </div>}
+      <main className="contenu">{children}</main>
+    </>
+  )
   return (
     <>
       <header className="entete">
-        <button className="rond" aria-label="Retour" onClick={onRetour}><Icone nom="retour" /></button>
-        <div><h1>{titre}</h1></div>
+        {onRetour && <button className="rond" aria-label="Retour" onClick={onRetour}><Icone nom="retour" /></button>}
+        <div><h1>{titre ?? ''}</h1></div>
       </header>
       <main className="contenu">{children}</main>
     </>

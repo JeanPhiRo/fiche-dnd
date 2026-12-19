@@ -8,7 +8,7 @@ import { depot, useMagasin, useModifier, usePerso } from '../../../etat/magasin'
 import { SousEcran } from '../../../composants/EnTete'
 import { ilYa, partager, useImport } from '../sauvegarde'
 
-export function Reglages({ retour, versContenus }: { retour: () => void; versContenus: () => void }) {
+export function Reglages({ versContenus }: { versContenus: () => void }) {
   const prm = useMagasin((e) => e.parametres)
   const regler = useMagasin((e) => e.regler)
   const [persistant, setPersistant] = useState<boolean | null>(null)
@@ -20,7 +20,7 @@ export function Reglages({ retour, versContenus }: { retour: () => void; versCon
   const p = usePerso()
   const modifier = useModifier()
   return (
-    <SousEcran titre="Réglages et sauvegarde" onRetour={retour}>
+    <SousEcran titre="Réglages et sauvegarde">
       <div className="pile">
         <Carte titre="Apparence">
           <p className="etiquette">Thème</p>

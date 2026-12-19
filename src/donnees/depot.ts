@@ -93,6 +93,21 @@ export class Depot {
     const c = id ? await this.base.campagnes.get(id) : undefined
     return c ? campagneDe(c) : null
   }
+  // RM68 : supprimer une campagne l'efface pour tous les personnages qui y jouent (sauf `sauf`, géré par l'appelant).
+  async supprimerCampagne(id: string, sauf?: string) {
+    await this.base.transaction('rw', this.base.personnages, this.base.campagnes, async () => {
+      await this.base.campagnes.delete(id)
+      for (const p of await this.base.personnages.toArray()) {
+        if (p.id === sauf || !(p.campagne === id || p.campagnes?.some((x) => x.id === id))) continue
+        const campagnes = (p.campagnes ?? []).filter((x) => x.id !== id)
+        await this.base.personnages.put({ ...p, campagnes, campagne: p.campagne === id ? null : p.campagne })
+      }
+    })
+  }
+  // Noms des autres personnages qui jouent une campagne (pour l'avertissement de suppression).
+  async joueursCampagne(id: string, sauf?: string): Promise<string[]> {
+    return (await this.base.personnages.toArray()).filter((p) => p.id !== sauf && (p.campagne === id || p.campagnes?.some((x) => x.id === id))).map((p) => p.nom)
+  }
   async enregistrerCampagne(c: Campagne) {
     await this.base.campagnes.put(c)
     return c
@@ -169,7 +184,7 @@ export class Depot {
   async exporter(id?: string): Promise<Sauvegarde> {
     const personnages = id ? [await this.lire(id)].filter((p) => !!p) : await this.liste()
     const campagnes = id
-      ? (await this.base.campagnes.bulkGet(personnages.map((p) => p.campagne).filter((c) => !!c) as string[])).filter((c) => !!c)
+      ? (await this.base.campagnes.bulkGet([...new Set(personnages.flatMap((p) => [p.campagne, ...(p.campagnes ?? []).map((x) => x.id)]).filter((c): c is string => !!c))])).filter((c) => !!c)
       : await this.base.campagnes.toArray()
     const tousContenus = await this.base.mesContenus.toArray()
     const fiche = JSON.stringify(personnages)

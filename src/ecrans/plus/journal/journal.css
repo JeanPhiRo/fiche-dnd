@@ -35,3 +35,9 @@
 /* Retour JeanPhi du 2026-12-18 : ce qui enlève des dés est entouré de rouge. */
 .tuile-de.tuile-vider { border: 1.5px dashed var(--danger); }
 .puce-resume.puce-enlever { border: 1.5px solid var(--danger); color: var(--danger); font-weight: 600; }
+/* RM68 (2026-12-19) : cartes de campagne, statut en cours / terminée. */
+.statut-campagne { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-radius: 99px; padding: 2px 10px; color: var(--encre-douce); background: var(--surface-creuse); white-space: nowrap; }
+.statut-campagne.en-cours { color: var(--sur-or); background: var(--or); }
+.description-campagne { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.actions-campagne { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.actions-campagne .bouton { padding-inline: 8px; }
