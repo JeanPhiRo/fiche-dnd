@@ -41,3 +41,6 @@
 .description-campagne { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .actions-campagne { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .actions-campagne .bouton { padding-inline: 8px; }
+/* 2026-12-19 : points clés d'une note avec leur description. */
+.points-note { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.points-note li { display: grid; gap: 4px; justify-items: start; }

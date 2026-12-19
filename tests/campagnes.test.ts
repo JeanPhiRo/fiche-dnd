@@ -29,3 +29,16 @@ describe('campagnes du personnage', () => {
     expect(libelleNiveaux({ id: 'c', niveauDebut: 1, niveauFin: 5 })).toBe('Niveaux 1 → 5')
   })
 })
+
+describe('mots clés des points clés', () => {
+  it('reprend les mots clés déjà employés pour un type, une fois chacun', async () => {
+    const { motsCles, memeMotCle } = await import('../src/regles/journal')
+    const c = { id: 'c', nom: 'C', description: '', enBref: '', compagnons: [], notes: [
+      { id: 'n1', titre: '', date: '2026-12-01', recit: '', points: [{ type: 'pnj' as const, texte: 'Sildar', description: 'capturé' }, { type: 'lieu' as const, texte: 'Phandaline' }] },
+      { id: 'n2', titre: '', date: '2026-12-08', recit: '', points: [{ type: 'pnj' as const, texte: 'sildar' }, { type: 'pnj' as const, texte: 'Gundren' }] },
+    ] }
+    expect(motsCles(c, 'pnj')).toEqual(['Gundren', 'Sildar'])
+    expect(motsCles(c, 'quete')).toEqual([])
+    expect(memeMotCle('Sildar ', 'sildar')).toBe(true)
+  })
+})

@@ -33,6 +33,13 @@ export function resume(c: Campagne): { type: (typeof TYPES_POINT)[number]; entre
   }).filter((g) => g.entrees.length > 0)
 }
 
+// Deux mots clés identiques sans accents ni majuscules désignent le même point clé.
+export const memeMotCle = (a: string, b: string) => cle(a) === cle(b)
+// Mots clés déjà employés pour un type dans la campagne (une fois chacun, ordre alphabétique).
+export function motsCles(c: Campagne, type: TypePoint): string[] {
+  return resume(c).find((g) => g.type.id === type)?.entrees.map((e) => e.texte) ?? []
+}
+
 // Listes des fiches de compagnon (SRD 5.2.1) ; « Autre » laisse écrire.
 export const CLASSES_SRD = ['Barbare', 'Barde', 'Clerc', 'Druide', 'Ensorceleur', 'Guerrier', 'Magicien', 'Moine', 'Occultiste', 'Paladin', 'Rôdeur', 'Roublard']
 export const ESPECES_SRD = ['Drakéide', 'Elfe', 'Gnome', 'Goliath', 'Halfelin', 'Humain', 'Nain', 'Orc', 'Tieffelin']
