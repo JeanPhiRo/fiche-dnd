@@ -46,3 +46,8 @@
 .points-note li { white-space: pre-wrap; }
 .groupe-points .sous-titre { color: var(--or); margin: 8px 0 4px; }
 .carte-infos-campagne .sous-titre { margin: 0; } .carte-infos-campagne p { margin: 0 0 8px; }
+/* Liste des notes : titre, date, récit (3 lignes), nombre de points clés. */
+.ligne-note { display: grid; gap: 2px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--bordure); padding: 10px 0; font: inherit; color: inherit; min-height: 56px; }
+.ligne-note:last-child { border-bottom: 0; }
+.ligne-note small { color: var(--encre-douce); font-size: 13px; }
+.recit-court { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }

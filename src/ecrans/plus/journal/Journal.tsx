@@ -159,8 +159,12 @@ function EcranNotes({ c, retour, changer }: { c: Campagne; retour: () => void; c
         {notes.length > 0 && (
           <Carte titre="Notes" droite={`${notes.length}`}>
             {notes.map((n) => (
-              <Ligne key={n.id} icone="parchemin" titre={n.titre || 'Sans titre'} onClick={() => setVue({ lire: n.id })}
-                sous={[dateLisible(n.date), n.points.length ? `${pluriel(n.points.length, 'point')} clé${n.points.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')} />
+              <button key={n.id} className="ligne-note" onClick={() => setVue({ lire: n.id })}>
+                <b>{n.titre || 'Sans titre'}</b>
+                <small>{dateLisible(n.date)}</small>
+                {n.recit && <span className="recit-court">{n.recit}</span>}
+                <small>{n.points.length ? `${pluriel(n.points.length, 'point')} clé${n.points.length > 1 ? 's' : ''}` : 'Aucun point clé'}</small>
+              </button>
             ))}
           </Carte>
         )}
@@ -177,8 +181,8 @@ function EcranNotes({ c, retour, changer }: { c: Campagne; retour: () => void; c
       )}
       {vue && 'note' in vue && (
         <EditeurNote note={vue.note} campagne={c} nouvelle={!!vue.nouvelle} onFermer={fermer}
-          onEnregistrer={(n) => { changer((x) => ({ ...x, notes: x.notes.some((y) => y.id === n.id) ? x.notes.map((y) => (y.id === n.id ? n : y)) : [...x.notes, n] })); fermer() }}
-          />
+          onSauver={(n) => changer((x) => ({ ...x, notes: x.notes.some((y) => y.id === n.id) ? x.notes.map((y) => (y.id === n.id ? n : y)) : [...x.notes, n] }))}
+          onEnregistrer={fermer} />
       )}
     </SousEcran>
   )
@@ -362,39 +366,49 @@ function FeuillePoint({ pt: pt0, nouveau, existants, onFermer, onEnregistrer, on
   )
 }
 
-function EditeurNote({ note, campagne, nouvelle, onFermer, onEnregistrer }: {
-  note: Note; campagne: Campagne; nouvelle: boolean; onFermer: () => void; onEnregistrer: (n: Note) => void
+// Points clés triés par type (ordre PNJ, Lieu, Indice, Objet, Quête), puis par mot clé.
+const rangType = (t: TypePoint) => TYPES_POINT.findIndex((x) => x.id === t)
+const trierPoints = (l: PointCle[]) => [...l].sort((a, b) => rangType(a.type) - rangType(b.type) || a.texte.localeCompare(b.texte, 'fr'))
+
+// Retour JeanPhi du 2026-12-19 : chaque point clé ajouté ou modifié est enregistré tout de suite avec la note.
+function EditeurNote({ note, campagne, nouvelle, onFermer, onSauver, onEnregistrer }: {
+  note: Note; campagne: Campagne; nouvelle: boolean; onFermer: () => void; onSauver: (n: Note) => void; onEnregistrer: () => void
 }) {
-  const [n, setN] = useState(note)
+  const [n, setN] = useState({ ...note, points: trierPoints(note.points) })
   const maj = (x: Partial<Note>) => setN((v) => ({ ...v, ...x }))
   const [point, setPoint] = useState<null | { i: number | null; pt: PointCle }>(null)
-  const propre = (): Note => ({ ...n, titre: n.titre.trim(), recit: n.recit.trim(), points: n.points.filter((pt) => pt.texte.trim()).map((pt) => ({ type: pt.type, texte: pt.texte.trim(), ...(pt.description?.trim() ? { description: pt.description.trim() } : {}) })) })
+  const propre = (x: Note): Note => ({ ...x, titre: x.titre.trim(), recit: x.recit.trim(), points: trierPoints(x.points.filter((pt) => pt.texte.trim()).map((pt) => ({ type: pt.type, texte: pt.texte.trim(), ...(pt.description?.trim() ? { description: pt.description.trim() } : {}) }))) })
   const vide = !n.titre.trim() && !n.recit.trim() && !n.points.some((pt) => pt.texte.trim())
+  const changerPoints = (points: PointCle[]) => { const x = propre({ ...n, points }); setN(x); onSauver(x) }
   // Les mots clés des autres notes et ceux déjà saisis dans celle-ci.
   const existants = (type: TypePoint, i: number) => [...new Set([...motsCles({ ...campagne, notes: campagne.notes.filter((x) => x.id !== n.id) }, type),
     ...n.points.filter((pt, k) => k !== i && pt.type === type && pt.texte.trim()).map((pt) => pt.texte.trim())])].sort((a, b) => a.localeCompare(b, 'fr'))
+  const ajouter = () => setPoint({ i: null, pt: { type: n.points.at(-1)?.type ?? 'pnj', texte: '' } })
   return (
-    <Feuille titre={nouvelle ? 'Nouvelle note' : 'Modifier la note'} onFermer={onFermer}
-      pied={<Bouton variante="plein" large desactive={vide} onClick={() => onEnregistrer(propre())}>Enregistrer</Bouton>}>
+    <Feuille titre={nouvelle ? 'Nouvelle note' : 'Modifier la note'} onFermer={onFermer}>
       <Champ libelle="Titre" valeur={n.titre} onChange={(titre) => maj({ titre })} exemple="Séance 4 : la crypte" />
       <div className="champ">
         <label htmlFor="date-note">Date</label>
         <div className="champ-boite"><input id="date-note" type="date" value={n.date} onChange={(e) => maj({ date: e.target.value || n.date })} /></div>
       </div>
       <Champ libelle="Récit" long valeur={n.recit} onChange={(recit) => maj({ recit })} exemple="Ce qui s’est passé, en vrac." />
+      <Bouton variante="plein" large desactive={vide} onClick={() => { onSauver(propre(n)); onEnregistrer() }}>Enregistrer</Bouton>
       <h4 className="sous-titre">Points clés</h4>
-      <Bouton icone="ajout" onClick={() => setPoint({ i: null, pt: { type: n.points.at(-1)?.type ?? 'pnj', texte: '' } })}>Ajouter un point clé</Bouton>
+      <Bouton icone="ajout" onClick={ajouter}>Ajouter un point clé</Bouton>
       {n.points.length > 0 && (
-        <div className="liste-points">
-          {n.points.map((pt, i) => (
-            <Ligne key={i} titre={pt.texte} sous={[nomType(pt.type), pt.description].filter(Boolean).join(' · ')} onClick={() => setPoint({ i, pt })} />
-          ))}
-        </div>
+        <>
+          <div className="liste-points">
+            {n.points.map((pt, i) => (
+              <Ligne key={`${pt.type}-${pt.texte}-${i}`} titre={pt.texte} sous={[nomType(pt.type), pt.description].filter(Boolean).join(' · ')} onClick={() => setPoint({ i, pt })} />
+            ))}
+          </div>
+          <button className="lien" onClick={ajouter}>+ Ajouter un point clé</button>
+        </>
       )}
       {point && (
         <FeuillePoint pt={point.pt} nouveau={point.i === null} existants={(type) => existants(type, point.i ?? -1)} onFermer={() => setPoint(null)}
-          onEnregistrer={(pt) => { maj({ points: point.i === null ? [...n.points, pt] : n.points.map((x, k) => (k === point.i ? pt : x)) }); setPoint(null) }}
-          onRetirer={() => { maj({ points: n.points.filter((_, k) => k !== point.i) }); setPoint(null) }} />
+          onEnregistrer={(pt) => { changerPoints(point.i === null ? [...n.points, pt] : n.points.map((x, k) => (k === point.i ? pt : x))); setPoint(null) }}
+          onRetirer={() => { changerPoints(n.points.filter((_, k) => k !== point.i)); setPoint(null) }} />
       )}
     </Feuille>
   )
