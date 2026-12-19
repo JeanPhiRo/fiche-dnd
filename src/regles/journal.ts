@@ -37,3 +37,35 @@ export function resume(c: Campagne): { type: (typeof TYPES_POINT)[number]; entre
 export const CLASSES_SRD = ['Barbare', 'Barde', 'Clerc', 'Druide', 'Ensorceleur', 'Guerrier', 'Magicien', 'Moine', 'Occultiste', 'Paladin', 'Rôdeur', 'Roublard']
 export const ESPECES_SRD = ['Drakéide', 'Elfe', 'Gnome', 'Goliath', 'Halfelin', 'Humain', 'Nain', 'Orc', 'Tieffelin']
 export const ALIGNEMENTS = ['Loyal bon', 'Neutre bon', 'Chaotique bon', 'Loyal neutre', 'Neutre', 'Chaotique neutre', 'Loyal mauvais', 'Neutre mauvais', 'Chaotique mauvais']
+
+// ---------- RM68 (2026-12-19) : les campagnes du personnage ----------
+// Le niveau de début et de fin appartiennent au personnage : une campagne peut être partagée par plusieurs.
+export type Participation = { id: string; niveauDebut: number; niveauFin: number | null }
+type AvecCampagnes = { campagne: string | null; campagnes?: Participation[]; niveaux: { niveau: number }[] }
+const niveauDe = (p: AvecCampagnes) => p.niveaux.reduce((s, n) => s + n.niveau, 0)
+
+// Les campagnes du personnage ; une ancienne fiche n'a que « campagne » : en cours, commencée au niveau actuel.
+export function participations(p: AvecCampagnes): Participation[] {
+  if (p.campagnes) return p.campagnes
+  return p.campagne ? [{ id: p.campagne, niveauDebut: niveauDe(p), niveauFin: null }] : []
+}
+// En cours d'abord (dans l'ordre où le personnage les a rejointes), puis terminées, la plus récente en premier.
+export const participationsTriees = (p: AvecCampagnes) => {
+  const l = participations(p)
+  return [...l.filter((x) => x.niveauFin === null), ...l.filter((x) => x.niveauFin !== null).reverse().sort((a, b) => b.niveauFin! - a.niveauFin!)]
+}
+// « campagne » garde la première campagne en cours, pour les écrans et les exports d'avant.
+function avec<P extends AvecCampagnes>(p: P, campagnes: Participation[]): P {
+  return { ...p, campagnes, campagne: campagnes.find((x) => x.niveauFin === null)?.id ?? null }
+}
+export function rejoindreCampagne<P extends AvecCampagnes>(p: P, id: string): P {
+  const l = participations(p)
+  return l.some((x) => x.id === id) ? p : avec(p, [...l, { id, niveauDebut: niveauDe(p), niveauFin: null }])
+}
+export const majParticipation = <P extends AvecCampagnes>(p: P, id: string, x: Partial<Omit<Participation, 'id'>>): P =>
+  avec(p, participations(p).map((y) => (y.id === id ? { ...y, ...x } : y)))
+export const terminerCampagne = <P extends AvecCampagnes>(p: P, id: string, niveauFin = niveauDe(p)) => majParticipation(p, id, { niveauFin })
+export const reprendreCampagne = <P extends AvecCampagnes>(p: P, id: string) => majParticipation(p, id, { niveauFin: null })
+export const quitterCampagne = <P extends AvecCampagnes>(p: P, id: string): P => avec(p, participations(p).filter((x) => x.id !== id))
+export const niveauActuel = niveauDe
+export const libelleNiveaux = (x: Participation) => (x.niveauFin === null ? `Commencée au niveau ${x.niveauDebut} · en cours` : x.niveauFin === x.niveauDebut ? `Jouée au niveau ${x.niveauDebut}` : `Niveaux ${x.niveauDebut} → ${x.niveauFin}`)

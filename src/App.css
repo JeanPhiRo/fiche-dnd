@@ -104,3 +104,4 @@ a { color: var(--or); }
 /* Titre d'un écran du personnage, sous l'en-tête habituel (retour JeanPhi du 2026-12-19). */
 .titre-ecran { display: flex; align-items: center; gap: 12px; padding: 0 16px 4px; }
 .titre-ecran h2 { margin: 0; font-size: 22px; }
+.titre-ecran p { margin: 0; font-size: 13px; }
