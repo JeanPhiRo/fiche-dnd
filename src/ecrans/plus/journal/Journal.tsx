@@ -89,10 +89,10 @@ export default function Journal() {
     return (
       <SousEcran perso titre={c.nom} sousTitre={part.niveauFin === null ? libelleNiveaux(part) : `${libelleNiveaux(part)} · terminée`} onRetour={() => setEcran({ nom: 'liste' })}>
         <div className="pile">
-          <Carte titre="Description">
+          <Carte className="carte-infos-campagne">
+            <h3 className="sous-titre">Description</h3>
             <p className={c.description ? 'recit' : 'doux'}>{c.description || 'Pas encore de description.'}</p>
-          </Carte>
-          <Carte titre="En bref">
+            <h3 className="sous-titre">En bref</h3>
             <p className={c.enBref ? 'recit' : 'doux'}>{c.enBref || 'Pas encore de résumé.'}</p>
           </Carte>
           <div className="grille-2">

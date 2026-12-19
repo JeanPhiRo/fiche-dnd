@@ -45,3 +45,4 @@
 .points-note { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .points-note li { white-space: pre-wrap; }
 .groupe-points .sous-titre { color: var(--or); margin: 8px 0 4px; }
+.carte-infos-campagne .sous-titre { margin: 0; } .carte-infos-campagne p { margin: 0 0 8px; }
