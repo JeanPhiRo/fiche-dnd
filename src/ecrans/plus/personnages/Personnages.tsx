@@ -28,7 +28,7 @@ export function Personnages({ retour, creer }: { retour: () => void; creer: () =
   const imp = useImport((m, e) => { setMessage(m); setEnErreur(!!e); void rafraichir() })
 
   return (
-    <SousEcran titre="Mes personnages" onRetour={retour}>
+    <SousEcran titre="Mes personnages">
       <div className="pile">
         <p className="doux">{liste.length} personnage{liste.length > 1 ? 's' : ''} sur ce téléphone</p>
         {rappel !== null && (

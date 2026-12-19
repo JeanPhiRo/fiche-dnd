@@ -23,6 +23,9 @@ export const Personnage = z.object({
   versionSchema: z.literal(1),
   nom: z.string().min(1),
   campagne: z.string().nullable(),
+  // 2026-12-19 (RM68) : les campagnes du personnage, avec le niveau où il les a commencées et finies
+  // (niveauFin absent = en cours). Absent sur les anciennes fiches : « campagne » en tient lieu.
+  campagnes: z.array(z.object({ id: z.string(), niveauDebut: z.number().int().min(1).max(20), niveauFin: z.number().int().min(1).max(20).nullable() })).optional(),
   xp: z.number().int().min(0),
   progression: z.enum(['xp', 'jalons']),
   caracteristiques: z.record(Carac, z.number().int().min(1).max(30)),

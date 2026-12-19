@@ -28,7 +28,7 @@ function elementDe(type: TypeContenu, id: string): { id: string; nom: string } |
   return type === 'sort' ? sortRef(id) : t[type]?.[id]
 }
 
-export default function MesContenus({ retour }: { retour: () => void }) {
+export default function MesContenus() {
   const [packs, setPacks] = useState<PackStocke[]>([])
   const [contenus, setContenus] = useState<ContenuLibre[]>([])
   const [message, setMessage] = useState<string | null>(null)
@@ -63,7 +63,7 @@ export default function MesContenus({ retour }: { retour: () => void }) {
   }
 
   return (
-    <SousEcran titre="Mes contenus" onRetour={retour}>
+    <SousEcran titre="Mes contenus">
       <div className="pile">
         <Carte titre="Packs">
           <p className="doux">Un pack ajoute les contenus de ton livre (domaines, sorts, historiques, espèces, dons). Il reste sur ce téléphone.</p>
