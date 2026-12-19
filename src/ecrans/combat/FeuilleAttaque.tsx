@@ -1,10 +1,11 @@
 // Feuille d'une ligne d'attaque de Combat (une ligne de sort ouvre la feuille du sort).
 import { lazy, Suspense, useState } from 'react'
-import { Bascule, Bouton, Calcul, Feuille, type Fermer } from '../../composants/ui'
+import { Bascule, Calcul, Feuille, type Fermer } from '../../composants/ui'
 import { FeuilleSort } from '../sorts/FeuilleSort'
 import { JetD20, JetDes } from '../../composants/Lanceur'
-import { basculerEpingle, rangerObjet, type LigneAttaque } from '../../regles/combat'
+import { basculerEpingle, type LigneAttaque } from '../../regles/combat'
 import { useModifier, usePerso } from '../../etat/magasin'
+import { BoutonPlace } from '../../composants/BoutonPlace'
 
 // Propriétés magiques de l'arme et texte de l'objet magique du SRD : le même bloc que dans le Sac.
 const DetailMagique = lazy(() => import('../sac/DetailMagique'))
@@ -20,9 +21,8 @@ export function FeuilleAttaque({ ligne, onFermer }: Fermer & { ligne: LigneAttaq
   const objet = a.objet ? p.objets.find((o) => o.id === a.objet) : undefined
   return (
     <Feuille titre={a.nom} sousTitre={a.sous} onFermer={onFermer}
-      // Retour JeanPhi du 2026-12-18 : une arme se déséquipe depuis Combat ; elle part dans le sac et quitte l'écran.
-      pied={a.objet ? <Bouton variante="contour" large onClick={() => { modifier((q) => rangerObjet(q, a.objet!, 'sac')); onFermer() }}>Ranger dans le sac</Bouton> : undefined}
-      actions={a.objet ? undefined : <Bascule nu actif={epingle} icone="epingle" libelleActif="Désépingler de l’écran Combat" libelleInactif="Épingler sur l’écran Combat"
+      // Retour JeanPhi du 2026-12-19 : une arme se range depuis Combat avec la besace, à gauche de la croix ; elle quitte l'écran.
+      actions={a.objet ? <BoutonPlace id={a.objet} nom={a.nom} place="equipe" apres={onFermer} /> : <Bascule nu actif={epingle} icone="epingle" libelleActif="Désépingler de l’écran Combat" libelleInactif="Épingler sur l’écran Combat"
         onClick={() => { modifier((q) => basculerEpingle(q, a.id)); setInfo(epingle ? 'Retiré de l’écran Combat et rangé dans le sac.' : 'Épinglé sur l’écran Combat et équipé.') }} />}>
       {info && <div className="info-ligne" role="status"><span>{info}</span></div>}
       <Calcul lignes={[{ libelle: 'Attaque', valeur: a.annonce,

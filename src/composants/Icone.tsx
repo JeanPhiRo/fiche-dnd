@@ -71,7 +71,24 @@ const CHEMINS = {
       <path d="M12 10v4.5M12 17.2v.3" />
     </>
   ),
-  main: <path d="M8 13V6.5a1.25 1.25 0 0 1 2.5 0V11M10.5 11V5a1.25 1.25 0 0 1 2.5 0v6M13 11V6a1.25 1.25 0 0 1 2.5 0v6M15.5 12V8.5a1.25 1.25 0 0 1 2.5 0V14c0 4-2.5 7-6 7-2.5 0-4-1.2-5.5-3.5L4.3 14a1.3 1.3 0 0 1 2.1-1.5L8 14.5" />,
+  // Retour JeanPhi du 2026-12-19 : « Équiper » = une main qui tient un objet (proposition 2).
+  main: (
+    <>
+      <rect x="8.5" y="3" width="7" height="6.5" rx="1" />
+      <path d="M8.5 6h7" />
+      <path d="M3 13.5h3.5l3 2h4.5a1.5 1.5 0 0 1 0 3H10" />
+      <path d="M3 20.5h10l6.6-4.4a1.6 1.6 0 0 0-1.9-2.6L14 16" />
+    </>
+  ),
+  // « Ranger dans le sac » = une besace à cordon (proposition C).
+  besace: (
+    <>
+      <path d="M9.5 8.5C6 10.5 4.5 14 4.5 16.5a4.5 4.5 0 0 0 4.5 4.5h6a4.5 4.5 0 0 0 4.5-4.5c0-2.5-1.5-6-5-8" />
+      <path d="M9.5 8.5 8 4h8l-1.5 4.5" />
+      <path d="M8.5 8.5h7" />
+      <path d="M15.5 8.5c1.5.5 2 2 1.5 3" />
+    </>
+  ),
   epingle: <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7" />,
   livre: (
     <>
