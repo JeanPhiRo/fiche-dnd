@@ -7,7 +7,7 @@ export const TYPES_POINT: { id: TypePoint; nom: string; pluriel: string }[] = [
   { id: 'pnj', nom: 'PNJ', pluriel: 'PNJ' }, { id: 'lieu', nom: 'Lieu', pluriel: 'Lieux' }, { id: 'indice', nom: 'Indice', pluriel: 'Indices' },
   { id: 'objet', nom: 'Objet', pluriel: 'Objets' }, { id: 'quete', nom: 'Quête', pluriel: 'Quêtes' },
 ]
-export const nouvelleCampagne = (nom = 'Ma campagne'): Campagne => ({ id: `c_${crypto.randomUUID().slice(0, 8)}`, nom, enBref: '', notes: [], compagnons: [] })
+export const nouvelleCampagne = (nom = 'Ma campagne', description = '', enBref = ''): Campagne => ({ id: `c_${crypto.randomUUID().slice(0, 8)}`, nom, description, enBref, notes: [], compagnons: [] })
 export const aujourdhui = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 export const nouvelleNote = (): Note => ({ id: `n_${crypto.randomUUID().slice(0, 8)}`, titre: '', date: aujourdhui(), recit: '', points: [] })
 export const nouveauCompagnon = (): Compagnon => ({ id: `k_${crypto.randomUUID().slice(0, 8)}`, nom: '', joueur: '', classe: '', niveau: null, espece: '', alignement: '', notes: '' })

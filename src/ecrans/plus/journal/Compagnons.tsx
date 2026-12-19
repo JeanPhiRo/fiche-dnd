@@ -1,52 +1,19 @@
 // Lot 6a, RM35 : les compagnons d'aventure, fiche légère rangée dans la campagne (pas de CA ni de PV).
+// Depuis le 2026-12-19, ils se gèrent dans le Journal (carte Compagnons) : ce fichier garde la vignette et l'éditeur.
 import './journal.css'
 import { useState } from 'react'
-import { Bouton, Carte, Compteur, Feuille } from '../../../composants/ui'
+import { Bouton, Compteur, Feuille } from '../../../composants/ui'
 import { Champ, ListeDeroulante } from '../../../composants/formulaires'
-import { SousEcran } from '../../../composants/EnTete'
 import { ChoixPortrait, usePortrait } from '../../../composants/Portrait'
-import { usePerso } from '../../../etat/magasin'
-import { ALIGNEMENTS, CLASSES_SRD, ESPECES_SRD, nouveauCompagnon, type Compagnon } from '../../../regles/journal'
-import { useCampagne } from './campagne'
+import { ALIGNEMENTS, CLASSES_SRD, ESPECES_SRD, type Compagnon } from '../../../regles/journal'
 
 const AUTRE = '__autre'
-const resumeCompagnon = (k: Compagnon) =>
+export const resumeCompagnon = (k: Compagnon) =>
   [[k.classe, k.niveau ? `niv. ${k.niveau}` : ''].filter(Boolean).join(' '), k.espece, k.joueur ? `joué par ${k.joueur}` : ''].filter(Boolean).join(' · ')
 
-function Vignette({ k }: { k: Compagnon }) {
+export function Vignette({ k }: { k: Compagnon }) {
   const image = usePortrait(k.portrait)
   return image ? <img className="vignette" src={image} alt="" /> : <span className="vignette vignette-vide" aria-hidden="true">{(k.nom || '?')[0]}</span>
-}
-
-export default function Compagnons({ retour }: { retour: () => void }) {
-  const p = usePerso()
-  const { campagne: c, charge, changer } = useCampagne()
-  const [edite, setEdite] = useState<Compagnon | null>(null)
-  if (!charge) return <SousEcran perso titre="Compagnons" onRetour={retour}><p className="doux">Chargement…</p></SousEcran>
-  const liste = [...(c?.compagnons ?? [])].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
-  return (
-    <SousEcran perso titre="Compagnons" onRetour={retour}>
-      <div className="pile">
-        <p className="doux">{c ? `Les compagnons de ${p.nom} dans « ${c.nom} ».` : `Ton premier compagnon crée « Ma campagne » pour ${p.nom}.`}</p>
-        {liste.length > 0 && (
-          <Carte>
-            {liste.map((k) => (
-              <button key={k.id} className="ligne ligne-compagnon" onClick={() => setEdite(k)}>
-                <Vignette k={k} />
-                <span><b>{k.nom}</b><small>{resumeCompagnon(k) || 'Touche pour compléter'}</small></span>
-              </button>
-            ))}
-          </Carte>
-        )}
-        <Bouton variante="plein" large icone="ajout" onClick={() => setEdite(nouveauCompagnon())}>Ajouter un compagnon</Bouton>
-      </div>
-      {edite && (
-        <EditeurCompagnon k={edite} nouveau={!c?.compagnons.some((x) => x.id === edite.id)} onFermer={() => setEdite(null)}
-          onEnregistrer={(k) => { changer((x) => ({ ...x, compagnons: x.compagnons.some((y) => y.id === k.id) ? x.compagnons.map((y) => (y.id === k.id ? k : y)) : [...x.compagnons, k] })); setEdite(null) }}
-          onSupprimer={() => { changer((x) => ({ ...x, compagnons: x.compagnons.filter((y) => y.id !== edite.id) })); setEdite(null) }} />
-      )}
-    </SousEcran>
-  )
 }
 
 // Liste SRD + « Autre » qui ouvre un champ libre.
@@ -62,7 +29,7 @@ function ListeOuAutre({ libelle, valeur, options, onChange }: { libelle: string;
   )
 }
 
-function EditeurCompagnon({ k: k0, nouveau, onFermer, onEnregistrer, onSupprimer }: {
+export function EditeurCompagnon({ k: k0, nouveau, onFermer, onEnregistrer, onSupprimer }: {
   k: Compagnon; nouveau: boolean; onFermer: () => void; onEnregistrer: (k: Compagnon) => void; onSupprimer: () => void
 }) {
   const [k, setK] = useState(k0)

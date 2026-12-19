@@ -26,7 +26,7 @@ describe('Journal (RM34)', () => {
     expect(pnj[1].notes).toEqual(['n1', 'n2'])
   })
   it('une campagne incomplète (ancien fichier) se complète', () =>
-    expect(campagneDe({ id: 'c1' })).toEqual({ id: 'c1', nom: 'Ma campagne', enBref: '', notes: [], compagnons: [] }))
+    expect(campagneDe({ id: 'c1' })).toEqual({ id: 'c1', nom: 'Ma campagne', description: '', enBref: '', notes: [], compagnons: [] }))
 })
 
 describe('Lanceur libre (RM36)', () => {

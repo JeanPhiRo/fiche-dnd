@@ -1,40 +1,66 @@
 // Lot 6a, RM34 : le journal de campagne. Notes (titre, date, récit, points clés typés) et résumé automatique.
+// Retour JeanPhi du 2026-12-19 : une campagne a un titre, une description et un « En bref », modifiables ensemble ;
+// on la crée ou on en choisit une autre ici, et ses compagnons se gèrent dans le Journal (plus d'écran à part).
 import './journal.css'
 import { useEffect, useState } from 'react'
 import { Bouton, Carte, Feuille, Ligne } from '../../../composants/ui'
 import { Champ, ListeDeroulante } from '../../../composants/formulaires'
 import { SousEcran } from '../../../composants/EnTete'
 import { depot, useModifier, usePerso } from '../../../etat/magasin'
-import { nouvelleCampagne, nouvelleNote, notesTriees, resume, TYPES_POINT, type Campagne, type EntreeResume, type Note, type TypePoint } from '../../../regles/journal'
+import { nouveauCompagnon, nouvelleCampagne, nouvelleNote, notesTriees, resume, TYPES_POINT, type Campagne, type Compagnon, type EntreeResume, type Note, type TypePoint } from '../../../regles/journal'
 import { useCampagne } from './campagne'
+import { EditeurCompagnon, resumeCompagnon, Vignette } from './Compagnons'
 
 const dateLisible = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
 const nomType = (t: TypePoint) => TYPES_POINT.find((x) => x.id === t)!.nom
 
-type Vue = null | { note: Note; nouvelle?: boolean } | { lire: string } | { point: EntreeResume; type: string } | 'enBref' | 'campagnes'
+type Vue = null | { note: Note; nouvelle?: boolean } | { lire: string } | { point: EntreeResume; type: string } | { compagnon: Compagnon } | 'infos' | 'nouvelle' | 'campagnes'
 
 export default function Journal({ retour }: { retour: () => void }) {
   const p = usePerso()
   const { campagne: c, charge, changer } = useCampagne()
+  const modifier = useModifier()
+  const rejoindre = (id: string | null) => modifier((q) => ({ ...q, campagne: id }))
   const [vue, setVue] = useState<Vue>(null)
   const fermer = () => setVue(null)
   if (!charge) return <SousEcran perso titre="Journal" onRetour={retour}><p className="doux">Chargement…</p></SousEcran>
 
   const notes = c ? notesTriees(c) : []
   const groupes = c ? resume(c) : []
+  const compagnons = [...(c?.compagnons ?? [])].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
   const lue = vue && typeof vue === 'object' && 'lire' in vue ? c?.notes.find((n) => n.id === vue.lire) : undefined
 
   return (
     <SousEcran perso titre="Journal" onRetour={retour}>
       <div className="pile">
-        <Carte titre={c?.nom ?? 'Pas encore de campagne'} droite={<button className="lien" onClick={() => setVue('campagnes')}>{c ? 'Changer' : 'Choisir'}</button>}>
-          {c ? (
-            <button className="bloc-touchable" onClick={() => setVue('enBref')}>
+        {c ? (
+          <Carte titre={c.nom} droite={<button className="lien" onClick={() => setVue('campagnes')}>Changer</button>}>
+            {c.description && <p className="recit">{c.description}</p>}
+            <div className="bloc-touchable">
               <span className="etiquette">En bref</span>
-              <span className={c.enBref ? 'recit' : 'doux'}>{c.enBref || 'Touche pour résumer la campagne en quelques lignes.'}</span>
-            </button>
-          ) : <p className="doux">Ta première note crée « Ma campagne » pour {p.nom}. Tu pourras la renommer.</p>}
-        </Carte>
+              <span className={c.enBref ? 'recit' : 'doux'}>{c.enBref || 'Pas encore de résumé.'}</span>
+            </div>
+            <Bouton large icone="crayon" onClick={() => setVue('infos')}>Modifier la campagne</Bouton>
+          </Carte>
+        ) : (
+          <Carte titre="Pas encore de campagne">
+            <p className="doux">Crée la campagne de {p.nom} ou rejoins-en une qui existe déjà.</p>
+            <Bouton variante="plein" large icone="ajout" onClick={() => setVue('nouvelle')}>Nouvelle campagne</Bouton>
+            <button className="lien" onClick={() => setVue('campagnes')}>Choisir une campagne existante</button>
+          </Carte>
+        )}
+
+        {c && (
+          <Carte titre="Compagnons" droite={compagnons.length ? `${compagnons.length}` : undefined}>
+            {compagnons.map((k) => (
+              <button key={k.id} className="ligne ligne-compagnon" onClick={() => setVue({ compagnon: k })}>
+                <Vignette k={k} />
+                <span><b>{k.nom}</b><small>{resumeCompagnon(k) || 'Touche pour compléter'}</small></span>
+              </button>
+            ))}
+            <button className="lien" onClick={() => setVue({ compagnon: nouveauCompagnon() })}>+ Ajouter un compagnon</button>
+          </Carte>
+        )}
 
         {groupes.length > 0 && (
           <Carte titre="Points clés">
@@ -65,8 +91,14 @@ export default function Journal({ retour }: { retour: () => void }) {
         <p className="doux centre">Pour dicter, utilise le micro du clavier de ton téléphone.</p>
       </div>
 
-      {vue === 'enBref' && c && <FeuilleEnBref c={c} onFermer={fermer} onEnregistrer={(enBref) => { changer((x) => ({ ...x, enBref })); fermer() }} />}
-      {vue === 'campagnes' && <FeuilleCampagnes actuelle={c ?? null} onFermer={fermer} changerNom={(nom) => changer((x) => ({ ...x, nom }))} />}
+      {vue === 'infos' && c && <FeuilleInfos c={c} onFermer={fermer} onEnregistrer={(infos) => { changer((x) => ({ ...x, ...infos })); fermer() }} />}
+      {vue === 'nouvelle' && <FeuilleInfos onFermer={fermer} onEnregistrer={async (infos) => { const n = nouvelleCampagne(infos.nom, infos.description, infos.enBref); await depot.enregistrerCampagne(n); rejoindre(n.id); fermer() }} />}
+      {vue === 'campagnes' && <FeuilleCampagnes actuelle={c ?? null} onFermer={fermer} rejoindre={(id) => { rejoindre(id); fermer() }} creer={() => setVue('nouvelle')} />}
+      {vue && typeof vue === 'object' && 'compagnon' in vue && (
+        <EditeurCompagnon k={vue.compagnon} nouveau={!c?.compagnons.some((x) => x.id === vue.compagnon.id)} onFermer={fermer}
+          onEnregistrer={(k) => { changer((x) => ({ ...x, compagnons: x.compagnons.some((y) => y.id === k.id) ? x.compagnons.map((y) => (y.id === k.id ? k : y)) : [...x.compagnons, k] })); fermer() }}
+          onSupprimer={() => { changer((x) => ({ ...x, compagnons: x.compagnons.filter((y) => y.id !== vue.compagnon.id) })); fermer() }} />
+      )}
       {lue && (
         <Feuille titre={lue.titre || 'Sans titre'} sousTitre={dateLisible(lue.date)} onFermer={fermer}
           pied={<Bouton large icone="crayon" onClick={() => setVue({ note: lue })}>Modifier</Bouton>}>
@@ -92,11 +124,17 @@ export default function Journal({ retour }: { retour: () => void }) {
   )
 }
 
-function FeuilleEnBref({ c, onFermer, onEnregistrer }: { c: Campagne; onFermer: () => void; onEnregistrer: (t: string) => void }) {
-  const [t, setT] = useState(c.enBref)
+// Titre, description et « En bref » d'une campagne : création (sans c) ou modification.
+function FeuilleInfos({ c, onFermer, onEnregistrer }: { c?: Campagne; onFermer: () => void; onEnregistrer: (x: { nom: string; description: string; enBref: string }) => void }) {
+  const [nom, setNom] = useState(c?.nom ?? '')
+  const [description, setDescription] = useState(c?.description ?? '')
+  const [enBref, setEnBref] = useState(c?.enBref ?? '')
   return (
-    <Feuille titre="En bref" sousTitre={c.nom} onFermer={onFermer} pied={<Bouton variante="plein" large onClick={() => onEnregistrer(t.trim())}>Enregistrer</Bouton>}>
-      <Champ libelle="Où en est la campagne ?" long valeur={t} onChange={setT} exemple="Le groupe cherche le grimoire volé à Phandaline…" />
+    <Feuille titre={c ? 'Modifier la campagne' : 'Nouvelle campagne'} onFermer={onFermer}
+      pied={<Bouton variante="plein" large desactive={!nom.trim()} onClick={() => onEnregistrer({ nom: nom.trim(), description: description.trim(), enBref: enBref.trim() })}>{nom.trim() ? (c ? 'Enregistrer' : 'Créer la campagne') : 'Donne-lui un titre'}</Bouton>}>
+      <Champ libelle="Titre" valeur={nom} onChange={setNom} exemple="La Mine perdue" />
+      <Champ libelle="Description" long valeur={description} onChange={setDescription} exemple="Le cadre, le MJ, le ton de la campagne…" />
+      <Champ libelle="En bref" long valeur={enBref} onChange={setEnBref} exemple="Le groupe cherche le grimoire volé à Phandaline…" aide="Où en est la campagne aujourd'hui" />
     </Feuille>
   )
 }
@@ -135,31 +173,20 @@ function EditeurNote({ note, nouvelle, onFermer, onEnregistrer, onSupprimer }: {
   )
 }
 
-// Choisir la campagne du personnage, en créer une, ou renommer celle en cours.
-function FeuilleCampagnes({ actuelle, onFermer, changerNom }: { actuelle: Campagne | null; onFermer: () => void; changerNom: (nom: string) => void }) {
+// Choisir la campagne du personnage ou en créer une.
+function FeuilleCampagnes({ actuelle, onFermer, rejoindre, creer }: { actuelle: Campagne | null; onFermer: () => void; rejoindre: (id: string | null) => void; creer: () => void }) {
   const p = usePerso()
-  const modifier = useModifier()
   const [toutes, setToutes] = useState<Campagne[]>([])
-  const [nom, setNom] = useState(actuelle?.nom ?? '')
-  const [nouvelle, setNouvelle] = useState('')
   useEffect(() => { void depot.campagnes().then(setToutes) }, [])
-  const rejoindre = (id: string) => { modifier((q) => ({ ...q, campagne: id })); onFermer() }
+  const autres = toutes.filter((x) => x.id !== actuelle?.id).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
   return (
-    <Feuille titre="Campagne" sousTitre={`Celle de ${p.nom}`} onFermer={onFermer}>
-      {actuelle && (
-        <>
-          <Champ libelle="Nom de la campagne" valeur={nom} onChange={setNom} />
-          <Bouton large desactive={!nom.trim() || nom.trim() === actuelle.nom} onClick={() => { changerNom(nom.trim()); onFermer() }}>Renommer</Bouton>
-        </>
-      )}
-      {toutes.filter((x) => x.id !== actuelle?.id).length > 0 && <h4 className="sous-titre">Rejoindre une autre campagne</h4>}
-      {toutes.filter((x) => x.id !== actuelle?.id).map((x) => (
-        <Ligne key={x.id} titre={x.nom} sous={`${x.notes.length} note${x.notes.length > 1 ? 's' : ''} · ${x.compagnons.length} compagnon${x.compagnons.length > 1 ? 's' : ''}`} onClick={() => rejoindre(x.id)} />
+    <Feuille titre="Campagnes" sousTitre={`Celle de ${p.nom}`} onFermer={onFermer}>
+      {autres.length > 0 ? <h4 className="sous-titre">Choisir une autre campagne</h4> : <p className="doux">Aucune autre campagne pour l'instant.</p>}
+      {autres.map((x) => (
+        <Ligne key={x.id} titre={x.nom} sous={x.description || `${x.notes.length} note${x.notes.length > 1 ? 's' : ''} · ${x.compagnons.length} compagnon${x.compagnons.length > 1 ? 's' : ''}`} onClick={() => rejoindre(x.id)} />
       ))}
-      <h4 className="sous-titre">Nouvelle campagne</h4>
-      <Champ libelle="Nom" valeur={nouvelle} onChange={setNouvelle} exemple="La Mine perdue" />
-      <Bouton large icone="ajout" desactive={!nouvelle.trim()} onClick={async () => { const c = nouvelleCampagne(nouvelle.trim()); await depot.enregistrerCampagne(c); rejoindre(c.id) }}>Créer et y ranger {p.nom}</Bouton>
-      {actuelle && <button className="lien" onClick={() => { modifier((q) => ({ ...q, campagne: null })); onFermer() }}>Retirer {p.nom} de cette campagne</button>}
+      <Bouton variante="plein" large icone="ajout" onClick={creer}>Nouvelle campagne</Bouton>
+      {actuelle && <button className="lien" onClick={() => rejoindre(null)}>Retirer {p.nom} de cette campagne</button>}
     </Feuille>
   )
 }

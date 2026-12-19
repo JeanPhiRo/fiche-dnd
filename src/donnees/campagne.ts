@@ -6,11 +6,11 @@ export type Compagnon = {
   id: string; nom: string; joueur: string; classe: string; niveau: number | null; espece: string
   alignement: string; notes: string; portrait?: string
 }
-export type Campagne = { id: string; nom: string; enBref: string; notes: Note[]; compagnons: Compagnon[] }
+export type Campagne = { id: string; nom: string; description: string; enBref: string; notes: Note[]; compagnons: Compagnon[] }
 
 
 // Une campagne lue de la base ou d'un fichier : les champs absents prennent leur valeur vide.
 export function campagneDe(x: { id: string; [k: string]: unknown }): Campagne {
-  return { nom: 'Ma campagne', enBref: '', notes: [], compagnons: [], ...(x as Partial<Campagne>), id: x.id }
+  return { nom: 'Ma campagne', description: '', enBref: '', notes: [], compagnons: [], ...(x as Partial<Campagne>), id: x.id }
 }
 
