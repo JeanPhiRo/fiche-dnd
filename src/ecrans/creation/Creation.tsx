@@ -82,13 +82,15 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
     <>
       <AssistantEtapes etapes={ETAPES} actuelle={etape === 5 ? 'recap' : etape} />
       <BarreAction haut libelle={libelleAction} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && etape !== 0 && !(etape === 1 && /^(Répartis|Choisis un historique)/.test(raison)) ? raison : undefined /* retours JeanPhi : ni « Choisis une classe », ni « Choisis un historique », ni l'aide du bonus */}
-        extra={(b.classe || b.nom) ? <button className="lien" onClick={recommencer}>Tout recommencer</button> : undefined}
+        extra={(b.classe || b.nom) ? <Bouton variante="danger" onClick={recommencer}>Recommencer</Bouton> : undefined}
         onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
       {/* Retour JeanPhi du 2026-12-20 : l'aide de l'étape, ses onglets et « Tout recommencer » restent aussi dans l'en-tête figé. */}
       {INTRO[etape] && <p className="doux creation-intro">{INTRO[etape]}</p>}
       {etape === 1 && <Segmente libelle="Origine" valeur={ongletOrigine} onChange={setOnglet} options={[{ id: 'historique', libelle: `Historique${b.historique ? ' ✓' : ''}` }, { id: 'espece', libelle: `Espèce${b.espece ? ' ✓' : ''}` }]} />}
       {etape === 2 && <Segmente libelle="Méthode" valeur={b.methode} onChange={(m) => changer({ methode: m, base: m === 'points' ? Object.fromEntries(CARACS.map((c) => [c, 8])) : {} })}
         options={[{ id: 'standard', libelle: 'Tableau' }, { id: 'points', libelle: '27 points' }, { id: 'des', libelle: '4d6' }]} />}
+      {etape === 2 && b.methode === 'points' && (() => { const reste = BUDGET_POINTS - pointsDepenses(b.base)
+        return <p className={`reste-points-entete${reste < 0 ? ' alerte-texte' : ''}`}>Reste {reste} / {BUDGET_POINTS} points</p> })()}
     </>
   )
   return (
@@ -265,7 +267,6 @@ function SaisieTotaux({ onChange }: { onChange: (t: number[]) => void }) {
 
 function EtapeCaracteristiques({ b, changer }: Etape) {
   const valeurs = valeursAPlacer(b)
-  const restePoints = BUDGET_POINTS - pointsDepenses(b.base)
   const libres = (c: Carac) => {
     const prises = CARACS.filter((x) => x !== c).map((x) => b.base[x])
     const reste = [...valeurs]
@@ -286,7 +287,7 @@ function EtapeCaracteristiques({ b, changer }: Etape) {
         </Carte>
       )}
       <Carte>
-        <div className="ligne-carac entete-carac"><span className={b.methode === 'points' ? (restePoints < 0 ? 'reste-points alerte-texte' : 'reste-points') : ''}>{b.methode === 'points' ? `Reste ${restePoints} / ${BUDGET_POINTS} points` : ''}</span><span aria-hidden="true">Valeur</span><span aria-hidden="true">Finale</span><span aria-hidden="true">Mod.</span></div>
+        <div className="ligne-carac entete-carac"><span /><span aria-hidden="true">Valeur</span><span aria-hidden="true">Finale</span><span aria-hidden="true">Mod.</span></div>
         {CARACS.map((c) => {
           const final = valeurFinale(b, c)
           const bonus = b.bonus[c]
