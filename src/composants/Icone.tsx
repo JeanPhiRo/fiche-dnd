@@ -49,6 +49,8 @@ const CHEMINS = {
   retour: <path d="M15 5l-7 7 7 7" />,
   suite: <path d="M9 5l7 7-7 7" />,
   etoile: <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" />,
+  // Cadenas : sort toujours préparé (retour JeanPhi du 2026-12-19).
+  cadenas: <><rect x="6" y="10.5" width="12" height="9" rx="2" /><path d="M9 10.5V8a3 3 0 0 1 6 0v2.5" /></>,
   lune: <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />,
   personnes: (
     <>

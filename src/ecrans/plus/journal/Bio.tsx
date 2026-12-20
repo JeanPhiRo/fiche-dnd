@@ -1,35 +1,51 @@
-// Lot 6a : notes et bio du personnage ouvert (histoire, apparence, alignement) et son portrait.
+// Lot 6a : notes et bio du personnage ouvert (histoire, apparence, alignement, taille) et son portrait.
+// Retour JeanPhi du 2026-12-19 : on enregistre avec le bouton en bas de l'écran (plus d'enregistrement à chaque lettre).
 import './journal.css'
 import { useState } from 'react'
 import { SousEcran } from '../../../composants/EnTete'
-import { Carte } from '../../../composants/ui'
+import { Bouton, Carte } from '../../../composants/ui'
 import { Champ, ListeDeroulante } from '../../../composants/formulaires'
 import { ChoixPortrait } from '../../../composants/Portrait'
+import { AideAlignement } from '../../../composants/AideAlignement'
+import { annoncer } from '../../../composants/annonce'
 import { useModifier, usePerso } from '../../../etat/magasin'
 import { ALIGNEMENTS } from '../../../regles/journal'
+
+type Brouillon = { nom: string; portrait?: string; alignement: string; taille: string; apparence: string; histoire: string }
 
 export default function Bio() {
   const p = usePerso()
   const modifier = useModifier()
-  const [nom, setNom] = useState(p.nom)
-  const id = (x: Partial<typeof p.identite>) => modifier((q) => ({ ...q, identite: { ...q.identite, ...x } }))
+  const depart = (): Brouillon => ({ nom: p.nom, portrait: p.portrait, alignement: p.identite.alignement, taille: p.identite.taille ?? '', apparence: p.identite.apparence, histoire: p.identite.histoire })
+  const [b, setB] = useState<Brouillon>(depart)
+  const [enregistre, setEnregistre] = useState(false)
+  const maj = (x: Partial<Brouillon>) => { setB((v) => ({ ...v, ...x })); setEnregistre(false) }
+  const change = JSON.stringify(b) !== JSON.stringify(depart())
+  const enregistrer = () => {
+    modifier((q) => ({ ...q, nom: b.nom.trim(), portrait: b.portrait, identite: { ...q.identite, alignement: b.alignement, taille: b.taille.trim(), apparence: b.apparence, histoire: b.histoire } }))
+    setEnregistre(true)
+    annoncer('Notes et bio enregistrées')
+  }
   return (
-    <SousEcran perso titre="Notes et bio">
+    <SousEcran perso>
       <div className="pile">
         <Carte titre="Portrait">
-          <ChoixPortrait id={p.portrait} nom={p.nom} onChange={(portrait) => modifier((q) => ({ ...q, portrait }))} />
-          <p className="doux">Facultatif. L’image est réduite et reste dans ton téléphone ; elle part avec l’export du personnage.</p>
+          <ChoixPortrait id={b.portrait} nom={b.nom} onChange={(portrait) => maj({ portrait })} />
         </Carte>
-        <Carte titre="Identité">
-          <Champ libelle="Nom" valeur={nom} onChange={(v) => { setNom(v); if (v.trim()) modifier((q) => ({ ...q, nom: v.trim() })) }} erreur={nom.trim() ? undefined : 'Le nom ne peut pas être vide.'} />
-          <ListeDeroulante libelle="Alignement" valeur={p.identite.alignement}
-            options={[{ id: '', libelle: 'Pas encore choisi' }, ...ALIGNEMENTS.map((a) => ({ id: a, libelle: a }))]} onChange={(alignement) => id({ alignement })} />
-          <Champ libelle="Apparence" long valeur={p.identite.apparence} onChange={(apparence) => id({ apparence })} exemple="Cheveux, yeux, signes particuliers…" />
+        <Carte titre="Identité" className="formulaire-bio">
+          <Champ libelle="Nom" valeur={b.nom} onChange={(nom) => maj({ nom })} erreur={b.nom.trim() ? undefined : 'Le nom ne peut pas être vide.'} />
+          <ListeDeroulante libelle="Alignement" valeur={b.alignement}
+            options={[{ id: '', libelle: 'Pas encore choisi' }, ...ALIGNEMENTS.map((a) => ({ id: a, libelle: a }))]} onChange={(alignement) => maj({ alignement })} />
+          <AideAlignement choisi={b.alignement} />
+          <Champ libelle="Taille" valeur={b.taille} onChange={(taille) => maj({ taille })} exemple="1,78 m" />
+          <Champ libelle="Apparence" long valeur={b.apparence} onChange={(apparence) => maj({ apparence })} exemple="Cheveux, yeux, signes particuliers…" />
         </Carte>
-        <Carte titre="Histoire et notes">
-          <Champ libelle="Histoire, personnalité, liens, secrets…" long valeur={p.identite.histoire} onChange={(histoire) => id({ histoire })}
-            aide="Enregistré tout seul. Pour dicter, utilise le micro du clavier." />
+        <Carte titre="Histoire et notes" className="formulaire-bio">
+          <Champ libelle="Histoire, personnalité, liens, secrets…" long valeur={b.histoire} onChange={(histoire) => maj({ histoire })} />
         </Carte>
+        <Bouton variante="plein" large desactive={!b.nom.trim() || (!change && !enregistre)} onClick={enregistrer}>
+          {enregistre && !change ? 'Enregistré ✓' : 'Enregistrer'}
+        </Bouton>
       </div>
     </SousEcran>
   )

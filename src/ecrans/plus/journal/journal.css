@@ -51,3 +51,4 @@
 .ligne-note:last-child { border-bottom: 0; }
 .ligne-note small { color: var(--encre-douce); font-size: 13px; }
 .recit-court { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+.formulaire-bio { display: grid; gap: 16px; } .formulaire-bio .carte-tete { margin-bottom: -4px; }
