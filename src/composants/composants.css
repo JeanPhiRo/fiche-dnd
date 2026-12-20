@@ -164,3 +164,15 @@ section.carte.avant-apres { display: block; }
 .liste-alignements dt { font-weight: 600; font-size: 14px; }
 .liste-alignements dd { margin: 2px 0 0; font-size: 13px; color: var(--encre-douce); line-height: 1.45; }
 .marque-toujours { display: inline-flex; color: var(--or); margin-right: 6px; vertical-align: -2px; }
+
+/* Retour JeanPhi du 2026-12-20 : traits de base en lignes « Libellé : valeur », sans puces. */
+.carte-option-texte ul.traits-de-base { list-style: none; padding-left: 0; }
+.carte-option-texte ul.traits-de-base li { padding: 2px 0; }
+.carte-option-texte ul.traits-de-base strong { font-weight: 600; color: var(--encre); }
+.carte-option-texte ul.traits-de-base span { font-weight: 400; color: var(--encre-douce); }
+/* En-tête figé de la création : titre, étapes et bouton d'action. */
+.entete-fixe { position: sticky; top: 0; z-index: 5; background: var(--fond); border-bottom: 1px solid var(--bordure); }
+.entete-fixe .entete { padding-bottom: 6px; }
+.entete-fixe-suite { padding: 0 16px 10px; display: flex; flex-direction: column; gap: 8px; }
+.entete-fixe .barre-action.barre-action-haut { border: 0; padding: 0; background: transparent; }
+html { scroll-padding-top: var(--haut-fixe, 0px); }

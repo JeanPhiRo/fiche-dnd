@@ -28,7 +28,6 @@ import { Apercu, type Vu } from './Apercu'
 import './creation.css'
 
 const ETAPES = ['Classe', 'Origine', 'Caractéristiques', 'Choix', 'Détails']
-const AUTRES_CLASSES = ['Ensorceleur', 'Magicien', 'Occultiste']
 const ALIGNEMENTS = ['Loyal bon', 'Neutre bon', 'Chaotique bon', 'Loyal neutre', 'Neutre', 'Chaotique neutre', 'Loyal mauvais', 'Neutre mauvais', 'Chaotique mauvais']
 const TAILLES = { TP: 'Très petite', P: 'Petite', M: 'Moyenne', G: 'Grande' }
 
@@ -72,20 +71,24 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
   }
   const recommencer = () => { const n = brouillonVide(); setB(n); void depot.changerParametres({ brouillonCreation: null }) }
 
+  const libelleAction = etape === 5 ? ((b.niveauDepart ?? 1) > 1 ? `Créer ${b.nom.trim()}, puis monter au niveau ${b.niveauDepart}` : `Créer ${b.nom.trim()}`) : 'Continuer'
+  // Retour JeanPhi du 2026-12-20 : en-tête figé (titre, étapes, bouton d'action) ; plus de bouton en bas de l'écran.
+  const fixe = (
+    <>
+      <AssistantEtapes etapes={ETAPES} actuelle={etape === 5 ? 'recap' : etape} />
+      <BarreAction haut libelle={libelleAction} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && !(etape === 1 && raison.startsWith('Répartis')) ? raison : undefined /* l'aide du bonus est déjà dans la carte de l'historique */}
+        onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
+    </>
+  )
   return (
-    <SousEcran titre="Nouveau personnage" onRetour={retour}>
+    <SousEcran titre="Nouveau personnage" onRetour={retour} fixe={fixe}>
       <div className="pile creation">
-        <AssistantEtapes etapes={ETAPES} actuelle={etape === 5 ? 'recap' : etape} />
-        <BarreAction haut libelle={etape === 5 ? ((b.niveauDepart ?? 1) > 1 ? `Créer ${b.nom.trim()}, puis monter au niveau ${b.niveauDepart}` : `Créer ${b.nom.trim()}`) : 'Continuer'} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && !(etape === 1 && raison.startsWith('Répartis')) ? raison : undefined /* l'aide du bonus est déjà dans la carte de l'historique */}
-          onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
         {etape === 0 && <EtapeClasse b={b} changer={changer} />}
         {etape === 1 && <EtapeOrigine b={b} changer={changer} nomObjet={nomObjet} />}
         {etape === 2 && <EtapeCaracteristiques b={b} changer={changer} />}
         {etape === 3 && <EtapeChoix b={b} changer={changer} outilsConnus={outilsConnus} nomObjet={nomObjet} />}
         {etape === 4 && <EtapeDetails b={b} changer={changer} />}
         {etape === 5 && catalogue.length > 0 && <Recapitulatif b={b} catalogue={catalogue} />}
-        <BarreAction libelle={etape === 5 ? ((b.niveauDepart ?? 1) > 1 ? `Créer ${b.nom.trim()}, puis monter au niveau ${b.niveauDepart}` : `Créer ${b.nom.trim()}`) : 'Continuer'} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && !(etape === 1 && raison.startsWith('Répartis')) ? raison : undefined /* l'aide du bonus est déjà dans la carte de l'historique */}
-          onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
         {(b.classe || b.nom) && <button className="lien centre" onClick={recommencer}>Tout recommencer</button>}
       </div>
     </SousEcran>
@@ -115,7 +118,7 @@ function EtapeClasse({ b, changer }: Etape) {
   return (
     <>
       <p className="doux">Ta classe décide de ce que tu fais le mieux en aventure.</p>
-      {Object.values(classes).map((c) => (
+      {alpha(Object.values(classes)).map((c) => (
         <CarteOption key={c.id} nom={c.nom} choisie={b.classe === c.id}
           suite={<ReglesALire nu titre={`Niveau 1 : ${c.nom}`}
             regles={c.aptitudes.filter((a) => a.niveau === 1).map((a) => ({ nom: a.nom, famille: 'classes' as const, cle: `${c.id}:${a.id}` }))} />}
@@ -129,11 +132,8 @@ function EtapeClasse({ b, changer }: Etape) {
             `Armures : ${c.maitrises.armures.map((a) => ({ legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' })[a] ?? a).join(', ') || 'aucune'}`,
             `Armes : ${c.maitrises.armes.map((a) => CATEGORIES_ARMES[a]?.replace(/^armes /, '') ?? a).join(', ')}`,
             ...(c.maitrises.outils.length ? [`Outils : ${c.maitrises.outils.map((x) => x.replace(/-/g, ' ')).join(', ')}`] : []),
-            ...(c.outilAuChoix ? ['Outils : un outil d’artisan ou un instrument de musique, au choix'] : []), ...(c.incantation ? [`Sorts (${NOM_CARAC[c.incantation.caracteristique]})`] : [])]} />
+            ...(c.outilAuChoix ? ['Outils : un outil d’artisan ou un instrument de musique, au choix'] : []), ...(c.incantation ? [`Sorts : ${NOM_CARAC[c.incantation.caracteristique]}`] : [])]} />
       ))}
-      <Carte titre="Bientôt">
-        <p className="doux">{AUTRES_CLASSES.join(', ')} : ces classes arrivent avec les prochaines versions.</p>
-      </Carte>
     </>
   )
 }
@@ -156,8 +156,8 @@ function EtapeOrigine({ b, changer, nomObjet }: Etape & { nomObjet: (id: string)
               resume={x.description ?? (DESCRIPTIONS.historiques as Record<string, string>)[x.id] ?? `Caractéristiques : ${x.caracteristiques.map((c) => NOM_CARAC[c]).join(', ')}`}
               titreDonne="Traits de base"
               donne={[`Don : ${dons[x.don.id]?.nom ?? x.don.id}${x.don.liste ? ` (${x.don.liste})` : ''}`,
-                `Maîtrise de compétences : ${x.competences.map(nomComp).join(', ')}`,
-                `Maîtrise d’outil : ${'ref' in x.outil ? nomObjet(x.outil.ref) : x.outil.choix === 'artisan' ? 'outils d’artisan, au choix' : `${nomObjet(x.outil.choix)}, au choix`}`]}
+                `Compétences : ${x.competences.map(nomComp).join(', ')}`,
+                `Outils : ${'ref' in x.outil ? nomObjet(x.outil.ref) : x.outil.choix === 'artisan' ? 'outils d’artisan, au choix' : `${nomObjet(x.outil.choix)}, au choix`}`]}
               suite={h && h.id === x.id && (
                 <div>
                   <h3>Bonus de caractéristiques</h3>

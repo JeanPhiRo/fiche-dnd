@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icone } from './Icone'
 import { usePerso } from '../etat/magasin'
 import { usePortrait } from './usePortrait'
@@ -54,7 +54,23 @@ export function EnTete({ droite }: { droite?: ReactNode }) {
   )
 }
 
-export function SousEcran({ titre, sousTitre, onRetour, perso, children }: { titre?: string; sousTitre?: string; onRetour?: () => void; perso?: boolean; children: ReactNode }) {
+// Retour JeanPhi du 2026-12-20 : dans la création, l'en-tête reste en haut avec ce qu'on lui passe dans `fixe`
+// (étapes, bouton d'action). Sa hauteur est publiée dans --haut-fixe pour que les défilements ne passent pas dessous.
+function EnTeteFixe({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const maj = () => document.documentElement.style.setProperty('--haut-fixe', `${el.offsetHeight}px`)
+    maj()
+    const o = new ResizeObserver(maj)
+    o.observe(el)
+    return () => { o.disconnect(); document.documentElement.style.removeProperty('--haut-fixe') }
+  }, [])
+  return <div className="entete-fixe" ref={ref}>{children}</div>
+}
+
+export function SousEcran({ titre, sousTitre, onRetour, perso, fixe, children }: { titre?: string; sousTitre?: string; onRetour?: () => void; perso?: boolean; fixe?: ReactNode; children: ReactNode }) {
   // Retour JeanPhi du 2026-12-19 : les écrans ouverts depuis le menu Plus n'ont pas de bouton retour (l'onglet Plus y ramène).
   // Retour JeanPhi du 2026-12-19 : les écrans du personnage (Repos, Notes et bio, Journal, Compagnons) gardent
   // l'en-tête habituel, avec le titre de l'écran en dessous. Mes personnages, Mes contenus et Réglages n'en ont pas.
@@ -68,12 +84,15 @@ export function SousEcran({ titre, sousTitre, onRetour, perso, children }: { tit
       <main className="contenu">{children}</main>
     </>
   )
+  const entete = (
+    <header className="entete">
+      {onRetour && <button className="rond" aria-label="Retour" onClick={onRetour}><Icone nom="retour" /></button>}
+      <div><h1>{titre ?? ''}</h1></div>
+    </header>
+  )
   return (
     <>
-      <header className="entete">
-        {onRetour && <button className="rond" aria-label="Retour" onClick={onRetour}><Icone nom="retour" /></button>}
-        <div><h1>{titre ?? ''}</h1></div>
-      </header>
+      {fixe ? <EnTeteFixe>{entete}<div className="entete-fixe-suite">{fixe}</div></EnTeteFixe> : entete}
       <main className="contenu">{children}</main>
     </>
   )

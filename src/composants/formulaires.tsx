@@ -108,7 +108,8 @@ export function CarteOption({ nom, resume, choisie, onClick, donne, titreDonne, 
         <span className="carte-option-nom">{nom}{element && <BadgeSource id={element} />}</span>
         <small>{resume}</small>
         {donne && titreDonne && <span className="carte-option-titre">{titreDonne}</span>}
-        {donne && <ul>{donne.map((d) => <li key={d}>{d}</li>)}</ul>}
+        {/* Retour JeanPhi du 2026-12-20 : « Libellé : valeur », libellé en gras, comme dans les textes de règles. */}
+        {donne && <ul className="traits-de-base">{donne.map((d) => { const i = d.indexOf(' : '); return <li key={d}>{i > 0 ? <><strong>{d.slice(0, i)} :</strong><span>{d.slice(i + 2)}</span></> : d}</li> })}</ul>}
       </span>
     </button>
   )
