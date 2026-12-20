@@ -1,7 +1,7 @@
 // Lot 3 : l'assistant de création (maquettes 10a à 10n). Chargé seulement quand on l'ouvre.
 // Le brouillon est enregistré à chaque changement : on peut fermer l'app et reprendre plus tard.
 import { useEffect, useMemo, useId, useState, type ReactNode } from 'react'
-import { Bouton, Carte, Compteur, Segmente } from '../../composants/ui'
+import { Bouton, Carte, Compteur, Feuille, Segmente } from '../../composants/ui'
 import { CATEGORIES_ARMES } from '../../regles/categories-armes'
 import { AssistantEtapes, BarreAction } from '../../composants/structure'
 import { BlocChoix, CarteOption, Champ, Interrupteur, ListeDeroulante, PuceChoix } from '../../composants/formulaires'
@@ -44,6 +44,7 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
   const [b, setB] = useState<Brouillon | null>(null)
   const [catalogue, setCatalogue] = useState<Objet[]>([])
   const [onglet, setOngletBrut] = useState<OngletOrigine | null>(null)
+  const [confirmerRecommencer, setConfirmerRecommencer] = useState(false)
   // L'onglet d'Origine est fixé en arrivant sur l'étape, pour ne pas basculer tout seul quand on choisit un historique.
   useEffect(() => { if (b?.etape === 1 && onglet === null) setOngletBrut(b.historique && !b.espece ? 'espece' : 'historique') }, [b, onglet])
   useEffect(() => {
@@ -74,7 +75,7 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
     // RM35 : au-delà du niveau 1, les montées s'enchaînent tout de suite, une par niveau.
     if ((b.niveauDepart ?? 1) > 1) ouvrirMontee(b.niveauDepart)
   }
-  const recommencer = () => { const n = brouillonVide(); setB(n); void depot.changerParametres({ brouillonCreation: null }) }
+  const recommencer = () => { const n = brouillonVide(); setB(n); setOngletBrut(null); setConfirmerRecommencer(false); window.scrollTo(0, 0); void depot.changerParametres({ brouillonCreation: null }) }
 
   const libelleAction = etape === 5 ? ((b.niveauDepart ?? 1) > 1 ? `Créer ${b.nom.trim()}, puis monter au niveau ${b.niveauDepart}` : `Créer ${b.nom.trim()}`) : 'Continuer'
   // Retour JeanPhi du 2026-12-20 : en-tête figé (titre, étapes, bouton d'action) ; plus de bouton en bas de l'écran.
@@ -82,7 +83,7 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
     <>
       <AssistantEtapes etapes={ETAPES} actuelle={etape === 5 ? 'recap' : etape} />
       <BarreAction haut libelle={libelleAction} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && etape !== 0 && !(etape === 1 && /^(Répartis|Choisis un historique)/.test(raison)) ? raison : undefined /* retours JeanPhi : ni « Choisis une classe », ni « Choisis un historique », ni l'aide du bonus */}
-        extra={(b.classe || b.nom) ? <Bouton variante="danger" onClick={recommencer}>Recommencer</Bouton> : undefined}
+        extra={(b.classe || b.nom) ? <Bouton variante="danger" onClick={() => setConfirmerRecommencer(true)}>Recommencer</Bouton> : undefined}
         onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
       {/* Retour JeanPhi du 2026-12-20 : l'aide de l'étape, ses onglets et « Tout recommencer » restent aussi dans l'en-tête figé. */}
       {INTRO[etape] && <p className="doux creation-intro">{INTRO[etape]}</p>}
@@ -102,6 +103,12 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
         {etape === 3 && <EtapeChoix b={b} changer={changer} outilsConnus={outilsConnus} nomObjet={nomObjet} />}
         {etape === 4 && <EtapeDetails b={b} changer={changer} />}
         {etape === 5 && catalogue.length > 0 && <Recapitulatif b={b} catalogue={catalogue} />}
+        {confirmerRecommencer && (
+          <Feuille titre="Recommencer la création ?" onFermer={() => setConfirmerRecommencer(false)}
+            pied={<div className="grille-2"><Bouton onClick={() => setConfirmerRecommencer(false)}>Garder mes choix</Bouton><Bouton variante="danger" onClick={recommencer}>Tout effacer</Bouton></div>}>
+            <p className="doux">Tous tes choix seront effacés{b.nom.trim() ? ` (${b.nom.trim()})` : ''} et tu reviendras à l’étape Classe.</p>
+          </Feuille>
+        )}
       </div>
     </SousEcran>
   )
