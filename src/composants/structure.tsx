@@ -21,8 +21,8 @@ export function AssistantEtapes({ etapes, actuelle, prefixe }: { etapes: string[
   )
 }
 
-export function BarreAction({ libelle, onClick, desactive, raison, onRetour, haut }: {
-  libelle: string; onClick: () => void; desactive?: boolean; raison?: string; onRetour?: () => void; haut?: boolean
+export function BarreAction({ libelle, onClick, desactive, raison, onRetour, haut, extra }: {
+  libelle: string; onClick: () => void; desactive?: boolean; raison?: string; onRetour?: () => void; haut?: boolean; extra?: ReactNode
 }) {
   return (
     <div className={`barre-action${haut ? ' barre-action-haut' : ''}`}>
@@ -30,6 +30,7 @@ export function BarreAction({ libelle, onClick, desactive, raison, onRetour, hau
       <div className="barre-action-boutons">
         {onRetour && <Bouton onClick={onRetour}>Retour</Bouton>}
         <Bouton variante="plein" large desactive={desactive} onClick={onClick}>{libelle}</Bouton>
+        {extra}
       </div>
       {haut && desactive && raison && <p className="doux">{raison}</p>}
     </div>

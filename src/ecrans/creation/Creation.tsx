@@ -81,15 +81,11 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
   const fixe = (
     <>
       <AssistantEtapes etapes={ETAPES} actuelle={etape === 5 ? 'recap' : etape} />
-      <BarreAction haut libelle={libelleAction} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && etape !== 0 && !(etape === 1 && raison.startsWith('Répartis')) ? raison : undefined /* retours JeanPhi : ni « Choisis une classe » ni l'aide du bonus */}
+      <BarreAction haut libelle={libelleAction} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && etape !== 0 && !(etape === 1 && /^(Répartis|Choisis un historique)/.test(raison)) ? raison : undefined /* retours JeanPhi : ni « Choisis une classe », ni « Choisis un historique », ni l'aide du bonus */}
+        extra={(b.classe || b.nom) ? <button className="lien" onClick={recommencer}>Tout recommencer</button> : undefined}
         onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
       {/* Retour JeanPhi du 2026-12-20 : l'aide de l'étape, ses onglets et « Tout recommencer » restent aussi dans l'en-tête figé. */}
-      {(INTRO[etape] || b.classe || b.nom) && (
-        <div className="creation-intro">
-          <p className="doux">{INTRO[etape] ?? ''}</p>
-          {(b.classe || b.nom) && <button className="lien" onClick={recommencer}>Tout recommencer</button>}
-        </div>
-      )}
+      {INTRO[etape] && <p className="doux creation-intro">{INTRO[etape]}</p>}
       {etape === 1 && <Segmente libelle="Origine" valeur={ongletOrigine} onChange={setOnglet} options={[{ id: 'historique', libelle: `Historique${b.historique ? ' ✓' : ''}` }, { id: 'espece', libelle: `Espèce${b.espece ? ' ✓' : ''}` }]} />}
       {etape === 2 && <Segmente libelle="Méthode" valeur={b.methode} onChange={(m) => changer({ methode: m, base: m === 'points' ? Object.fromEntries(CARACS.map((c) => [c, 8])) : {} })}
         options={[{ id: 'standard', libelle: 'Tableau' }, { id: 'points', libelle: '27 points' }, { id: 'des', libelle: '4d6' }]} />}
@@ -182,11 +178,11 @@ function EtapeOrigine({ b, changer, nomObjet, onglet, setOnglet }: Etape & { nom
                   {mode === '21' && (
                     <>
                       <p className="etiquette">+2 sur</p>
-                      <div className="puces-choix">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'cochee' : 'libre'}
+                      <div className="puces-choix sur-une-ligne">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'cochee' : 'libre'}
                         onClick={() => changer({ bonus: { ...Object.fromEntries(Object.entries(b.bonus).filter(([k, v]) => v === 1 && k !== c)), [c]: 2 } })} />)}</div>
                       <p className="etiquette">+1 sur</p>
-                      <div className="puces-choix">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'acquise' : b.bonus[c] === 1 ? 'cochee' : 'libre'}
-                        raison="+2" onClick={() => changer({ bonus: { ...Object.fromEntries(Object.entries(b.bonus).filter(([, v]) => v === 2)), [c]: 1 } })} />)}</div>
+                      <div className="puces-choix sur-une-ligne">{h.caracteristiques.map((c) => <PuceChoix key={c} libelle={NOM_CARAC[c]} etat={deux === c ? 'acquise' : b.bonus[c] === 1 ? 'cochee' : 'libre'}
+                        onClick={() => changer({ bonus: { ...Object.fromEntries(Object.entries(b.bonus).filter(([, v]) => v === 2)), [c]: 1 } })} />)}</div>
                     </>
                   )}
                 </div>
