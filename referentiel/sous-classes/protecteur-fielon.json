@@ -1,0 +1,68 @@
+{
+  "id": "protecteur-fielon",
+  "classe": "occultiste",
+  "nom": "Protecteur Fiélon",
+  "sortsToujoursPrepares": {
+    "3": [
+      "injonction",
+      "mains-brulantes",
+      "rayon-ardent",
+      "suggestion"
+    ],
+    "5": [
+      "boule-de-feu",
+      "nuage-nauseabond"
+    ],
+    "7": [
+      "bouclier-de-feu",
+      "mur-de-feu"
+    ],
+    "9": [
+      "fleau-d-insectes",
+      "quete"
+    ]
+  },
+  "aptitudes": [
+    {
+      "id": "benediction-du-tenebreux",
+      "niveau": 3,
+      "nom": "Bénédiction du ténébreux"
+    },
+    {
+      "id": "sorts-du-fielon",
+      "niveau": 3,
+      "nom": "Sorts du Fiélon"
+    },
+    {
+      "id": "chance-du-tenebreux",
+      "niveau": 6,
+      "nom": "Chance du ténébreux",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": {
+            "carac": "cha"
+          },
+          "recharge": "repos-long"
+        }
+      ]
+    },
+    {
+      "id": "resistance-fielonne",
+      "niveau": 10,
+      "nom": "Résistance fiélonne"
+    },
+    {
+      "id": "traversee-des-enfers",
+      "niveau": 14,
+      "nom": "Traversée des enfers",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": 1,
+          "recharge": "repos-long"
+        }
+      ]
+    }
+  ]
+}

@@ -18,12 +18,7 @@
     "rituel": false,
     "calcul": {
       "type": "sauvegarde",
-      "carac": "con",
-      "degats": {
-        "de": "1d4",
-        "type": "supplémentaires",
-        "modificateur": false
-      }
+      "carac": "con"
     }
   },
   {
@@ -2849,7 +2844,7 @@
       "type": "attaque",
       "degats": {
         "de": "1d8",
-        "type": "du",
+        "type": "au choix",
         "modificateur": false
       }
     }
@@ -3943,14 +3938,7 @@
     "concentration": true,
     "rituel": false,
     "calcul": {
-      "type": "sauvegarde",
-      "carac": "dex",
-      "degats": {
-        "de": "8d8",
-        "type": "du",
-        "modificateur": false
-      },
-      "parNiveau": "1d8"
+      "type": "aucun"
     }
   },
   {
@@ -3969,13 +3957,7 @@
     "concentration": true,
     "rituel": false,
     "calcul": {
-      "type": "aucun",
-      "degats": {
-        "de": "2d8",
-        "type": "supplémentaires",
-        "modificateur": false
-      },
-      "parNiveau": "1d8"
+      "type": "aucun"
     }
   },
   {
@@ -4524,7 +4506,7 @@
     }
   },
   {
-    "id": "mauvais-il",
+    "id": "mauvais-oeil",
     "nom": "Mauvais œil",
     "niveau": 6,
     "ecole": "Nécromancie",
@@ -4710,12 +4692,7 @@
     "concentration": true,
     "rituel": false,
     "calcul": {
-      "type": "aucun",
-      "degats": {
-        "de": "1d6",
-        "type": "quand",
-        "modificateur": false
-      }
+      "type": "aucun"
     }
   },
   {
@@ -5222,7 +5199,7 @@
     }
   },
   {
-    "id": "il-du-mage",
+    "id": "oeil-du-mage",
     "nom": "Œil du mage",
     "niveau": 4,
     "ecole": "Divination",
@@ -5258,7 +5235,7 @@
       "type": "attaque",
       "degats": {
         "de": "3d8",
-        "type": "du",
+        "type": "au choix",
         "modificateur": false
       },
       "parNiveau": "1d8"
@@ -6582,7 +6559,7 @@
       "carac": "dex",
       "degats": {
         "de": "3d6",
-        "type": "du",
+        "type": "au choix",
         "modificateur": false
       },
       "parNiveau": "1d6"

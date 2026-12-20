@@ -1,0 +1,51 @@
+{
+  "id": "evocateur",
+  "classe": "magicien",
+  "nom": "Évocateur",
+  "aptitudes": [
+    {
+      "id": "evocateur-erudit",
+      "niveau": 3,
+      "nom": "Évocateur érudit",
+      "effets": [
+        {
+          "type": "special",
+          "code": "evocateur-erudit"
+        }
+      ]
+    },
+    {
+      "id": "sort-mineur-appuye",
+      "niveau": 3,
+      "nom": "Sort mineur appuyé"
+    },
+    {
+      "id": "faconneur-de-sorts",
+      "niveau": 6,
+      "nom": "Façonneur de sorts"
+    },
+    {
+      "id": "evocation-amelioree",
+      "niveau": 10,
+      "nom": "Évocation améliorée",
+      "effets": [
+        {
+          "type": "special",
+          "code": "evocation-amelioree"
+        }
+      ]
+    },
+    {
+      "id": "surcharge-magique",
+      "niveau": 14,
+      "nom": "Surcharge magique",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": 1,
+          "recharge": "repos-long"
+        }
+      ]
+    }
+  ]
+}

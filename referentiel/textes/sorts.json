@@ -829,7 +829,7 @@
     "texte": "Vous désignez magiquement une créature que vous voyez à portée comme votre proie. Jusqu’à la fin du sort, vous infligez 1d6 dégâts de force à la cible chaque fois que vous la touchez avec un jet d’attaque. Vous avez aussi l’Avantage aux tests de Sagesse (Perception ou Survie) visant à la trouver. Si la cible tombe à 0 point de vie avant la fin du sort, vous pouvez par une action Bonus déplacer la marque vers une autre créature que vous voyez à portée.",
     "niveauSuperieur": "Votre Concentration peut persister plus longtemps avec un emplacement du 3e ou 4e niveau (jusqu’à 8 heures), ou du 5e et supérieur (24 heures)."
   },
-  "mauvais-il": {
+  "mauvais-oeil": {
     "texte": "Pour toute la durée, vos yeux sont d’un noir d’encre. Une créature que vous choisissez parmi celles que vous voyez dans un rayon de 18 m doit réussir un jet de sauvegarde de Sagesse pour ne pas être affectée par l’un des effets suivants de votre choix, pour toute la durée. À chacun de vos tours jusqu’à la fin du sort, vous pouvez entreprendre l’action Magie à cibler une autre créature, sans toutefois pouvoir choisir une créature qui a réussi son JS contre cette incantation du sort. **Endormie.** La cible subit l’état Inconscient. Elle reprend conscience si elle subit des dégâts ou si une autre créature consacre une action à la secouer. **Nauséeuse.** La cible subit l’état Empoisonné. **Paniquée.** La cible subit l’état Effrayé. Ainsi Effrayée, la cible doit à chacun de ses tours entreprendre l’action Pointe et s’éloigner de vous par le chemin le plus sûr et le plus court. Si la cible atteint un espace distant de plus de 18 m de vous d’où elle ne vous voit plus, cet effet prend fin."
   },
   "message": {
@@ -947,7 +947,7 @@
   "nuee-de-meteores": {
     "texte": "Des orbes embrasés s’abattent au sol en quatre points différents que vous voyez à portée. Toute créature prise dans une Sphère d’un rayon de 12 m centrée sur l’un des quatre points effectue un jet de sauvegarde de Dextérité. Une créature subit 20d6 dégâts de feu et 20d6 dégâts contondants en cas d’échec, la moitié en cas de réussite. Une créature prise dans les zones de plus d’une Sphère ardente n’est affectée qu’une fois. Un objet non magique qui n’est porté par personne subit lui aussi les dégâts s’il est dans la zone d’effet du sort, et il s’embrase s’il est inflammable. Le nuage s’éloigne de 3 m de vous au début de chacun de vos tours, dans la direction de votre choix."
   },
-  "il-du-mage": {
+  "oeil-du-mage": {
     "texte": "Vous créez un œil invulnérable et Invisible à portée, qui flotte dans les airs pour toute la durée. Vous recevez mentalement des informations visuelles transmises par l’œil, qui voit dans toutes les directions. Il dispose en outre de la Vision dans le noir sur 9 m. Par une action Bonus, vous pouvez déplacer l’œil d’un maximum de 9 m dans la direction de votre choix. Un obstacle solide bloque les déplacements de l’œil, mais celui-ci peut se glisser dans un interstice d’une largeur minimale de 2,5 cm.",
     "materiel": "une touffe de poils de chauve-souris"
   },

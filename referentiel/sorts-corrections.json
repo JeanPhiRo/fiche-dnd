@@ -6,5 +6,59 @@
   },
   "divination": {
     "texte": "Ce sort vous met en contact avec un dieu ou ses serviteurs. Vous posez une question au sujet d’un objectif précis, d’un événement ou d’une activité censés intervenir dans les 7 jours. Le MJ vous répond par la vérité, qui peut s’énoncer par une courte phrase ou un vers abscons. Le sort ne tient pas compte des conjonctures qui pourraient peser dans la balance, comme l’incantation de nouveaux sorts.\nSi vous lancez le sort plus d’une fois avant de terminer votre prochain Repos long, vous courez dès la deuxième incantation 25 % de risques cumulatifs qu’il ne vous livre aucune réponse."
+  },
+  "eruption-ensorcelee": {
+    "calcul": {
+      "type": "attaque",
+      "degats": {
+        "de": "1d8",
+        "type": "au choix",
+        "modificateur": false
+      }
+    }
+  },
+  "orbe-chromatique": {
+    "calcul": {
+      "type": "attaque",
+      "degats": {
+        "de": "3d8",
+        "type": "au choix",
+        "modificateur": false
+      },
+      "parNiveau": "1d8"
+    }
+  },
+  "souffle-du-dragon": {
+    "calcul": {
+      "type": "sauvegarde",
+      "carac": "dex",
+      "degats": {
+        "de": "3d6",
+        "type": "au choix",
+        "modificateur": false
+      },
+      "parNiveau": "1d6"
+    }
+  },
+  "agrandissement-rapetissement": {
+    "calcul": {
+      "type": "sauvegarde",
+      "carac": "con"
+    }
+  },
+  "invocation-d-elementaire": {
+    "calcul": {
+      "type": "aucun"
+    }
+  },
+  "invocation-d-elementaires-mineurs": {
+    "calcul": {
+      "type": "aucun"
+    }
+  },
+  "modification-d-apparence": {
+    "calcul": {
+      "type": "aucun"
+    }
   }
 }

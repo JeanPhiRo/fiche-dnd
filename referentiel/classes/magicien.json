@@ -1,0 +1,577 @@
+{
+  "id": "magicien",
+  "nom": "Magicien",
+  "caracteristiquePrincipale": [
+    "int"
+  ],
+  "deDeVie": 6,
+  "sauvegardes": [
+    "int",
+    "sag"
+  ],
+  "competences": {
+    "nombre": 2,
+    "parmi": [
+      "arcanes",
+      "histoire",
+      "intuition",
+      "investigation",
+      "medecine",
+      "nature",
+      "religion"
+    ]
+  },
+  "maitrises": {
+    "armes": [
+      "courantes"
+    ],
+    "armures": [],
+    "outils": []
+  },
+  "equipement": {
+    "A": [
+      {
+        "ref": "dague",
+        "quantite": 2
+      },
+      {
+        "ref": "focaliseur-arcanique",
+        "quantite": 1,
+        "precision": "bâton de combat"
+      },
+      {
+        "ref": "robe",
+        "quantite": 1
+      },
+      {
+        "nom": "Grimoire",
+        "quantite": 1
+      },
+      {
+        "ref": "paquetage-d-erudit",
+        "quantite": 1
+      },
+      {
+        "pieces": 5,
+        "piece": "po"
+      }
+    ],
+    "B": [
+      {
+        "pieces": 55,
+        "piece": "po"
+      }
+    ]
+  },
+  "incantation": {
+    "caracteristique": "int",
+    "focaliseur": "focaliseur-arcanique",
+    "preparation": "repos-long",
+    "liste": "magicien",
+    "grimoire": true
+  },
+  "colonnes": [
+    {
+      "id": "sorts-mineurs",
+      "nom": "Sorts mineurs"
+    },
+    {
+      "id": "sorts-prepares",
+      "nom": "Sorts préparés"
+    }
+  ],
+  "sousClasseNiveau": 3,
+  "sousClasses": [
+    "evocateur"
+  ],
+  "progression": [
+    {
+      "niveau": 1,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "sorts",
+          "libelle": "Sorts"
+        },
+        {
+          "id": "savoir-rituel",
+          "libelle": "Savoir rituel"
+        },
+        {
+          "id": "restauration-magique",
+          "libelle": "Restauration magique"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 3,
+        "sorts-prepares": 4
+      },
+      "emplacements": [
+        2
+      ]
+    },
+    {
+      "niveau": 2,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "erudition",
+          "libelle": "Érudition"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 3,
+        "sorts-prepares": 5
+      },
+      "emplacements": [
+        3
+      ]
+    },
+    {
+      "niveau": 3,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "sous-classe-de-magicien",
+          "libelle": "Sous-classe de Magicien"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 3,
+        "sorts-prepares": 6
+      },
+      "emplacements": [
+        4,
+        2
+      ]
+    },
+    {
+      "niveau": 4,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 4,
+        "sorts-prepares": 7
+      },
+      "emplacements": [
+        4,
+        3
+      ]
+    },
+    {
+      "niveau": 5,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "memorisation-de-sort",
+          "libelle": "Mémorisation de sort"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 4,
+        "sorts-prepares": 9
+      },
+      "emplacements": [
+        4,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 6,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 4,
+        "sorts-prepares": 10
+      },
+      "emplacements": [
+        4,
+        3,
+        3
+      ]
+    },
+    {
+      "niveau": 7,
+      "maitrise": 3,
+      "aptitudes": [],
+      "colonnes": {
+        "sorts-mineurs": 4,
+        "sorts-prepares": 11
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 8,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 4,
+        "sorts-prepares": 12
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 9,
+      "maitrise": 4,
+      "aptitudes": [],
+      "colonnes": {
+        "sorts-mineurs": 4,
+        "sorts-prepares": 14
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "niveau": 10,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 5,
+        "sorts-prepares": 15
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "niveau": 11,
+      "maitrise": 4,
+      "aptitudes": [],
+      "colonnes": {
+        "sorts-mineurs": 5,
+        "sorts-prepares": 16
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "niveau": 12,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 5,
+        "sorts-prepares": 16
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "niveau": 13,
+      "maitrise": 5,
+      "aptitudes": [],
+      "colonnes": {
+        "sorts-mineurs": 5,
+        "sorts-prepares": 17
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 14,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 5,
+        "sorts-prepares": 18
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 15,
+      "maitrise": 5,
+      "aptitudes": [],
+      "colonnes": {
+        "sorts-mineurs": 5,
+        "sorts-prepares": 19
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 16,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 5,
+        "sorts-prepares": 21
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 17,
+      "maitrise": 6,
+      "aptitudes": [],
+      "colonnes": {
+        "sorts-mineurs": 5,
+        "sorts-prepares": 22
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 18,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "maitrise-des-sorts",
+          "libelle": "Maîtrise des sorts"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 5,
+        "sorts-prepares": 23
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 19,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "faveur-epique",
+          "libelle": "Faveur épique"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 5,
+        "sorts-prepares": 24
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "niveau": 20,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "sorts-de-predilection",
+          "libelle": "Sorts de prédilection"
+        }
+      ],
+      "colonnes": {
+        "sorts-mineurs": 5,
+        "sorts-prepares": 25
+      },
+      "emplacements": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        1,
+        1
+      ]
+    }
+  ],
+  "aptitudes": [
+    {
+      "id": "sorts",
+      "niveau": 1,
+      "nom": "Sorts"
+    },
+    {
+      "id": "savoir-rituel",
+      "niveau": 1,
+      "nom": "Savoir rituel"
+    },
+    {
+      "id": "restauration-magique",
+      "niveau": 1,
+      "nom": "Restauration magique",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": 1,
+          "recharge": "repos-long"
+        },
+        {
+          "type": "special",
+          "code": "restauration-magique"
+        }
+      ]
+    },
+    {
+      "id": "erudition",
+      "niveau": 2,
+      "nom": "Érudition",
+      "effets": [
+        {
+          "type": "special",
+          "code": "expertise",
+          "nombre": 1
+        }
+      ]
+    },
+    {
+      "id": "sous-classe-de-magicien",
+      "niveau": 3,
+      "nom": "Sous-classe de Magicien"
+    },
+    {
+      "id": "amelioration-de-caracteristique",
+      "niveau": 4,
+      "nom": "Amélioration de caractéristique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-general"
+        }
+      ]
+    },
+    {
+      "id": "memorisation-de-sort",
+      "niveau": 5,
+      "nom": "Mémorisation de sort"
+    },
+    {
+      "id": "maitrise-des-sorts",
+      "niveau": 18,
+      "nom": "Maîtrise des sorts"
+    },
+    {
+      "id": "faveur-epique",
+      "niveau": 19,
+      "nom": "Faveur épique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-epique"
+        }
+      ]
+    },
+    {
+      "id": "sorts-de-predilection",
+      "niveau": 20,
+      "nom": "Sorts de prédilection"
+    }
+  ]
+}
