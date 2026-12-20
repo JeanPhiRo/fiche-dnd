@@ -312,6 +312,8 @@ describe('Liste d’effets et calculs dédiés', () => {
     ]
     const codes = [...new Set(tous.flatMap((e) => (e.type === 'special' ? [e.code] : [])))]
     for (const c of codes) expect(CODES[c], c).toBeDefined()
-    expect(Object.keys(CODES).sort()).toEqual(codes.sort())
+    // Lot 8c : codes employés seulement par le pack privé (testés avec des sous-classes inventées dans lot8c.test.ts).
+    const packSeul = ['erudit-abjuration', 'erudit-divination', 'erudit-illusion', 'defense-sans-armure-cha-sans-bouclier']
+    expect(Object.keys(CODES).filter((c) => !packSeul.includes(c)).sort()).toEqual(codes.sort())
   })
 })

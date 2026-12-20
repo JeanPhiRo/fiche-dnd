@@ -64,8 +64,8 @@ function phrases(p: Personnage, effets: Effet[] | undefined): string[] {
 }
 
 export function visionDansLeNoir(p: Personnage): number {
-  const e = especes[p.origine.espece]
-  return e?.visionDansLeNoir ? e.visionDansLeNoir + bonus(p, 'vision-dans-le-noir') : 0
+  // Lot 8c : un bonus (Vision ombreuse) donne aussi la vision dans le noir à une espèce qui ne l'a pas.
+  return (especes[p.origine.espece]?.visionDansLeNoir ?? 0) + bonus(p, 'vision-dans-le-noir')
 }
 
 export function listeCapacites(p: Personnage): Groupe[] {

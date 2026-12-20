@@ -17,7 +17,7 @@ import { pvMax } from '../../regles/defense'
 import { conduitDivin } from '../../regles/repos'
 import { aPacte, estLanceur, incantation, preparation, sortsMineursMax, texteEmplacements } from '../../regles/sorts'
 import {
-  augmentationDuDon, besoinsMontee, choixVide, copieDe, etapesMontee, manqueMontee, monterNiveau, pvDuNiveau, sortsDeSousClasse,
+  augmentationDuDon, besoinsMontee, choixVide, copieDe, deLEcole, etapesMontee, manqueMontee, monterNiveau, pvDuNiveau, sortsDeSousClasse,
   type Besoins, type ChoixMontee, type Etape,
 } from '../../regles/montee'
 import { Apercu, type Vu } from '../creation/Apercu'
@@ -302,8 +302,8 @@ function EtapeSorts({ p, b, ch, changer }: Props) {
       )}
       {b.grimoire && (
         <BlocSorts titre={`Grimoire : ${b.grimoire.nombre} sorts de plus (jusqu’au niveau ${b.niveauSortMax})`}
-          aide={b.grimoire.evocation ? `Dont au moins ${b.grimoire.evocation} sort${b.grimoire.evocation > 1 ? 's' : ''} d’Évocation (Évocateur érudit), gratuit${b.grimoire.evocation > 1 ? 's' : ''}.` : 'Tu les recopies dans ton grimoire. Tu pourras ensuite les préparer.'}
-          parmi={[...b.grimoire.parmi].sort(parNiveau)} choisis={ch.grimoire ?? []} max={b.grimoire.nombre} libelle={(x) => `${nomSort(x)} · niv. ${sort(x)?.niveau}${sort(x)?.ecole === 'Évocation' ? ' · Évocation' : ''}`}
+          aide={b.grimoire.evocation ? `Dont au moins ${b.grimoire.evocation} sort${b.grimoire.evocation > 1 ? 's' : ''} ${deLEcole(b.grimoire.ecole)}, gratuit${b.grimoire.evocation > 1 ? 's' : ''}.` : 'Tu les recopies dans ton grimoire. Tu pourras ensuite les préparer.'}
+          parmi={[...b.grimoire.parmi].sort(parNiveau)} choisis={ch.grimoire ?? []} max={b.grimoire.nombre} libelle={(x) => `${nomSort(x)} · niv. ${sort(x)?.niveau}${b.grimoire!.ecole && sort(x)?.ecole === b.grimoire!.ecole ? ` · ${b.grimoire!.ecole}` : ''}`}
           onChange={(grimoire) => changer({ grimoire, prepares: ch.prepares.filter((x) => (p.grimoire ?? []).includes(x) || grimoire.includes(x)) })} />
       )}
       {b.arcanum && (
