@@ -81,7 +81,7 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
   const fixe = (
     <>
       <AssistantEtapes etapes={ETAPES} actuelle={etape === 5 ? 'recap' : etape} />
-      <BarreAction haut libelle={libelleAction} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && !(etape === 1 && raison.startsWith('Répartis')) ? raison : undefined /* l'aide du bonus est déjà dans la carte de l'historique */}
+      <BarreAction haut libelle={libelleAction} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && etape !== 0 && !(etape === 1 && raison.startsWith('Répartis')) ? raison : undefined /* retours JeanPhi : ni « Choisis une classe » ni l'aide du bonus */}
         onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
       {/* Retour JeanPhi du 2026-12-20 : l'aide de l'étape, ses onglets et « Tout recommencer » restent aussi dans l'en-tête figé. */}
       {(INTRO[etape] || b.classe || b.nom) && (
@@ -111,7 +111,6 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
 
 type OngletOrigine = 'historique' | 'espece'
 const INTRO: Record<number, string> = {
-  0: 'Ta classe décide de ce que tu fais le mieux en aventure.',
   3: 'Touche un choix pour le cocher et lire ce qu’il fait. Ce que tu as déjà par ailleurs est grisé.',
 }
 
@@ -147,7 +146,7 @@ function EtapeClasse({ b, changer }: Etape) {
           titreDonne="Traits de base"
           donne={[`Dé de vie : d${c.deDeVie}`,
             `Caractéristique${c.caracteristiquePrincipale.length > 1 && !c.principaleAuChoix ? 's' : ''} principale${c.caracteristiquePrincipale.length > 1 && !c.principaleAuChoix ? 's' : ''} : ${c.caracteristiquePrincipale.map((x) => NOM_CARAC[x]).join(c.principaleAuChoix ? ' ou ' : ' et ')}`,
-            `Maîtrise des jets de sauvegarde : ${c.sauvegardes.map((x) => NOM_CARAC[x]).join(' et ')}`,
+            `Jets de sauvegarde : ${c.sauvegardes.map((x) => NOM_CARAC[x]).join(' et ')}`,
             `Armures : ${c.maitrises.armures.map((a) => ({ legere: 'légères', intermediaire: 'intermédiaires', lourde: 'lourdes', bouclier: 'boucliers' })[a] ?? a).join(', ') || 'aucune'}`,
             `Armes : ${c.maitrises.armes.map((a) => CATEGORIES_ARMES[a]?.replace(/^armes /, '') ?? a).join(', ')}`,
             ...(c.maitrises.outils.length ? [`Outils : ${c.maitrises.outils.map((x) => x.replace(/-/g, ' ')).join(', ')}`] : []),
