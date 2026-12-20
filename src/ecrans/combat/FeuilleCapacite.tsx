@@ -10,11 +10,13 @@ import type { Personnage } from '../../donnees/personnage'
 import { codeActif, type Ressource } from '../../regles/effets'
 import { ressources, utiliserRessource, type Usage } from '../../regles/repos'
 import { RAPPEL, rechargeTexte } from '../../regles/capacites'
+import { budgetRestauration, convertirEmplacement, creationsPossibles, creerEmplacement, POINTS, restaurationMagique } from '../../regles/sorcellerie'
+import { emplacements } from '../../regles/sorts'
 
 const DUREE_ANNULER = 8000
 
 // Ce qu'un usage peut changer, gardé pour pouvoir revenir en arrière.
-type Avant = Pick<Personnage, 'ressources' | 'pv' | 'inspiration' | 'modes' | 'concentration'>
+type Avant = Pick<Personnage, 'ressources' | 'pv' | 'inspiration' | 'modes' | 'concentration' | 'emplacementsDepenses' | 'emplacementsCrees'>
 export function useAnnuler() {
   const modifier = useModifier()
   const [avant, setAvant] = useState<Avant | null>(null)
@@ -24,7 +26,7 @@ export function useAnnuler() {
     return () => clearTimeout(t)
   }, [avant])
   return {
-    retenir: (p: Personnage) => setAvant({ ressources: p.ressources, pv: p.pv, inspiration: p.inspiration, modes: p.modes, concentration: p.concentration }),
+    retenir: (p: Personnage) => setAvant({ ressources: p.ressources, pv: p.pv, inspiration: p.inspiration, modes: p.modes, concentration: p.concentration, emplacementsDepenses: p.emplacementsDepenses, emplacementsCrees: p.emplacementsCrees }),
     possible: avant !== null,
     annuler: () => { if (avant) modifier((q) => ({ ...q, ...avant })); setAvant(null) },
     oublier: () => setAvant(null),
@@ -50,7 +52,7 @@ export function FeuilleCapacite({ id, onFermer }: Fermer & { id: string }) {
   const r = ressources(p).find((x) => x.id === id)
   if (!r) return null
   // Lot 8a : grande réserve (Imposition des mains) : on choisit combien de points dépenser.
-  const reserve = r.total > 10
+  const reserve = r.total > 10 || id === POINTS
   const n = Math.min(nombre, r.restants)
   const regle = regleDe(p, r)
   const utiliser = () => {
@@ -66,7 +68,7 @@ export function FeuilleCapacite({ id, onFermer }: Fermer & { id: string }) {
     <Feuille titre={r.nom} sousTitre={`${r.restants} sur ${r.total} · ${rechargeTexte(r)}`} onFermer={onFermer}>
       <div className="champ-ligne"><span className="etiquette">Utilisations</span><Pastilles libelle={r.nom} total={r.total} restants={r.restants} /></div>
       {RAPPEL[id] && <p>{RAPPEL[id](p).long}</p>}
-      {id === 'rage' && p.modes?.includes('rage')
+      {id === 'restauration-magique' ? <RestaurationMagique disponible={r.restants > 0} a={a} /> : id === 'rage' && p.modes?.includes('rage')
         ? <Bouton variante="contour" large onClick={() => modifier((q) => ({ ...q, modes: (q.modes ?? []).filter((m) => m !== 'rage') }))}>Mettre fin à la rage</Bouton>
         : <>
           {reserve && r.restants > 0 && <Compteur libelle="Points à dépenser" valeur={n} min={1} max={r.restants} onChange={setNombre} />}
@@ -81,8 +83,77 @@ export function FeuilleCapacite({ id, onFermer }: Fermer & { id: string }) {
         </p>
       )}
       {r.restants === 0 && !a.possible && <p className="doux">Plus d’utilisation : {r.recharge === 'repos-court' || r.reposCourt ? 'repos court ou long' : 'repos long'}.</p>}
+      {id === POINTS && <Sorcellerie a={a} />}
       {regle && <TexteRegle famille={regle.famille} regle={{ cle: regle.cle }} />}
     </Feuille>
+  )
+}
+
+// Lot 8b (reco validée) : la conversion points ↔ emplacements se fait dans la feuille des points de sorcellerie.
+function Sorcellerie({ a }: { a: ReturnType<typeof useAnnuler> }) {
+  const p = usePerso()
+  const modifier = useModifier()
+  const [fait, setFait] = useState<string | null>(null)
+  const appliquer = (q: Personnage | null, texte: string) => { if (!q) return; a.retenir(p); modifier(() => q); setFait(texte) }
+  const pts = ressources(p).find((x) => x.id === POINTS)!
+  const creables = creationsPossibles(p)
+  const convertibles = emplacements(p).filter((e) => e.restants > 0)
+  return (
+    <div className="pile">
+      <h3 className="sous-titre">Créer un emplacement</h3>
+      <div className="puces-choix">
+        {creables.map((c) => (
+          <button key={c.niveau} className="puce-choix" disabled={!c.possible} onClick={() => appliquer(creerEmplacement(p, c.niveau), `Emplacement du niveau ${c.niveau} créé (${c.cout} points).`)}>
+            Niv. {c.niveau} · {c.cout} pts
+          </button>
+        ))}
+      </div>
+      <h3 className="sous-titre">Convertir un emplacement en points</h3>
+      {convertibles.length ? (
+        <div className="puces-choix">
+          {convertibles.map((e) => (
+            <button key={e.niveau} className="puce-choix" disabled={pts.restants >= pts.total} onClick={() => appliquer(convertirEmplacement(p, e.niveau), `Emplacement du niveau ${e.niveau} converti en ${e.niveau} point${e.niveau > 1 ? 's' : ''}.`)}>
+              Niv. {e.niveau} → +{e.niveau} pts
+            </button>
+          ))}
+        </div>
+      ) : <p className="doux">Aucun emplacement disponible.</p>}
+      {pts.restants >= pts.total && convertibles.length > 0 && <p className="doux">Ta réserve est pleine : rien à convertir.</p>}
+      {a.possible && fait && <p className="resultat-usage">{fait} <LienAnnuler a={a} /></p>}
+      <p className="doux">Les emplacements créés disparaissent au repos long.</p>
+    </div>
+  )
+}
+
+// Restauration magique : on choisit les emplacements dépensés à récupérer (somme des niveaux ≤ budget, aucun du 6e niveau ou plus).
+function RestaurationMagique({ disponible, a }: { disponible: boolean; a: ReturnType<typeof useAnnuler> }) {
+  const p = usePerso()
+  const modifier = useModifier()
+  const [choix, setChoix] = useState<Record<number, number>>({})
+  const budget = budgetRestauration(p)
+  const somme = Object.entries(choix).reduce((s, [n, k]) => s + Number(n) * k, 0)
+  const depenses = emplacements(p).filter((e) => e.niveau < 6 && e.total > e.restants)
+  const recuperer = () => {
+    const q = restaurationMagique(p, choix)
+    const u = q && utiliserRessource(q, 'restauration-magique', lancer)
+    if (!u) return
+    a.retenir(p)
+    modifier(() => u.perso)
+    setChoix({})
+  }
+  if (a.possible) return <p className="resultat-usage">Emplacements récupérés. <LienAnnuler a={a} /></p>
+  if (!disponible) return null
+  if (!depenses.length) return <p className="doux">Aucun emplacement dépensé à récupérer.</p>
+  return (
+    <>
+      <p className="doux">Choisis les emplacements à récupérer : {somme} niveau{somme > 1 ? 'x' : ''} sur {budget} au plus.</p>
+      {depenses.map((e) => (
+        <Compteur key={e.niveau} libelle={`Niveau ${e.niveau}`} valeur={choix[e.niveau] ?? 0} min={0}
+          max={Math.min(e.total - e.restants, (choix[e.niveau] ?? 0) + Math.floor((budget - somme) / e.niveau))}
+          onChange={(k) => setChoix((c) => ({ ...c, [e.niveau]: k }))} />
+      ))}
+      <Bouton variante="plein" large desactive={somme === 0} onClick={recuperer}>Récupérer ces emplacements</Bouton>
+    </>
   )
 }
 

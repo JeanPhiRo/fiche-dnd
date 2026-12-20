@@ -75,6 +75,12 @@ export function emplacements(p: Personnage): Emplacement[] {
     return { niveau: i + 1, total, restants: Math.max(0, total - (p.emplacementsDepenses[String(i + 1)] ?? 0)) }
   })
 }
+// Pour un résumé : « 4 · 3 · 2 », ou « 3 du 5e niveau (pacte) ».
+export function texteEmplacements(p: Personnage): string {
+  const e = emplacements(p)
+  const pacte = e.find((x) => x.pacte)
+  return pacte ? `${pacte.total} du ${pacte.niveau}${pacte.niveau === 1 ? 'er' : 'e'} niveau (pacte)` : e.map((x) => x.total).join(' · ')
+}
 const cleEmplacement = (e: Emplacement) => (e.pacte ? CLE_PACTE : String(e.niveau))
 
 export function depenserEmplacement(p: Personnage, niveau: number): Personnage['emplacementsDepenses'] | null {

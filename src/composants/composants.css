@@ -31,6 +31,7 @@ button.ressource b { color: var(--or); }
 .etoile.pleine svg { fill: var(--or); }
 .puce-danger { color: var(--danger); border-width: 1.5px; }
 .puce:disabled { cursor: default; }
+.puce-choix:disabled { opacity: .45; cursor: default; }
 button.puce { background: transparent; cursor: pointer; min-height: 32px; }
 .marque.expertise { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--or); }
 .carac-principale { border-color: var(--or); }

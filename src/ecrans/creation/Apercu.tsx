@@ -12,7 +12,8 @@ export type Vu =
   | { type: 'outil'; id: string; nom: string }
   | { type: 'sort'; id: string; nom: string }
   | { type: 'don'; id: string; nom: string }
-  | { type: 'option'; cle: string; nom: string } // option d'aptitude de classe (Ordre divin…) : extrait du texte de l'aptitude
+  // option d'aptitude de classe (Ordre divin…) : extrait du texte de l'aptitude ; entier : l'option a son propre texte (manifestation, métamagie)
+  | { type: 'option'; cle: string; nom: string; entier?: boolean }
 
 const COURT = 220
 
@@ -71,7 +72,7 @@ export function Apercu({ vu, onFermer }: { vu: Vu; onFermer: () => void }) {
       {vu.type === 'competence' && <TexteFamille famille="competences" cle={vu.id} />}
       {vu.type === 'outil' && <TexteFamille famille="equipement" cle={`objet:${vu.id}`} />}
       {vu.type === 'don' && <TexteFamille famille="origines" cle={`don:${vu.id}`} />}
-      {vu.type === 'option' && <TexteFamille famille="classes" cle={vu.cle} option={vu.nom} />}
+      {vu.type === 'option' && <TexteFamille famille="classes" cle={vu.cle} option={vu.entier ? undefined : vu.nom} />}
       {vu.type === 'sort' && <TexteSort id={vu.id} />}
     </div>
   )

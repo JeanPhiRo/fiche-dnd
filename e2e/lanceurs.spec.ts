@@ -75,3 +75,38 @@ test('barde : Inspiration bardique sur Combat, Touche-à-tout plus tard', async 
   await accessible(page, 'feuille Inspiration bardique')
   expect(erreurs).toEqual([])
 })
+
+// Lot 8b.
+test('magicien : grimoire à la création, ajout d’un sort trouvé', async ({ page }) => {
+  const erreurs = await ouvrir(page)
+  await creer(page, 'Magicien', 'Sage', 'Intelligence', 'Constitution', 'Nain', 'Ysolde', 'Équipement de magicien')
+  await onglet(page, 'Sorts')
+  await page.getByRole('radio', { name: 'Niv. 1' }).click()
+  await page.getByRole('button', { name: '+ Ajouter un sort à mon grimoire' }).click()
+  await expect(page.getByText('50 po par niveau du sort', { exact: false })).toBeVisible()
+  await accessible(page, 'ajout au grimoire')
+  const avant = await page.locator('.sort-non-prepare').count()
+  await page.locator('.feuille .ligne').first().click()
+  await expect(page.locator('.sort-non-prepare')).toHaveCount(avant + 1)
+  expect(erreurs).toEqual([])
+})
+
+test('ensorceleur : sorcellerie innée sur Combat', async ({ page }) => {
+  const erreurs = await ouvrir(page)
+  await creer(page, 'Ensorceleur', 'Acolyte', 'Charisme', 'Sagesse', 'Nain', 'Kael', 'Équipement d’ensorceleur')
+  await page.locator('.ressource', { hasText: 'Sorcellerie innée' }).first().click()
+  await page.getByRole('button', { name: 'Utiliser', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByText('Sorcellerie innée').first()).toBeVisible()
+  expect(erreurs).toEqual([])
+})
+
+test('occultiste : manifestation à la création, emplacement de pacte', async ({ page }) => {
+  const erreurs = await ouvrir(page)
+  await creer(page, 'Occultiste', 'Acolyte', 'Charisme', 'Intelligence', 'Halfelin', 'Morgane', 'Équipement d’occultiste')
+  await expect(page.getByText('Emplacements de pacte', { exact: false }).first()).toBeVisible()
+  await accessible(page, 'combat de l’occultiste')
+  await onglet(page, 'Capacités')
+  await expect(page.getByText('Manifestations occultes').first()).toBeVisible()
+  expect(erreurs).toEqual([])
+})

@@ -8,7 +8,7 @@ import { useModifier, usePerso } from '../../etat/magasin'
 import { sort as sortRef } from '../../referentiel'
 import type { Sort } from '../../referentiel/schemas'
 import { maitriseDe, NOM_CARAC, signe } from '../../regles/caracteristiques'
-import { cout, effetSort, emplacements, estLanceur, estPrepare, incantation, incantationPour, preparation, sortsDeClasse, sortsDOrigine } from '../../regles/sorts'
+import { aGrimoire, ajouterAuGrimoire, cout, effetSort, emplacements, estLanceur, estPrepare, incantation, incantationPour, preparation, sortsDeClasse, sortsDOrigine, sortsPourGrimoire } from '../../regles/sorts'
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleSort } from './FeuilleSort'
 
@@ -23,18 +23,25 @@ export function Sorts() {
   const inc = incantation(p)
   const prep = preparation(p)
   const conc = p.concentration ? sortRef(p.concentration) : null
-  const niveauMax = emplacements(p).length
+  const emp = emplacements(p)
+  const niveauMax = emp.length
+  const grimoire = aGrimoire(p)
+  // Lot 8b : l'occultiste n'a des emplacements qu'au niveau de pacte ; le magicien voit son grimoire.
+  const texteEmp = (n: number) => {
+    const e = emp[n - 1]
+    return e && e.total > 0 ? ` · ${e.restants}/${e.total} emplacements${e.pacte ? ' de pacte' : ''}` : ''
+  }
 
   // Chaque niveau : d'abord les sorts préparés (marqués), puis le reste de la liste de clerc, en retrait.
   // Les sorts d'origine (espèce, Initié à la magie) sont rangés avec leur niveau, étiquetés par leur source
   // (décidé par JeanPhi le 2026-12-16 : plus d'onglet « Origine »). Un non-lanceur garde sa carte « Sorts d'origine ».
-  type Entree = { r: Sort; etiquette?: string; gratuit?: boolean; prepare: boolean; toujours?: boolean }
+  type Entree = { r: Sort; etiquette?: string; gratuit?: boolean; aVolonte?: boolean; prepare: boolean; toujours?: boolean }
   const origine = sortsDOrigine(p)
   const estOrigine = (ref: string) => origine.some((o) => o.ref === ref)
   const connus: Entree[] = p.sorts.filter((s) => s.prepare && !estOrigine(s.ref)).map((s) => ({ r: sortRef(s.ref)!, etiquette: SOURCE[s.source], prepare: true, toujours: s.toujours })).filter((x) => x.r)
   const autres: Entree[] = sortsDeClasse(p).filter((s) => !estPrepare(p, s.id) && !estOrigine(s.id)).map((r) => ({ r, prepare: false }))
   const parNom = (a: Entree, b: Entree) => a.r.nom.localeCompare(b.r.nom, 'fr')
-  const sortsOrigine: Entree[] = origine.map((o) => ({ r: sortRef(o.ref)!, etiquette: o.nomSource, gratuit: o.gratuit, prepare: true, toujours: true }))
+  const sortsOrigine: Entree[] = origine.map((o) => ({ r: sortRef(o.ref)!, etiquette: o.nomSource, gratuit: o.gratuit, aVolonte: o.aVolonte, prepare: true, toujours: true }))
     .filter((x) => x.r).sort((a, b) => a.r.niveau - b.r.niveau || parNom(a, b))
   const niveauHaut = Math.max(niveauMax, ...sortsOrigine.map((x) => x.r.niveau))
   const groupes = Array.from({ length: niveauHaut + 1 }, (_, n) => [
@@ -53,7 +60,7 @@ export function Sorts() {
     </Carte>
   )
 
-  const ligne = ({ r, etiquette, gratuit, prepare, toujours }: Entree) => {
+  const ligne = ({ r, etiquette, gratuit, aVolonte, prepare, toujours }: Entree) => {
     const e = effetSort(p, r)
     const inc = incantationPour(p, r.id)
     const droite = r.calcul.type === 'sauvegarde' ? `DD ${inc.dd}` : r.calcul.type === 'attaque' ? signe(inc.attaque) : e.soins ?? null
@@ -63,7 +70,7 @@ export function Sorts() {
         <Ligne onClick={() => setOuvert(r.id)} icone={r.calcul.degats ? 'flamme' : r.calcul.soins ? 'coeur' : 'etincelle'} cout={cout(r.incantation)}
           titre={<><span>{toujours ? <span className="marque-toujours" role="img" aria-label="toujours préparé"><Icone nom="cadenas" taille={14} /></span> : r.niveau > 0 && <span className={`marque marque-texte${prepare ? ' plein' : ''}`} aria-label={prepare ? 'préparé' : 'non préparé'} />}{r.nom}</span>
             {etiquette && <span className="doux">({etiquette})</span>}{p.concentration === r.id && <span className="badge badge-arcane">en cours</span>}</>}
-          sous={[libelleCout(r.incantation), r.portee, r.concentration ? 'concentration' : '', gratuit ? 'gratuit 1×/repos long' : ''].filter(Boolean).join(' · ')}
+          sous={[libelleCout(r.incantation), r.portee, r.concentration ? 'concentration' : '', aVolonte ? 'à volonté' : gratuit ? 'gratuit 1×/repos long' : ''].filter(Boolean).join(' · ')}
           droite={droite ? <><span className="chiffre-m">{droite}</span>{sous2 && <small>{sous2}</small>}</> : undefined} />
         {prepare ? <Epingle id={`sort:${r.id}`} nom={r.nom} /> : <span className="place-epingle" aria-hidden="true" />}
       </div>
@@ -106,8 +113,9 @@ export function Sorts() {
         <Segmente libelle="Niveau des sorts" valeur={niveauVu} onChange={setNiveauVu}
           options={groupes.flatMap((_, n) => (n === 0 && sansMineurs ? [] : [{ id: String(n), libelle: n === 0 ? 'Mineurs' : `Niv. ${n}` }]))} />
         {groupes.map((g, n) => String(n) === niveauVu && (
-          <Carte key={n} titre={n === 0 ? 'Sorts mineurs' : `Niveau ${n}`} droite={n === 0 ? 'Illimités' : `${g.filter((x) => x.prepare).length} préparés${emplacements(p)[n - 1] ? ` · ${emplacements(p)[n - 1].restants}/${emplacements(p)[n - 1].total} emplacements` : ''}`}>
+          <Carte key={n} titre={n === 0 ? 'Sorts mineurs' : `Niveau ${n}`} droite={n === 0 ? 'Illimités' : `${g.filter((x) => x.prepare).length} préparés${texteEmp(n)}`}>
             {g.map(ligne)}
+            {grimoire && n > 0 && <button className="lien" onClick={() => setOuvert('#grimoire')}>+ Ajouter un sort à mon grimoire</button>}
           </Carte>
         ))}
         <p className="legende"><span className="marque-toujours"><Icone nom="cadenas" taille={14} /></span> Toujours préparé <span className="marque plein" /> Préparé <span className="marque" /> Non préparé</p>
@@ -122,7 +130,25 @@ export function Sorts() {
           <ModifierValeur cle="attaque-sorts" libelle="Attaque de sort" lire={(q) => incantation(q).attaque} min={-5} max={20} format={signe} nommer />
         </Feuille>
       )}
-      {ouvert && ouvert !== '#incantation' && <FeuilleSort id={ouvert} onFermer={() => setOuvert(null)} />}
+      {ouvert === '#grimoire' && <FeuilleGrimoire niveau={Number(niveauVu)} onFermer={() => setOuvert(null)} />}
+      {ouvert && !ouvert.startsWith('#') && <FeuilleSort id={ouvert} onFermer={() => setOuvert(null)} />}
     </>
+  )
+}
+
+// RM54 (lot 8b) : un sort trouvé (parchemin, grimoire d'un autre) s'ajoute au grimoire. L'app ne gère pas l'or :
+// elle rappelle seulement le coût de la copie.
+function FeuilleGrimoire({ niveau, onFermer }: { niveau: number; onFermer: () => void }) {
+  const p = usePerso()
+  const modifier = useModifier()
+  const liste = sortsPourGrimoire(p).filter((s) => s.niveau === niveau).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+  return (
+    <Feuille titre="Ajouter à mon grimoire" sousTitre={`Sorts de magicien du niveau ${niveau}`} onFermer={onFermer}>
+      <p className="doux">Copier un sort trouvé prend 2 heures et coûte 50 po par niveau du sort ({2 * niveau} h et {50 * niveau} po ici). Retire l’or toi-même dans le Sac.</p>
+      {liste.length ? liste.map((s) => (
+        <Ligne key={s.id} icone="livre" titre={s.nom} sous={[s.ecole, s.portee].filter(Boolean).join(' · ')}
+          droite={<span className="lien">Ajouter</span>} onClick={() => { modifier((q) => ajouterAuGrimoire(q, [s.id])); onFermer() }} />
+      )) : <p className="doux">Tous les sorts de ce niveau sont déjà dans ton grimoire.</p>}
+    </Feuille>
   )
 }

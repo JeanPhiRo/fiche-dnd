@@ -174,7 +174,7 @@ export function blocsDeChoix(b: Brouillon, outilsConnus: string[] = []): BlocDeC
   const expertise = c.aptitudes.filter((a) => a.niveau === 1).flatMap((a) => a.effets ?? []).find((x) => x.type === 'special' && x.code === 'expertise')
   if (expertise?.type === 'special') blocs.push({ type: 'expertise', titre: 'Expertise', nombre: expertise.nombre ?? 2 })
   blocs.push({ type: 'langues', titre: 'Langues', nombre: 2, parmi: langues.filter((l) => l.rarete === 'courante' && l.id !== 'commun').map((l) => l.id) })
-  blocs.push({ type: 'equipement', source: 'classe', titre: `Équipement de ${c.nom.toLowerCase()}`, options: (['A', 'B'] as const).flatMap((k) => (c.equipement[k] ? [{ id: k, lignes: c.equipement[k]! }] : [])) })
+  blocs.push({ type: 'equipement', source: 'classe', titre: `Équipement ${/^[aeéiouy]/i.test(c.nom) ? 'd’' : 'de '}${c.nom.toLowerCase()}`, options: (['A', 'B'] as const).flatMap((k) => (c.equipement[k] ? [{ id: k, lignes: c.equipement[k]! }] : [])) })
   blocs.push({ type: 'equipement', source: 'historique', titre: `Équipement (${h.nom})`, options: (['A', 'B'] as const).flatMap((k) => (h.equipement[k] ? [{ id: k, lignes: h.equipement[k]! }] : [])) })
   return blocs
 }

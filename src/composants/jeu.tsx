@@ -66,10 +66,11 @@ export function EtoileInspiration({ disponible, taille = 30 }: { disponible: boo
   )
 }
 
-export function PastillesSort({ niveau, total, restants, onChange }: { niveau: number; total: number; restants: number; onChange?: (r: number) => void }) {
+// Lot 8b : emplacements de pacte (occultiste), tous du même niveau, rendus au repos court.
+export function PastillesSort({ niveau, total, restants, pacte, onChange }: { niveau: number; total: number; restants: number; pacte?: boolean; onChange?: (r: number) => void }) {
   return (
     <div className="ressource">
-      <span><b>Emplacements niv. {niveau}</b><small>Repos long</small></span>
+      <span><b>{pacte ? `Emplacements de pacte (niv. ${niveau})` : `Emplacements niv. ${niveau}`}</b><small>{pacte ? 'Repos court' : 'Repos long'}</small></span>
       <Pastilles libelle={`Emplacements niveau ${niveau}`} total={total} restants={restants} couleur="arcane" onChange={onChange} />
     </div>
   )
