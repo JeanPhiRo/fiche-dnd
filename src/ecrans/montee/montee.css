@@ -4,3 +4,4 @@
 .montee .puces-choix { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .montee .texte-regle { font-size: 14px; color: var(--encre-douce); padding: 0 4px 12px; white-space: pre-line; }
 .montee .pv-avant-apres { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; color: var(--or); font-weight: 600; }
+.montee .erreur-choix { color: var(--alerte); margin: 8px 0 0; font-size: 14px; }

@@ -105,6 +105,9 @@ const DESCRIPTION_CLASSE: Record<string, string> = {
   druide: 'Le gardien de la nature : il lance des sorts tirés des éléments et du monde vivant, et peut prendre la forme d’une bête.',
   paladin: 'Le guerrier lié par un serment sacré : lourdement armé, il soigne par imposition des mains, châtie ses ennemis d’une énergie divine et protège ses alliés de son aura.',
   rodeur: 'Le chasseur des terres sauvages : à l’arc ou à la lame, il traque sa proie marquée par la magie et se déplace partout avec aisance.',
+  magicien: 'L’érudit de la magie : il apprend ses sorts dans un grimoire qu’il enrichit sans cesse, et dispose de la plus vaste liste de sorts du jeu.',
+  ensorceleur: 'Le lanceur de sorts né avec la magie dans le sang : il puise dans ses points de sorcellerie pour plier ses sorts à sa volonté grâce à la métamagie.',
+  occultiste: 'Le lanceur de sorts lié par un pacte à une entité mystérieuse : peu d’emplacements, mais qui reviennent à chaque repos court, et des manifestations occultes qui lui donnent des pouvoirs permanents.',
   roublard: 'L’expert de la discrétion et des compétences : il frappe là où ça fait mal grâce à son attaque sournoise, et se tire de toutes les situations.',
 }
 
@@ -327,6 +330,8 @@ const AIDE_BLOC: Partial<Record<BlocDeChoix['type'], string>> = {
   prepares: 'Des sorts de niveau 1 que tu lances avec tes emplacements. Tu pourras en changer après un repos long.',
   langues: 'Tu les parles, les lis et les écris.',
   expertise: 'Ta maîtrise compte double sur ces compétences. Choisis parmi celles que tu maîtrises déjà.',
+  grimoire: 'Les sorts de ton grimoire. Tu prépares ensuite tes sorts parmi eux, et tu en ajouteras à chaque niveau.',
+  multiples: 'Celles qui demandent un niveau plus haut ou une autre manifestation sont grisées.',
 }
 
 function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: BlocDeChoix; nomObjet: (id: string) => string; outilsConnus: string[] }) {
@@ -395,9 +400,30 @@ function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: Bloc
             onClick={() => changer({ bottes: basculer(b.bottes, x, bloc.nombre) })} />)}
         </BlocChoix>
       )
+    case 'multiples': {
+      const pris = b.multiples?.[bloc.id] ?? []
+      return (
+        <BlocChoix titre={bloc.titre} choisis={pris.length} max={bloc.nombre} aide={aide} pied={pied}>
+          {bloc.options.map((o) => <PuceChoix key={o.id} libelle={o.nom} etat={o.grise ? 'acquise' : pris.includes(o.id) ? 'cochee' : 'libre'} raison={o.grise}
+            onClick={voir({ type: 'option', cle: `${b.classe}:${o.id}`, nom: o.nom, entier: true }, () => changer({ multiples: { ...(b.multiples ?? {}), [bloc.id]: basculer(pris, o.id, bloc.nombre) } }))} />)}
+        </BlocChoix>
+      )
+    }
+    case 'grimoire': {
+      const g = b.grimoire ?? []
+      return (
+        <BlocChoix titre={bloc.titre} choisis={g.length} max={bloc.nombre} aide={aide} pied={pied}>
+          {bloc.parmi.sort(parNom(nomSort)).map((x) => <PuceChoix key={x} libelle={nomSort(x)} etat={g.includes(x) ? 'cochee' : 'libre'}
+            onClick={voir({ type: 'sort', id: x, nom: nomSort(x) }, () => { const ng = basculer(g, x, bloc.nombre); changer({ grimoire: ng, prepares: b.prepares.filter((y) => ng.includes(y)) }) })} />)}
+        </BlocChoix>
+      )
+    }
     case 'mineurs':
     case 'prepares': {
       const cle = bloc.type
+      if (cle === 'prepares' && bloc.parmi.length === 0) return (
+        <BlocChoix titre={bloc.titre} choisis={0} max={bloc.nombre} aide="Choisis d’abord les sorts de ton grimoire : tu prépares parmi eux."><span /></BlocChoix>
+      )
       // Sorts déjà donnés par Initié à la magie : grisés (ils sont toujours préparés, inutile de les choisir deux fois).
       const parDon = new Set(Object.values(b.initie).flatMap((i) => [...i.mineurs, ...(i.sort ? [i.sort] : [])]))
       return (

@@ -17,8 +17,8 @@ export const competenceId = (nom) => {
 const liste = (t) => t.split(/, | et /).map((x) => x.trim()).filter(Boolean)
 
 // Lit la table « Aptitudes du X » : niveau, bonus, aptitudes, puis `colonnes` valeurs (et 9 emplacements si lanceur).
-function table(nomClasse, colonnes, lanceur) {
-  const d = ligne(`Aptitudes du ${nomClasse}`, ligne(`Aptitudes de classe du ${nomClasse}`))
+function table(nomClasse, colonnes, lanceur, du = 'du ') {
+  const d = ligne(`Aptitudes ${du}${nomClasse}`, ligne(`Aptitudes de classe ${du}${nomClasse}`))
   const nbFin = colonnes.length + (lanceur ? (typeof lanceur === 'number' ? lanceur : 9) : 0)
   const rangs = []
   const utilisees = new Set([d])
@@ -66,16 +66,19 @@ function sections(debut, fin, exclues = new Set()) {
   for (let i = debut; i < fin; i++) {
     const l = lignes[i]
     if (exclues.has(i)) continue
-    if (/^Liste des sorts d/.test(l.trim())) cur = null
+    // Lot 8b : les options (Métamagie, Manifestations occultes) closent aussi la dernière section.
+    if (/^Liste des sorts d/.test(l.trim()) || /^Options de (Métamagie|Manifestation occulte)$/.test(l.trim())) cur = null
     const m = l.trim().match(/^Niveau (\d+) : (.+)$/)
+    // « Niveau 9 : Communication avec » + « le protecteur » : titre coupé sur deux lignes.
+    if (m && / avec$/.test(m[2].trim())) { m[2] = `${m[2].trim()} ${lignes[i + 1].trim()}`; i++ }
     if (m) { cur = { niveau: Number(m[1]), nom: m[2].trim(), lignes: [] }; res.push(cur) } else if (cur) cur.lignes.push(l)
   }
   return res.map((s) => ({ id: slug(s.nom), niveau: s.niveau, nom: s.nom, texte: recoller(s.lignes) }))
 }
 
 // Traits de base : on lit l'encadré jusqu'à « Devenir X… ».
-function traitsDeBase(nomClasse) {
-  const d = ligne(`Traits de base du ${nomClasse}`)
+function traitsDeBase(nomClasse, du = 'du ') {
+  const d = ligne(`Traits de base ${du}${nomClasse}`)
   const t = recoller(lignes.slice(d + 1, ligne(`Devenir ${nomClasse}…`, d)))
   const champ = (debut, fin) => t.slice(t.indexOf(debut) + debut.length, fin ? t.indexOf(fin) : undefined).trim()
   const comp = champ('Maîtrises de compétence', 'Maîtrises d’arme').match(/^(\d) au choix parmi : (.+)$/)
@@ -102,9 +105,11 @@ function traitsDeBase(nomClasse) {
 
 // `def` : ce que le texte ne dit pas de façon lisible (colonnes, incantation, choix, effets).
 export function classe(def) {
-  const base = traitsDeBase(def.nom)
-  const progression = table(def.nom, def.colonnes, def.incantation ? (def.emplacementsMax ?? 9) : 0)
-  const dSec = ligne(`Aptitudes de classe du ${def.nom}`)
+  // Lot 8b : « de l’Ensorceleur », « de l’Occultiste ».
+  const du = def.du ?? 'du '
+  const base = traitsDeBase(def.nom, du)
+  const progression = table(def.nom, def.colonnes, def.incantation ? (def.emplacementsMax ?? 9) : 0, du)
+  const dSec = ligne(`Aptitudes de classe ${du}${def.nom}`)
   const dSous = ligne(def.sousClasse.repere ?? `Sous-classe de ${def.nom} : ${def.sousClasse.nom}`, dSec, true)
   const apt = sections(dSec, dSous, progression.utilisees)
   // Même nom à deux niveaux (ex. Coup brutal amélioré, 13 et 17) : le second devient « …-17 ».

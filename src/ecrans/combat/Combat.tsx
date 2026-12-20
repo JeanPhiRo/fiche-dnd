@@ -65,6 +65,9 @@ export function Combat({ versSac }: { versSac: () => void }) {
             {resist.map((r) => <PuceEtat key={r.degats} concentration libelle={`Résistance : ${r.degats}`} onClick={() => setOuvert({ resistance: r.degats })} />)}
             {p.modes?.includes('rage') && <><PuceEtat mode libelle="En rage" onClick={() => setOuvert({ capacite: 'rage' })} />
               <button className="lien" onClick={() => modifier((q) => ({ ...q, modes: (q.modes ?? []).filter((m) => m !== 'rage') }))}>Finir</button></>}
+            {/* Lot 8b : Sorcellerie innée (1 minute) : DD +1 et Avantage aux attaques de sort. */}
+            {p.modes?.includes('sorcellerie-innee') && <><PuceEtat mode libelle="Sorcellerie innée" onClick={() => setOuvert({ capacite: 'sorcellerie-innee' })} />
+              <button className="lien" onClick={() => modifier((q) => ({ ...q, modes: (q.modes ?? []).filter((m) => m !== 'sorcellerie-innee') }))}>Finir</button></>}
             {p.epuisement > 0 && <PuceEtat libelle={`Épuisement ${p.epuisement}`} onClick={() => setOuvert({ etat: 'epuisement' })} />}
             {p.etats.map((e) => <PuceEtat key={e} libelle={nomEtat(e)} onClick={() => setOuvert({ etat: e })} />)}
             {Object.keys(etatsInclus(p)).map((e) => <PuceEtat key={e} inclus libelle={nomEtat(e)} onClick={() => setOuvert({ etat: e })} />)}
@@ -103,7 +106,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
             <span><b>Dés de vie (d{ddv.faces})</b><small>À dépenser au repos court</small></span>
             <Pastilles libelle="Dés de vie" total={ddv.total} restants={ddv.restants} couleur="soin" />
           </div>
-          {emp.map((e) => <PastillesSort key={e.niveau} niveau={e.niveau} total={e.total} restants={e.restants} />)}
+          {emp.filter((e) => e.total > 0).map((e) => <PastillesSort key={e.niveau} niveau={e.niveau} total={e.total} restants={e.restants} pacte={e.pacte} />)}
           {res.map((r) => (
             <button className="ressource" key={r.id} onClick={() => setOuvert(r.id === 'conduit-divin' ? 'conduit' : { capacite: r.id })}>
               <span><b>{r.nom}</b><small>{rappelCapacite(p, r) ?? rechargeTexte(r)}</small></span>

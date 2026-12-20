@@ -38,9 +38,12 @@ export function classeArmure(p: Personnage): DetailCa {
   const v = valeurs(p)
   const dsaCon = !corps && codeActif(p, 'defense-sans-armure-con') ? modificateur(v.con) : null
   const dsaSag = !corps && !bouclier && codeActif(p, 'defense-sans-armure-sag') ? modificateur(v.sag) : null
-  const dsa = [dsaCon !== null ? { libelle: 'Constitution', valeur: dsaCon } : null, dsaSag !== null ? { libelle: 'Sagesse', valeur: dsaSag } : null]
+  // Lot 8b : Résistance draconique (ensorceleur) 10 + DEX + CHA sans armure (bouclier permis).
+  const dsaCha = !corps && codeActif(p, 'defense-sans-armure-cha') ? modificateur(v.cha) : null
+  const dsa = [dsaCon !== null ? { libelle: 'Constitution', valeur: dsaCon, titre: 'Défense sans armure' } : null, dsaSag !== null ? { libelle: 'Sagesse', valeur: dsaSag, titre: 'Défense sans armure' } : null,
+    dsaCha !== null ? { libelle: 'Charisme', valeur: dsaCha, titre: 'Écailles draconiques' } : null]
     .filter((x) => x !== null).sort((a, b) => b.valeur - a.valeur)[0]
-  if (!corps && dsa && dsa.valeur > 0) lignes.push({ libelle: 'Défense sans armure', valeur: 10 }, { libelle: 'Dextérité', valeur: dex }, dsa)
+  if (!corps && dsa && dsa.valeur > 0) lignes.push({ libelle: dsa.titre, valeur: 10 }, { libelle: 'Dextérité', valeur: dex }, { libelle: dsa.libelle, valeur: dsa.valeur })
   else if (!corps) lignes.push({ libelle: 'Sans armure', valeur: 10 }, { libelle: 'Dextérité', valeur: dex })
   else {
     lignes.push({ libelle: corps.nom, valeur: corps.ca })

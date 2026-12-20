@@ -52,7 +52,9 @@ export const dons: Record<string, Don> = parCle(donsJson as Don[])
 export const langues = languesJson as Langue[]
 
 const parId = { sorts: index(sorts), armes: index(armes), armures: index(armures) }
-export const sort = (id: string) => parId.sorts.get(id)
+// Lot 8b : « œ » est devenu « oe » dans les identifiants (« il-du-mage » → « oeil-du-mage ») ; les anciens restent lisibles.
+const ALIAS_SORTS: Record<string, string> = { 'il-du-mage': 'oeil-du-mage', 'mauvais-il': 'mauvais-oeil' }
+export const sort = (id: string) => parId.sorts.get(ALIAS_SORTS[id] ?? id)
 export const arme = (id: string) => parId.armes.get(id)
 export const armure = (id: string) => parId.armures.get(id)
 

@@ -78,7 +78,8 @@ export const Effet = z.discriminatedUnion('type', [
     choix: z.number().int().optional(),
     parmi: z.array(z.string()).optional(),
   }),
-  z.object({ type: z.literal('sort'), sort: z.string(), niveau: z.number().int().optional(), toujoursPrepare: z.boolean().optional(), gratuit: Recharge.optional() }),
+  // Lot 8b : « a-volonte » = lancé sans emplacement, sans limite (manifestations occultes).
+  z.object({ type: z.literal('sort'), sort: z.string(), niveau: z.number().int().optional(), toujoursPrepare: z.boolean().optional(), gratuit: z.enum(['repos-court', 'repos-long', 'a-volonte']).optional() }),
   z.object({ type: z.literal('resistance'), degats: z.string() }),
   z.object({
     type: z.literal('utilisations'),
@@ -93,7 +94,17 @@ export const Effet = z.discriminatedUnion('type', [
 ])
 export type Effet = z.infer<typeof Effet>
 
-const Option = z.object({ id: z.string(), nom: z.string(), description: z.string().optional(), effets: z.array(Effet).optional() })
+// Lot 8b (RM56) : une option peut avoir un prérequis (niveau de classe, autre option, texte), un coût et être répétable.
+const Option = z.object({
+  id: z.string(),
+  nom: z.string(),
+  description: z.string().optional(),
+  effets: z.array(Effet).optional(),
+  prerequis: z.object({ niveau: z.number().int().optional(), option: z.string().optional(), texte: z.string().optional() }).optional(),
+  cout: z.number().int().optional(),
+  repetable: z.boolean().optional(),
+})
+export type Option = z.infer<typeof Option>
 const Trait = z.object({
   id: z.string(),
   nom: z.string(),
@@ -101,6 +112,9 @@ const Trait = z.object({
   niveau: z.number().int().min(1).max(20).optional(),
   effets: z.array(Effet).optional(),
   options: z.array(Option).optional(),
+  // Lot 8b : plusieurs options à choisir. Un nombre : autant à chaque fois que l'aptitude revient dans la table
+  // (Métamagie : 2 au niveau 2, 10 et 17) ; une colonne : le total de la table (Manifestations occultes).
+  choixMultiples: z.union([z.number().int(), z.object({ colonne: z.string() })]).optional(),
   caracteristiqueIncantation: z.array(Carac).optional(),
 })
 export const Aptitude = Trait.extend({ niveau: z.number().int().min(1).max(20) })
@@ -134,7 +148,8 @@ export const Classe = z.object({
   // Moine : un outil d'artisan ou un instrument de musique au choix (maîtrise et équipement A).
   outilAuChoix: z.literal('artisan-ou-instrument').optional(),
   equipement: Equipement,
-  incantation: z.object({ caracteristique: Carac, focaliseur: z.string(), preparation: z.string(), liste: z.string() }).optional(),
+  // Lot 8b : grimoire (magicien, RM54), magie de pacte (occultiste, RM55).
+  incantation: z.object({ caracteristique: Carac, focaliseur: z.string(), preparation: z.string(), liste: z.string(), grimoire: z.boolean().optional(), pacte: z.boolean().optional() }).optional(),
   colonnes: z.array(z.object({ id: z.string(), nom: z.string() })),
   sousClasseNiveau: z.number().int(),
   sousClasses: z.array(z.string()).min(1),

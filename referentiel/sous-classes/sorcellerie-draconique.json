@@ -1,0 +1,133 @@
+{
+  "id": "sorcellerie-draconique",
+  "classe": "ensorceleur",
+  "nom": "Sorcellerie draconique",
+  "sortsToujoursPrepares": {
+    "3": [
+      "injonction",
+      "modification-d-apparence",
+      "orbe-chromatique",
+      "souffle-du-dragon"
+    ],
+    "5": [
+      "terreur",
+      "vol"
+    ],
+    "7": [
+      "charme-monstre",
+      "oeil-du-mage"
+    ],
+    "9": [
+      "convocation-de-dragon",
+      "mythes-et-legendes"
+    ]
+  },
+  "aptitudes": [
+    {
+      "id": "resistance-draconique",
+      "niveau": 3,
+      "nom": "Résistance draconique",
+      "effets": [
+        {
+          "type": "bonus",
+          "cible": "pv-max-par-niveau",
+          "valeur": 1
+        },
+        {
+          "type": "special",
+          "code": "defense-sans-armure-cha"
+        }
+      ]
+    },
+    {
+      "id": "sorts-draconiques",
+      "niveau": 3,
+      "nom": "Sorts draconiques"
+    },
+    {
+      "id": "affinite-elementaire",
+      "niveau": 6,
+      "nom": "Affinité élémentaire",
+      "options": [
+        {
+          "id": "affinite-acide",
+          "nom": "Acide",
+          "effets": [
+            {
+              "type": "resistance",
+              "degats": "acide"
+            }
+          ]
+        },
+        {
+          "id": "affinite-feu",
+          "nom": "Feu",
+          "effets": [
+            {
+              "type": "resistance",
+              "degats": "feu"
+            }
+          ]
+        },
+        {
+          "id": "affinite-foudre",
+          "nom": "Foudre",
+          "effets": [
+            {
+              "type": "resistance",
+              "degats": "foudre"
+            }
+          ]
+        },
+        {
+          "id": "affinite-froid",
+          "nom": "Froid",
+          "effets": [
+            {
+              "type": "resistance",
+              "degats": "froid"
+            }
+          ]
+        },
+        {
+          "id": "affinite-poison",
+          "nom": "Poison",
+          "effets": [
+            {
+              "type": "resistance",
+              "degats": "poison"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ailes-draconiques",
+      "niveau": 14,
+      "nom": "Ailes draconiques",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": 1,
+          "recharge": "repos-long"
+        }
+      ]
+    },
+    {
+      "id": "compagnon-draconique",
+      "niveau": 18,
+      "nom": "Compagnon draconique",
+      "caracteristiqueIncantation": [
+        "cha"
+      ],
+      "effets": [
+        {
+          "type": "sort",
+          "sort": "convocation-de-dragon",
+          "toujoursPrepare": true,
+          "gratuit": "repos-long"
+        }
+      ]
+    }
+  ]
+}

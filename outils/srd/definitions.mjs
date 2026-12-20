@@ -305,3 +305,119 @@ export const BARDE = {
     },
   },
 }
+
+// ---------- Lot 8b : magicien, ensorceleur, occultiste ----------
+// Les options (métamagies, manifestations) sont lues dans le SRD par outils/classes-lot8b.mjs ;
+// ici, seulement ce que l'app en calcule (effets) et ce que le texte ne dit pas de façon lisible.
+const gratuit = (id, extra = {}) => sort(id, { gratuit: 'a-volonte', ...extra })
+
+export const MAGICIEN = {
+  id: 'magicien',
+  nom: 'Magicien',
+  incantation: { caracteristique: 'int', focaliseur: 'focaliseur-arcanique', preparation: 'repos-long', liste: 'magicien', grimoire: true },
+  colonnes: [{ id: 'sorts-mineurs', nom: 'Sorts mineurs' }, { id: 'sorts-prepares', nom: 'Sorts préparés' }],
+  aptitudes: {
+    'restauration-magique': { effets: [utilisations(1, 'repos-long'), { type: 'special', code: 'restauration-magique' }] },
+    erudition: { effets: [{ type: 'special', code: 'expertise', nombre: 1 }] },
+    'amelioration-de-caracteristique': don('don-general'),
+    'faveur-epique': don('don-epique'),
+  },
+  sousClasse: {
+    id: 'evocateur',
+    nom: 'Évocateur',
+    repere: 'Sous-classe de Magicien : Évocateur',
+    fin: 'Moine',
+    aptitudes: {
+      'evocateur-erudit': { effets: [{ type: 'special', code: 'evocateur-erudit' }] },
+      'evocation-amelioree': { effets: [{ type: 'special', code: 'evocation-amelioree' }] },
+      'surcharge-magique': { effets: [utilisations(1, 'repos-long')] },
+    },
+  },
+}
+
+const AFFINITES = ['acide', 'feu', 'foudre', 'froid', 'poison']
+export const ENSORCELEUR = {
+  id: 'ensorceleur',
+  nom: 'Ensorceleur',
+  du: 'de l’',
+  incantation: { caracteristique: 'cha', focaliseur: 'focaliseur-arcanique', preparation: 'un-niveau', liste: 'ensorceleur' },
+  colonnes: [{ id: 'points-de-sorcellerie', nom: 'Points de sorcellerie' }, { id: 'sorts-mineurs', nom: 'Sorts mineurs' }, { id: 'sorts-prepares', nom: 'Sorts préparés' }],
+  aptitudes: {
+    'sorcellerie-innee': { effets: [utilisations(2, 'repos-long'), { type: 'special', code: 'sorcellerie-innee' }] },
+    'reserve-arcanique': { effets: [utilisations({ colonne: 'points-de-sorcellerie' }, 'repos-long'), { type: 'special', code: 'points-de-sorcellerie' }] },
+    metamagie: { choixMultiples: 2 },
+    'amelioration-de-caracteristique': don('don-general'),
+    'restauration-ensorcelee': { effets: [utilisations(1, 'repos-long'), { type: 'special', code: 'restauration-ensorcelee' }] },
+    'faveur-epique': don('don-epique'),
+  },
+  sousClasse: {
+    id: 'sorcellerie-draconique',
+    nom: 'Sorcellerie draconique',
+    repere: 'Sous-classe d’Ensorceleur :',
+    fin: 'Guerrier',
+    sortsToujoursPrepares: {
+      3: ['injonction', 'modification-d-apparence', 'orbe-chromatique', 'souffle-du-dragon'],
+      5: ['terreur', 'vol'],
+      7: ['charme-monstre', 'oeil-du-mage'],
+      9: ['convocation-de-dragon', 'mythes-et-legendes'],
+    },
+    aptitudes: {
+      'resistance-draconique': { effets: [{ type: 'bonus', cible: 'pv-max-par-niveau', valeur: 1 }, { type: 'special', code: 'defense-sans-armure-cha' }] },
+      'affinite-elementaire': { options: AFFINITES.map((d) => ({ id: `affinite-${d}`, nom: d[0].toUpperCase() + d.slice(1), effets: [{ type: 'resistance', degats: d }] })) },
+      'ailes-draconiques': { effets: [utilisations(1, 'repos-long')] },
+      'compagnon-draconique': { caracteristiqueIncantation: ['cha'], effets: [sort('convocation-de-dragon', { gratuit: 'repos-long' })] },
+    },
+  },
+}
+
+// Manifestations que l'app calcule : un sort à volonté (ou 1 fois par repos long), une attaque de plus.
+const MANIFESTATIONS = {
+  'armure-d-ombres': [gratuit('armure-du-mage')],
+  'mille-visages': [gratuit('deguisement')],
+  'maitre-des-formes': [gratuit('modification-d-apparence')],
+  'maitre-des-ombres': [gratuit('invisibilite')],
+  'murmures-de-la-tombe': [gratuit('communication-avec-les-morts')],
+  'pacte-de-la-chaine': [gratuit('appel-de-familier')],
+  'pas-aerien': [gratuit('levitation')],
+  'royaumes-lointains': [gratuit('oeil-du-mage')],
+  'saut-d-outre-monde': [gratuit('saut')],
+  'vigueur-fielonne': [gratuit('simulacre-de-vie')],
+  'visions-embrumees': [gratuit('image-silencieuse')],
+  'present-des-profondeurs': [sort('respiration-aquatique', { gratuit: 'repos-long' })],
+  'decharge-dechirante': [{ type: 'special', code: 'decharge-dechirante' }],
+}
+export const OCCULTISTE = {
+  id: 'occultiste',
+  nom: 'Occultiste',
+  du: 'de l’',
+  emplacementsMax: 0,
+  incantation: { caracteristique: 'cha', focaliseur: 'focaliseur-arcanique', preparation: 'un-niveau', liste: 'occultiste', pacte: true },
+  colonnes: [{ id: 'manifestations', nom: 'Manifestations occultes' }, { id: 'sorts-mineurs', nom: 'Sorts mineurs' }, { id: 'sorts-prepares', nom: 'Sorts préparés' },
+    { id: 'emplacements-pacte', nom: 'Emplacements de sort' }, { id: 'niveau-pacte', nom: 'Niveau des emplacements' }],
+  alias: Object.fromEntries([6, 7, 8, 9].map((n) => [`arcanum-mystique-sort-du-${n}e-niveau`, 'arcanum-mystique'])),
+  manifestations: MANIFESTATIONS,
+  aptitudes: {
+    'manifestations-occultes': { choixMultiples: { colonne: 'manifestations' }, caracteristiqueIncantation: ['cha'] },
+    'rouerie-magique': { effets: [utilisations(1, 'repos-long'), { type: 'special', code: 'rouerie-magique' }] },
+    'amelioration-de-caracteristique': don('don-general'),
+    'communication-avec-le-protecteur': { caracteristiqueIncantation: ['cha'], effets: [sort('contact-avec-les-plans', { gratuit: 'repos-long' })] },
+    'arcanum-mystique': { caracteristiqueIncantation: ['cha'], effets: [{ type: 'special', code: 'arcanum-mystique' }] },
+    'faveur-epique': don('don-epique'),
+  },
+  sousClasse: {
+    id: 'protecteur-fielon',
+    nom: 'Protecteur Fiélon',
+    repere: 'Sous-classe d’Occultiste :',
+    fin: 'Paladin',
+    sortsToujoursPrepares: {
+      3: ['injonction', 'mains-brulantes', 'rayon-ardent', 'suggestion'],
+      5: ['boule-de-feu', 'nuage-nauseabond'],
+      7: ['bouclier-de-feu', 'mur-de-feu'],
+      9: ['fleau-d-insectes', 'quete'],
+    },
+    aptitudes: {
+      'chance-du-tenebreux': { effets: [utilisations({ carac: 'cha' }, 'repos-long')] },
+      'traversee-des-enfers': { effets: [utilisations(1, 'repos-long')] },
+    },
+  },
+}

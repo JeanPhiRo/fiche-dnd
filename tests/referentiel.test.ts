@@ -35,8 +35,8 @@ describe('Référentiel SRD 5.2.1 FR : schémas et volumes', () => {
     expect(etats.length).toBe(17) // 14 états + Épuisement + Concentration et Résistance (règles)
     expect(competences.length).toBe(18)
     for (const c of competences) expect((textesCompetences as Record<string, string>)[c.id]?.length, c.id).toBeGreaterThan(20)
-    expect(Object.keys(classes).sort()).toEqual(['barbare', 'barde', 'clerc', 'druide', 'guerrier', 'moine', 'paladin', 'rodeur', 'roublard'])
-    expect(Object.keys(sousClasses).sort()).toEqual(['cercle-de-la-terre', 'champion', 'chasseur', 'college-du-savoir', 'credo-de-la-paume', 'domaine-de-la-vie', 'serment-de-devotion', 'voie-du-berserker', 'voleur'])
+    expect(Object.keys(classes).sort()).toEqual(['barbare', 'barde', 'clerc', 'druide', 'ensorceleur', 'guerrier', 'magicien', 'moine', 'occultiste', 'paladin', 'rodeur', 'roublard'])
+    expect(Object.keys(sousClasses).sort()).toEqual(['cercle-de-la-terre', 'champion', 'chasseur', 'college-du-savoir', 'credo-de-la-paume', 'domaine-de-la-vie', 'evocateur', 'protecteur-fielon', 'serment-de-devotion', 'sorcellerie-draconique', 'voie-du-berserker', 'voleur'])
     expect(Object.keys(especes).length).toBe(9)
     expect(Object.keys(historiques).sort()).toEqual(['acolyte', 'criminel', 'sage', 'soldat'])
     expect(Object.keys(dons).length).toBe(17)
@@ -99,7 +99,7 @@ describe('Référentiel : les références tiennent', () => {
     for (const o of eq) if (o.type === 'materiel') (o.contenu ?? []).forEach(verifier)
     // Seul objet libre accepté : les bourses du Criminel, absentes des tables du SRD.
     const libres = [...valeurs(classes), ...valeurs(historiques)].flatMap((x) => Object.values(x.equipement).flat()).filter((l) => 'nom' in l)
-    expect(libres).toEqual([{ nom: 'Bourses', quantite: 2 }])
+    expect(libres).toEqual([{ nom: 'Grimoire', quantite: 1 }, { nom: 'Bourses', quantite: 2 }])
   })
 
   it('chaque élément a son texte, chargé à la demande', async () => {

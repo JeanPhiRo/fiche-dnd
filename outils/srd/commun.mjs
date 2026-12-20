@@ -26,7 +26,7 @@ export function recoller(morceaux) {
 }
 
 export const slug = (s) =>
-  s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  s.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 export const ecrire = (nom, donnees) => {
   writeFileSync(new URL(nom, SORTIE), JSON.stringify(donnees, null, 2) + '\n')

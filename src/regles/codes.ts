@@ -37,6 +37,17 @@ export const CODES: Record<string, { traitement: 'calcul' | 'choix' | 'texte'; o
   'touche-a-tout': { traitement: 'calcul', ou: 'caracteristiques.ts : competencesCalculees et defense.ts : initiative (moitié de la maîtrise)' },
   'secrets-magiques': { traitement: 'calcul', ou: 'sorts.ts : sortsDeClasse (listes du Barde, du Clerc, du Druide et du Magicien)' },
   'mage-primitif-competences': { traitement: 'calcul', ou: 'caracteristiques.ts : competencesCalculees (Arcanes, Nature)' },
+  // Lot 8b : magicien, ensorceleur, occultiste.
+  'restauration-magique': { traitement: 'calcul', ou: 'feuille de ressource : emplacements récupérés (somme ≤ moitié du niveau, arrondie au supérieur, pas de 6e+)' },
+  'evocateur-erudit': { traitement: 'calcul', ou: 'montee.ts : besoinsMontee (sorts d’Évocation en plus dans le grimoire)' },
+  'evocation-amelioree': { traitement: 'calcul', ou: 'sorts.ts : effetSort (+ Intelligence aux dégâts des sorts d’Évocation de Magicien)' },
+  'sorcellerie-innee': { traitement: 'calcul', ou: 'mode « sorcellerie-innee » : DD des sorts +1 (sorts.ts : incantation), rappel de l’Avantage' },
+  'points-de-sorcellerie': { traitement: 'calcul', ou: 'feuille de ressource : créer un emplacement ou convertir un emplacement en points (sorcellerie.ts)' },
+  'restauration-ensorcelee': { traitement: 'calcul', ou: 'feuille de ressource : rend la moitié du niveau d’ensorceleur en points de sorcellerie' },
+  'defense-sans-armure-cha': { traitement: 'calcul', ou: 'defense.ts : classeArmure (10 + DEX + CHA sans armure, bouclier permis)' },
+  'decharge-dechirante': { traitement: 'calcul', ou: 'sorts.ts : effetSort (+ Charisme aux dégâts de Décharge occulte)' },
+  'rouerie-magique': { traitement: 'calcul', ou: 'feuille de ressource : rend la moitié des emplacements de pacte (tous au niveau 20)' },
+  'arcanum-mystique': { traitement: 'choix', ou: 'sorts de niveau 6 à 9 choisis à la montée (p.choix « arcanum-N »), gratuits 1×/repos long' },
   // L'app ne suit pas les tours de combat : rappel en texte seulement (décision du lot 2).
   'inspiration-debut-de-tour': { traitement: 'texte', ou: 'Héros du champ d’honneur, affiché en texte' },
   'impact-divin': { traitement: 'texte', ou: 'Impacts bénis : 1d8 nécrotiques ou radiants une fois par tour, affiché en texte' },

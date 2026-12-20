@@ -15,7 +15,7 @@ import { CARACS, maitriseDe, modificateur, NOM_CARAC, niveauTotal, signe, valeur
 import { bottesMax, critiqueSur, nombreAttaques } from '../../regles/combat'
 import { pvMax } from '../../regles/defense'
 import { conduitDivin } from '../../regles/repos'
-import { emplacements, estLanceur, incantation, preparation, sortsMineursMax } from '../../regles/sorts'
+import { aPacte, estLanceur, incantation, preparation, sortsMineursMax, texteEmplacements } from '../../regles/sorts'
 import {
   augmentationDuDon, besoinsMontee, choixVide, copieDe, etapesMontee, manqueMontee, monterNiveau, pvDuNiveau, sortsDeSousClasse,
   type Besoins, type ChoixMontee, type Etape,
@@ -244,6 +244,7 @@ function EtapeChoix({ b, ch, changer }: Props) {
           </div>
         )
       })}
+      {b.multiples.map((m) => <BlocMultiples key={m.id} m={m} classe={b.classe} ch={ch} changer={changer} />)}
       {b.expertise && (
         <BlocChoix titre={`Expertise : ${b.expertise.nombre} compétences`} choisis={ch.expertises?.length ?? 0} max={b.expertise.nombre}>
           <p className="doux">Ta maîtrise compte double sur ces compétences. Seules celles que tu maîtrises sont proposées.</p>
@@ -255,6 +256,29 @@ function EtapeChoix({ b, ch, changer }: Props) {
   )
 }
 const nomCompetence = (id: string) => COMPETENCES.find((c) => c.id === id)?.nom ?? id
+
+// Lot 8b (RM56) : métamagies, manifestations. On garde ses options, on en ajoute, et on peut en remplacer une.
+function BlocMultiples({ m, classe, ch, changer }: { m: Besoins['multiples'][number]; classe: string; ch: ChoixMontee; changer: (x: Partial<ChoixMontee>) => void }) {
+  const [vu, setVu] = useState<Vu | null>(null)
+  const pris = ch.multiples?.[m.id] ?? m.actuels
+  const erreur = m.erreur(pris)
+  const basculerOption = (id: string) => {
+    const liste = pris.includes(id) ? pris.filter((x) => x !== id) : pris.length < m.nombre ? [...pris, id] : pris
+    changer({ multiples: { ...(ch.multiples ?? {}), [m.id]: liste } })
+  }
+  return (
+    <BlocChoix titre={`${m.nom} : ${m.nombre - m.actuels.length} de plus`} choisis={pris.length} max={m.nombre}
+      aide={m.actuels.length ? 'Tu peux aussi en remplacer une : décoche-la, puis choisis-en une autre.' : undefined}
+      pied={<>{vu && <Apercu vu={vu} onFermer={() => setVu(null)} />}{pris.length === m.nombre && erreur && <p className="erreur-choix">{erreur}</p>}</>}>
+      {m.options.map((o) => {
+        const raison = o.grise // recalculé avec la liste en cours : une option peut en ouvrir une autre
+        const coche = pris.includes(o.id)
+        return <PuceChoix key={o.id} libelle={o.cout ? `${o.nom} · ${o.cout} pt${o.cout > 1 ? 's' : ''}` : o.nom} etat={coche ? 'cochee' : raison ? 'acquise' : 'libre'} raison={raison}
+          onClick={() => { setVu({ type: 'option', cle: `${classe}:${o.id}`, nom: o.nom, entier: true }); basculerOption(o.id) }} />
+      })}
+    </BlocChoix>
+  )
+}
 
 // Description courte : écrite pour l'app (SRD) ou venue du pack (« sous-classe:description »).
 function DescriptionSousClasse({ id }: { id: string }) {
@@ -275,6 +299,17 @@ function EtapeSorts({ p, b, ch, changer }: Props) {
         <BlocSorts titre={`Sorts mineurs : ${b.mineurs.nombre} de plus`} aide="Des sorts que tu lances à volonté, sans dépenser d’emplacement."
           parmi={[...b.mineurs.parmi].sort(parNom(nomSort))} choisis={ch.mineurs} max={b.mineurs.nombre} libelle={nomSort}
           onChange={(mineurs) => changer({ mineurs })} />
+      )}
+      {b.grimoire && (
+        <BlocSorts titre={`Grimoire : ${b.grimoire.nombre} sorts de plus (jusqu’au niveau ${b.niveauSortMax})`}
+          aide={b.grimoire.evocation ? `Dont au moins ${b.grimoire.evocation} sort${b.grimoire.evocation > 1 ? 's' : ''} d’Évocation (Évocateur érudit), gratuit${b.grimoire.evocation > 1 ? 's' : ''}.` : 'Tu les recopies dans ton grimoire. Tu pourras ensuite les préparer.'}
+          parmi={[...b.grimoire.parmi].sort(parNiveau)} choisis={ch.grimoire ?? []} max={b.grimoire.nombre} libelle={(x) => `${nomSort(x)} · niv. ${sort(x)?.niveau}${sort(x)?.ecole === 'Évocation' ? ' · Évocation' : ''}`}
+          onChange={(grimoire) => changer({ grimoire, prepares: ch.prepares.filter((x) => (p.grimoire ?? []).includes(x) || grimoire.includes(x)) })} />
+      )}
+      {b.arcanum && (
+        <BlocSorts titre={`Arcanum mystique : un sort du ${b.arcanum.niveau}e niveau`} aide="Tu le lances une fois par repos long, sans dépenser d’emplacement."
+          parmi={[...b.arcanum.parmi].sort(parNom(nomSort))} choisis={ch.arcanum ? [ch.arcanum] : []} max={1} libelle={nomSort}
+          onChange={(ids) => changer({ arcanum: ids[ids.length - 1] })} />
       )}
       {b.prepares && (
         <BlocSorts titre={`Sorts à préparer : ${b.prepares.nombre} de plus (jusqu’au niveau ${b.niveauSortMax})`} aide="Des sorts que tu lances avec tes emplacements. Tu pourras en changer après un repos long."
@@ -312,7 +347,7 @@ function Recapitulatif({ p, b, ch }: Props) {
     const i0 = incantation(p), i1 = incantation(q)
     si('DD des sorts', i0.dd, i1.dd)
     si('Attaque des sorts', signe(i0.attaque), signe(i1.attaque))
-    si('Emplacements', emplacements(p).map((e) => e.total).join(' · '), emplacements(q).map((e) => e.total).join(' · '), 'par niveau de sort')
+    si('Emplacements', texteEmplacements(p), texteEmplacements(q), aPacte(q) ? 'rendus au repos court' : 'par niveau de sort')
     si('Sorts mineurs', sortsMineursMax(p), sortsMineursMax(q))
     si('Sorts préparés', preparation(p).affiche, preparation(q).affiche, 'dont toujours préparés')
     si('Conduit divin', conduitDivin(p).total, conduitDivin(q).total, 'utilisations')
@@ -327,6 +362,10 @@ function Recapitulatif({ p, b, ch }: Props) {
     ...b.options.flatMap((o) => (ch.options[o.id] ? [`${o.nom} : ${o.options.find((x) => x.id === ch.options[o.id])?.nom}`] : [])),
     ...(ch.donStyle ? [`Style de combat : ${nomDon(ch.donStyle)}`] : []),
     ...ch.bottes.map((x) => `Botte d’arme : ${arme(x)?.nom} (${arme(x)?.botte})`),
+    ...b.multiples.flatMap((m) => (ch.multiples?.[m.id] ?? m.actuels).filter((x) => !m.actuels.includes(x)).map((x) => `${m.nom} : ${m.options.find((o) => o.id === x)?.nom ?? x}`)),
+    ...b.multiples.flatMap((m) => m.actuels.filter((x) => !(ch.multiples?.[m.id] ?? m.actuels).includes(x)).map((x) => `Remplacée : ${m.options.find((o) => o.id === x)?.nom ?? x}`)),
+    ...(ch.arcanum ? [`Arcanum mystique : ${nomSort(ch.arcanum)}`] : []),
+    ...(ch.grimoire?.length ? [`Grimoire : ${ch.grimoire.map(nomSort).join(', ')}`] : []),
   ]
   const sortsAjoutes = q.sorts.filter((s) => !p.sorts.some((x) => x.ref === s.ref && x.source === s.source)).map((s) => nomSort(s.ref))
   return (

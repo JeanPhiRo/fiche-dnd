@@ -1,0 +1,851 @@
+{
+  "id": "occultiste",
+  "nom": "Occultiste",
+  "caracteristiquePrincipale": [
+    "cha"
+  ],
+  "deDeVie": 8,
+  "sauvegardes": [
+    "sag",
+    "cha"
+  ],
+  "competences": {
+    "nombre": 2,
+    "parmi": [
+      "arcanes",
+      "histoire",
+      "intimidation",
+      "investigation",
+      "nature",
+      "religion",
+      "tromperie"
+    ]
+  },
+  "maitrises": {
+    "armes": [
+      "courantes"
+    ],
+    "armures": [
+      "legere"
+    ],
+    "outils": []
+  },
+  "equipement": {
+    "A": [
+      {
+        "ref": "armure-de-cuir",
+        "quantite": 1
+      },
+      {
+        "ref": "serpe",
+        "quantite": 1
+      },
+      {
+        "ref": "dague",
+        "quantite": 2
+      },
+      {
+        "ref": "focaliseur-arcanique",
+        "quantite": 1,
+        "precision": "orbe"
+      },
+      {
+        "ref": "livre",
+        "quantite": 1,
+        "precision": "savoir occulte"
+      },
+      {
+        "ref": "paquetage-d-erudit",
+        "quantite": 1
+      },
+      {
+        "pieces": 15,
+        "piece": "po"
+      }
+    ],
+    "B": [
+      {
+        "pieces": 100,
+        "piece": "po"
+      }
+    ]
+  },
+  "incantation": {
+    "caracteristique": "cha",
+    "focaliseur": "focaliseur-arcanique",
+    "preparation": "un-niveau",
+    "liste": "occultiste",
+    "pacte": true
+  },
+  "colonnes": [
+    {
+      "id": "manifestations",
+      "nom": "Manifestations occultes"
+    },
+    {
+      "id": "sorts-mineurs",
+      "nom": "Sorts mineurs"
+    },
+    {
+      "id": "sorts-prepares",
+      "nom": "Sorts préparés"
+    },
+    {
+      "id": "emplacements-pacte",
+      "nom": "Emplacements de sort"
+    },
+    {
+      "id": "niveau-pacte",
+      "nom": "Niveau des emplacements"
+    }
+  ],
+  "sousClasseNiveau": 3,
+  "sousClasses": [
+    "protecteur-fielon"
+  ],
+  "progression": [
+    {
+      "niveau": 1,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "manifestations-occultes",
+          "libelle": "Manifestations occultes"
+        },
+        {
+          "id": "magie-de-pacte",
+          "libelle": "Magie de pacte"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 1,
+        "sorts-mineurs": 2,
+        "sorts-prepares": 2,
+        "emplacements-pacte": 1,
+        "niveau-pacte": 1
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 2,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "rouerie-magique",
+          "libelle": "Rouerie magique"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 3,
+        "sorts-mineurs": 2,
+        "sorts-prepares": 3,
+        "emplacements-pacte": 2,
+        "niveau-pacte": 1
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 3,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "sous-classe-d-occultiste",
+          "libelle": "Sous-classe d’Occultiste"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 3,
+        "sorts-mineurs": 2,
+        "sorts-prepares": 4,
+        "emplacements-pacte": 2,
+        "niveau-pacte": 2
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 4,
+      "maitrise": 2,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 3,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 5,
+        "emplacements-pacte": 2,
+        "niveau-pacte": 2
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 5,
+      "maitrise": 3,
+      "aptitudes": [],
+      "colonnes": {
+        "manifestations": 5,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 6,
+        "emplacements-pacte": 2,
+        "niveau-pacte": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 6,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 5,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 7,
+        "emplacements-pacte": 2,
+        "niveau-pacte": 3
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 7,
+      "maitrise": 3,
+      "aptitudes": [],
+      "colonnes": {
+        "manifestations": 6,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 8,
+        "emplacements-pacte": 2,
+        "niveau-pacte": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 8,
+      "maitrise": 3,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 6,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 9,
+        "emplacements-pacte": 2,
+        "niveau-pacte": 4
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 9,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "communication-avec-le-protecteur",
+          "libelle": "Communication avec le protecteur"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 7,
+        "sorts-mineurs": 3,
+        "sorts-prepares": 10,
+        "emplacements-pacte": 2,
+        "niveau-pacte": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 10,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 7,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 10,
+        "emplacements-pacte": 2,
+        "niveau-pacte": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 11,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "arcanum-mystique",
+          "libelle": "Arcanum mystique (sort du 6e niveau)"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 7,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 11,
+        "emplacements-pacte": 3,
+        "niveau-pacte": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 12,
+      "maitrise": 4,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 8,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 11,
+        "emplacements-pacte": 3,
+        "niveau-pacte": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 13,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "arcanum-mystique",
+          "libelle": "Arcanum mystique (sort du 7e niveau)"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 8,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 12,
+        "emplacements-pacte": 3,
+        "niveau-pacte": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 14,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "aptitude-de-sous-classe",
+          "libelle": "Aptitude de sous-classe"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 8,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 12,
+        "emplacements-pacte": 3,
+        "niveau-pacte": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 15,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "arcanum-mystique",
+          "libelle": "Arcanum mystique (sort du 8e niveau)"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 9,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 13,
+        "emplacements-pacte": 3,
+        "niveau-pacte": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 16,
+      "maitrise": 5,
+      "aptitudes": [
+        {
+          "id": "amelioration-de-caracteristique",
+          "libelle": "Amélioration de caractéristique"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 9,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 13,
+        "emplacements-pacte": 3,
+        "niveau-pacte": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 17,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "arcanum-mystique",
+          "libelle": "Arcanum mystique (sort du 9e niveau)"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 9,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 14,
+        "emplacements-pacte": 4,
+        "niveau-pacte": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 18,
+      "maitrise": 6,
+      "aptitudes": [],
+      "colonnes": {
+        "manifestations": 10,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 14,
+        "emplacements-pacte": 4,
+        "niveau-pacte": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 19,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "faveur-epique",
+          "libelle": "Faveur épique"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 10,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 15,
+        "emplacements-pacte": 4,
+        "niveau-pacte": 5
+      },
+      "emplacements": []
+    },
+    {
+      "niveau": 20,
+      "maitrise": 6,
+      "aptitudes": [
+        {
+          "id": "maitre-de-l-occulte",
+          "libelle": "Maître de l’occulte"
+        }
+      ],
+      "colonnes": {
+        "manifestations": 10,
+        "sorts-mineurs": 4,
+        "sorts-prepares": 15,
+        "emplacements-pacte": 4,
+        "niveau-pacte": 5
+      },
+      "emplacements": []
+    }
+  ],
+  "aptitudes": [
+    {
+      "id": "manifestations-occultes",
+      "niveau": 1,
+      "nom": "Manifestations occultes",
+      "choixMultiples": {
+        "colonne": "manifestations"
+      },
+      "caracteristiqueIncantation": [
+        "cha"
+      ],
+      "options": [
+        {
+          "id": "armure-d-ombres",
+          "nom": "Armure d’ombres",
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "armure-du-mage",
+              "toujoursPrepare": true,
+              "gratuit": "a-volonte"
+            }
+          ]
+        },
+        {
+          "id": "buveuse-de-vie",
+          "nom": "Buveuse de vie",
+          "prerequis": {
+            "niveau": 9,
+            "option": "pacte-de-la-lame"
+          }
+        },
+        {
+          "id": "decharge-dechirante",
+          "nom": "Décharge déchirante",
+          "prerequis": {
+            "niveau": 2,
+            "texte": "un sort mineur d’Occultiste infligeant des dégâts"
+          },
+          "repetable": true,
+          "effets": [
+            {
+              "type": "special",
+              "code": "decharge-dechirante"
+            }
+          ]
+        },
+        {
+          "id": "decharge-repulsive",
+          "nom": "Décharge répulsive",
+          "prerequis": {
+            "niveau": 2,
+            "texte": "un sort mineur d’Occultiste infligeant des dégâts via un jet d’attaque"
+          },
+          "repetable": true
+        },
+        {
+          "id": "engagement-du-maitre-des-chaines",
+          "nom": "Engagement du maître des chaînes",
+          "prerequis": {
+            "niveau": 5,
+            "option": "pacte-de-la-chaine"
+          }
+        },
+        {
+          "id": "enseignement-des-premiers-nes",
+          "nom": "Enseignement des Premiers-Nés",
+          "prerequis": {
+            "niveau": 2
+          },
+          "repetable": true
+        },
+        {
+          "id": "esprit-occulte",
+          "nom": "Esprit occulte"
+        },
+        {
+          "id": "frappe-occulte",
+          "nom": "Frappe occulte",
+          "prerequis": {
+            "niveau": 5,
+            "option": "pacte-de-la-lame"
+          }
+        },
+        {
+          "id": "lame-assoiffee",
+          "nom": "Lame assoiffée",
+          "prerequis": {
+            "niveau": 5,
+            "option": "pacte-de-la-lame"
+          }
+        },
+        {
+          "id": "lame-devorante",
+          "nom": "Lame dévorante",
+          "prerequis": {
+            "niveau": 12,
+            "option": "lame-assoiffee"
+          }
+        },
+        {
+          "id": "lance-occulte",
+          "nom": "Lance occulte",
+          "prerequis": {
+            "niveau": 2,
+            "texte": "un sort mineur d’Occultiste infligeant des dégâts"
+          },
+          "repetable": true
+        },
+        {
+          "id": "maitre-des-formes",
+          "nom": "Maître des formes",
+          "prerequis": {
+            "niveau": 5
+          },
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "modification-d-apparence",
+              "toujoursPrepare": true,
+              "gratuit": "a-volonte"
+            }
+          ]
+        },
+        {
+          "id": "maitre-des-ombres",
+          "nom": "Maître des ombres",
+          "prerequis": {
+            "niveau": 5
+          },
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "invisibilite",
+              "toujoursPrepare": true,
+              "gratuit": "a-volonte"
+            }
+          ]
+        },
+        {
+          "id": "mille-visages",
+          "nom": "Mille visages",
+          "prerequis": {
+            "niveau": 2
+          },
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "deguisement",
+              "toujoursPrepare": true,
+              "gratuit": "a-volonte"
+            }
+          ]
+        },
+        {
+          "id": "murmures-de-la-tombe",
+          "nom": "Murmures de la tombe",
+          "prerequis": {
+            "niveau": 7
+          },
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "communication-avec-les-morts",
+              "toujoursPrepare": true,
+              "gratuit": "a-volonte"
+            }
+          ]
+        },
+        {
+          "id": "pacte-de-la-chaine",
+          "nom": "Pacte de la chaîne",
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "appel-de-familier",
+              "toujoursPrepare": true,
+              "gratuit": "a-volonte"
+            }
+          ]
+        },
+        {
+          "id": "pacte-de-la-lame",
+          "nom": "Pacte de la lame"
+        },
+        {
+          "id": "pacte-du-grimoire",
+          "nom": "Pacte du grimoire"
+        },
+        {
+          "id": "pas-aerien",
+          "nom": "Pas aérien",
+          "prerequis": {
+            "niveau": 5
+          },
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "levitation",
+              "toujoursPrepare": true,
+              "gratuit": "a-volonte"
+            }
+          ]
+        },
+        {
+          "id": "perception-transferee",
+          "nom": "Perception transférée",
+          "prerequis": {
+            "niveau": 5
+          }
+        },
+        {
+          "id": "present-des-profondeurs",
+          "nom": "Présent des profondeurs",
+          "prerequis": {
+            "niveau": 5
+          },
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "respiration-aquatique",
+              "toujoursPrepare": true,
+              "gratuit": "repos-long"
+            }
+          ]
+        },
+        {
+          "id": "present-des-sauveurs",
+          "nom": "Présent des sauveurs",
+          "prerequis": {
+            "niveau": 9,
+            "option": "pacte-du-grimoire"
+          }
+        },
+        {
+          "id": "royaumes-lointains",
+          "nom": "Royaumes lointains",
+          "prerequis": {
+            "niveau": 9
+          },
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "oeil-du-mage",
+              "toujoursPrepare": true,
+              "gratuit": "a-volonte"
+            }
+          ]
+        },
+        {
+          "id": "saut-d-outre-monde",
+          "nom": "Saut d’outre-monde",
+          "prerequis": {
+            "niveau": 2
+          },
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "saut",
+              "toujoursPrepare": true,
+              "gratuit": "a-volonte"
+            }
+          ]
+        },
+        {
+          "id": "vigueur-fielonne",
+          "nom": "Vigueur fiélonne",
+          "prerequis": {
+            "niveau": 2
+          },
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "simulacre-de-vie",
+              "toujoursPrepare": true,
+              "gratuit": "a-volonte"
+            }
+          ]
+        },
+        {
+          "id": "vision-du-diable",
+          "nom": "Vision du diable",
+          "prerequis": {
+            "niveau": 2
+          }
+        },
+        {
+          "id": "vision-sorciere",
+          "nom": "Vision sorcière",
+          "prerequis": {
+            "niveau": 15
+          }
+        },
+        {
+          "id": "visions-embrumees",
+          "nom": "Visions embrumées",
+          "prerequis": {
+            "niveau": 2
+          },
+          "effets": [
+            {
+              "type": "sort",
+              "sort": "image-silencieuse",
+              "toujoursPrepare": true,
+              "gratuit": "a-volonte"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "magie-de-pacte",
+      "niveau": 1,
+      "nom": "Magie de pacte"
+    },
+    {
+      "id": "rouerie-magique",
+      "niveau": 2,
+      "nom": "Rouerie magique",
+      "effets": [
+        {
+          "type": "utilisations",
+          "nombre": 1,
+          "recharge": "repos-long"
+        },
+        {
+          "type": "special",
+          "code": "rouerie-magique"
+        }
+      ]
+    },
+    {
+      "id": "sous-classe-d-occultiste",
+      "niveau": 3,
+      "nom": "Sous-classe d’Occultiste"
+    },
+    {
+      "id": "amelioration-de-caracteristique",
+      "niveau": 4,
+      "nom": "Amélioration de caractéristique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-general"
+        }
+      ]
+    },
+    {
+      "id": "communication-avec-le-protecteur",
+      "niveau": 9,
+      "nom": "Communication avec le protecteur",
+      "caracteristiqueIncantation": [
+        "cha"
+      ],
+      "effets": [
+        {
+          "type": "sort",
+          "sort": "contact-avec-les-plans",
+          "toujoursPrepare": true,
+          "gratuit": "repos-long"
+        }
+      ]
+    },
+    {
+      "id": "arcanum-mystique",
+      "niveau": 11,
+      "nom": "Arcanum mystique",
+      "caracteristiqueIncantation": [
+        "cha"
+      ],
+      "effets": [
+        {
+          "type": "special",
+          "code": "arcanum-mystique"
+        }
+      ]
+    },
+    {
+      "id": "faveur-epique",
+      "niveau": 19,
+      "nom": "Faveur épique",
+      "effets": [
+        {
+          "type": "special",
+          "code": "don-epique"
+        }
+      ]
+    },
+    {
+      "id": "maitre-de-l-occulte",
+      "niveau": 20,
+      "nom": "Maître de l’occulte"
+    }
+  ]
+}

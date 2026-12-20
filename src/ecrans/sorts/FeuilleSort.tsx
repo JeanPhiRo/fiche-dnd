@@ -7,7 +7,7 @@ import { pageDe, sort as sortRef, sourceDe, texteSort } from '../../referentiel'
 import type { TexteSort } from '../../referentiel/schemas'
 import type { Carac } from '../../referentiel/schemas'
 import { NOM_CARAC } from '../../regles/caracteristiques'
-import { CARACS_ORIGINE, caracOrigineFixee, choisirCaracOrigine, basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, gratuitDisponible, incantationPour, sortsDOrigine, utiliserGratuit } from '../../regles/sorts'
+import { aGrimoire, retirerDuGrimoire, CARACS_ORIGINE, caracOrigineFixee, choisirCaracOrigine, basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, gratuitDisponible, incantationPour, sortsDOrigine, utiliserGratuit } from '../../regles/sorts'
 import { basculerEpingle } from '../../regles/combat'
 import { misEnForme } from '../../composants/TexteMisEnForme'
 
@@ -124,24 +124,27 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
         <p className="doux">Prépare ce sort pour pouvoir le lancer.</p>
       ) : lance || s.niveau === 0 ? (
         <>
-          {lance && <p className="ok">Sort lancé{lance === 'gratuit' ? ' gratuitement (revient au prochain repos long)' : s.niveau > 0 ? ` (emplacement niv. ${niv})` : ''}.{s.concentration ? ' Concentration en cours.' : ''}</p>}
+          {lance && <p className="ok">Sort lancé{lance === 'gratuit' ? (origine?.aVolonte ? ' à volonté, sans emplacement' : ' gratuitement (revient au prochain repos long)') : s.niveau > 0 ? ` (emplacement niv. ${niv})` : ''}.{s.concentration ? ' Concentration en cours.' : ''}</p>}
           {s.calcul.type === 'attaque' && <JetD20 nom={s.nom} libelle="Attaque de sort" bonus={inc.attaque} jet="attaque" />}
-          {e.degats && <JetDes nom={s.nom} formule={e.degats} libelle={`Dégâts ${e.typeDegats}`} critique={s.calcul.type === 'attaque'} />}
+          {e.degats && <JetDes nom={s.nom} formule={e.degats} libelle={e.rayons ? `Dégâts ${e.typeDegats}, par rayon (${e.rayons} rayons)` : `Dégâts ${e.typeDegats}`} critique={s.calcul.type === 'attaque'} />}
           {e.soins && <JetDes nom={s.nom} formule={e.soins} libelle="PV rendus" />}
         </>
       ) : (
         <div className="grille-1">
-          {(emplacements(p).length > 0 || !origine) && (
+          {(emplacements(p).length > 0 || !origine) && !origine?.aVolonte && (
             <Bouton variante="plein" large desactive={!dispo.length} onClick={() => lancerSort(true)}>
               {dispo.length ? `Lancer (emplacement niv. ${niv})` : 'Plus d’emplacement disponible'}
             </Bouton>
           )}
           {origine?.gratuit && !gratuit && <p className="doux">Lancer gratuit déjà utilisé : il revient au prochain repos long.</p>}
-          {gratuit && <Bouton large onClick={() => lancerSort(false)}>Lancer gratuitement (1 fois par repos long)</Bouton>}
-          {(e.soins || e.degats) && <p className="doux">Effet au niveau {niv} : {e.soins ? `${e.soins} PV` : `${e.degats} ${e.typeDegats}`}{e.soins && p.niveaux[0].sousClasse ? ' (Disciple de la Vie compris)' : ''}.</p>}
+          {gratuit && <Bouton large variante={origine?.aVolonte ? 'plein' : undefined} onClick={() => lancerSort(false)}>{origine?.aVolonte ? 'Lancer (à volonté, sans emplacement)' : 'Lancer gratuitement (1 fois par repos long)'}</Bouton>}
+          {(e.soins || e.degats) && <p className="doux">Effet au niveau {niv} : {e.soins ? `${e.soins} PV` : `${e.rayons ? `${e.rayons} rayons de ` : ''}${e.degats} ${e.typeDegats}`}{e.soins && p.niveaux[0].sousClasse ? ' (Disciple de la Vie compris)' : ''}.</p>}
         </div>
       )}
       <TexteDuSort t={texte} id={id} />
+      {aGrimoire(p) && (p.grimoire ?? []).includes(id) && !toujours && (
+        <button className="lien" onClick={() => { modifier((q) => retirerDuGrimoire(q, id)); onFermer() }}>Retirer de mon grimoire</button>
+      )}
     </Feuille>
   )
 }
