@@ -8,6 +8,7 @@ import { CARACS } from './caracteristiques'
 import { seuilXp } from './progression'
 import { pvMax } from './defense'
 import { armeDansCategories } from './categories-armes'
+import { besoinOptions, type OptionChoix } from './options'
 
 // ---------- RM1 : valeurs de départ ----------
 export type Methode = 'standard' | 'points' | 'des'
@@ -54,6 +55,9 @@ export type Brouillon = {
   expertises?: string[]
   mineurs: string[]
   prepares: string[]
+  // Lot 8b : options à choix multiples (manifestations occultes) ; grimoire du magicien (6 sorts du 1er niveau).
+  multiples?: Record<string, string[]>
+  grimoire?: string[]
   initie: Record<string, ChoixInitie> // source du don Initié à la magie (historique, humain) → ses sorts
   langues: string[] // en plus du commun
   equipementClasse: 'A' | 'B' | null
@@ -105,7 +109,8 @@ export type BlocDeChoix =
   | { type: 'expertise'; titre: string; nombre: number }
   | { type: 'don'; source: 'espece' | 'style'; titre: string; parmi: string[] }
   | { type: 'bottes'; titre: string; nombre: number; parmi: string[] }
-  | { type: 'mineurs' | 'prepares'; titre: string; nombre: number; parmi: string[] }
+  | { type: 'mineurs' | 'prepares' | 'grimoire'; titre: string; nombre: number; parmi: string[] }
+  | { type: 'multiples'; id: string; titre: string; nombre: number; options: OptionChoix[] }
   | { type: 'initie'; source: string; titre: string; liste: string | null }
   | { type: 'langues'; titre: string; nombre: number; parmi: string[] }
   | { type: 'equipement'; source: 'classe' | 'historique'; titre: string; options: { id: 'A' | 'B'; lignes: LigneEquipement[] }[] }
@@ -125,6 +130,11 @@ export function blocsDeChoix(b: Brouillon, outilsConnus: string[] = []): BlocDeC
   const blocs: BlocDeChoix[] = []
   // Classe : options d'aptitudes de niveau 1 (Ordre divin), style, compétences, bottes, sorts.
   for (const a of c.aptitudes.filter((x) => x.niveau === 1)) {
+    if (a.choixMultiples !== undefined) {
+      const bo = besoinOptions(c.id, a, 1, [], b.mineurs, b.multiples?.[a.id] ?? [])
+      blocs.push({ type: 'multiples', id: a.id, titre: a.nom, nombre: bo.nombre, options: bo.options })
+      continue
+    }
     if (a.options?.length) blocs.push({ type: 'option', id: a.id, titre: a.nom, options: a.options.map((o) => ({ id: o.id, nom: o.nom })) })
     if (a.effets?.some((x) => x.type === 'special' && x.code === 'don-style'))
       blocs.push({ type: 'don', source: 'style', titre: 'Style de combat', parmi: Object.values(dons).filter((d) => d.categorie === 'style').map((d) => d.id) })
@@ -138,7 +148,9 @@ export function blocsDeChoix(b: Brouillon, outilsConnus: string[] = []): BlocDeC
     const enPlus = c.aptitudes.filter((a) => a.niveau === 1).flatMap((a) => a.options ?? [])
       .filter((o) => Object.values(b.options).includes(o.id) && o.effets?.some((x) => x.type === 'special' && x.code === 'sort-mineur-en-plus')).length
     if (col['sorts-mineurs']) blocs.push({ type: 'mineurs', titre: 'Sorts mineurs', nombre: col['sorts-mineurs'] + enPlus, parmi: sortsDeListe(c.incantation.liste ?? c.id, 0) })
-    if (col['sorts-prepares']) blocs.push({ type: 'prepares', titre: 'Sorts préparés', nombre: col['sorts-prepares'], parmi: sortsDeListe(c.incantation.liste ?? c.id, 1) })
+    // RM54 : le magicien choisit 6 sorts du 1er niveau pour son grimoire, puis prépare 4 d'entre eux.
+    if (c.incantation.grimoire) blocs.push({ type: 'grimoire', titre: 'Grimoire', nombre: 6, parmi: sortsDeListe(c.incantation.liste ?? c.id, 1) })
+    if (col['sorts-prepares']) blocs.push({ type: 'prepares', titre: 'Sorts préparés', nombre: col['sorts-prepares'], parmi: c.incantation.grimoire ? (b.grimoire ?? []) : sortsDeListe(c.incantation.liste ?? c.id, 1) })
   }
   // Espèce : compétences, don d'origine (la taille et le lignage se choisissent à l'étape Origine).
   for (const t of e.traits) {
@@ -201,7 +213,9 @@ export function manque(b: Brouillon, bloc: BlocDeChoix): number {
     case 'don': return (bloc.source === 'espece' ? b.donEspece : b.donStyle) ? 0 : 1
     case 'bottes': return Math.max(0, bloc.nombre - b.bottes.length)
     case 'mineurs': return Math.max(0, bloc.nombre - b.mineurs.length)
-    case 'prepares': return Math.max(0, bloc.nombre - b.prepares.length)
+    case 'prepares': return Math.max(0, bloc.nombre - b.prepares.filter((x) => bloc.parmi.includes(x)).length)
+    case 'grimoire': return Math.max(0, bloc.nombre - (b.grimoire?.length ?? 0))
+    case 'multiples': { const l = b.multiples?.[bloc.id] ?? []; return Math.max(0, bloc.nombre - l.filter((x) => !bloc.options.find((o) => o.id === x)?.grise).length) }
     case 'initie': { const i = b.initie[bloc.source]; return !i?.liste ? 3 : Math.max(0, 2 - i.mineurs.length) + (i.sort ? 0 : 1) }
     case 'langues': return Math.max(0, bloc.nombre - b.langues.length)
     case 'equipement': return (bloc.source === 'classe' ? b.equipementClasse : b.equipementHistorique) ? 0 : 1
@@ -267,6 +281,7 @@ export function creerPersonnage(b: Brouillon, catalogue: Objet[], id: string, ma
   const c = classes[b.classe!]!, h = historiques[b.historique!]!, e = especes[b.espece!]!
   const choix: Personnage['choix'] = []
   for (const [source, ref] of Object.entries(b.options)) choix.push({ niveau: 1, type: 'option', source, ref })
+  for (const [source, refs] of Object.entries(b.multiples ?? {})) for (const ref of refs) if (c.aptitudes.some((a) => a.id === source && a.niveau === 1)) choix.push({ niveau: 1, type: 'option', source, ref })
   for (const [source, refs] of Object.entries(b.competences)) if (refs.length) choix.push({ niveau: 1, type: 'competences', source, refs })
   for (const [source, refs] of Object.entries(b.outils)) if (refs.length) choix.push({ niveau: 1, type: 'outils', source, refs })
   if (expertisesValides(b).length) choix.push({ niveau: 1, type: 'expertise', source: 'expertise', refs: expertisesValides(b) })
@@ -276,7 +291,7 @@ export function creerPersonnage(b: Brouillon, catalogue: Objet[], id: string, ma
   const sorts: Personnage['sorts'] = [
     ...b.mineurs.map((ref) => ({ ref, prepare: true, source: 'classe' as const, toujours: true })),
     ...Object.values(b.initie).flatMap((i) => [...i.mineurs, ...(i.sort ? [i.sort] : [])].map((ref) => ({ ref, prepare: true, source: 'don' as const, toujours: true }))),
-    ...b.prepares.map((ref) => ({ ref, prepare: true, source: 'classe' as const, toujours: false })),
+    ...b.prepares.filter((ref) => !c.incantation?.grimoire || (b.grimoire ?? []).includes(ref)).map((ref) => ({ ref, prepare: true, source: 'classe' as const, toujours: false })),
   ]
   // « @outil-de-classe » : l'outil ou l'instrument choisi pour la maîtrise de la classe (moine).
   const lignes = [...(c.equipement[b.equipementClasse ?? 'A'] ?? []), ...(h.equipement[b.equipementHistorique ?? 'A'] ?? [])]
@@ -294,6 +309,7 @@ export function creerPersonnage(b: Brouillon, catalogue: Objet[], id: string, ma
     pv: { actuels: 0, temporaires: 0 }, desDeVieDepenses: 0, inspiration: false, epuisement: 0,
     jetsContreLaMort: { reussites: 0, echecs: 0 },
     sorts, emplacementsDepenses: {}, sortGratuitUtilise: false,
+    ...(c.incantation?.grimoire ? { grimoire: [...(b.grimoire ?? [])] } : {}),
     // Analyse du lot 3, point 5 : les sorts préparés restent modifiables jusqu'au premier repos long.
     preparationOuverte: true,
     bourse, objets, ressources: {}, etats: [], concentration: null,

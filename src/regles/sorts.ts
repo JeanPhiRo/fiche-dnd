@@ -3,13 +3,23 @@ import { classes, colonne, sort as sortRef, sorts, sousClasses } from '../refere
 import type { Carac, Sort } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
 import { maitriseDe, modificateur, niveauTotal, valeurs } from './caracteristiques'
-import { codeActif, effetsActifs, valeurAjustee } from './effets'
+import { codeActif, effetsActifs, enMode, niveauDeClasse, valeurAjustee } from './effets'
 
 // La classe qui lance les sorts : la première qui a une incantation (le multiclassage viendra au lot 9).
 const classeLanceur = (p: Personnage) => p.niveaux.find((n) => classes[n.classe]?.incantation)
 const progression = (p: Personnage) => {
   const n = classeLanceur(p)
   return n ? classes[n.classe].progression[n.niveau - 1] : null
+}
+// Lot 8b (RM55) : Magie de pacte de l'occultiste ; RM54 : grimoire du magicien.
+export const aPacte = (p: Personnage) => !!classes[classeLanceur(p)?.classe ?? '']?.incantation?.pacte
+export const aGrimoire = (p: Personnage) => !!classes[classeLanceur(p)?.classe ?? '']?.incantation?.grimoire
+export const CLE_PACTE = 'pacte'
+// Le plus haut niveau de sort que la classe peut lancer avec ses emplacements.
+export function niveauSortMax(classe: string, niveau: number): number {
+  const c = classes[classe]
+  if (!c?.incantation) return 0
+  return c.incantation.pacte ? colonne(classe, niveau, 'niveau-pacte') : c.progression[niveau - 1].emplacements.length
 }
 const preparesMax = (p: Personnage) => { const n = classeLanceur(p); return n ? colonne(n.classe, n.niveau, 'sorts-prepares') : 0 }
 
@@ -21,7 +31,9 @@ export function incantation(p: Personnage): { lanceur: boolean; carac: Carac; mo
   const carac = n ? classes[n.classe].incantation!.caracteristique : 'sag'
   const mod = modificateur(valeurs(p)[carac])
   const pb = maitriseDe(p)
-  return { lanceur: !!n, carac, mod, dd: valeurAjustee(p, 'dd-sorts', 8 + mod + pb), attaque: valeurAjustee(p, 'attaque-sorts', mod + pb) }
+  // Lot 8b : Sorcellerie innée active, DD des sorts +1.
+  const inne = enMode(p, 'sorcellerie-innee') && codeActif(p, 'sorcellerie-innee') ? 1 : 0
+  return { lanceur: !!n, carac, mod, dd: valeurAjustee(p, 'dd-sorts', 8 + mod + pb + inne), attaque: valeurAjustee(p, 'attaque-sorts', mod + pb) }
 }
 
 // Nombre de sorts mineurs connus : colonne de la table, +1 avec Thaumaturge.
@@ -44,16 +56,39 @@ export function sortsAccordes(p: Personnage): { ref: string; source: string; gra
 }
 
 // Emplacements par niveau de sort : total d'après la table de classe, restants = total − dépensés.
-export function emplacements(p: Personnage): { niveau: number; total: number; restants: number }[] {
-  return (progression(p)?.emplacements ?? []).map((total, i) => ({
-    niveau: i + 1, total, restants: Math.max(0, total - (p.emplacementsDepenses[String(i + 1)] ?? 0)),
-  }))
+// Lot 8b : pacte = tous au même niveau (les niveaux plus bas sont vides), rendus au repos court ;
+// les emplacements créés avec des points de sorcellerie s'ajoutent au total.
+export type Emplacement = { niveau: number; total: number; restants: number; pacte?: boolean }
+export function emplacements(p: Personnage): Emplacement[] {
+  const n = classeLanceur(p)
+  if (n && aPacte(p)) {
+    const niv = colonne(n.classe, n.niveau, 'niveau-pacte'), total = colonne(n.classe, n.niveau, 'emplacements-pacte')
+    return Array.from({ length: niv }, (_, i) => (i + 1 === niv
+      ? { niveau: niv, total, restants: Math.max(0, total - (p.emplacementsDepenses[CLE_PACTE] ?? 0)), pacte: true }
+      : { niveau: i + 1, total: 0, restants: 0 }))
+  }
+  const table = progression(p)?.emplacements ?? []
+  const crees = p.emplacementsCrees ?? {}
+  const max = Math.max(table.length, ...Object.keys(crees).map(Number).filter((k) => crees[k] > 0))
+  return Array.from({ length: max }, (_, i) => {
+    const total = (table[i] ?? 0) + (crees[String(i + 1)] ?? 0)
+    return { niveau: i + 1, total, restants: Math.max(0, total - (p.emplacementsDepenses[String(i + 1)] ?? 0)) }
+  })
 }
+const cleEmplacement = (e: Emplacement) => (e.pacte ? CLE_PACTE : String(e.niveau))
 
 export function depenserEmplacement(p: Personnage, niveau: number): Personnage['emplacementsDepenses'] | null {
   const e = emplacements(p).find((x) => x.niveau === niveau)
   if (!e || e.restants === 0) return null
-  return { ...p.emplacementsDepenses, [niveau]: (p.emplacementsDepenses[String(niveau)] ?? 0) + 1 }
+  const k = cleEmplacement(e)
+  return { ...p.emplacementsDepenses, [k]: (p.emplacementsDepenses[k] ?? 0) + 1 }
+}
+// Rendre des emplacements dépensés d'un niveau (Restauration magique, Rouerie magique).
+export function rendreEmplacements(p: Personnage, niveau: number, nombre: number): Personnage {
+  const e = emplacements(p).find((x) => x.niveau === niveau)
+  if (!e) return p
+  const k = cleEmplacement(e)
+  return { ...p, emplacementsDepenses: { ...p.emplacementsDepenses, [k]: Math.max(0, (p.emplacementsDepenses[k] ?? 0) - nombre) } }
 }
 
 // RM14 : les sorts « toujours préparés » (domaine, don) ne comptent pas dans la limite.
@@ -96,7 +131,9 @@ export function cout(incantationTexte: string): Cout {
   return 'autre'
 }
 
-export type EffetSort = { degats?: string; typeDegats?: string; soins?: string }
+// rayons : Décharge occulte, un jet d'attaque et des dégâts par rayon.
+export type EffetSort = { degats?: string; typeDegats?: string; soins?: string; rayons?: number }
+const DECHARGE = 'decharge-occulte'
 
 // Dés et bonus d'un sort au niveau d'emplacement choisi (RM16 : Disciple de la Vie ajoute 2 + niveau d'emplacement).
 export function effetSort(p: Personnage, s: Sort, niveauEmplacement = s.niveau): EffetSort {
@@ -106,11 +143,17 @@ export function effetSort(p: Personnage, s: Sort, niveauEmplacement = s.niveau):
   const fmt = (de: string, bonus: number) => (bonus ? `${de} + ${bonus}` : de)
   const d = s.calcul.degats
   if (d) {
-    const de = s.niveau === 0 ? desMineur(d.de, niveauTotal(p)) : ajouterDes(d.de, desNiveauSuperieur(s), ecart)
+    // Lot 8b : Décharge occulte lance plusieurs rayons (1d10 chacun) au lieu d'ajouter des dés.
+    const rayons = s.id === DECHARGE ? Number(desMineur('1d1', niveauTotal(p)).split('d')[0]) : 0
+    const de = rayons ? d.de : s.niveau === 0 ? desMineur(d.de, niveauTotal(p)) : ajouterDes(d.de, desNiveauSuperieur(s), ecart)
     // Impacts bénis, option Incantation puissante : + modificateur de Sagesse aux sorts mineurs de Clerc.
     const puissante = s.niveau === 0 && s.classes.includes('Clerc') && codeActif(p, 'incantation-puissante') ? modificateur(valeurs(p).sag) : 0
-    res.degats = fmt(de, (d.modificateur ? mod : 0) + puissante)
+    // Lot 8b : Évocation améliorée (+ Intelligence aux sorts d'Évocation de Magicien), Décharge déchirante (+ Charisme).
+    const evocation = s.ecole === 'Évocation' && s.classes.includes('Magicien') && codeActif(p, 'evocation-amelioree') ? modificateur(valeurs(p).int) : 0
+    const dechirante = s.id === DECHARGE && codeActif(p, 'decharge-dechirante') ? modificateur(valeurs(p).cha) : 0
+    res.degats = fmt(de, (d.modificateur ? mod : 0) + puissante + evocation + dechirante)
     res.typeDegats = d.type
+    if (rayons > 1) res.rayons = rayons
   }
   const so = s.calcul.soins
   if (so) {
@@ -138,6 +181,8 @@ export function basculerPreparation(p: Personnage, id: string): ResultatPreparat
   if (existant?.toujours) return { ok: false, raison: 'Ce sort est toujours préparé : il vient de ta sous-classe ou d’un don.' }
   const mode = modePreparation(classes[classeLanceur(p)?.classe ?? ''])
   const quand = mode === 'un-niveau' ? 'au prochain niveau' : 'après ton prochain repos long'
+  // RM54 : le magicien prépare seulement des sorts de son grimoire.
+  if (aGrimoire(p) && !existant?.prepare && !(p.grimoire ?? []).includes(id)) return { ok: false, raison: 'Ce sort n’est pas dans ton grimoire : ajoute-le d’abord.' }
   if (!p.preparationOuverte) return { ok: false, raison: `Tu pourras changer tes sorts préparés ${quand}.`, mj: true }
   if (existant?.prepare) {
     if (mode !== 'repos-long' && (p.retraitsPrepares ?? 0) >= 1)
@@ -157,24 +202,47 @@ export function sortsDeClasse(p: Personnage): Sort[] {
   if (!n) return []
   // Lot 8a : Secrets magiques (barde 10) ouvre les listes du Clerc, du Druide et du Magicien.
   const listes = codeActif(p, 'secrets-magiques') ? [classes[n.classe].nom, 'Clerc', 'Druide', 'Magicien'] : [classes[n.classe].nom]
-  const max = emplacements(p).length
+  const max = niveauSortMax(n.classe, n.niveau)
+  // RM54 : le magicien ne voit que son grimoire (plus les sorts préparés venus d'ailleurs, s'il y en a).
+  if (aGrimoire(p)) { const g = new Set(p.grimoire ?? []); return sorts.filter((s) => g.has(s.id) && s.niveau >= 1 && s.niveau <= max) }
   return sorts.filter((s) => s.classes.some((c) => listes.includes(c)) && s.niveau >= 1 && s.niveau <= max)
 }
+
+// RM54 : sorts de magicien qu'on peut ajouter au grimoire (sort trouvé, montée de niveau) : niveau 1 à max, pas déjà dedans.
+export function sortsPourGrimoire(p: Personnage, niveauMax?: number): Sort[] {
+  const n = classeLanceur(p)
+  if (!n || !aGrimoire(p)) return []
+  const max = niveauMax ?? niveauSortMax(n.classe, n.niveau)
+  const g = new Set(p.grimoire ?? [])
+  return sorts.filter((s) => s.classes.includes(classes[n.classe].nom) && s.niveau >= 1 && s.niveau <= max && !g.has(s.id))
+}
+export const ajouterAuGrimoire = (p: Personnage, ids: string[]): Personnage => ({ ...p, grimoire: [...new Set([...(p.grimoire ?? []), ...ids])] })
+export const retirerDuGrimoire = (p: Personnage, id: string): Personnage =>
+  ({ ...p, grimoire: (p.grimoire ?? []).filter((x) => x !== id), sorts: p.sorts.filter((s) => s.ref !== id || s.toujours) })
 
 // ---------- Sorts d'origine : traits d'espèce (lignage, héritage) et don Initié à la magie ----------
 // Visibles dans Sorts même pour un personnage qui ne lance pas de sorts. Chaque trait ou don a sa propre
 // caractéristique d'incantation (Int, Sag ou Cha), choisie dans la feuille d'un de ses sorts (retour JeanPhi
 // du 2026-12-15) : choix { type 'option', source 'incantation-origine:<trait ou don>' }.
-export type SortOrigine = { ref: string; cle: string; nomSource: string; gratuit: boolean }
+// aVolonte : lancé sans emplacement autant qu'on veut (manifestations occultes).
+export type SortOrigine = { ref: string; cle: string; nomSource: string; gratuit: boolean; aVolonte?: boolean }
 export const CARACS_ORIGINE: Carac[] = ['int', 'sag', 'cha']
 const INITIE = 'initie-a-la-magie'
+export const ARCANUM = 'arcanum-'
+// Lot 8b : niveaux d'arcanum déjà ouverts (occultiste 11 → 6, 13 → 7, 15 → 8, 17 → 9).
+export const niveauxArcanum = (niveauOccultiste: number) => [[11, 6], [13, 7], [15, 8], [17, 9]].filter(([n]) => niveauOccultiste >= n).map(([, s]) => s)
+export const arcanumsChoisis = (p: Personnage) => Object.fromEntries(p.choix.filter((c) => c.type === 'option' && c.source.startsWith(ARCANUM)).map((c) => [Number(c.source.slice(ARCANUM.length)), c.ref!]))
+export const niveauOccultiste = (p: Personnage) => niveauDeClasse(p, 'occultiste')
 
 export function sortsDOrigine(p: Personnage): SortOrigine[] {
   const res: SortOrigine[] = []
   const total = niveauTotal(p)
   for (const { effet: e, source } of effetsActifs(p))
     if (e.type === 'sort' && total >= (e.niveau ?? 1) && !res.some((x) => x.ref === e.sort))
-      res.push({ ref: e.sort, cle: source.id, nomSource: source.nom.split(' : ').pop()!, gratuit: !!e.gratuit && (sortRef(e.sort)?.niveau ?? 0) > 0 })
+      res.push({ ref: e.sort, cle: source.id, nomSource: source.nom.split(' : ').pop()!, gratuit: !!e.gratuit && (sortRef(e.sort)?.niveau ?? 0) > 0, ...(e.gratuit === 'a-volonte' ? { aVolonte: true } : {}) })
+  // Lot 8b : Arcanum mystique (occultiste 11, 13, 15, 17) : un sort de niveau 6 à 9 choisi, gratuit 1 fois par repos long.
+  for (const c of p.choix) if (c.type === 'option' && c.source.startsWith(ARCANUM) && c.ref && !res.some((x) => x.ref === c.ref))
+    res.push({ ref: c.ref, cle: 'arcanum-mystique', nomSource: 'Arcanum mystique', gratuit: true })
   for (const s of p.sorts) if (s.source === 'don' && !res.some((x) => x.ref === s.ref))
     res.push({ ref: s.ref, cle: INITIE, nomSource: 'Initié à la magie', gratuit: (sortRef(s.ref)?.niveau ?? 0) > 0 })
   return res
@@ -222,10 +290,12 @@ export function incantationPour(p: Personnage, ref: string) {
 export const cleGratuit = (ref: string) => `gratuit:${ref}`
 export function gratuitDisponible(p: Personnage, ref: string): boolean {
   const o = sortsDOrigine(p).find((x) => x.ref === ref)
+  if (o?.aVolonte) return true
   if (!o?.gratuit) return false
   return o.cle === INITIE ? !p.sortGratuitUtilise : !p.ressources[cleGratuit(ref)]
 }
 export function utiliserGratuit(p: Personnage, ref: string): Personnage {
   const o = sortsDOrigine(p).find((x) => x.ref === ref)
+  if (o?.aVolonte) return p
   return o?.cle === INITIE ? { ...p, sortGratuitUtilise: true } : { ...p, ressources: { ...p.ressources, [cleGratuit(ref)]: 1 } }
 }

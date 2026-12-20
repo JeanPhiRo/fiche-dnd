@@ -64,7 +64,12 @@ export const Personnage = z.object({
     source: z.enum(['classe', 'domaine', 'don']),
     toujours: z.boolean(),
   })),
+  // Clé = niveau d'emplacement ; « pacte » = emplacements de Magie de pacte (occultiste, RM55).
   emplacementsDepenses: z.record(z.string(), z.number().int().min(0)),
+  // Lot 8b : emplacements créés avec des points de sorcellerie (perdus au repos long).
+  emplacementsCrees: z.record(z.string(), z.number().int().min(0)).optional(),
+  // Lot 8b (RM54) : les sorts du grimoire du magicien (niveau 1 et plus).
+  grimoire: z.array(z.string()).optional(),
   sortGratuitUtilise: z.boolean(),
   // RM14 : la liste des sorts préparés ne change qu'après un repos long (absent = fermée).
   preparationOuverte: z.boolean().optional(),

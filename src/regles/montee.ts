@@ -9,7 +9,8 @@ import { CARACS, maitrisesCompetences, modificateur, niveauTotal, valeurs } from
 import { armesMaitrisees, sortsDeListe } from './creation'
 import { moyenneDe, pvMax } from './defense'
 import { effetsActifs } from './effets'
-import { estLanceur, modePreparation } from './sorts'
+import { estLanceur, modePreparation, niveauSortMax as sortMaxClasse, niveauxArcanum } from './sorts'
+import { optionsMultiples, type BesoinOptions } from './options'
 // Le léger (seuils d'XP, copies) est dans progression.ts, chargé au démarrage ; ce fichier ne l'est qu'avec l'assistant.
 export * from './progression'
 
@@ -32,6 +33,10 @@ export type Besoins = {
   mineurs: Liste | null
   prepares: Liste | null
   niveauSortMax: number
+  // Lot 8b : métamagies, manifestations (plusieurs options, avec prérequis) ; arcanum (occultiste) ; grimoire (magicien).
+  multiples: BesoinOptions[]
+  arcanum: { niveau: number; parmi: string[] } | null
+  grimoire: (Liste & { evocation: number }) | null
 }
 
 export type ChoixMontee = {
@@ -46,6 +51,10 @@ export type ChoixMontee = {
   expertises?: string[]
   mineurs: string[]
   prepares: string[]
+  // Lot 8b : la liste complète des options choisies pour chaque aptitude à choix multiples.
+  multiples?: Record<string, string[]>
+  arcanum?: string
+  grimoire?: string[]
 }
 export const choixVide = (): ChoixMontee => ({ pv: null, options: {}, bottes: [], mineurs: [], prepares: [] })
 
@@ -109,7 +118,21 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
   const nbExpertise = aptitudes.flatMap((a) => a.effets ?? []).reduce((s, e) => s + (e.type === 'special' && e.code === 'expertise' ? e.nombre ?? 2 : 0), 0)
   const expertise = nbExpertise ? { nombre: nbExpertise, parmi: [...maitrisees].filter((x) => !p.expertises.includes(x)) } : null
   let mineurs: Liste | null = null, prepares: Liste | null = null
-  const niveauSortMax = prog.emplacements.length
+  const niveauSortMax = sortMaxClasse(c.id, nc)
+  const multiples = optionsMultiples(p, c.id, nc, choix.multiples)
+  // Arcanum mystique : un sort d'occultiste de niveau 6 (11), 7 (13), 8 (15), 9 (17).
+  const nivArcanum = c.aptitudes.some((a) => a.id === 'arcanum-mystique') ? niveauxArcanum(nc).find((x) => !niveauxArcanum(nc - 1).includes(x)) : undefined
+  const arcanum = nivArcanum ? { niveau: nivArcanum, parmi: sortsDeListe(c.incantation?.liste ?? c.id, nivArcanum) } : null
+  // RM54 : 2 sorts de magicien au grimoire à chaque niveau ; Évocateur érudit : 2 sorts d'Évocation au niveau 3,
+  // puis 1 à chaque nouveau niveau d'emplacements.
+  let grimoire: Besoins['grimoire'] = null
+  if (c.incantation?.grimoire) {
+    const erudit = (sc ? sousClasses[sc]?.aptitudes ?? [] : []).some((a) => a.niveau <= nc && aCode(a.effets, 'evocateur-erudit'))
+    const evocation = !erudit ? 0 : nc === 3 ? 2 : niveauSortMax > sortMaxClasse(c.id, nc - 1) ? 1 : 0
+    const dans = new Set(p.grimoire ?? [])
+    const parmi = Array.from({ length: niveauSortMax }, (_, i) => sortsDeListe(c.incantation!.liste, i + 1)).flat().filter((x) => !dans.has(x))
+    grimoire = { nombre: Math.min(2 + evocation, parmi.length), parmi, evocation }
+  }
   if (c.incantation) {
     const liste = c.incantation.liste ?? c.id
     const connus = sortsConnus(p)
@@ -119,7 +142,9 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
     const domaine = new Set(sortsDeSousClasse(sc, n0.sousClasse ? n0.niveau : 0, nc))
     const dejaPrepares = p.sorts.filter((s) => s.prepare && !s.toujours && !domaine.has(s.ref) && (sortRef(s.ref)?.niveau ?? 0) > 0).length
     const plus = (prog.colonnes['sorts-prepares'] ?? 0) - dejaPrepares
-    const parmi = Array.from({ length: niveauSortMax }, (_, i) => sortsDeListe(liste, i + 1)).flat().filter((x) => !connus.has(x) && !domaine.has(x))
+    // RM54 : le magicien prépare depuis son grimoire (y compris les sorts qu'il vient d'y ajouter).
+    const source = c.incantation.grimoire ? new Set([...(p.grimoire ?? []), ...(choix.grimoire ?? [])]) : null
+    const parmi = Array.from({ length: niveauSortMax }, (_, i) => sortsDeListe(liste, i + 1)).flat().filter((x) => !connus.has(x) && !domaine.has(x) && (!source || source.has(x)))
     if (plus > 0) prepares = { nombre: Math.min(plus, parmi.length), parmi }
   }
   return {
@@ -127,7 +152,8 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
     aptitudes: [...aptsClasse.map((a) => ({ id: a.id, nom: a.nom, cle: `${c.id}:${a.id}` })), ...aptsSc.map((a) => ({ id: a.id, nom: a.nom, cle: `${sc}:${a.id}` }))]
       .filter((a) => !/^sous-classe-de-/.test(a.id)),
     sousClasse: !n0.sousClasse && nc === c.sousClasseNiveau ? c.sousClasses : null,
-    amelioration, options, donStyle, bottes, competences, expertise, mineurs, prepares, niveauSortMax,
+    amelioration, options: options.filter((o) => !multiples.some((m) => m.id === o.id)), donStyle, bottes, competences, expertise, mineurs, prepares, niveauSortMax,
+    multiples, arcanum, grimoire,
   }
 }
 
@@ -138,8 +164,8 @@ export function etapesMontee(b: Besoins): Etape[] {
     'pv',
     ...(b.sousClasse ? ['sous-classe' as const] : []),
     ...(b.amelioration ? ['amelioration' as const] : []),
-    ...(b.options.length || b.donStyle || b.bottes || b.competences.length || b.expertise ? ['choix' as const] : []),
-    ...(b.mineurs || b.prepares ? ['sorts' as const] : []),
+    ...(b.options.length || b.donStyle || b.bottes || b.competences.length || b.expertise || b.multiples.length ? ['choix' as const] : []),
+    ...(b.mineurs || b.prepares || b.arcanum || b.grimoire ? ['sorts' as const] : []),
     'recap',
   ]
 }
@@ -172,9 +198,17 @@ export function manqueMontee(p: Personnage, b: Besoins, etape: Etape, ch: ChoixM
     if (b.bottes && ch.bottes.length < b.bottes.nombre) return `Choisis encore ${b.bottes.nombre - ch.bottes.length} botte(s) d’arme.`
     for (const c of b.competences) if ((ch.competences?.[c.source]?.length ?? 0) < c.nombre) return `Choisis une compétence pour ${c.nom}.`
     if (b.expertise && (ch.expertises?.length ?? 0) < b.expertise.nombre) return `Choisis encore ${b.expertise.nombre - (ch.expertises?.length ?? 0)} compétence(s) pour l’Expertise.`
+    for (const m of b.multiples) { const e = m.erreur(ch.multiples?.[m.id] ?? m.actuels); if (e) return e }
   }
   if (etape === 'sorts') {
     if (b.mineurs && ch.mineurs.length < b.mineurs.nombre) return `Choisis encore ${b.mineurs.nombre - ch.mineurs.length} sort(s) mineur(s).`
+    if (b.grimoire) {
+      const g = ch.grimoire ?? []
+      if (g.length < b.grimoire.nombre) return `Ajoute encore ${b.grimoire.nombre - g.length} sort(s) à ton grimoire.`
+      const evo = g.filter((x) => sortRef(x)?.ecole === 'Évocation').length
+      if (evo < b.grimoire.evocation) return `Évocateur érudit : choisis au moins ${b.grimoire.evocation} sort(s) d’Évocation.`
+    }
+    if (b.arcanum && !ch.arcanum) return `Choisis ton arcanum mystique (un sort du ${b.arcanum.niveau}e niveau).`
     if (b.prepares && ch.prepares.length < b.prepares.nombre) return `Choisis encore ${b.prepares.nombre - ch.prepares.length} sort(s) à préparer.`
   }
   return null
@@ -194,6 +228,14 @@ export function monterNiveau(p: Personnage, ch: ChoixMontee, maintenant = new Da
     if (ch.amelioration.caracs.length) ajout({ niveau: 0, type: 'caracteristique', source, ref: ch.amelioration.don, refs: ch.amelioration.caracs })
   }
   for (const o of b.options) if (ch.options[o.id]) ajout({ niveau: 0, type: 'option', source: o.id, ref: ch.options[o.id] })
+  // Options multiples : la nouvelle liste remplace l'ancienne (une option a pu être remplacée).
+  for (const m of b.multiples) {
+    const liste = ch.multiples?.[m.id] ?? m.actuels
+    const gardees = choix.filter((x) => x.type === 'option' && x.source === m.id && liste.includes(x.ref!))
+    for (let i = choix.length - 1; i >= 0; i--) if (choix[i].type === 'option' && choix[i].source === m.id && !liste.includes(choix[i].ref!)) choix.splice(i, 1)
+    for (const ref of liste) if (!gardees.some((x) => x.ref === ref)) ajout({ niveau: 0, type: 'option', source: m.id, ref })
+  }
+  if (b.arcanum && ch.arcanum) ajout({ niveau: 0, type: 'option', source: `arcanum-${b.arcanum.niveau}`, ref: ch.arcanum })
   if (b.donStyle && ch.donStyle) ajout({ niveau: 0, type: 'don', source: 'style-de-combat', ref: ch.donStyle })
   for (const c of b.competences) if (ch.competences?.[c.source]?.length) ajout({ niveau: 0, type: 'competences', source: c.source, refs: ch.competences[c.source] })
   const expertises = b.expertise ? (ch.expertises ?? []).slice(0, b.expertise.nombre) : []
@@ -212,6 +254,7 @@ export function monterNiveau(p: Personnage, ch: ChoixMontee, maintenant = new Da
     niveaux: [{ ...n0, niveau: nc, sousClasse, pvGagnes: [...n0.pvGagnes, de] }, ...p.niveaux.slice(1)],
     choix,
     bottes: b.bottes ? [...p.bottes, ...ch.bottes] : p.bottes,
+    ...(b.grimoire ? { grimoire: [...new Set([...(p.grimoire ?? []), ...(ch.grimoire ?? [])])] } : {}),
     expertises: [...p.expertises, ...expertises],
     sorts,
     modifieLe: maintenant,

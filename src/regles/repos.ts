@@ -3,12 +3,15 @@ import { classes, sousClasses, type Regle } from '../referentiel'
 import type { Personnage } from '../donnees/personnage'
 import { maitriseDe, modificateur, niveauTotal, valeurs } from './caracteristiques'
 import { appliquerSoins, pvMax } from './defense'
-import { modePreparation } from './sorts'
+import { emplacements, modePreparation, rendreEmplacements } from './sorts'
 import { codeActif, effetsSpeciaux, niveauDeClasse, ressources as ressourcesBrutes, type Ressource } from './effets'
 
 // Capacités à utilisations limitées du personnage (Conduit divin, Second souffle, Fougue…).
 export const modsDe = (p: Personnage) => Object.fromEntries(Object.entries(valeurs(p)).map(([c, v]) => [c, modificateur(v)]))
-export const ressources = (p: Personnage): Ressource[] => ressourcesBrutes(p, maitriseDe(p), modsDe(p))
+// Lot 8b : la Réserve arcanique se compte en « Points de sorcellerie ».
+const NOMS_RESSOURCES: Record<string, string> = { 'reserve-arcanique': 'Points de sorcellerie' }
+export const ressources = (p: Personnage): Ressource[] =>
+  ressourcesBrutes(p, maitriseDe(p), modsDe(p)).map((r) => (NOMS_RESSOURCES[r.id] ? { ...r, nom: NOMS_RESSOURCES[r.id] } : r))
 
 // Dépenser ou rendre des utilisations : p.ressources compte les utilisations dépensées.
 export function changerRessource(p: Personnage, id: string, restants: number): Personnage {
@@ -27,6 +30,18 @@ export function utiliserRessource(p: Personnage, id: string, tirer: (faces: numb
   const q = changerRessource(p, id, Math.max(0, r.restants - Math.max(1, nombre)))
   // Rage : le mode s'active ; on ne peut pas se concentrer en rage.
   if (id === 'rage') return { perso: { ...q, modes: [...new Set([...(q.modes ?? []), 'rage'])], concentration: null } }
+  // Lot 8b : Sorcellerie innée s'active pour 1 minute (DD +1, Avantage aux attaques de sort).
+  if (id === 'sorcellerie-innee') return { perso: { ...q, modes: [...new Set([...(q.modes ?? []), 'sorcellerie-innee'])] } }
+  // Rouerie magique : la moitié des emplacements de pacte (arrondie au supérieur), tous au niveau 20 (Maître de l'occulte).
+  if (id === 'rouerie-magique') {
+    const e = emplacements(q).find((x) => x.pacte)
+    return { perso: e ? rendreEmplacements(q, e.niveau, niveauDeClasse(q, 'occultiste') >= 20 ? e.total : Math.ceil(e.total / 2)) : q }
+  }
+  // Restauration ensorcelée : la moitié du niveau d'ensorceleur (arrondie à l'inférieur) en points de sorcellerie.
+  if (id === 'restauration-ensorcelee') {
+    const pts = ressources(q).find((x) => x.id === 'reserve-arcanique')
+    return { perso: pts ? changerRessource(q, pts.id, Math.min(pts.total, pts.restants + Math.floor(niveauDeClasse(q, 'ensorceleur') / 2))) : q }
+  }
   if (id !== 'second-souffle') return { perso: q }
   const de = tirer(10), fixe = niveauDeClasse(p, 'guerrier')
   const pv = appliquerSoins(q, de + fixe)
@@ -62,8 +77,11 @@ export function reposCourt(p: Personnage): Personnage {
     if (x.recharge === 'repos-court') delete r[x.id]
     else if (x.reposCourt) r[x.id] = Math.max(0, r[x.id] - x.reposCourt)
   }
+  // Lot 8b (RM55) : les emplacements de Magie de pacte reviennent au repos court.
+  const emplacementsDepenses = { ...p.emplacementsDepenses }
+  delete emplacementsDepenses.pacte
   // Un repos (une heure au moins) met fin aux modes (Rage : 10 minutes au plus).
-  return { ...p, ressources: r, modes: [] }
+  return { ...p, ressources: r, modes: [], emplacementsDepenses }
 }
 
 // RM10 : repos long. Tout revient ; épuisement −1 ; Ingénieux (humain) rend l'Inspiration héroïque.
@@ -74,6 +92,8 @@ export function reposLong(p: Personnage): Personnage {
     pv: { actuels: pvMax(p), temporaires: 0 },
     desDeVieDepenses: 0,
     emplacementsDepenses: {},
+    // Lot 8b : les emplacements créés avec des points de sorcellerie disparaissent.
+    emplacementsCrees: {},
     ressources: {},
     modes: [],
     sortGratuitUtilise: false,
@@ -143,6 +163,11 @@ export const secondSouffle = (p: Personnage) => `1d10 + ${niveauDeClasse(p, 'gue
 
 // Ce que le repos court rend : les capacités qui remontent (avant → après).
 export function gainsReposCourt(p: Personnage): { nom: string; avant: number; apres: number }[] {
-  const apres = ressources(reposCourt(p))
-  return ressources(p).flatMap((r) => { const a = apres.find((x) => x.id === r.id)!; return a.restants > r.restants ? [{ nom: r.nom, avant: r.restants, apres: a.restants }] : [] })
+  const q = reposCourt(p)
+  const apres = ressources(q)
+  const pacte = emplacements(p).find((x) => x.pacte), pacteApres = emplacements(q).find((x) => x.pacte)
+  return [
+    ...(pacte && pacteApres && pacteApres.restants > pacte.restants ? [{ nom: 'Emplacements de pacte', avant: pacte.restants, apres: pacteApres.restants }] : []),
+    ...ressources(p).flatMap((r) => { const a = apres.find((x) => x.id === r.id)!; return a.restants > r.restants ? [{ nom: r.nom, avant: r.restants, apres: a.restants }] : [] }),
+  ]
 }
