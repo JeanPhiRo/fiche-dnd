@@ -163,7 +163,6 @@ function EtapeOrigine({ b, changer, nomObjet }: Etape & { nomObjet: (id: string)
                   <h3>Bonus de caractéristiques</h3>
                   <Segmente libelle="Répartition" valeur={mode} onChange={(m) => changer({ bonus: m === '111' ? Object.fromEntries(h.caracteristiques.map((c) => [c, 1])) : {} })}
                     options={[{ id: '21', libelle: '+2 et +1' }, { id: '111', libelle: '+1, +1, +1' }]} />
-                  <p className="doux aide-bonus">Répartis +2 et +1, ou +1 trois fois, sur {h.caracteristiques.map((c) => NOM_CARAC[c]).join(', ').replace(/, ([^,]*)$/, ' et $1')}.</p>
                   {mode === '21' && (
                     <>
                       <p className="etiquette">+2 sur</p>
