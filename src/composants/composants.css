@@ -176,3 +176,6 @@ section.carte.avant-apres { display: block; }
 .entete-fixe-suite { padding: 0 16px 10px; display: flex; flex-direction: column; gap: 8px; }
 .entete-fixe .barre-action.barre-action-haut { border: 0; padding: 0; background: transparent; }
 html { scroll-padding-top: var(--haut-fixe, 0px); }
+.creation-intro { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.creation-intro p { margin: 0; flex: 1; }
+.creation-intro .lien { white-space: nowrap; }

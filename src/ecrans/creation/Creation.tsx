@@ -43,6 +43,9 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
   const ouvrirMontee = useMagasin((e) => e.ouvrirMontee)
   const [b, setB] = useState<Brouillon | null>(null)
   const [catalogue, setCatalogue] = useState<Objet[]>([])
+  const [onglet, setOngletBrut] = useState<OngletOrigine | null>(null)
+  // L'onglet d'Origine est fixé en arrivant sur l'étape, pour ne pas basculer tout seul quand on choisit un historique.
+  useEffect(() => { if (b?.etape === 1 && onglet === null) setOngletBrut(b.historique && !b.espece ? 'espece' : 'historique') }, [b, onglet])
   useEffect(() => {
     void depot.parametres().then((p) => setB({ ...brouillonVide(), ...((p.brouillonCreation as Brouillon | undefined) ?? {}) }))
     void chargerEquipement().then(setCatalogue)
@@ -57,9 +60,11 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
   if (!b) return null
 
   const etape = b.etape
+  const ongletOrigine: OngletOrigine = onglet ?? (b.historique && !b.espece ? 'espece' : 'historique')
+  const setOnglet = (o: OngletOrigine) => { setOngletBrut(o); window.scrollTo(0, 0) }
   const raison = etape < 5 ? bloquant(b, etape, outilsConnus) : null
-  const suivant = () => { changer({ etape: etape + 1 }); window.scrollTo(0, 0) }
-  const precedent = () => { changer({ etape: etape - 1 }); window.scrollTo(0, 0) }
+  const suivant = () => { changer({ etape: etape + 1 }); setOngletBrut(null); window.scrollTo(0, 0) }
+  const precedent = () => { changer({ etape: etape - 1 }); setOngletBrut(null); window.scrollTo(0, 0) }
   const creer = async () => {
     const p = creerPersonnage(b, catalogue, `p_${Date.now().toString(36)}`, new Date().toISOString())
     await depot.enregistrer(p)
@@ -78,21 +83,36 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
       <AssistantEtapes etapes={ETAPES} actuelle={etape === 5 ? 'recap' : etape} />
       <BarreAction haut libelle={libelleAction} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && !(etape === 1 && raison.startsWith('Répartis')) ? raison : undefined /* l'aide du bonus est déjà dans la carte de l'historique */}
         onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
+      {/* Retour JeanPhi du 2026-12-20 : l'aide de l'étape, ses onglets et « Tout recommencer » restent aussi dans l'en-tête figé. */}
+      {(INTRO[etape] || b.classe || b.nom) && (
+        <div className="creation-intro">
+          <p className="doux">{INTRO[etape] ?? ''}</p>
+          {(b.classe || b.nom) && <button className="lien" onClick={recommencer}>Tout recommencer</button>}
+        </div>
+      )}
+      {etape === 1 && <Segmente libelle="Origine" valeur={ongletOrigine} onChange={setOnglet} options={[{ id: 'historique', libelle: `Historique${b.historique ? ' ✓' : ''}` }, { id: 'espece', libelle: `Espèce${b.espece ? ' ✓' : ''}` }]} />}
+      {etape === 2 && <Segmente libelle="Méthode" valeur={b.methode} onChange={(m) => changer({ methode: m, base: m === 'points' ? Object.fromEntries(CARACS.map((c) => [c, 8])) : {} })}
+        options={[{ id: 'standard', libelle: 'Tableau' }, { id: 'points', libelle: '27 points' }, { id: 'des', libelle: '4d6' }]} />}
     </>
   )
   return (
     <SousEcran titre="Nouveau personnage" onRetour={retour} fixe={fixe}>
       <div className="pile creation">
         {etape === 0 && <EtapeClasse b={b} changer={changer} />}
-        {etape === 1 && <EtapeOrigine b={b} changer={changer} nomObjet={nomObjet} />}
+        {etape === 1 && <EtapeOrigine b={b} changer={changer} nomObjet={nomObjet} onglet={ongletOrigine} setOnglet={setOnglet} />}
         {etape === 2 && <EtapeCaracteristiques b={b} changer={changer} />}
         {etape === 3 && <EtapeChoix b={b} changer={changer} outilsConnus={outilsConnus} nomObjet={nomObjet} />}
         {etape === 4 && <EtapeDetails b={b} changer={changer} />}
         {etape === 5 && catalogue.length > 0 && <Recapitulatif b={b} catalogue={catalogue} />}
-        {(b.classe || b.nom) && <button className="lien centre" onClick={recommencer}>Tout recommencer</button>}
       </div>
     </SousEcran>
   )
+}
+
+type OngletOrigine = 'historique' | 'espece'
+const INTRO: Record<number, string> = {
+  0: 'Ta classe décide de ce que tu fais le mieux en aventure.',
+  3: 'Touche un choix pour le cocher et lire ce qu’il fait. Ce que tu as déjà par ailleurs est grisé.',
 }
 
 type Etape = { b: Brouillon; changer: (m: Partial<Brouillon>) => void }
@@ -117,7 +137,6 @@ const DESCRIPTION_CLASSE: Record<string, string> = {
 function EtapeClasse({ b, changer }: Etape) {
   return (
     <>
-      <p className="doux">Ta classe décide de ce que tu fais le mieux en aventure.</p>
       {alpha(Object.values(classes)).map((c) => (
         <CarteOption key={c.id} nom={c.nom} choisie={b.classe === c.id}
           suite={<ReglesALire nu titre={`Niveau 1 : ${c.nom}`}
@@ -139,15 +158,13 @@ function EtapeClasse({ b, changer }: Etape) {
 }
 
 // ---------- 10b / 10e Origine ----------
-function EtapeOrigine({ b, changer, nomObjet }: Etape & { nomObjet: (id: string) => string }) {
-  const [onglet, setOnglet] = useState<'historique' | 'espece'>(b.historique && !b.espece ? 'espece' : 'historique')
+function EtapeOrigine({ b, changer, nomObjet, onglet, setOnglet }: Etape & { nomObjet: (id: string) => string; onglet: OngletOrigine; setOnglet: (o: OngletOrigine) => void }) {
   const h = b.historique ? historiques[b.historique] : undefined
   const e = b.espece ? especes[b.espece] : undefined
   const deux = Object.entries(b.bonus).find(([, x]) => x === 2)?.[0]
   const mode: '21' | '111' = Object.values(b.bonus).filter((x) => x === 1).length === 3 ? '111' : '21'
   return (
     <>
-      <Segmente libelle="Origine" valeur={onglet} onChange={setOnglet} options={[{ id: 'historique', libelle: `Historique${b.historique ? ' ✓' : ''}` }, { id: 'espece', libelle: `Espèce${b.espece ? ' ✓' : ''}` }]} />
       {onglet === 'historique' && (
         <>
           {alpha(Object.values(historiques)).map((x) => (
@@ -263,8 +280,6 @@ function EtapeCaracteristiques({ b, changer }: Etape) {
   const lancerTout = () => changer({ tirages: Array.from({ length: 6 }, () => lancer4d6(lancer).total).sort((x, y) => y - x), base: {} })
   return (
     <>
-      <Segmente libelle="Méthode" valeur={b.methode} onChange={(m) => changer({ methode: m, base: m === 'points' ? Object.fromEntries(CARACS.map((c) => [c, 8])) : {} })}
-        options={[{ id: 'standard', libelle: 'Tableau' }, { id: 'points', libelle: '27 points' }, { id: 'des', libelle: '4d6' }]} />
       {b.methode === 'standard' && <p className="doux">Place les valeurs 15, 14, 13, 12, 10 et 8, une par caractéristique.</p>}
       {b.methode === 'des' && (
         <Carte titre="Lancer 4d6 pour chaque caractéristique">
@@ -313,7 +328,6 @@ function EtapeChoix({ b, changer, outilsConnus, nomObjet }: Etape & { outilsConn
   const blocs = blocsDeChoix(b, outilsConnus)
   return (
     <>
-      <p className="doux">Touche un choix pour le cocher et lire ce qu’il fait. Ce que tu as déjà par ailleurs est grisé.</p>
       {blocs.map((bloc) => <Bloc key={`${bloc.type}-${'source' in bloc ? bloc.source : 'id' in bloc ? bloc.id : ''}`} b={b} bloc={bloc} changer={changer} nomObjet={nomObjet} outilsConnus={outilsConnus} />)}
     </>
   )
