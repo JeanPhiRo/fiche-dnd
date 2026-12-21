@@ -14,6 +14,10 @@ import { optionsMultiples, type BesoinOptions } from './options'
 // Le léger (seuils d'XP, copies) est dans progression.ts, chargé au démarrage ; ce fichier ne l'est qu'avec l'assistant.
 export * from './progression'
 
+// Les aptitudes « … érudit » des magiciens : sorts gratuits d'une école au grimoire.
+export const ERUDITS: Record<string, string> = { 'evocateur-erudit': 'Évocation', 'erudit-abjuration': 'Abjuration', 'erudit-divination': 'Divination', 'erudit-illusion': 'Illusion' }
+export const deLEcole = (e: string) => (/^[AÉEIOU]/.test(e) ? `d’${e}` : `de ${e}`)
+
 export type Liste = { nombre: number; parmi: string[] }
 export type Besoins = {
   classe: string
@@ -36,7 +40,7 @@ export type Besoins = {
   // Lot 8b : métamagies, manifestations (plusieurs options, avec prérequis) ; arcanum (occultiste) ; grimoire (magicien).
   multiples: BesoinOptions[]
   arcanum: { niveau: number; parmi: string[] } | null
-  grimoire: (Liste & { evocation: number }) | null
+  grimoire: (Liste & { evocation: number; ecole: string }) | null
 }
 
 export type ChoixMontee = {
@@ -127,11 +131,13 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
   // puis 1 à chaque nouveau niveau d'emplacements.
   let grimoire: Besoins['grimoire'] = null
   if (c.incantation?.grimoire) {
-    const erudit = (sc ? sousClasses[sc]?.aptitudes ?? [] : []).some((a) => a.niveau <= nc && aCode(a.effets, 'evocateur-erudit'))
-    const evocation = !erudit ? 0 : nc === 3 ? 2 : niveauSortMax > sortMaxClasse(c.id, nc - 1) ? 1 : 0
+    // Lot 8c : même règle pour l'Abjurateur, le Devin et l'Illusionniste (pack), chacun avec son école.
+    const apts = (sc ? sousClasses[sc]?.aptitudes ?? [] : []).filter((a) => a.niveau <= nc)
+    const code = Object.keys(ERUDITS).find((k) => apts.some((a) => aCode(a.effets, k)))
+    const evocation = !code ? 0 : nc === 3 ? 2 : niveauSortMax > sortMaxClasse(c.id, nc - 1) ? 1 : 0
     const dans = new Set(p.grimoire ?? [])
     const parmi = Array.from({ length: niveauSortMax }, (_, i) => sortsDeListe(c.incantation!.liste, i + 1)).flat().filter((x) => !dans.has(x))
-    grimoire = { nombre: Math.min(2 + evocation, parmi.length), parmi, evocation }
+    grimoire = { nombre: Math.min(2 + evocation, parmi.length), parmi, evocation, ecole: code ? ERUDITS[code] : '' }
   }
   if (c.incantation) {
     const liste = c.incantation.liste ?? c.id
@@ -205,8 +211,8 @@ export function manqueMontee(p: Personnage, b: Besoins, etape: Etape, ch: ChoixM
     if (b.grimoire) {
       const g = ch.grimoire ?? []
       if (g.length < b.grimoire.nombre) return `Ajoute encore ${b.grimoire.nombre - g.length} sort(s) à ton grimoire.`
-      const evo = g.filter((x) => sortRef(x)?.ecole === 'Évocation').length
-      if (evo < b.grimoire.evocation) return `Évocateur érudit : choisis au moins ${b.grimoire.evocation} sort(s) d’Évocation.`
+      const evo = g.filter((x) => sortRef(x)?.ecole === b.grimoire!.ecole).length
+      if (evo < b.grimoire.evocation) return `Choisis au moins ${b.grimoire.evocation} sort(s) ${deLEcole(b.grimoire.ecole)}.`
     }
     if (b.arcanum && !ch.arcanum) return `Choisis ton arcanum mystique (un sort du ${b.arcanum.niveau}e niveau).`
     if (b.prepares && ch.prepares.length < b.prepares.nombre) return `Choisis encore ${b.prepares.nombre - ch.prepares.length} sort(s) à préparer.`

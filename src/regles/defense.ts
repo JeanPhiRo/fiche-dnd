@@ -39,9 +39,10 @@ export function classeArmure(p: Personnage): DetailCa {
   const dsaCon = !corps && codeActif(p, 'defense-sans-armure-con') ? modificateur(v.con) : null
   const dsaSag = !corps && !bouclier && codeActif(p, 'defense-sans-armure-sag') ? modificateur(v.sag) : null
   // Lot 8b : Résistance draconique (ensorceleur) 10 + DEX + CHA sans armure (bouclier permis).
-  const dsaCha = !corps && codeActif(p, 'defense-sans-armure-cha') ? modificateur(v.cha) : null
+  // Lot 8c : Pirouettes éblouissantes (Collège de la Danse) : 10 + DEX + CHA, ni armure ni bouclier.
+  const dsaCha = !corps && (codeActif(p, 'defense-sans-armure-cha') || (!bouclier && codeActif(p, 'defense-sans-armure-cha-sans-bouclier'))) ? modificateur(v.cha) : null
   const dsa = [dsaCon !== null ? { libelle: 'Constitution', valeur: dsaCon, titre: 'Défense sans armure' } : null, dsaSag !== null ? { libelle: 'Sagesse', valeur: dsaSag, titre: 'Défense sans armure' } : null,
-    dsaCha !== null ? { libelle: 'Charisme', valeur: dsaCha, titre: 'Écailles draconiques' } : null]
+    dsaCha !== null ? { libelle: 'Charisme', valeur: dsaCha, titre: codeActif(p, 'defense-sans-armure-cha') ? 'Écailles draconiques' : 'Défense sans armure' } : null]
     .filter((x) => x !== null).sort((a, b) => b.valeur - a.valeur)[0]
   if (!corps && dsa && dsa.valeur > 0) lignes.push({ libelle: dsa.titre, valeur: 10 }, { libelle: 'Dextérité', valeur: dex }, { libelle: dsa.libelle, valeur: dsa.valeur })
   else if (!corps) lignes.push({ libelle: 'Sans armure', valeur: 10 }, { libelle: 'Dextérité', valeur: dex })

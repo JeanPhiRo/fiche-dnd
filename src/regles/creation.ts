@@ -7,6 +7,7 @@ import type { Carac, LigneEquipement, Objet } from '../referentiel/schemas'
 import { CARACS } from './caracteristiques'
 import { seuilXp } from './progression'
 import { pvMax } from './defense'
+import { codeActif } from './effets'
 import { armeDansCategories } from './categories-armes'
 import { besoinOptions, type OptionChoix } from './options'
 
@@ -318,5 +319,6 @@ export function creerPersonnage(b: Brouillon, catalogue: Objet[], id: string, ma
     identite: { alignement: b.alignement, apparence: b.apparence, histoire: '' },
     modifieLe: maintenant,
   }
-  return { ...p, pv: { actuels: pvMax(p), temporaires: 0 } }
+  // Retour JeanPhi du 2026-12-21 : un perso qui récupère l'inspiration à chaque repos long (humain, Ingénieux) la commence en main.
+  return { ...p, pv: { actuels: pvMax(p), temporaires: 0 }, inspiration: codeActif(p, 'inspiration-repos-long') }
 }

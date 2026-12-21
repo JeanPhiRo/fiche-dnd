@@ -48,6 +48,11 @@ export const CODES: Record<string, { traitement: 'calcul' | 'choix' | 'texte'; o
   'decharge-dechirante': { traitement: 'calcul', ou: 'sorts.ts : effetSort (+ Charisme aux dégâts de Décharge occulte)' },
   'rouerie-magique': { traitement: 'calcul', ou: 'feuille de ressource : rend la moitié des emplacements de pacte (tous au niveau 20)' },
   'arcanum-mystique': { traitement: 'choix', ou: 'sorts de niveau 6 à 9 choisis à la montée (p.choix « arcanum-N »), gratuits 1×/repos long' },
+  // Lot 8c : sous-classes du pack privé.
+  'erudit-abjuration': { traitement: 'calcul', ou: 'montee.ts : besoinsMontee (sorts d’Abjuration en plus dans le grimoire)' },
+  'erudit-divination': { traitement: 'calcul', ou: 'montee.ts : besoinsMontee (sorts de Divination en plus dans le grimoire)' },
+  'erudit-illusion': { traitement: 'calcul', ou: 'montee.ts : besoinsMontee (sorts d’Illusion en plus dans le grimoire)' },
+  'defense-sans-armure-cha-sans-bouclier': { traitement: 'calcul', ou: 'defense.ts : classeArmure (10 + DEX + CHA, ni armure ni bouclier)' },
   // L'app ne suit pas les tours de combat : rappel en texte seulement (décision du lot 2).
   'inspiration-debut-de-tour': { traitement: 'texte', ou: 'Héros du champ d’honneur, affiché en texte' },
   'impact-divin': { traitement: 'texte', ou: 'Impacts bénis : 1d8 nécrotiques ou radiants une fois par tour, affiché en texte' },
