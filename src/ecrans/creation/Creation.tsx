@@ -1,6 +1,6 @@
 // Lot 3 : l'assistant de création (maquettes 10a à 10n). Chargé seulement quand on l'ouvre.
 // Le brouillon est enregistré à chaque changement : on peut fermer l'app et reprendre plus tard.
-import { useEffect, useMemo, useId, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useId, useRef, useState, type ReactNode } from 'react'
 import { Bouton, Carte, Compteur, Feuille, Segmente } from '../../composants/ui'
 import { CATEGORIES_ARMES } from '../../regles/categories-armes'
 import { AssistantEtapes, BarreAction } from '../../composants/structure'
@@ -36,6 +36,8 @@ const nomLangue = (id: string) => langues.find((l) => l.id === id)?.nom ?? id
 const nomSort = (id: string) => sort(id)?.nom ?? id
 const parNom = (nom: (id: string) => string) => (a: string, b: string) => nom(a).localeCompare(nom(b), 'fr')
 const alpha = <T extends { nom: string }>(l: T[]) => [...l].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+// Retour JeanPhi du 2026-12-21 : l'élément choisi passe en tête de la liste, les autres restent dans l'ordre alphabétique.
+const choisiEnTete = <T extends { id: string; nom: string }>(l: T[], id?: string | null) => { const a = alpha(l); return id ? [...a.filter((x) => x.id === id), ...a.filter((x) => x.id !== id)] : a }
 const basculer = (liste: string[], id: string, max: number) => (liste.includes(id) ? liste.filter((x) => x !== id) : liste.length < max ? [...liste, id] : liste)
 
 export function Creation({ retour, versCombat }: { retour: () => void; versCombat: () => void }) {
@@ -64,6 +66,10 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
     const s = sectionsDeChoix(b, blocsDeChoix(b, outilsConnus))
     if (s.length) setOngletChoixBrut((s.find((x) => !x.complet) ?? s[0]).id)
   }, [b, ongletChoix, outilsConnus])
+  // Quand une carte est choisie, elle remonte en tête : on remonte l'écran pour la garder sous les yeux.
+  const choixCartes = b ? `${b.classe}|${b.historique}|${b.espece}` : ''
+  const choixPrecedents = useRef(choixCartes)
+  useEffect(() => { if (choixPrecedents.current !== choixCartes) { choixPrecedents.current = choixCartes; window.scrollTo(0, 0) } }, [choixCartes])
   const nomObjet = (id: string) => arme(id)?.nom ?? armure(id)?.nom ?? catalogue.find((o) => o.id === id)?.nom ?? id
   if (!b) return null
 
@@ -162,7 +168,7 @@ const DESCRIPTION_CLASSE: Record<string, string> = {
 function EtapeClasse({ b, changer }: Etape) {
   return (
     <>
-      {alpha(Object.values(classes)).map((c) => (
+      {choisiEnTete(Object.values(classes), b.classe).map((c) => (
         <CarteOption key={c.id} nom={c.nom} choisie={b.classe === c.id}
           suite={<ReglesALire nu titre={`Niveau 1 : ${c.nom}`}
             regles={c.aptitudes.filter((a) => a.niveau === 1).map((a) => ({ nom: a.nom, famille: 'classes' as const, cle: `${c.id}:${a.id}` }))} />}
@@ -192,7 +198,7 @@ function EtapeOrigine({ b, changer, nomObjet, onglet, setOnglet }: Etape & { nom
     <>
       {onglet === 'historique' && (
         <>
-          {alpha(Object.values(historiques)).map((x) => (
+          {choisiEnTete(Object.values(historiques), b.historique).map((x) => (
             <CarteOption key={x.id} nom={x.nom} element={x.id} choisie={b.historique === x.id}
               onClick={() => changer({ historique: x.id, bonus: {}, equipementHistorique: null, initie: {}, outils: Object.fromEntries(Object.entries(b.outils).filter(([k]) => classes[k])) })}
               resume={x.description ?? (DESCRIPTIONS.historiques as Record<string, string>)[x.id] ?? `Caractéristiques : ${x.caracteristiques.map((c) => NOM_CARAC[c]).join(', ')}`}
@@ -222,7 +228,7 @@ function EtapeOrigine({ b, changer, nomObjet, onglet, setOnglet }: Etape & { nom
       )}
       {onglet === 'espece' && (
         <>
-          {alpha(Object.values(especes)).map((x) => {
+          {choisiEnTete(Object.values(especes), b.espece).map((x) => {
             const lignage = x.traits.find((t) => t.options?.length)
             return (
               <CarteOption key={x.id} nom={x.nom} element={x.id} choisie={b.espece === x.id}
