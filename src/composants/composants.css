@@ -144,8 +144,10 @@ section.carte.avant-apres { display: block; }
 .zone-magie .interrupteur-zone { border-left: 3px solid var(--arcane); padding-left: 12px; }
 .grille-sauvegardes .champ-ligne { padding: 2px 0; }
 .ligne-degats { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; align-items: end; }
-.avatar img { width: 100%; height: 100%; border-radius: 99px; object-fit: cover; }
-.avatar:has(img) { padding: 0; overflow: hidden; }
+/* Même cadrage que le portrait de Notes et bio : l'image remplit le rond, centrée (retour JeanPhi du 2026-12-21). */
+.avatar img { display: block; width: 100%; height: 100%; border-radius: 99px; object-fit: cover; object-position: center; }
+.avatar:has(img) { display: block; padding: 0; overflow: hidden; }
+button.avatar { cursor: pointer; }
 /* Dans la carte choisie (fond creusé), les boutons à choix et le badge doivent ressortir. */
 .carte-option-suite .segmente { background: transparent; padding: 0; }
 .carte-option.choisie .badge { background: var(--surface); }
