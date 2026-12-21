@@ -31,7 +31,8 @@ function useTexteSort(id: string) {
 
 function TexteDuSort({ t, id }: { t: TexteSort | null | undefined; id: string }) {
   const src = sourceDe(id)
-  const ref = src !== 'srd' && <p className="doux">{src === 'pack' ? 'Pack' : 'Créé par toi dans Mes contenus'}</p>
+  // Retour JeanPhi du 2026-12-21 : « Pack » ou « SRD » passe dans la ligne Manuel ; seul un sort créé par toi le dit ici.
+  const ref = src !== 'srd' && src !== 'pack' && <p className="doux">Créé par toi dans Mes contenus</p>
   if (t === undefined) return <div className="texte-regle doux" aria-busy="true">Chargement du texte…</div>
   if (t === null) return <>{ref}<p className="doux">Pas de texte : recopie-le depuis ton livre dans Plus › Mes contenus (« Copier dans Mes contenus »).</p></>
   return (
@@ -119,7 +120,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
         ...(texte?.materiel ? [{ libelle: 'Matériel', valeur: texte.materiel, texte: true }] : []),
         { libelle: 'Durée', valeur: s.duree },
         // Retour JeanPhi du 2026-12-21 : la page du Manuel des joueurs (fournie par le pack privé).
-        ...(page ? [{ libelle: 'Manuel', valeur: `p. ${page}` }] : []),
+        ...(page ? [{ libelle: 'Manuel', valeur: `p. ${page} · ${sourceDe(id) === 'pack' ? 'Pack' : 'SRD'}` }] : []),
       ]} leger />
       {s.calcul.type === 'sauvegarde' && <p>La cible fait un jet de sauvegarde de <b>{NOM_CARAC[s.calcul.carac as Carac]}</b> contre ton <b>DD {inc.dd}</b>.</p>}
       {prepare && s.niveau > 0 && !lance && dispo.length > 1 && (
