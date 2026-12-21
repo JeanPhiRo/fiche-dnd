@@ -189,3 +189,10 @@ describe('Équipement de départ', () => {
     expect(r.objets).toEqual([{ id: 'o1', ref: null, nom: 'Bourses', quantite: 2, place: 'sac', poidsKg: 0 }])
   })
 })
+
+describe('Inspiration héroïque à la création', () => {
+  it('un humain (Ingénieux) commence avec l’inspiration, un elfe non', () => {
+    expect(creer(DEMIR_1).inspiration).toBe(true)
+    expect(creer(ARCHER).inspiration).toBe(false)
+  })
+})
