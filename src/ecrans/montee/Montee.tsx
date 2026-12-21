@@ -56,10 +56,11 @@ export default function Montee() {
     // Retour JeanPhi du 2026-12-21 : comme la création, le bouton d'action est en haut, dans la bande figée ; les étapes défilent.
     <SousEcran titre={`Niveau ${b.niveau}`} onRetour={fermerMontee}
       avantFixe={etape >= 0 ? <AssistantEtapes etapes={etapes.filter((e) => e !== 'recap').map((e) => TITRES[e as Exclude<Etape, 'recap'>])} actuelle={courante === 'recap' ? 'recap' : etape} prefixe={`Niveau ${b.niveau}`} /> : undefined}
-      fixe={<BarreAction haut libelle={etape === -1 ? 'Commencer' : courante === 'recap' ? `Valider le niveau ${b.niveau}` : 'Continuer'}
-        // Retour JeanPhi du 2026-12-21 : pas de « Choisis comment gagner tes points de vie » sous le bouton (le choix est juste dessous).
+      fixe={<><BarreAction haut libelle={etape === -1 ? 'Commencer' : courante === 'recap' ? `Valider le niveau ${b.niveau}` : 'Continuer'}
+        // Retour JeanPhi du 2026-12-21 : à l'étape PV, la phrase reste affichée quel que soit le mode choisi.
         desactive={!!raison} raison={raison && courante !== 'pv' ? raison : undefined}
-        onClick={courante === 'recap' ? () => void valider() : () => aller(etape + 1)} onRetour={etape >= 0 ? () => aller(etape - 1) : undefined} />}>
+        onClick={courante === 'recap' ? () => void valider() : () => aller(etape + 1)} onRetour={etape >= 0 ? () => aller(etape - 1) : undefined} />
+        {courante === 'pv' && <p className="doux">Choisis comment gagner tes points de vie.</p>}</>}>
       <div className="pile creation montee">
         {etape === -1 && <Annonce p={p} b={b} cible={cible} />}
         {courante === 'pv' && <EtapePV p={p} b={b} ch={ch} changer={changer} />}
@@ -150,10 +151,10 @@ function EtapePV({ p, b, ch, changer }: Props) {
 function EtapeSousClasse({ b, ch, changer }: Props) {
   return (
     <>
-      <p className="doux">La sous-classe te suit jusqu’au niveau 20 : elle donne des aptitudes à certains niveaux.</p>
-      {[...(b.sousClasse ?? [])].sort((x, y) => (sousClasses[x]?.nom ?? x).localeCompare(sousClasses[y]?.nom ?? y, 'fr')).map((id) => {
+      {/* Retour JeanPhi du 2026-12-21 : la sous-classe choisie passe en tête, les autres restent dans l'ordre alphabétique. */}
+      {[...(b.sousClasse ?? [])].sort((x, y) => Number(y === ch.sousClasse) - Number(x === ch.sousClasse) || (sousClasses[x]?.nom ?? x).localeCompare(sousClasses[y]?.nom ?? y, 'fr')).map((id) => {
         const sc = sousClasses[id]
-        return <CarteOption key={id} nom={sc?.nom ?? id} element={id} choisie={ch.sousClasse === id} onClick={() => changer({ sousClasse: id, prepares: [] })}
+        return <CarteOption key={id} nom={sc?.nom ?? id} element={id} choisie={ch.sousClasse === id} onClick={() => { changer({ sousClasse: id, prepares: [] }); window.scrollTo(0, 0) }}
           resume={<DescriptionSousClasse id={id} />}
           // Carte choisie : les capacités deviennent touchables (texte complet) ; sinon, simple liste.
           suite={sc && <ReglesALire nu titre="Capacités" regles={sc.aptitudes.map((a) => ({ nom: `Niv. ${a.niveau} · ${a.nom}`, famille: 'classes' as const, cle: `${id}:${a.id}` }))} />}
