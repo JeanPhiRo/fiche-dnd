@@ -7,6 +7,7 @@ export const CODES: Record<string, { traitement: 'calcul' | 'choix' | 'texte'; o
   'thaumaturge-competences': { traitement: 'calcul', ou: 'caracteristiques.ts : competencesCalculees (Arcanes, Religion)' },
   'initiative-maitrise': { traitement: 'calcul', ou: 'defense.ts : initiative (Vigilant)' },
   'inspiration-repos-long': { traitement: 'calcul', ou: 'repos.ts : reposLong (Ingénieux)' },
+  'relance-1-soins': { traitement: 'calcul', ou: 'des.ts : relancerLesUns, sur les dés de soins des sorts (FeuilleSort)' },
   attaques: { traitement: 'calcul', ou: 'combat.ts : nombreAttaques' },
   critique: { traitement: 'calcul', ou: 'combat.ts : critiqueSur (Champion)' },
   'bottes-d-arme': { traitement: 'calcul', ou: 'combat.ts : bottesMax et ligneArme (DD de la botte)' },

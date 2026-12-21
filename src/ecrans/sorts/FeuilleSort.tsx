@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Bascule, Bouton, Calcul, Feuille, Segmente, type Fermer } from '../../composants/ui'
 import { JetD20, JetDes } from '../../composants/Lanceur'
+import { sourceRelance1 } from '../../regles/effets'
 import { useModifier, usePerso } from '../../etat/magasin'
 import { pageDe, sort as sortRef, sourceDe, texteSort } from '../../referentiel'
 import type { TexteSort } from '../../referentiel/schemas'
@@ -127,7 +128,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
           {lance && <p className="ok">Sort lancé{lance === 'gratuit' ? (origine?.aVolonte ? ' à volonté, sans emplacement' : ' gratuitement (revient au prochain repos long)') : s.niveau > 0 ? ` (emplacement niv. ${niv})` : ''}.{s.concentration ? ' Concentration en cours.' : ''}</p>}
           {s.calcul.type === 'attaque' && <JetD20 nom={s.nom} libelle="Attaque de sort" bonus={inc.attaque} jet="attaque" />}
           {e.degats && <JetDes nom={s.nom} formule={e.degats} libelle={e.rayons ? `Dégâts ${e.typeDegats}, par rayon (${e.rayons} rayons)` : `Dégâts ${e.typeDegats}`} critique={s.calcul.type === 'attaque'} />}
-          {e.soins && <JetDes nom={s.nom} formule={e.soins} libelle="PV rendus" />}
+          {e.soins && <JetDes nom={s.nom} formule={e.soins} libelle="PV rendus" relance1={sourceRelance1(p)} />}
         </>
       ) : (
         <div className="grille-1">

@@ -46,6 +46,8 @@ export function effetsActifs(p: Personnage): EffetActif[] {
 export const effetsSpeciaux = (p: Personnage, code: string) =>
   effetsActifs(p).filter((x): x is EffetActif & { effet: Extract<Effet, { type: 'special' }> } => x.effet.type === 'special' && x.effet.code === code)
 export const codeActif = (p: Personnage, code: string) => effetsSpeciaux(p, code).length > 0
+// Nom de ce qui relance les 1 sur les dés de soins des sorts (don « Guérisseur »), ou undefined.
+export const sourceRelance1 = (p: Personnage) => effetsSpeciaux(p, 'relance-1-soins')[0]?.source.nom
 
 // Somme des bonus chiffrés d'une cible (« vitesse », « ca-en-armure », « pv-max-par-niveau »…).
 export const bonus = (p: Personnage, cible: string) =>
