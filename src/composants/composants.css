@@ -186,3 +186,5 @@ html { scroll-padding-top: var(--haut-fixe, 0px); }
 .puces-choix.sur-une-ligne .puce-choix { flex: 1 1 0; min-width: 0; padding: 0 6px; justify-content: center; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .avant-fixe { padding: 0 16px; }
 .entete-fixe .entete-fixe-suite { padding-top: 10px; }
+.calcul-leger .calcul-ligne > span:nth-child(2) { color: var(--encre-douce); font-weight: 400; }
+.info-ligne.info-alerte { color: var(--danger); border-color: var(--danger); }

@@ -1,6 +1,7 @@
 // Feuille d'une ligne d'attaque de Combat (une ligne de sort ouvre la feuille du sort).
 import { lazy, Suspense, useState } from 'react'
-import { Bascule, Calcul, Feuille, type Fermer } from '../../composants/ui'
+import { Bascule, Calcul, Compteur, Feuille, type Fermer } from '../../composants/ui'
+import { changerMunitions, nombreMunitions } from '../../regles/munitions'
 import { FeuilleSort } from '../sorts/FeuilleSort'
 import { JetD20, JetDes } from '../../composants/Lanceur'
 import { basculerEpingle, type LigneAttaque } from '../../regles/combat'
@@ -31,6 +32,10 @@ export function FeuilleAttaque({ ligne, onFermer }: Fermer & { ligne: LigneAttaq
         ...(a.degatsEnPlus ?? []).map((d) => ({ libelle: 'En plus', valeur: `${d.de} ${d.type}` })),
         ...(a.critique ? [{ libelle: 'Coup critique', valeur: `${a.critique} ou plus` }] : []),
         ...(a.botte ? [{ libelle: `Botte d’arme : ${a.botte.nom}`, valeur: `DD ${a.botte.dd}` }] : [])]} />
+      {a.munitions && (
+        <div className="champ-ligne"><span className="etiquette">{a.munitions.charAt(0).toUpperCase() + a.munitions.slice(1)}</span>
+          <Compteur libelle={`Nombre de ${a.munitions}`} valeur={nombreMunitions(p, a.munitions)} onChange={(n) => modifier((q) => changerMunitions(q, a.munitions!, n))} /></div>
+      )}
       {objet && (objet.magie || objet.objetMagique) && <Suspense fallback={null}><DetailMagique o={objet} /></Suspense>}
       <JetD20 nom={a.nom} libelle="Pour toucher" bonus={a.bonus ?? 0} jet="attaque" />
       <JetDes nom={a.nom} formule={a.degats} libelle={a.degatsEnPlus ? 'Dégâts au total' : `Dégâts ${a.typeDegats ?? ''}`} critique

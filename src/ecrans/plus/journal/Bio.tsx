@@ -3,7 +3,7 @@
 import './journal.css'
 import { useState } from 'react'
 import { SousEcran } from '../../../composants/EnTete'
-import { Bouton, Carte } from '../../../composants/ui'
+import { Bouton, Carte, Feuille } from '../../../composants/ui'
 import { Champ, ListeDeroulante } from '../../../composants/formulaires'
 import { ChoixPortrait } from '../../../composants/Portrait'
 import { AideAlignement } from '../../../composants/AideAlignement'
@@ -19,6 +19,7 @@ export default function Bio() {
   const depart = (): Brouillon => ({ nom: p.nom, portrait: p.portrait, alignement: p.identite.alignement, taille: p.identite.taille ?? '', apparence: p.identite.apparence, histoire: p.identite.histoire })
   const [b, setB] = useState<Brouillon>(depart)
   const [enregistre, setEnregistre] = useState(false)
+  const [grand, setGrand] = useState(false)
   const maj = (x: Partial<Brouillon>) => { setB((v) => ({ ...v, ...x })); setEnregistre(false) }
   const change = JSON.stringify(b) !== JSON.stringify(depart())
   const enregistrer = () => {
@@ -42,7 +43,14 @@ export default function Bio() {
         </Carte>
         <Carte titre="Histoire et notes" className="formulaire-bio">
           <Champ libelle="Histoire, personnalité, liens, secrets…" long valeur={b.histoire} onChange={(histoire) => maj({ histoire })} />
+          {/* Retour JeanPhi du 2026-12-21 : ouvrir le texte en grand pour le lire (et l'écrire) plus facilement. */}
+          <button className="lien" onClick={() => setGrand(true)}>Ouvrir en grand</button>
         </Carte>
+        {grand && (
+          <Feuille titre="Histoire et notes" onFermer={() => setGrand(false)} pied={<Bouton variante="plein" large onClick={() => setGrand(false)}>Fermer</Bouton>}>
+            <textarea className="texte-en-grand" aria-label="Histoire, personnalité, liens, secrets…" value={b.histoire} onChange={(e) => maj({ histoire: e.target.value })} />
+          </Feuille>
+        )}
         <Bouton variante="plein" large desactive={!b.nom.trim() || (!change && !enregistre)} onClick={enregistrer}>
           {enregistre && !change ? 'Enregistré ✓' : 'Enregistrer'}
         </Bouton>

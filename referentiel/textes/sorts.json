@@ -359,7 +359,7 @@
     "texte": "Vous créez 22,5 kg de nourriture et 120 litres d’eau potable qui apparaissent au sol ou dans des récipients à portée, de quoi mettre à l’abri de la faim et de la soif. La nourriture est fade, mais nourrissante, avec l’aspect des aliments de votre choix, et l’eau est propre. La nourriture se gâte si elle n’est pas consommée dans les 24 heures."
   },
   "creation-ou-destruction-d-eau": {
-    "texte": "Vous accomplissez l’une des tâches suivantes : Création d’eau. Vous créez jusqu’à 40 litres d’eau propre dans un récipient ouvert à portée. Une autre option consiste à faire pleuvoir cette eau dans un Cube de 9 m à portée, ce qui éteint les flammes nues de la zone. **Destruction d’eau.** Vous détruisez jusqu’à 40 litres d’eau dans un récipient ouvert à portée. Au lieu de cela, vous pouvez chasser le brouillard dans un Cube de 9 m à portée.",
+    "texte": "Vous accomplissez l’une des tâches suivantes : **Création d’eau :** Vous créez jusqu’à 40 litres d’eau propre dans un récipient ouvert à portée. Une autre option consiste à faire pleuvoir cette eau dans un Cube de 9 m à portée, ce qui éteint les flammes nues de la zone. **Destruction d’eau :** Vous détruisez jusqu’à 40 litres d’eau dans un récipient ouvert à portée. Au lieu de cela, vous pouvez chasser le brouillard dans un Cube de 9 m à portée.",
     "materiel": "un mélange d’eau et de sable",
     "niveauSuperieur": "Vous créez ou détruisez 40 litres supplémentaires d’eau (ou l’arête du Cube augmente de 1,50 m) par niveau d’emplacement au-delà du 1er."
   },

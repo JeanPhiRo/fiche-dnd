@@ -8,6 +8,8 @@ import { maitrisesEquipement } from './defense'
 import { armeDansCategories } from './categories-armes'
 import { bonus, codeActif, effetsSpeciaux, enMode, niveauDeClasse } from './effets'
 
+import { nombreMunitions, typeMunitions } from './munitions'
+
 export type LigneAttaque = {
   id: string // « arme:o4 » ou « sort:flamme-sacree »
   nom: string
@@ -35,6 +37,7 @@ export type LigneAttaque = {
   sournoise?: string // Attaque sournoise : dés en plus, lancés à part (jamais ajoutés tout seuls)
   rage?: number // dégâts de Rage déjà comptés dans les dégâts
   frenesie?: string // Frénésie (Berserker) : dés en plus une fois par tour, lancés à part
+  munitions?: string // arc, arbalète, fronde : le type de munitions (« flèches »), comptées dans le Sac
 }
 
 // Retour JeanPhi du 2026-12-18 : le détail d'un bonus, en clair (« Force +3 · maîtrise +2 · magie +1 ») ; les zéros sont omis.
@@ -97,15 +100,17 @@ export function ligneArme(p: Personnage, objetId: string, a: Arme): Omit<LigneAt
   const base = `${deArme}${fixe ? ` ${fixe > 0 ? '+' : '−'} ${Math.abs(fixe)}` : ''}`
   const portee = a.portee ? `${a.portee[0]}/${a.portee[1]} m` : '1,50 m'
   const quantite = objet?.quantite ?? 1
+  const munitions = typeMunitions(a)
   const sous = a.distance ? `À distance · ${portee}` : a.portee ? `Lancer · ${portee}` : `Corps à corps · ${portee}`
   const nb = nombreAttaques(p)
   const crit = critiqueSur(p)
   return {
     id: `arme:${objetId}`, nom: objet?.nom || a.nom, genre: 'Attaque', badge: 'Attaque', annonce: signe(toucher), bonus: toucher, maitrise: pb, detailAttaque, ...(detailDegats ? { detailDegats } : {}),
     degats: `${base}${enPlus}`, typeDegats: a.degats.type, ...(autres.length ? { degatsBase: base, degatsEnPlus: autres } : {}),
-    portee, sous: `${sous}${quantite > 1 ? ` · reste ${quantite}` : ''}${nb > 1 ? ` · ${nb} attaques` : ''}${sournoise ? ` · +${sournoise}d6 sournoise` : ''}${rage ? ' · en rage' : ''}`, cout: 'action', objet: objetId,
+    portee, sous: `${sous}${munitions ? ` · ${nombreMunitions(p, munitions)} ${munitions}` : ''}${quantite > 1 ? ` · reste ${quantite}` : ''}${nb > 1 ? ` · ${nb} attaques` : ''}${sournoise ? ` · +${sournoise}d6 sournoise` : ''}${rage ? ' · en rage' : ''}`, cout: 'action', objet: objetId,
     ...(p.bottes.includes(a.id) ? { botte: { nom: a.botte, dd: 8 + mod + maitriseDe(p) } } : {}),
     ...(crit < 20 ? { critique: crit } : {}),
+    ...(munitions ? { munitions } : {}),
     ...(nb > 1 ? { attaques: nb } : {}),
     ...(sournoise ? { sournoise: `${sournoise}d6` } : {}),
     ...(rage ? { rage } : {}),
