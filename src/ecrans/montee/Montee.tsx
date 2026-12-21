@@ -57,7 +57,8 @@ export default function Montee() {
     <SousEcran titre={`Niveau ${b.niveau}`} onRetour={fermerMontee}
       avantFixe={etape >= 0 ? <AssistantEtapes etapes={etapes.filter((e) => e !== 'recap').map((e) => TITRES[e as Exclude<Etape, 'recap'>])} actuelle={courante === 'recap' ? 'recap' : etape} prefixe={`Niveau ${b.niveau}`} /> : undefined}
       fixe={<BarreAction haut libelle={etape === -1 ? 'Commencer' : courante === 'recap' ? `Valider le niveau ${b.niveau}` : 'Continuer'}
-        desactive={!!raison} raison={raison ?? undefined}
+        // Retour JeanPhi du 2026-12-21 : pas de « Choisis comment gagner tes points de vie » sous le bouton (le choix est juste dessous).
+        desactive={!!raison} raison={raison && courante !== 'pv' ? raison : undefined}
         onClick={courante === 'recap' ? () => void valider() : () => aller(etape + 1)} onRetour={etape >= 0 ? () => aller(etape - 1) : undefined} />}>
       <div className="pile creation montee">
         {etape === -1 && <Annonce p={p} b={b} cible={cible} />}
