@@ -194,19 +194,21 @@ function EtapeAmelioration({ p, b, ch, changer }: Props) {
   }
   return (
     <>
-      <p className="doux">{b.amelioration?.epique ? 'Niveau 19 : un don de faveur épique (il peut monter une caractéristique jusqu’à 30), ou un autre don.' : 'Augmente tes caractéristiques, ou prends un don à la place.'}</p>
+      {b.amelioration?.epique && <p className="doux">Niveau 19 : un don de faveur épique (il peut monter une caractéristique jusqu’à 30), ou un autre don.</p>}
       <Carte titre="Choisis">
-        {(b.amelioration?.parmi ?? []).map((id) => (
-          <CarteOption key={id} nom={nomDon(id)} element={id} resume={resume(id)} choisie={a?.don === id} onClick={() => changer({ amelioration: { don: id, caracs: [] } })} />
+        {[...(b.amelioration?.parmi ?? [])].sort((x, y) => Number(y === a?.don) - Number(x === a?.don)).map((id) => (
+          <CarteOption key={id} nom={nomDon(id)} element={id} resume={resume(id)} choisie={a?.don === id}
+            onClick={() => { if (a?.don !== id) { changer({ amelioration: { don: id, caracs: [] } }); window.scrollTo(0, 0) } }}
+            suite={a?.don === id && aug ? (
+              <div className="pile">
+                <h3>{repartir ? 'Répartis tes points' : 'Caractéristique à augmenter'}</h3>
+                {repartir && <Segmente libelle="Répartition" valeur={mode} onChange={(m) => { setMode(m); changer({ amelioration: { ...a, caracs: [] } }) }}
+                  options={[{ id: 'deux', libelle: '+2 à une' }, { id: 'un', libelle: '+1 à deux' }]} />}
+                <div className="puces-choix">{(aug.parmi.length ? aug.parmi : CARACS).map(puce)}</div>
+              </div>
+            ) : undefined} />
         ))}
       </Carte>
-      {a && aug && (
-        <Carte titre={repartir ? 'Répartis tes points' : 'Caractéristique à augmenter'}>
-          {repartir && <Segmente libelle="Répartition" valeur={mode} onChange={(m) => { setMode(m); changer({ amelioration: { ...a, caracs: [] } }) }}
-            options={[{ id: 'deux', libelle: '+2 à une' }, { id: 'un', libelle: '+1 à deux' }]} />}
-          <div className="puces-choix">{(aug.parmi.length ? aug.parmi : CARACS).map(puce)}</div>
-        </Carte>
-      )}
     </>
   )
 }
