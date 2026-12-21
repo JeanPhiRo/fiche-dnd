@@ -27,12 +27,18 @@ test('créer un clerc niveau 1 de bout en bout', async ({ page }) => {
   await continuer(page)
   // 4. Choix
   // Chaque bloc « 0 / N » : on coche les N premières puces libres (dans l'ordre affiché, les blocs se mettent à jour).
-  const blocs = page.locator('.bloc-choix')
-  for (let i = 0; i < await blocs.count(); i++) {
-    const bloc = blocs.nth(i)
-    const n = Number((await bloc.innerText()).match(/0 \/ (\d+)/)?.[1] ?? 0)
-    for (let k = 0; k < n; k++) await bloc.locator('.puce-choix.puce-libre').first().click()
+  // Les choix sont rangés en onglets (Capacités, Maîtrises, Sorts, Équipement) : on les parcourt tous.
+  const sections = page.getByRole('radiogroup', { name: 'Sections' }).getByRole('radio')
+  for (let s = 0; s < Math.max(1, await sections.count()); s++) {
+    if (await sections.count()) await sections.nth(s).click()
+    const blocs = page.locator('.bloc-choix')
+    for (let i = 0; i < await blocs.count(); i++) {
+      const bloc = blocs.nth(i)
+      const n = Number((await bloc.innerText()).match(/0 \/ (\d+)/)?.[1] ?? 0)
+      for (let k = 0; k < n; k++) await bloc.locator('.puce-choix.puce-libre').first().click()
+    }
   }
+  if (await sections.count()) await page.getByRole('radio', { name: /^Équipement/ }).click()
   for (const titre of ['Équipement de clerc', 'Équipement (Acolyte)'])
     await page.locator('section.carte', { hasText: titre }).locator('.carte-option').first().click()
   await accessible(page, 'création : choix')

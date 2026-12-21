@@ -45,6 +45,7 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
   const [catalogue, setCatalogue] = useState<Objet[]>([])
   const [onglet, setOngletBrut] = useState<OngletOrigine | null>(null)
   const [confirmerRecommencer, setConfirmerRecommencer] = useState(false)
+  const [ongletChoix, setOngletChoixBrut] = useState<OngletChoix | null>(null)
   // L'onglet d'Origine est fixé en arrivant sur l'étape, pour ne pas basculer tout seul quand on choisit un historique.
   useEffect(() => { if (b?.etape === 1 && onglet === null) setOngletBrut(b.historique && !b.espece ? 'espece' : 'historique') }, [b, onglet])
   useEffect(() => {
@@ -57,15 +58,25 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
     return n
   })
   const outilsConnus = useMemo(() => catalogue.filter((o) => o.type === 'outil').map((o) => o.id), [catalogue])
+  // L'onglet de Choix est fixé en arrivant sur l'étape (le premier à compléter), pour ne pas sauter tout seul au suivant.
+  useEffect(() => {
+    if (b?.etape !== 3 || ongletChoix !== null) return
+    const s = sectionsDeChoix(b, blocsDeChoix(b, outilsConnus))
+    if (s.length) setOngletChoixBrut((s.find((x) => !x.complet) ?? s[0]).id)
+  }, [b, ongletChoix, outilsConnus])
   const nomObjet = (id: string) => arme(id)?.nom ?? armure(id)?.nom ?? catalogue.find((o) => o.id === id)?.nom ?? id
   if (!b) return null
 
   const etape = b.etape
   const ongletOrigine: OngletOrigine = onglet ?? (b.historique && !b.espece ? 'espece' : 'historique')
   const setOnglet = (o: OngletOrigine) => { setOngletBrut(o); window.scrollTo(0, 0) }
+  // Retour JeanPhi du 2026-12-21 : l'étape Choix est découpée en onglets, seulement ceux qui concernent ce personnage.
+  const sections = etape === 3 ? sectionsDeChoix(b, blocsDeChoix(b, outilsConnus)) : []
+  const ongletChoixActuel = sections.find((s) => s.id === ongletChoix)?.id ?? (sections.find((s) => !s.complet) ?? sections[0])?.id
+  const setOngletChoix = (o: OngletChoix) => { setOngletChoixBrut(o); window.scrollTo(0, 0) }
   const raison = etape < 5 ? bloquant(b, etape, outilsConnus) : null
-  const suivant = () => { changer({ etape: etape + 1 }); setOngletBrut(null); window.scrollTo(0, 0) }
-  const precedent = () => { changer({ etape: etape - 1 }); setOngletBrut(null); window.scrollTo(0, 0) }
+  const suivant = () => { changer({ etape: etape + 1 }); setOngletBrut(null); setOngletChoixBrut(null); window.scrollTo(0, 0) }
+  const precedent = () => { changer({ etape: etape - 1 }); setOngletBrut(null); setOngletChoixBrut(null); window.scrollTo(0, 0) }
   const creer = async () => {
     const p = creerPersonnage(b, catalogue, `p_${Date.now().toString(36)}`, new Date().toISOString())
     await depot.enregistrer(p)
@@ -86,6 +97,8 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
         onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
       {/* Retour JeanPhi du 2026-12-20 : l'aide de l'étape, ses onglets et « Tout recommencer » restent aussi dans l'en-tête figé. */}
       {INTRO[etape] && <p className="doux creation-intro">{INTRO[etape]}</p>}
+      {etape === 3 && sections.length > 1 && ongletChoixActuel && <Segmente libelle="Sections" valeur={ongletChoixActuel} onChange={setOngletChoix}
+        options={sections.map((s) => ({ id: s.id, libelle: `${s.nom}${s.complet ? ' ✓' : ''}` }))} />}
       {etape === 1 && <Segmente libelle="Origine" valeur={ongletOrigine} onChange={setOnglet} options={[{ id: 'historique', libelle: `Historique${b.historique ? ' ✓' : ''}` }, { id: 'espece', libelle: `Espèce${b.espece ? ' ✓' : ''}` }]} />}
       {etape === 2 && <Segmente libelle="Méthode" valeur={b.methode} onChange={(m) => changer({ methode: m, base: m === 'points' ? Object.fromEntries(CARACS.map((c) => [c, 8])) : {} })}
         options={[{ id: 'standard', libelle: 'Tableau' }, { id: 'points', libelle: '27 points' }, { id: 'des', libelle: '4d6' }]} />}
@@ -99,7 +112,7 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
         {etape === 0 && <EtapeClasse b={b} changer={changer} />}
         {etape === 1 && <EtapeOrigine b={b} changer={changer} nomObjet={nomObjet} onglet={ongletOrigine} setOnglet={setOnglet} />}
         {etape === 2 && <EtapeCaracteristiques b={b} changer={changer} />}
-        {etape === 3 && <EtapeChoix b={b} changer={changer} outilsConnus={outilsConnus} nomObjet={nomObjet} />}
+        {etape === 3 && <EtapeChoix b={b} changer={changer} outilsConnus={outilsConnus} nomObjet={nomObjet} section={ongletChoixActuel} />}
         {etape === 4 && <EtapeDetails b={b} changer={changer} />}
         {etape === 5 && catalogue.length > 0 && <Recapitulatif b={b} catalogue={catalogue} />}
         {confirmerRecommencer && (
@@ -114,6 +127,19 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
 }
 
 type OngletOrigine = 'historique' | 'espece'
+type OngletChoix = 'capacites' | 'maitrises' | 'sorts' | 'equipement'
+const NOM_SECTION: Record<OngletChoix, string> = { capacites: 'Capacités', maitrises: 'Maîtrises', sorts: 'Sorts', equipement: 'Équipement' }
+const sectionDuBloc = (x: BlocDeChoix): OngletChoix =>
+  x.type === 'equipement' ? 'equipement'
+    : ['mineurs', 'prepares', 'grimoire', 'initie'].includes(x.type) ? 'sorts'
+      : ['competences', 'outil', 'expertise', 'langues'].includes(x.type) ? 'maitrises' : 'capacites'
+// Les sections dans l'ordre, seulement celles qui ont au moins un bloc ; « complet » = plus rien à choisir.
+function sectionsDeChoix(b: Brouillon, blocs: BlocDeChoix[]) {
+  return (Object.keys(NOM_SECTION) as OngletChoix[]).flatMap((id) => {
+    const siens = blocs.filter((x) => sectionDuBloc(x) === id)
+    return siens.length ? [{ id, nom: NOM_SECTION[id], complet: siens.every((x) => manque(b, x) === 0) }] : []
+  })
+}
 const INTRO: Record<number, string> = {
   3: 'Touche un choix pour le cocher et lire ce qu’il fait. Ce que tu as déjà par ailleurs est grisé.',
 }
@@ -326,8 +352,8 @@ function EtapeCaracteristiques({ b, changer }: Etape) {
 }
 
 // ---------- 10k / 10l Choix ----------
-function EtapeChoix({ b, changer, outilsConnus, nomObjet }: Etape & { outilsConnus: string[]; nomObjet: (id: string) => string }) {
-  const blocs = blocsDeChoix(b, outilsConnus)
+function EtapeChoix({ b, changer, outilsConnus, nomObjet, section }: Etape & { outilsConnus: string[]; nomObjet: (id: string) => string; section?: OngletChoix }) {
+  const blocs = blocsDeChoix(b, outilsConnus).filter((x) => !section || sectionDuBloc(x) === section)
   return (
     <>
       {blocs.map((bloc) => <Bloc key={`${bloc.type}-${'source' in bloc ? bloc.source : 'id' in bloc ? bloc.id : ''}`} b={b} bloc={bloc} changer={changer} nomObjet={nomObjet} outilsConnus={outilsConnus} />)}
