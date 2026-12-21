@@ -81,7 +81,6 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
   // Retour JeanPhi du 2026-12-20 : en-tête figé (titre, étapes, bouton d'action) ; plus de bouton en bas de l'écran.
   const fixe = (
     <>
-      <AssistantEtapes etapes={ETAPES} actuelle={etape === 5 ? 'recap' : etape} />
       <BarreAction haut libelle={libelleAction} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && etape !== 0 && !(etape === 1 && /^(Répartis|Choisis un historique)/.test(raison)) ? raison : undefined /* retours JeanPhi : ni « Choisis une classe », ni « Choisis un historique », ni l'aide du bonus */}
         extra={(b.classe || b.nom) ? <Bouton variante="danger" onClick={() => setConfirmerRecommencer(true)}>Recommencer</Bouton> : undefined}
         onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
@@ -95,7 +94,7 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
     </>
   )
   return (
-    <SousEcran titre="Nouveau personnage" onRetour={retour} fixe={fixe}>
+    <SousEcran titre="Nouveau personnage" onRetour={retour} avantFixe={<AssistantEtapes etapes={ETAPES} actuelle={etape === 5 ? 'recap' : etape} />} fixe={fixe}>
       <div className="pile creation">
         {etape === 0 && <EtapeClasse b={b} changer={changer} />}
         {etape === 1 && <EtapeOrigine b={b} changer={changer} nomObjet={nomObjet} onglet={ongletOrigine} setOnglet={setOnglet} />}

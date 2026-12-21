@@ -70,7 +70,7 @@ function EnTeteFixe({ children }: { children: ReactNode }) {
   return <div className="entete-fixe" ref={ref}>{children}</div>
 }
 
-export function SousEcran({ titre, sousTitre, onRetour, perso, fixe, children }: { titre?: string; sousTitre?: string; onRetour?: () => void; perso?: boolean; fixe?: ReactNode; children: ReactNode }) {
+export function SousEcran({ titre, sousTitre, onRetour, perso, avantFixe, fixe, children }: { titre?: string; sousTitre?: string; onRetour?: () => void; perso?: boolean; avantFixe?: ReactNode; fixe?: ReactNode; children: ReactNode }) {
   // Retour JeanPhi du 2026-12-19 : les écrans ouverts depuis le menu Plus n'ont pas de bouton retour (l'onglet Plus y ramène).
   // Retour JeanPhi du 2026-12-19 : les écrans du personnage (Repos, Notes et bio, Journal, Compagnons) gardent
   // l'en-tête habituel, avec le titre de l'écran en dessous. Mes personnages, Mes contenus et Réglages n'en ont pas.
@@ -92,7 +92,10 @@ export function SousEcran({ titre, sousTitre, onRetour, perso, fixe, children }:
   )
   return (
     <>
-      {fixe ? <EnTeteFixe>{entete}<div className="entete-fixe-suite">{fixe}</div></EnTeteFixe> : entete}
+      {/* Retour JeanPhi du 2026-12-21 : au défilement, le titre et `avantFixe` partent ; seule la bande `fixe` (boutons et dessous) reste. */}
+      {entete}
+      {avantFixe && <div className="avant-fixe">{avantFixe}</div>}
+      {fixe && <EnTeteFixe><div className="entete-fixe-suite">{fixe}</div></EnTeteFixe>}
       <main className="contenu">{children}</main>
     </>
   )
