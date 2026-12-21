@@ -88,11 +88,12 @@ export function Feuille({ titre, sousTitre, onFermer, children, pied, actions }:
 }
 
 // Bloc de calcul : « d'où vient ce chiffre », ligne par ligne, puis le total.
-export function Calcul({ lignes, total }: { lignes: { libelle: ReactNode; valeur: string; texte?: boolean; note?: string }[]; total?: { libelle: string; valeur: string } }) {
+export function Calcul({ lignes, total, leger }: { lignes: { libelle: ReactNode; valeur: string; texte?: boolean; note?: string }[]; total?: { libelle: string; valeur: string }; leger?: boolean }) {
+  // leger : les valeurs en texte doux (fiche d'un sort, retour JeanPhi du 2026-12-21).
   return (
-    <div className="calcul">
+    <div className={`calcul${leger ? ' calcul-leger' : ''}`}>
       {lignes.map((l, i) => (
-        <div className={`calcul-ligne${l.texte ? ' calcul-texte' : ''}`} key={i}><span>{l.libelle}</span><span className={l.texte ? '' : 'chiffre-m'}>{l.valeur}</span>{l.note && <small className="calcul-note">{l.note}</small>}</div>
+        <div className={`calcul-ligne${l.texte ? ' calcul-texte' : ''}`} key={i}><span>{l.libelle}</span><span className={l.texte || leger ? '' : 'chiffre-m'}>{l.valeur}</span>{l.note && <small className="calcul-note">{l.note}</small>}</div>
       ))}
       {total && <div className="calcul-ligne calcul-total"><span>{total.libelle}</span><span className="chiffre-m">{total.valeur}</span></div>}
     </div>

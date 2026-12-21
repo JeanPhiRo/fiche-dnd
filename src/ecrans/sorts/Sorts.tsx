@@ -5,14 +5,25 @@ import { Icone } from '../../composants/Icone'
 import { estModifie } from '../../regles/effets'
 import { Epingle } from '../../composants/Epingle'
 import { useModifier, usePerso } from '../../etat/magasin'
-import { sort as sortRef } from '../../referentiel'
+import { sort as sortRef, sousClasses } from '../../referentiel'
+import type { Personnage } from '../../donnees/personnage'
 import type { Sort } from '../../referentiel/schemas'
 import { maitriseDe, NOM_CARAC, signe } from '../../regles/caracteristiques'
 import { aGrimoire, ajouterAuGrimoire, cout, effetSort, emplacements, estLanceur, estPrepare, incantation, incantationPour, preparation, sortsDeClasse, sortsDOrigine, sortsPourGrimoire } from '../../regles/sorts'
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleSort } from './FeuilleSort'
 
-const SOURCE: Record<string, string> = { domaine: 'Vie', don: 'Initié' }
+const SOURCE: Record<string, string> = { don: 'Initié' }
+// Retour JeanPhi du 2026-12-21 : un sort toujours préparé de sous-classe est étiqueté par SA sous-classe
+// (« Guerre » pour le Domaine de la Guerre), plus par « Vie » écrit en dur.
+const nomCourt = (nom: string) => nom.replace(/^(Domaine|Serment|Cercle|Collège|Voie|Patron|Lignée|Tradition|Archétype|Conclave)\s+(de la |de l’|de l'|du |des |de |d’|d')?/i, '')
+const etiquetteSousClasse = (p: Personnage, ref: string) => {
+  for (const n of p.niveaux) {
+    const sc = n.sousClasse ? sousClasses[n.sousClasse] : undefined
+    if (sc && Object.values(sc.sortsToujoursPrepares ?? {}).some((l) => l.includes(ref))) return nomCourt(sc.nom).replace(/^./, (c) => c.toUpperCase())
+  }
+  return undefined
+}
 const libelleCout = (t: string) => ({ action: 'Action', bonus: 'Action bonus', reaction: 'Réaction', autre: t })[cout(t)]
 
 export function Sorts() {
@@ -38,7 +49,7 @@ export function Sorts() {
   type Entree = { r: Sort; etiquette?: string; gratuit?: boolean; aVolonte?: boolean; prepare: boolean; toujours?: boolean }
   const origine = sortsDOrigine(p)
   const estOrigine = (ref: string) => origine.some((o) => o.ref === ref)
-  const connus: Entree[] = p.sorts.filter((s) => s.prepare && !estOrigine(s.ref)).map((s) => ({ r: sortRef(s.ref)!, etiquette: SOURCE[s.source], prepare: true, toujours: s.toujours })).filter((x) => x.r)
+  const connus: Entree[] = p.sorts.filter((s) => s.prepare && !estOrigine(s.ref)).map((s) => ({ r: sortRef(s.ref)!, etiquette: s.source === 'domaine' ? etiquetteSousClasse(p, s.ref) : SOURCE[s.source], prepare: true, toujours: s.toujours })).filter((x) => x.r)
   const autres: Entree[] = sortsDeClasse(p).filter((s) => !estPrepare(p, s.id) && !estOrigine(s.id)).map((r) => ({ r, prepare: false }))
   const parNom = (a: Entree, b: Entree) => a.r.nom.localeCompare(b.r.nom, 'fr')
   const sortsOrigine: Entree[] = origine.map((o) => ({ r: sortRef(o.ref)!, etiquette: o.nomSource, gratuit: o.gratuit, aVolonte: o.aVolonte, prepare: true, toujours: true }))

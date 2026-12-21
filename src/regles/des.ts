@@ -12,6 +12,13 @@ export function lancerFormule(formule: string, tirer: Tirage): { des: { faces: n
   return { des, fixe, total: des.reduce((t, d) => t + d.valeur, 0) + fixe }
 }
 
+// Relance des 1 (don « Guérisseur ») : chaque dé tombé sur 1 est relancé une fois, et on garde le nouveau résultat.
+export function relancerLesUns<R extends { des: { faces: number; valeur: number }[]; total: number }>(r: R, tirer: Tirage): R & { relances: { avant: number; apres: number }[] } {
+  const relances: { avant: number; apres: number }[] = []
+  const des = r.des.map((d) => { if (d.valeur !== 1) return d; const v = tirer(d.faces); relances.push({ avant: 1, apres: v }); return { ...d, valeur: v } })
+  return { ...r, des, total: r.total + relances.reduce((t, x) => t + x.apres - x.avant, 0), relances }
+}
+
 // Coup critique : on double les dés, pas le bonus fixe.
 export const formuleCritique = (formule: string) => formule.replace(/(\d+)d(\d+)/g, (_, n, f) => `${Number(n) * 2}d${f}`)
 

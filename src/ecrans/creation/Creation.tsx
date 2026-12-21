@@ -1,6 +1,6 @@
 // Lot 3 : l'assistant de création (maquettes 10a à 10n). Chargé seulement quand on l'ouvre.
 // Le brouillon est enregistré à chaque changement : on peut fermer l'app et reprendre plus tard.
-import { useEffect, useMemo, useId, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useId, useRef, useState, type ReactNode } from 'react'
 import { Bouton, Carte, Compteur, Feuille, Segmente } from '../../composants/ui'
 import { CATEGORIES_ARMES } from '../../regles/categories-armes'
 import { AssistantEtapes, BarreAction } from '../../composants/structure'
@@ -36,6 +36,8 @@ const nomLangue = (id: string) => langues.find((l) => l.id === id)?.nom ?? id
 const nomSort = (id: string) => sort(id)?.nom ?? id
 const parNom = (nom: (id: string) => string) => (a: string, b: string) => nom(a).localeCompare(nom(b), 'fr')
 const alpha = <T extends { nom: string }>(l: T[]) => [...l].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+// Retour JeanPhi du 2026-12-21 : l'élément choisi passe en tête de la liste, les autres restent dans l'ordre alphabétique.
+const choisiEnTete = <T extends { id: string; nom: string }>(l: T[], id?: string | null) => { const a = alpha(l); return id ? [...a.filter((x) => x.id === id), ...a.filter((x) => x.id !== id)] : a }
 const basculer = (liste: string[], id: string, max: number) => (liste.includes(id) ? liste.filter((x) => x !== id) : liste.length < max ? [...liste, id] : liste)
 
 export function Creation({ retour, versCombat }: { retour: () => void; versCombat: () => void }) {
@@ -45,6 +47,7 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
   const [catalogue, setCatalogue] = useState<Objet[]>([])
   const [onglet, setOngletBrut] = useState<OngletOrigine | null>(null)
   const [confirmerRecommencer, setConfirmerRecommencer] = useState(false)
+  const [ongletChoix, setOngletChoixBrut] = useState<OngletChoix | null>(null)
   // L'onglet d'Origine est fixé en arrivant sur l'étape, pour ne pas basculer tout seul quand on choisit un historique.
   useEffect(() => { if (b?.etape === 1 && onglet === null) setOngletBrut(b.historique && !b.espece ? 'espece' : 'historique') }, [b, onglet])
   useEffect(() => {
@@ -57,15 +60,29 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
     return n
   })
   const outilsConnus = useMemo(() => catalogue.filter((o) => o.type === 'outil').map((o) => o.id), [catalogue])
+  // L'onglet de Choix est fixé en arrivant sur l'étape (le premier à compléter), pour ne pas sauter tout seul au suivant.
+  useEffect(() => {
+    if (b?.etape !== 3 || ongletChoix !== null) return
+    const s = sectionsDeChoix(b, blocsDeChoix(b, outilsConnus))
+    if (s.length) setOngletChoixBrut((s.find((x) => !x.complet) ?? s[0]).id)
+  }, [b, ongletChoix, outilsConnus])
+  // Quand une carte est choisie, elle remonte en tête : on remonte l'écran pour la garder sous les yeux.
+  const choixCartes = b ? `${b.classe}|${b.historique}|${b.espece}` : ''
+  const choixPrecedents = useRef(choixCartes)
+  useEffect(() => { if (choixPrecedents.current !== choixCartes) { choixPrecedents.current = choixCartes; window.scrollTo(0, 0) } }, [choixCartes])
   const nomObjet = (id: string) => arme(id)?.nom ?? armure(id)?.nom ?? catalogue.find((o) => o.id === id)?.nom ?? id
   if (!b) return null
 
   const etape = b.etape
   const ongletOrigine: OngletOrigine = onglet ?? (b.historique && !b.espece ? 'espece' : 'historique')
   const setOnglet = (o: OngletOrigine) => { setOngletBrut(o); window.scrollTo(0, 0) }
+  // Retour JeanPhi du 2026-12-21 : l'étape Choix est découpée en onglets, seulement ceux qui concernent ce personnage.
+  const sections = etape === 3 ? sectionsDeChoix(b, blocsDeChoix(b, outilsConnus)) : []
+  const ongletChoixActuel = sections.find((s) => s.id === ongletChoix)?.id ?? (sections.find((s) => !s.complet) ?? sections[0])?.id
+  const setOngletChoix = (o: OngletChoix) => { setOngletChoixBrut(o); window.scrollTo(0, 0) }
   const raison = etape < 5 ? bloquant(b, etape, outilsConnus) : null
-  const suivant = () => { changer({ etape: etape + 1 }); setOngletBrut(null); window.scrollTo(0, 0) }
-  const precedent = () => { changer({ etape: etape - 1 }); setOngletBrut(null); window.scrollTo(0, 0) }
+  const suivant = () => { changer({ etape: etape + 1 }); setOngletBrut(null); setOngletChoixBrut(null); window.scrollTo(0, 0) }
+  const precedent = () => { changer({ etape: etape - 1 }); setOngletBrut(null); setOngletChoixBrut(null); window.scrollTo(0, 0) }
   const creer = async () => {
     const p = creerPersonnage(b, catalogue, `p_${Date.now().toString(36)}`, new Date().toISOString())
     await depot.enregistrer(p)
@@ -81,11 +98,12 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
   // Retour JeanPhi du 2026-12-20 : en-tête figé (titre, étapes, bouton d'action) ; plus de bouton en bas de l'écran.
   const fixe = (
     <>
-      <BarreAction haut libelle={libelleAction} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && etape !== 0 && !(etape === 1 && /^(Répartis|Choisis un historique)/.test(raison)) ? raison : undefined /* retours JeanPhi : ni « Choisis une classe », ni « Choisis un historique », ni l'aide du bonus */}
+      <BarreAction haut libelle={libelleAction} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && etape !== 0 && etape !== 3 && !(etape === 1 && /^(Répartis|Choisis un historique)/.test(raison)) ? raison : undefined /* retours JeanPhi : ni « Choisis une classe », ni « Choisis un historique », ni l'aide du bonus, ni « Encore N choix » (onglets ✓) */}
         extra={(b.classe || b.nom) ? <Bouton variante="danger" onClick={() => setConfirmerRecommencer(true)}>Recommencer</Bouton> : undefined}
         onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
       {/* Retour JeanPhi du 2026-12-20 : l'aide de l'étape, ses onglets et « Tout recommencer » restent aussi dans l'en-tête figé. */}
-      {INTRO[etape] && <p className="doux creation-intro">{INTRO[etape]}</p>}
+      {etape === 3 && sections.length > 1 && ongletChoixActuel && <Segmente libelle="Sections" valeur={ongletChoixActuel} onChange={setOngletChoix}
+        options={sections.map((s) => ({ id: s.id, libelle: `${s.nom}${s.complet ? ' ✓' : ''}` }))} />}
       {etape === 1 && <Segmente libelle="Origine" valeur={ongletOrigine} onChange={setOnglet} options={[{ id: 'historique', libelle: `Historique${b.historique ? ' ✓' : ''}` }, { id: 'espece', libelle: `Espèce${b.espece ? ' ✓' : ''}` }]} />}
       {etape === 2 && <Segmente libelle="Méthode" valeur={b.methode} onChange={(m) => changer({ methode: m, base: m === 'points' ? Object.fromEntries(CARACS.map((c) => [c, 8])) : {} })}
         options={[{ id: 'standard', libelle: 'Tableau' }, { id: 'points', libelle: '27 points' }, { id: 'des', libelle: '4d6' }]} />}
@@ -99,7 +117,7 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
         {etape === 0 && <EtapeClasse b={b} changer={changer} />}
         {etape === 1 && <EtapeOrigine b={b} changer={changer} nomObjet={nomObjet} onglet={ongletOrigine} setOnglet={setOnglet} />}
         {etape === 2 && <EtapeCaracteristiques b={b} changer={changer} />}
-        {etape === 3 && <EtapeChoix b={b} changer={changer} outilsConnus={outilsConnus} nomObjet={nomObjet} />}
+        {etape === 3 && <EtapeChoix b={b} changer={changer} outilsConnus={outilsConnus} nomObjet={nomObjet} section={ongletChoixActuel} />}
         {etape === 4 && <EtapeDetails b={b} changer={changer} />}
         {etape === 5 && catalogue.length > 0 && <Recapitulatif b={b} catalogue={catalogue} />}
         {confirmerRecommencer && (
@@ -114,8 +132,18 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
 }
 
 type OngletOrigine = 'historique' | 'espece'
-const INTRO: Record<number, string> = {
-  3: 'Touche un choix pour le cocher et lire ce qu’il fait. Ce que tu as déjà par ailleurs est grisé.',
+type OngletChoix = 'capacites' | 'maitrises' | 'sorts' | 'equipement'
+const NOM_SECTION: Record<OngletChoix, string> = { capacites: 'Capacités', maitrises: 'Maîtrises', sorts: 'Sorts', equipement: 'Équipement' }
+const sectionDuBloc = (x: BlocDeChoix): OngletChoix =>
+  x.type === 'equipement' ? 'equipement'
+    : ['mineurs', 'prepares', 'grimoire', 'initie'].includes(x.type) ? 'sorts'
+      : ['competences', 'outil', 'expertise', 'langues'].includes(x.type) ? 'maitrises' : 'capacites'
+// Les sections dans l'ordre, seulement celles qui ont au moins un bloc ; « complet » = plus rien à choisir.
+function sectionsDeChoix(b: Brouillon, blocs: BlocDeChoix[]) {
+  return (Object.keys(NOM_SECTION) as OngletChoix[]).flatMap((id) => {
+    const siens = blocs.filter((x) => sectionDuBloc(x) === id)
+    return siens.length ? [{ id, nom: NOM_SECTION[id], complet: siens.every((x) => manque(b, x) === 0) }] : []
+  })
 }
 
 type Etape = { b: Brouillon; changer: (m: Partial<Brouillon>) => void }
@@ -140,7 +168,7 @@ const DESCRIPTION_CLASSE: Record<string, string> = {
 function EtapeClasse({ b, changer }: Etape) {
   return (
     <>
-      {alpha(Object.values(classes)).map((c) => (
+      {choisiEnTete(Object.values(classes), b.classe).map((c) => (
         <CarteOption key={c.id} nom={c.nom} choisie={b.classe === c.id}
           suite={<ReglesALire nu titre={`Niveau 1 : ${c.nom}`}
             regles={c.aptitudes.filter((a) => a.niveau === 1).map((a) => ({ nom: a.nom, famille: 'classes' as const, cle: `${c.id}:${a.id}` }))} />}
@@ -170,7 +198,7 @@ function EtapeOrigine({ b, changer, nomObjet, onglet, setOnglet }: Etape & { nom
     <>
       {onglet === 'historique' && (
         <>
-          {alpha(Object.values(historiques)).map((x) => (
+          {choisiEnTete(Object.values(historiques), b.historique).map((x) => (
             <CarteOption key={x.id} nom={x.nom} element={x.id} choisie={b.historique === x.id}
               onClick={() => changer({ historique: x.id, bonus: {}, equipementHistorique: null, initie: {}, outils: Object.fromEntries(Object.entries(b.outils).filter(([k]) => classes[k])) })}
               resume={x.description ?? (DESCRIPTIONS.historiques as Record<string, string>)[x.id] ?? `Caractéristiques : ${x.caracteristiques.map((c) => NOM_CARAC[c]).join(', ')}`}
@@ -200,7 +228,7 @@ function EtapeOrigine({ b, changer, nomObjet, onglet, setOnglet }: Etape & { nom
       )}
       {onglet === 'espece' && (
         <>
-          {alpha(Object.values(especes)).map((x) => {
+          {choisiEnTete(Object.values(especes), b.espece).map((x) => {
             const lignage = x.traits.find((t) => t.options?.length)
             return (
               <CarteOption key={x.id} nom={x.nom} element={x.id} choisie={b.espece === x.id}
@@ -326,8 +354,8 @@ function EtapeCaracteristiques({ b, changer }: Etape) {
 }
 
 // ---------- 10k / 10l Choix ----------
-function EtapeChoix({ b, changer, outilsConnus, nomObjet }: Etape & { outilsConnus: string[]; nomObjet: (id: string) => string }) {
-  const blocs = blocsDeChoix(b, outilsConnus)
+function EtapeChoix({ b, changer, outilsConnus, nomObjet, section }: Etape & { outilsConnus: string[]; nomObjet: (id: string) => string; section?: OngletChoix }) {
+  const blocs = blocsDeChoix(b, outilsConnus).filter((x) => !section || sectionDuBloc(x) === section)
   return (
     <>
       {blocs.map((bloc) => <Bloc key={`${bloc.type}-${'source' in bloc ? bloc.source : 'id' in bloc ? bloc.id : ''}`} b={b} bloc={bloc} changer={changer} nomObjet={nomObjet} outilsConnus={outilsConnus} />)}

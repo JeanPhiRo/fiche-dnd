@@ -35,6 +35,7 @@ const CODES: Record<string, string> = {
   'thaumaturge-competences': 'Ta Sagesse s’ajoute à Arcanes et Religion : déjà compté',
   'initiative-maitrise': 'Ton bonus de maîtrise s’ajoute à l’initiative : déjà compté',
   'inspiration-repos-long': 'L’inspiration héroïque revient à chaque repos long',
+  'relance-1-soins': 'Sur les dés de soins de tes sorts, un 1 est relancé tout seul (on garde le nouveau résultat)',
   attaques: 'Le nombre d’attaques par action est affiché sur tes armes',
   critique: 'Coup critique élargi : déjà compté sur tes armes',
   'bottes-d-arme': 'Bottes d’arme affichées sur tes armes, avec leur DD',

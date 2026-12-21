@@ -3,6 +3,7 @@ import { BarreOnglets, type Onglet } from './composants/BarreOnglets'
 import { useMagasin } from './etat/magasin'
 import { Combat } from './ecrans/combat/Combat'
 import { Fiche } from './ecrans/fiche/Fiche'
+import { VersBio } from './etat/navigation'
 import type { SousPlus } from './ecrans/plus/Plus'
 import { Sac } from './ecrans/sac/Sac'
 import { Sorts } from './ecrans/sorts/Sorts'
@@ -52,7 +53,9 @@ export function App() {
   )
 
   const changer = (o: Onglet) => { setOnglet(o); if (o === 'plus') setSousPlus('menu') }
+  const versBio = () => { setOnglet('plus'); setSousPlus('bio') }
   return (
+    <VersBio.Provider value={versBio}>
     <div className="app">
       {__ESSAI__ && <p className="bandeau-essai">Version d'essai · données séparées de ton app</p>}
       {erreur && <p className="erreur-globale" role="alert">{erreur}</p>}
@@ -64,5 +67,6 @@ export function App() {
       {onglet === 'plus' && <Suspense fallback={null}><Plus ecran={sousPlus} aller={setSousPlus} versCombat={() => setOnglet('combat')} /></Suspense>}
       <BarreOnglets actif={onglet} onChange={changer} />
     </div>
+    </VersBio.Provider>
   )
 }

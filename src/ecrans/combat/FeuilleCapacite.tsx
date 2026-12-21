@@ -39,6 +39,8 @@ export function LienAnnuler({ a, texte = 'Annuler' }: { a: ReturnType<typeof use
 
 function regleDe(p: Personnage, r: Ressource) {
   if (r.source.type === 'classe' && r.source.classe) return { famille: 'classes' as const, cle: `${r.source.classe}:${r.id}` }
+  // Retour JeanPhi du 2026-12-21 : une ressource de sous-classe (Prêtre de guerre) montre aussi son texte.
+  if (r.source.type === 'sous-classe') { const sc = p.niveaux.find((n) => n.classe === r.source.classe)?.sousClasse; if (sc) return { famille: 'classes' as const, cle: `${sc}:${r.id}` } }
   if (r.source.type === 'espece') return { famille: 'origines' as const, cle: `${p.origine.espece}:${r.id}` }
   return null
 }

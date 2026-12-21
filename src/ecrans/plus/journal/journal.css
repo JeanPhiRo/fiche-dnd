@@ -52,3 +52,5 @@
 .ligne-note small { color: var(--encre-douce); font-size: 13px; }
 .recit-court { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
 .formulaire-bio { display: grid; gap: 16px; } .formulaire-bio .carte-tete { margin-bottom: -4px; }
+.texte-en-grand { width: 100%; min-height: 60vh; box-sizing: border-box; padding: 12px; border: 1px solid var(--bordure-controle); border-radius: var(--rayon-m);
+  background: var(--surface); color: var(--encre); font: inherit; font-size: 16px; line-height: 1.55; resize: vertical; }

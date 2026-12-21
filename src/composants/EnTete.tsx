@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icone } from './Icone'
 import { usePerso } from '../etat/magasin'
+import { useVersBio } from '../etat/navigation'
 import { usePortrait } from './usePortrait'
 import { libelleEspece, libelleHistorique } from '../regles/identite'
 import { classes as refClasses, NOMS_CLASSES, sousClasses as refSousClasses } from '../referentiel'
@@ -28,6 +29,7 @@ export function EnTete({ droite }: { droite?: ReactNode }) {
   const proposee = monteeProposee(p)
   const niv = niveauTotal(p)
   const portrait = usePortrait(p.portrait)
+  const versBio = useVersBio()
   const xpActuel = p.progression === 'jalons' ? 'Jalons' : `${nb(p.xp)} XP`
   const xpSeuil = p.progression !== 'jalons' && niv < 20 ? `sur ${nb(seuilXp(niv + 1))}` : null
   // Retour JeanPhi du 2026-12-18 : même en-tête sur tous les écrans. 1re ligne : portrait, nom, cadre XP (ouvre la
@@ -36,7 +38,9 @@ export function EnTete({ droite }: { droite?: ReactNode }) {
   const identite = [libelleEspece(p), classes, libelleHistorique(p)].filter(Boolean).join(' · ')
   return (
     <header className="entete">
-      <div className="avatar" aria-hidden="true">{portrait ? <img src={portrait} alt="" /> : p.nom[0]}</div>
+      {versBio
+        ? <button className="avatar" aria-label="Notes et bio" onClick={versBio}>{portrait ? <img src={portrait} alt="" /> : p.nom[0]}</button>
+        : <div className="avatar" aria-hidden="true">{portrait ? <img src={portrait} alt="" /> : p.nom[0]}</div>}
       <div>
         <h1>{p.nom}</h1>
       </div>

@@ -19,12 +19,18 @@ async function creer(page: Page, classe: string, historique: string, plus2: stri
   await page.getByRole('radio', { name: 'Tableau standard' }).click().catch(() => {})
   await page.getByRole('radio', { name: '27 points' }).click()
   await continuer(page)
-  const blocs = page.locator('.bloc-choix')
-  for (let i = 0; i < await blocs.count(); i++) {
-    const bloc = blocs.nth(i)
-    const n = Number((await bloc.innerText()).match(/0 \/ (\d+)/)?.[1] ?? 0)
-    for (let k = 0; k < n; k++) await bloc.locator('.puce-choix.puce-libre').first().click()
+  // Les choix sont rangés en onglets (Capacités, Maîtrises, Sorts, Équipement) : on les parcourt tous.
+  const sections = page.getByRole('radiogroup', { name: 'Sections' }).getByRole('radio')
+  for (let s = 0; s < Math.max(1, await sections.count()); s++) {
+    if (await sections.count()) await sections.nth(s).click()
+    const blocs = page.locator('.bloc-choix')
+    for (let i = 0; i < await blocs.count(); i++) {
+      const bloc = blocs.nth(i)
+      const n = Number((await bloc.innerText()).match(/0 \/ (\d+)/)?.[1] ?? 0)
+      for (let k = 0; k < n; k++) await bloc.locator('.puce-choix.puce-libre').first().click()
+    }
   }
+  if (await sections.count()) await page.getByRole('radio', { name: /^Équipement/ }).click()
   for (const titre of [equipement, `Équipement (${historique})`])
     await page.locator('section.carte', { hasText: titre }).locator('.carte-option').first().click()
   await accessible(page, `création : choix (${classe})`)

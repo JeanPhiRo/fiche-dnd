@@ -53,9 +53,15 @@ export default function Montee() {
   }
 
   return (
-    <SousEcran titre={`Niveau ${b.niveau}`} onRetour={fermerMontee}>
+    // Retour JeanPhi du 2026-12-21 : comme la création, le bouton d'action est en haut, dans la bande figée ; les étapes défilent.
+    <SousEcran titre={`Niveau ${b.niveau}`} onRetour={fermerMontee}
+      avantFixe={etape >= 0 ? <AssistantEtapes etapes={etapes.filter((e) => e !== 'recap').map((e) => TITRES[e as Exclude<Etape, 'recap'>])} actuelle={courante === 'recap' ? 'recap' : etape} prefixe={`Niveau ${b.niveau}`} /> : undefined}
+      fixe={<><BarreAction haut libelle={etape === -1 ? 'Commencer' : courante === 'recap' ? `Valider le niveau ${b.niveau}` : 'Continuer'}
+        // Retour JeanPhi du 2026-12-21 : à l'étape PV, la phrase reste affichée quel que soit le mode choisi.
+        desactive={!!raison} raison={raison && courante !== 'pv' ? raison : undefined}
+        onClick={courante === 'recap' ? () => void valider() : () => aller(etape + 1)} onRetour={etape >= 0 ? () => aller(etape - 1) : undefined} />
+        {courante === 'pv' && <p className="doux">Choisis comment gagner tes points de vie.</p>}</>}>
       <div className="pile creation montee">
-        {etape >= 0 && <AssistantEtapes etapes={etapes.filter((e) => e !== 'recap').map((e) => TITRES[e as Exclude<Etape, 'recap'>])} actuelle={courante === 'recap' ? 'recap' : etape} prefixe={`Niveau ${b.niveau}`} />}
         {etape === -1 && <Annonce p={p} b={b} cible={cible} />}
         {courante === 'pv' && <EtapePV p={p} b={b} ch={ch} changer={changer} />}
         {courante === 'sous-classe' && <EtapeSousClasse p={p} b={b} ch={ch} changer={changer} />}
@@ -63,9 +69,6 @@ export default function Montee() {
         {courante === 'choix' && <EtapeChoix p={p} b={b} ch={ch} changer={changer} />}
         {courante === 'sorts' && <EtapeSorts p={p} b={b} ch={ch} changer={changer} />}
         {courante === 'recap' && <Recapitulatif p={p} b={b} ch={ch} changer={changer} />}
-        <BarreAction libelle={etape === -1 ? 'Commencer' : courante === 'recap' ? `Valider le niveau ${b.niveau}` : 'Continuer'}
-          desactive={!!raison} raison={raison ?? undefined}
-          onClick={courante === 'recap' ? () => void valider() : () => aller(etape + 1)} onRetour={etape >= 0 ? () => aller(etape - 1) : undefined} />
         {courante === 'recap' && <p className="doux centre">Tu pourras annuler cette montée pendant 30 jours, depuis Mes personnages.</p>}
       </div>
     </SousEcran>
@@ -148,10 +151,10 @@ function EtapePV({ p, b, ch, changer }: Props) {
 function EtapeSousClasse({ b, ch, changer }: Props) {
   return (
     <>
-      <p className="doux">La sous-classe te suit jusqu’au niveau 20 : elle donne des aptitudes à certains niveaux.</p>
-      {[...(b.sousClasse ?? [])].sort((x, y) => (sousClasses[x]?.nom ?? x).localeCompare(sousClasses[y]?.nom ?? y, 'fr')).map((id) => {
+      {/* Retour JeanPhi du 2026-12-21 : la sous-classe choisie passe en tête, les autres restent dans l'ordre alphabétique. */}
+      {[...(b.sousClasse ?? [])].sort((x, y) => Number(y === ch.sousClasse) - Number(x === ch.sousClasse) || (sousClasses[x]?.nom ?? x).localeCompare(sousClasses[y]?.nom ?? y, 'fr')).map((id) => {
         const sc = sousClasses[id]
-        return <CarteOption key={id} nom={sc?.nom ?? id} element={id} choisie={ch.sousClasse === id} onClick={() => changer({ sousClasse: id, prepares: [] })}
+        return <CarteOption key={id} nom={sc?.nom ?? id} element={id} choisie={ch.sousClasse === id} onClick={() => { changer({ sousClasse: id, prepares: [] }); window.scrollTo(0, 0) }}
           resume={<DescriptionSousClasse id={id} />}
           // Carte choisie : les capacités deviennent touchables (texte complet) ; sinon, simple liste.
           suite={sc && <ReglesALire nu titre="Capacités" regles={sc.aptitudes.map((a) => ({ nom: `Niv. ${a.niveau} · ${a.nom}`, famille: 'classes' as const, cle: `${id}:${a.id}` }))} />}
@@ -191,19 +194,21 @@ function EtapeAmelioration({ p, b, ch, changer }: Props) {
   }
   return (
     <>
-      <p className="doux">{b.amelioration?.epique ? 'Niveau 19 : un don de faveur épique (il peut monter une caractéristique jusqu’à 30), ou un autre don.' : 'Augmente tes caractéristiques, ou prends un don à la place.'}</p>
+      {b.amelioration?.epique && <p className="doux">Niveau 19 : un don de faveur épique (il peut monter une caractéristique jusqu’à 30), ou un autre don.</p>}
       <Carte titre="Choisis">
-        {(b.amelioration?.parmi ?? []).map((id) => (
-          <CarteOption key={id} nom={nomDon(id)} element={id} resume={resume(id)} choisie={a?.don === id} onClick={() => changer({ amelioration: { don: id, caracs: [] } })} />
+        {[...(b.amelioration?.parmi ?? [])].sort((x, y) => Number(y === a?.don) - Number(x === a?.don)).map((id) => (
+          <CarteOption key={id} nom={nomDon(id)} element={id} resume={resume(id)} choisie={a?.don === id}
+            onClick={() => { if (a?.don !== id) { changer({ amelioration: { don: id, caracs: [] } }); window.scrollTo(0, 0) } }}
+            suite={a?.don === id && aug ? (
+              <div className="pile">
+                <h3>{repartir ? 'Répartis tes points' : 'Caractéristique à augmenter'}</h3>
+                {repartir && <Segmente libelle="Répartition" valeur={mode} onChange={(m) => { setMode(m); changer({ amelioration: { ...a, caracs: [] } }) }}
+                  options={[{ id: 'deux', libelle: '+2 à une' }, { id: 'un', libelle: '+1 à deux' }]} />}
+                <div className="puces-choix">{(aug.parmi.length ? aug.parmi : CARACS).map(puce)}</div>
+              </div>
+            ) : undefined} />
         ))}
       </Carte>
-      {a && aug && (
-        <Carte titre={repartir ? 'Répartis tes points' : 'Caractéristique à augmenter'}>
-          {repartir && <Segmente libelle="Répartition" valeur={mode} onChange={(m) => { setMode(m); changer({ amelioration: { ...a, caracs: [] } }) }}
-            options={[{ id: 'deux', libelle: '+2 à une' }, { id: 'un', libelle: '+1 à deux' }]} />}
-          <div className="puces-choix">{(aug.parmi.length ? aug.parmi : CARACS).map(puce)}</div>
-        </Carte>
-      )}
     </>
   )
 }
@@ -293,10 +298,9 @@ function EtapeSorts({ p, b, ch, changer }: Props) {
   const parNiveau = (a: string, c: string) => (sort(a)?.niveau ?? 0) - (sort(c)?.niveau ?? 0) || nomSort(a).localeCompare(nomSort(c), 'fr')
   return (
     <>
-      <p className="doux">Tu ajoutes des sorts sans en retirer. Pour changer tes sorts préparés, attends ton prochain repos long.</p>
       {domaine.length > 0 && <Carte titre="Ajoutés d’office, toujours préparés"><p>{domaine.map(nomSort).join(', ')}</p></Carte>}
       {b.mineurs && (
-        <BlocSorts titre={`Sorts mineurs : ${b.mineurs.nombre} de plus`} aide="Des sorts que tu lances à volonté, sans dépenser d’emplacement."
+        <BlocSorts titre="Sorts mineurs"
           parmi={[...b.mineurs.parmi].sort(parNom(nomSort))} choisis={ch.mineurs} max={b.mineurs.nombre} libelle={nomSort}
           onChange={(mineurs) => changer({ mineurs })} />
       )}
@@ -312,7 +316,7 @@ function EtapeSorts({ p, b, ch, changer }: Props) {
           onChange={(ids) => changer({ arcanum: ids[ids.length - 1] })} />
       )}
       {b.prepares && (
-        <BlocSorts titre={`Sorts à préparer : ${b.prepares.nombre} de plus (jusqu’au niveau ${b.niveauSortMax})`} aide="Des sorts que tu lances avec tes emplacements. Tu pourras en changer après un repos long."
+        <BlocSorts titre="Sorts à préparer"
           parmi={[...b.prepares.parmi].sort(parNiveau)} choisis={ch.prepares} max={b.prepares.nombre} libelle={(x) => `${nomSort(x)} · niv. ${sort(x)?.niveau}`}
           onChange={(prepares) => changer({ prepares })} />
       )}
@@ -322,7 +326,7 @@ function EtapeSorts({ p, b, ch, changer }: Props) {
 
 // Un bloc de sorts avec, comme à la création, l'aperçu du sort touché (niveau, école, portée, texte).
 function BlocSorts({ titre, aide, parmi, choisis, max, libelle, onChange }: {
-  titre: string; aide: string; parmi: string[]; choisis: string[]; max: number; libelle: (id: string) => string; onChange: (ids: string[]) => void
+  titre: string; aide?: string; parmi: string[]; choisis: string[]; max: number; libelle: (id: string) => string; onChange: (ids: string[]) => void
 }) {
   const [vu, setVu] = useState<Vu | null>(null)
   return (

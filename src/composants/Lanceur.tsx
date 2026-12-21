@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { lancer, noterLancer, usePerso } from '../etat/magasin'
 import { signe } from '../regles/caracteristiques'
-import { formuleCritique, lancerD20, lancerFormule, type Mode } from '../regles/des'
+import { formuleCritique, lancerD20, lancerFormule, relancerLesUns, type Mode } from '../regles/des'
 import { contrainteJet, type TypeJet } from '../regles/etats'
 import { Bouton, Segmente } from './ui'
 import { sonVingt } from './son'
@@ -83,8 +83,8 @@ export function JetD20({ libelle, bonus, jet = 'libre', carac, nom }: { libelle:
 // Retour JeanPhi du 2026-12-18 : avec plusieurs types de dégâts (« parties »), chaque type est lancé à part et son total
 // est affiché, pour appliquer une résistance ou une immunité du monstre à un seul type.
 type Partie = { formule: string; type: string }
-export function JetDes({ formule, libelle, critique = false, nom, bouton, parties }: { formule: string; libelle: string; critique?: boolean; nom?: string; bouton?: string; parties?: Partie[] }) {
-  const [res, setRes] = useState<(ReturnType<typeof lancerFormule> & { types?: { type: string; total: number }[] }) | null>(null)
+export function JetDes({ formule, libelle, critique = false, nom, bouton, parties, relance1 }: { formule: string; libelle: string; critique?: boolean; nom?: string; bouton?: string; parties?: Partie[]; relance1?: string }) {
+  const [res, setRes] = useState<(ReturnType<typeof lancerFormule> & { types?: { type: string; total: number }[]; relances?: { avant: number; apres: number }[] }) | null>(null)
   const [crit, setCrit] = useState(false)
   const { roule, tour, demarrer } = useRoulement()
   const f = crit ? formuleCritique(formule) : formule
@@ -96,6 +96,8 @@ export function JetDes({ formule, libelle, critique = false, nom, bouton, partie
       r = { des: morceaux.flatMap((m) => m.des), fixe: morceaux.reduce((t, m) => t + m.fixe, 0), total: morceaux.reduce((t, m) => t + Math.max(0, m.total), 0),
         types: morceaux.map((m) => ({ type: m.type, total: Math.max(0, m.total) })) }
     } else r = lancerFormule(fo, lancer)
+    // relance1 = nom de ce qui relance les 1 (ex. « Guérisseur ») ; la relance ne peut pas faire pire, elle est donc automatique.
+    if (relance1) r = relancerLesUns(r, lancer)
     setCrit(c); setRes(r)
     noterLancer(`${nom ? `${nom} · ` : ''}${libelle.trim()} : ${fo}${c ? ' (critique)' : ''}${r.types ? ` (${r.types.map((t) => `${t.total} ${t.type}`).join(', ')})` : ''}`, r.des.map((d) => d.valeur), Math.max(0, r.total))
   })
@@ -118,6 +120,7 @@ export function JetDes({ formule, libelle, critique = false, nom, bouton, partie
         {critique && <Bouton variante="contour" classe="bouton-critique" desactive={roule} onClick={() => jeter(true)}>Critique</Bouton>}
       </div>
       {crit && res && !roule && <p className="doux">Coup critique : dés doublés ({f}).</p>}
+      {relance1 && res?.relances?.length && !roule ? <p className="doux">{relance1} : {res.relances.length > 1 ? `${res.relances.length} dés tombés sur 1 relancés` : '1 relancé'} ({res.relances.map((x) => x.apres).join(', ')}).</p> : null}
     </div>
   )
 }
