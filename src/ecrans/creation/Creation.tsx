@@ -92,11 +92,10 @@ export function Creation({ retour, versCombat }: { retour: () => void; versComba
   // Retour JeanPhi du 2026-12-20 : en-tête figé (titre, étapes, bouton d'action) ; plus de bouton en bas de l'écran.
   const fixe = (
     <>
-      <BarreAction haut libelle={libelleAction} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && etape !== 0 && !(etape === 1 && /^(Répartis|Choisis un historique)/.test(raison)) ? raison : undefined /* retours JeanPhi : ni « Choisis une classe », ni « Choisis un historique », ni l'aide du bonus */}
+      <BarreAction haut libelle={libelleAction} desactive={!!raison || (etape === 5 && !catalogue.length)} raison={raison && etape !== 0 && etape !== 3 && !(etape === 1 && /^(Répartis|Choisis un historique)/.test(raison)) ? raison : undefined /* retours JeanPhi : ni « Choisis une classe », ni « Choisis un historique », ni l'aide du bonus, ni « Encore N choix » (onglets ✓) */}
         extra={(b.classe || b.nom) ? <Bouton variante="danger" onClick={() => setConfirmerRecommencer(true)}>Recommencer</Bouton> : undefined}
         onClick={etape === 5 ? () => void creer() : suivant} onRetour={etape > 0 ? precedent : undefined} />
       {/* Retour JeanPhi du 2026-12-20 : l'aide de l'étape, ses onglets et « Tout recommencer » restent aussi dans l'en-tête figé. */}
-      {INTRO[etape] && <p className="doux creation-intro">{INTRO[etape]}</p>}
       {etape === 3 && sections.length > 1 && ongletChoixActuel && <Segmente libelle="Sections" valeur={ongletChoixActuel} onChange={setOngletChoix}
         options={sections.map((s) => ({ id: s.id, libelle: `${s.nom}${s.complet ? ' ✓' : ''}` }))} />}
       {etape === 1 && <Segmente libelle="Origine" valeur={ongletOrigine} onChange={setOnglet} options={[{ id: 'historique', libelle: `Historique${b.historique ? ' ✓' : ''}` }, { id: 'espece', libelle: `Espèce${b.espece ? ' ✓' : ''}` }]} />}
@@ -139,9 +138,6 @@ function sectionsDeChoix(b: Brouillon, blocs: BlocDeChoix[]) {
     const siens = blocs.filter((x) => sectionDuBloc(x) === id)
     return siens.length ? [{ id, nom: NOM_SECTION[id], complet: siens.every((x) => manque(b, x) === 0) }] : []
   })
-}
-const INTRO: Record<number, string> = {
-  3: 'Touche un choix pour le cocher et lire ce qu’il fait. Ce que tu as déjà par ailleurs est grisé.',
 }
 
 type Etape = { b: Brouillon; changer: (m: Partial<Brouillon>) => void }
