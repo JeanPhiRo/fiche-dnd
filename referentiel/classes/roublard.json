@@ -36,6 +36,16 @@
       "outils-de-voleur"
     ]
   },
+  "multiclassage": {
+    "armes": [],
+    "armures": [
+      "legere"
+    ],
+    "outils": [
+      "outils-de-voleur"
+    ],
+    "competences": 1
+  },
   "equipement": {
     "A": [
       {

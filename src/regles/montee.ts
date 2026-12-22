@@ -1,15 +1,16 @@
 // Lot 4 : la montée de niveau (RM5, RM15, RM18, RM34, RM35). Une fonction pure calcule ce que le niveau
 // demande (besoinsMontee), ce qui manque encore (manqueMontee) et le personnage d'après (monterNiveau).
-// L'assistant n'affiche que les étapes du niveau atteint. Le multiclassage viendra au lot 9 :
-// on monte toujours la première classe.
+// L'assistant n'affiche que les étapes du niveau atteint. Lot 9 (multiclassage) : on monte la classe choisie
+// (ChoixMontee.classe, par défaut la première), ou on en prend une nouvelle.
 import { classes, competences as COMPETENCES, dons, sort as sortRef, sousClasses } from '../referentiel'
 import type { Carac, Don } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
 import { CARACS, maitrisesCompetences, modificateur, niveauTotal, valeurs } from './caracteristiques'
 import { armesMaitrisees, sortsDeListe } from './creation'
-import { moyenneDe, pvMax } from './defense'
+import { maitrisesEquipement, moyenneDe, pvMax } from './defense'
 import { effetsActifs } from './effets'
-import { estLanceur, modePreparation, niveauSortMax as sortMaxClasse, niveauxArcanum } from './sorts'
+import { classeDeLEntree, classesLanceuses, estLanceur, niveauSortMax as sortMaxClasse, niveauxArcanum, rouvrirPreparation } from './sorts'
+import { choixDeClasse } from './multiclassage'
 import { optionsMultiples, type BesoinOptions } from './options'
 // Le léger (seuils d'XP, copies) est dans progression.ts, chargé au démarrage ; ce fichier ne l'est qu'avec l'assistant.
 export * from './progression'
@@ -21,6 +22,9 @@ export const deLEcole = (e: string) => (/^[AÉEIOU]/.test(e) ? `d’${e}` : `de 
 export type Liste = { nombre: number; parmi: string[] }
 export type Besoins = {
   classe: string
+  // Lot 9 : nouvelle classe (multiclassage) ; l'étape « Classe » s'affiche s'il y a un choix.
+  nouvelle: boolean
+  choixClasse: boolean
   niveauClasse: number // niveau de classe atteint
   niveau: number // niveau total atteint
   de: number // dé de vie
@@ -44,6 +48,8 @@ export type Besoins = {
 }
 
 export type ChoixMontee = {
+  // Lot 9 : la classe qui monte (absente = la première).
+  classe?: string
   pv: { mode: 'moyenne' | 'jet' | 'vrai-de'; valeur: number } | null
   sousClasse?: string
   // Amélioration : don choisi + caractéristiques augmentées (une entrée par +1).
@@ -89,12 +95,19 @@ export function sortsDeSousClasse(sousClasse: string | null | undefined, avant: 
   return Object.entries(sc?.sortsToujoursPrepares ?? {}).filter(([n]) => Number(n) > avant && Number(n) <= apres).flatMap(([, ids]) => ids)
 }
 
+// La classe qui monte : une classe du personnage, ou une nouvelle (niveau 0, multiclassage).
+function classeQuiMonte(p: Personnage, classe?: string): Personnage['niveaux'][number] {
+  const id = classe ?? p.niveaux[0].classe
+  return p.niveaux.find((n) => n.classe === id) ?? { classe: id, niveau: 0, sousClasse: null, pvGagnes: [] }
+}
+
 export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): Besoins {
-  const n0 = p.niveaux[0]
+  const n0 = classeQuiMonte(p, choix.classe)
+  const nouvelle = n0.niveau === 0
   const c = classes[n0.classe]
   const nc = n0.niveau + 1
   const niveau = niveauTotal(p) + 1
-  const prog = c.progression[nc - 1], avant = c.progression[nc - 2]
+  const prog = c.progression[nc - 1], avant = c.progression[nc - 2] ?? { colonnes: {} as Record<string, number>, emplacements: [] as number[], aptitudes: [] }
   const sc = n0.sousClasse ?? (nc === c.sousClasseNiveau ? choix.sousClasse : undefined)
   // Les aptitudes gagnées à ce niveau suivent la table de classe (l'amélioration revient aux niveaux 4, 8, 12…).
   const aptsClasse = prog.aptitudes.flatMap((x) => c.aptitudes.filter((a) => a.id === x.id))
@@ -115,10 +128,16 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
   const donStyle = aptitudes.some((a) => aCode(a.effets, 'don-style'))
     ? Object.values(dons).filter((d) => d.categorie === 'style' && !pris.has(d.id)).map((d) => d.id) : null
   const plusBottes = (prog.colonnes['bottes-d-arme'] ?? 0) - (avant.colonnes['bottes-d-arme'] ?? 0)
-  const bottes = plusBottes > 0 ? { nombre: plusBottes, parmi: armesMaitrisees(c.maitrises.armes).filter((x) => !p.bottes.includes(x)) } : null
+  // Lot 9 : une nouvelle classe ne donne que ses maîtrises de multiclassage ; les bottes portent sur toutes les armes maîtrisées.
+  const armesOk = nouvelle ? [...maitrisesEquipement(p, 'armes'), ...(c.multiclassage?.armes ?? [])] : c.maitrises.armes
+  const bottes = plusBottes > 0 ? { nombre: plusBottes, parmi: armesMaitrisees(armesOk).filter((x) => !p.bottes.includes(x)) } : null
   const maitrisees = new Set(maitrisesCompetences(p).map((x) => x.competence))
-  const competences = aptitudes.flatMap((a) => (a.effets ?? []).flatMap((e) => (e.type === 'maitrise' && e.domaine === 'competence' && e.choix
-    ? [{ source: a.id, nom: a.nom, nombre: e.choix, parmi: (e.parmi ?? COMPETENCES.map((x) => x.id)).filter((x) => !maitrisees.has(x)) }] : [])))
+  const competences = [
+    ...(nouvelle && c.multiclassage?.competences
+      ? [{ source: 'multiclassage', nom: `${c.nom} (multiclassage)`, nombre: c.multiclassage.competences, parmi: c.competences.parmi.filter((x) => !maitrisees.has(x)) }] : []),
+    ...aptitudes.flatMap((a) => (a.effets ?? []).flatMap((e) => (e.type === 'maitrise' && e.domaine === 'competence' && e.choix
+      ? [{ source: a.id, nom: a.nom, nombre: e.choix, parmi: (e.parmi ?? COMPETENCES.map((x) => x.id)).filter((x) => !maitrisees.has(x)) }] : []))),
+  ]
   const nbExpertise = aptitudes.flatMap((a) => a.effets ?? []).reduce((s, e) => s + (e.type === 'special' && e.code === 'expertise' ? e.nombre ?? 2 : 0), 0)
   const expertise = nbExpertise ? { nombre: nbExpertise, parmi: [...maitrisees].filter((x) => !p.expertises.includes(x)) } : null
   let mineurs: Liste | null = null, prepares: Liste | null = null
@@ -137,7 +156,8 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
     const evocation = !code ? 0 : nc === 3 ? 2 : niveauSortMax > sortMaxClasse(c.id, nc - 1) ? 1 : 0
     const dans = new Set(p.grimoire ?? [])
     const parmi = Array.from({ length: niveauSortMax }, (_, i) => sortsDeListe(c.incantation!.liste, i + 1)).flat().filter((x) => !dans.has(x))
-    grimoire = { nombre: Math.min(2 + evocation, parmi.length), parmi, evocation, ecole: code ? ERUDITS[code] : '' }
+    // Lot 9 : un magicien pris en multiclassage commence son grimoire avec 6 sorts (aptitude Sorts du niveau 1).
+    grimoire = { nombre: Math.min((nouvelle ? 6 : 2) + evocation, parmi.length), parmi, evocation, ecole: code ? ERUDITS[code] : '' }
   }
   if (c.incantation) {
     const liste = c.incantation.liste ?? c.id
@@ -146,7 +166,10 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
     if (plusMineurs > 0) mineurs = { nombre: plusMineurs, parmi: sortsDeListe(liste, 0).filter((x) => !connus.has(x)) }
     // Les sorts de domaine qui arrivent ne comptent pas dans la limite ; s'ils étaient préparés, la place se libère.
     const domaine = new Set(sortsDeSousClasse(sc, n0.sousClasse ? n0.niveau : 0, nc))
-    const dejaPrepares = p.sorts.filter((s) => s.prepare && !s.toujours && !domaine.has(s.ref) && (sortRef(s.ref)?.niveau ?? 0) > 0).length
+    // Lot 9 (RM70) : seuls les sorts préparés de CETTE classe comptent (les sorts de don vont avec la première classe lanceuse).
+    const premiere = classesLanceuses(p)[0]?.classe ?? c.id
+    const deLaClasse = (s: Personnage['sorts'][number]) => (s.source === 'don' ? premiere === c.id : (classeDeLEntree(p, s) ?? c.id) === c.id)
+    const dejaPrepares = nouvelle ? 0 : p.sorts.filter((s) => deLaClasse(s) && s.prepare && !s.toujours && !domaine.has(s.ref) && (sortRef(s.ref)?.niveau ?? 0) > 0).length
     const plus = (prog.colonnes['sorts-prepares'] ?? 0) - dejaPrepares
     // RM54 : le magicien prépare depuis son grimoire (y compris les sorts qu'il vient d'y ajouter).
     const source = c.incantation.grimoire ? new Set([...(p.grimoire ?? []), ...(choix.grimoire ?? [])]) : null
@@ -154,7 +177,7 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
     if (plus > 0) prepares = { nombre: Math.min(plus, parmi.length), parmi }
   }
   return {
-    classe: c.id, niveauClasse: nc, niveau, de: c.deDeVie, moyenne: moyenneDe(c.deDeVie),
+    classe: c.id, nouvelle, choixClasse: choixDeClasse(p), niveauClasse: nc, niveau, de: c.deDeVie, moyenne: moyenneDe(c.deDeVie),
     aptitudes: [...aptsClasse.map((a) => ({ id: a.id, nom: a.nom, cle: `${c.id}:${a.id}` })), ...aptsSc.map((a) => ({ id: a.id, nom: a.nom, cle: `${sc}:${a.id}` }))]
       .filter((a) => !/^sous-classe-de-/.test(a.id)),
     sousClasse: !n0.sousClasse && nc === c.sousClasseNiveau ? c.sousClasses : null,
@@ -164,9 +187,10 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
 }
 
 // Les étapes de l'assistant pour ce niveau (maquettes 11a-11h) : PV toujours, le reste seulement s'il y a à choisir.
-export type Etape = 'pv' | 'sous-classe' | 'amelioration' | 'choix' | 'sorts' | 'recap'
+export type Etape = 'classe' | 'pv' | 'sous-classe' | 'amelioration' | 'choix' | 'sorts' | 'recap'
 export function etapesMontee(b: Besoins): Etape[] {
   return [
+    ...(b.choixClasse ? ['classe' as const] : []),
     'pv',
     ...(b.sousClasse ? ['sous-classe' as const] : []),
     ...(b.amelioration ? ['amelioration' as const] : []),
@@ -223,7 +247,7 @@ export function manqueMontee(p: Personnage, b: Besoins, etape: Etape, ch: ChoixM
 // Le personnage d'après. La copie d'avant est gardée par l'appelant (copiesNiveau, 30 jours).
 export function monterNiveau(p: Personnage, ch: ChoixMontee, maintenant = new Date().toISOString()): Personnage {
   const b = besoinsMontee(p, ch)
-  const n0 = p.niveaux[0]
+  const n0 = classeQuiMonte(p, ch.classe)
   const nc = b.niveauClasse
   const sousClasse = n0.sousClasse ?? (b.sousClasse ? ch.sousClasse ?? null : null)
   const choix = [...p.choix]
@@ -248,25 +272,30 @@ export function monterNiveau(p: Personnage, ch: ChoixMontee, maintenant = new Da
   if (expertises.length) ajout({ niveau: 0, type: 'expertise', source: 'expertise', refs: expertises })
   // Sorts : on ajoute sans rien retirer (analyse du lot 4). Les sorts de domaine deviennent « toujours préparés ».
   const domaine = sortsDeSousClasse(sousClasse, n0.sousClasse ? n0.niveau : 0, nc)
+  const de = ch.pv?.valeur ?? b.moyenne
+  const n1 = { ...n0, niveau: nc, sousClasse, pvGagnes: [...n0.pvGagnes, de] }
+  const niveaux = b.nouvelle ? [...p.niveaux, n1] : p.niveaux.map((n) => (n.classe === n0.classe ? n1 : n))
+  // RM70 : les sorts d'une classe qui n'est pas la première classe lanceuse gardent leur classe.
+  const premiere = niveaux.find((n) => classes[n.classe]?.incantation)?.classe
+  const tag = n0.classe !== premiere ? { classe: n0.classe } : {}
   const sorts = [
     ...p.sorts.filter((s) => !domaine.includes(s.ref)),
-    ...domaine.map((ref) => ({ ref, prepare: true, source: 'domaine' as const, toujours: true })),
-    ...(b.mineurs ? ch.mineurs : []).map((ref) => ({ ref, prepare: true, source: 'classe' as const, toujours: true })),
-    ...(b.prepares ? ch.prepares : []).map((ref) => ({ ref, prepare: true, source: 'classe' as const, toujours: false })),
+    ...domaine.map((ref) => ({ ref, prepare: true, source: 'domaine' as const, toujours: true, ...tag })),
+    ...(b.mineurs ? ch.mineurs : []).map((ref) => ({ ref, prepare: true, source: 'classe' as const, toujours: true, ...tag })),
+    ...(b.prepares ? ch.prepares : []).map((ref) => ({ ref, prepare: true, source: 'classe' as const, toujours: false, ...tag })),
   ]
-  const de = ch.pv?.valeur ?? b.moyenne
-  const q: Personnage = {
+  const q0: Personnage = {
     ...p,
-    niveaux: [{ ...n0, niveau: nc, sousClasse, pvGagnes: [...n0.pvGagnes, de] }, ...p.niveaux.slice(1)],
+    niveaux,
     choix,
     bottes: b.bottes ? [...p.bottes, ...ch.bottes] : p.bottes,
     ...(b.grimoire ? { grimoire: [...new Set([...(p.grimoire ?? []), ...(ch.grimoire ?? [])])] } : {}),
     expertises: [...p.expertises, ...expertises],
     sorts,
     modifieLe: maintenant,
-    // RM53 : barde, ensorceleur, occultiste remplacent un sort préparé à chaque niveau gagné.
-    ...(modePreparation(classes[n0.classe]) === 'un-niveau' ? { preparationOuverte: true, retraitsPrepares: 0 } : {}),
   }
+  // RM53 : barde, ensorceleur, occultiste remplacent un sort préparé à chaque niveau gagné (lot 9 : la classe qui monte).
+  const q = rouvrirPreparation(q0, 'niveau', n0.classe)
   // RM18 : les PV actuels gagnent ce que le maximum gagne (dé + CON, et la CON augmentée compte pour chaque niveau).
   const gain = pvMax(q) - pvMax(p)
   return { ...q, pv: { ...q.pv, actuels: Math.max(0, Math.min(pvMax(q), p.pv.actuels + gain)) } }

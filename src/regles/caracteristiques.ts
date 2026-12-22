@@ -73,7 +73,7 @@ export function maitrisesOutils(p: Personnage): string[] {
   const f = new Set<string>()
   const h = historiques[p.origine.historique]
   if (h && 'ref' in h.outil) f.add(h.outil.ref)
-  for (const n of p.niveaux) for (const o of classes[n.classe]?.maitrises.outils ?? []) f.add(o)
+  p.niveaux.forEach((n, i) => { const c = classes[n.classe]; for (const o of (i === 0 ? c?.maitrises : c?.multiclassage ?? c?.maitrises)?.outils ?? []) f.add(o) })
   for (const ch of p.choix) if (ch.type === 'outils') for (const o of ch.refs ?? []) f.add(o)
   for (const { effet: e } of effetsActifs(p)) if (e.type === 'maitrise' && e.domaine === 'outil') for (const o of e.valeurs ?? []) f.add(o)
   return [...f]
@@ -151,11 +151,11 @@ export function detailSauvegarde(p: Personnage, c: Carac): { libelle: string; va
 export const perceptionPassive = (p: Personnage) =>
   valeurAjustee(p, 'perception-passive', 10 + competencesCalculees(p, true).find((c) => c.id === 'perception')!.bonus)
 
-// Caractéristiques principales (bordure or sur la Fiche) : celles de chaque classe du personnage.
+// Caractéristiques principales (bordure or sur la Fiche) : celles de la première classe (lot 9 : pas celles des autres).
 // « Force ou Dextérité » (guerrier) : la plus haute des deux, la première en cas d'égalité.
 export function caracteristiquesPrincipales(p: Personnage): { carac: Carac; classe: string; auChoix?: Carac[] }[] {
   const v = valeurs(p)
-  return p.niveaux.flatMap((n) => {
+  return p.niveaux.slice(0, 1).flatMap((n) => {
     const c = classes[n.classe]
     if (!c) return []
     const cs = c.principaleAuChoix ? [c.caracteristiquePrincipale.reduce((m, x) => (v[x] > v[m] ? x : m))] : c.caracteristiquePrincipale

@@ -30,6 +30,15 @@
     ],
     "outils": []
   },
+  "multiclassage": {
+    "armes": [],
+    "armures": [
+      "legere",
+      "intermediaire",
+      "bouclier"
+    ],
+    "outils": []
+  },
   "equipement": {
     "A": [
       {

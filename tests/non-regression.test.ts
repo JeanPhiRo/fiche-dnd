@@ -33,9 +33,10 @@ function ficheCalculee(p: Personnage) {
     incantation: inc.lanceur ? { dd: inc.dd, attaque: inc.attaque } : null,
     emplacements: emplacements(p).map((e) => `${e.niveau}:${e.restants}/${e.total}`),
     preparation: preparation(p).affiche,
-    conduitDivin: conduitDivin(p),
+    // Lot 9 : seuls les champs d'avant le multiclassage (les nouveaux champs ne changent aucune valeur).
+    conduitDivin: (({ total, restants }) => ({ total, restants }))(conduitDivin(p)),
     conduitOptions: optionsConduit(p, inc.dd, 3).map((o) => `${o.id} ${o.des ?? ''} ${o.resume ?? ''}`.trim()),
-    desDeVie: desDeVie(p),
+    desDeVie: (({ faces, total, restants, modCon }) => ({ faces, total, restants, modCon }))(desDeVie(p)),
     poids: poids(p),
     alertes: alertes(p).map((a) => a.id),
     combat: attaques(p).favoris.map((l) => `${l.nom} | ${l.badge} | ${l.annonce} | ${l.degats ?? ''} | ${l.sous}`),
