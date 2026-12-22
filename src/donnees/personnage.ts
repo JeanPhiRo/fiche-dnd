@@ -55,6 +55,8 @@ export const Personnage = z.object({
   bottes: z.array(z.string()),
   pv: z.object({ actuels: z.number().int().min(0), temporaires: z.number().int().min(0) }),
   desDeVieDepenses: z.number().int().min(0),
+  // Lot 9 (RM40) : dés de vie dépensés par nombre de faces (« 8 », « 10 ») quand les classes en ont de types différents.
+  desDeVieParFaces: z.record(z.string(), z.number().int().min(0)).optional(),
   inspiration: z.boolean(),
   epuisement: z.number().int().min(0).max(6),
   jetsContreLaMort: z.object({ reussites: z.number().int().min(0).max(3), echecs: z.number().int().min(0).max(3) }),
@@ -63,6 +65,8 @@ export const Personnage = z.object({
     prepare: z.boolean(),
     source: z.enum(['classe', 'domaine', 'don']),
     toujours: z.boolean(),
+    // Lot 9 (RM70) : la classe du sort en multiclassage (absent = première classe lanceuse).
+    classe: z.string().optional(),
   })),
   // Clé = niveau d'emplacement ; « pacte » = emplacements de Magie de pacte (occultiste, RM55).
   emplacementsDepenses: z.record(z.string(), z.number().int().min(0)),
@@ -75,6 +79,8 @@ export const Personnage = z.object({
   preparationOuverte: z.boolean().optional(),
   // Lot 8a (RM53) : sorts retirés depuis l'ouverture (paladin, rôdeur, barde… : un seul remplacement).
   retraitsPrepares: z.number().int().optional(),
+  // Lot 9 (RM70) : la même chose pour les autres classes lanceuses (la première garde les deux champs ci-dessus).
+  preparationClasses: z.record(z.string(), z.object({ ouverte: z.boolean(), retraits: z.number().int() })).optional(),
   bourse: z.object({ pp: z.number().int(), po: z.number().int(), pe: z.number().int(), pa: z.number().int(), pc: z.number().int() }),
   objets: z.array(z.object({
     id: z.string(),

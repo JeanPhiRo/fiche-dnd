@@ -32,6 +32,15 @@
     ],
     "outils": []
   },
+  "multiclassage": {
+    "armes": [
+      "guerre"
+    ],
+    "armures": [
+      "bouclier"
+    ],
+    "outils": []
+  },
   "equipement": {
     "A": [
       {

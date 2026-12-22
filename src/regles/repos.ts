@@ -3,7 +3,7 @@ import { classes, sousClasses, type Regle } from '../referentiel'
 import type { Personnage } from '../donnees/personnage'
 import { maitriseDe, modificateur, niveauTotal, valeurs } from './caracteristiques'
 import { appliquerSoins, pvMax } from './defense'
-import { emplacements, modePreparation, rendreEmplacements } from './sorts'
+import { emplacements, rendreEmplacements, rouvrirPreparation } from './sorts'
 import { codeActif, effetsSpeciaux, niveauDeClasse, ressources as ressourcesBrutes, type Ressource } from './effets'
 
 // Capacités à utilisations limitées du personnage (Conduit divin, Second souffle, Fougue…).
@@ -48,24 +48,45 @@ export function utiliserRessource(p: Personnage, id: string, tirer: (faces: numb
   return { perso: { ...q, pv }, soins: { des: [de], fixe, total: de + fixe, avant: p.pv.actuels, apres: pv.actuels } }
 }
 
+// Lot 9 (RM40) : les dés de vie se comptent par type (« 4d8 + 1d10 ») ; un groupe par nombre de faces,
+// dans l'ordre des classes. `faces`, `total` et `restants` résument le tout (faces : celles de la première classe).
+export type GroupeDes = { faces: number; total: number; restants: number }
+const depensesParFaces = (p: Personnage): Record<string, number> =>
+  p.desDeVieParFaces ?? { [String(classes[p.niveaux[0].classe]?.deDeVie ?? 8)]: p.desDeVieDepenses }
 export function desDeVie(p: Personnage) {
-  const n = p.niveaux[0]
   const total = niveauTotal(p)
-  return { faces: classes[n.classe].deDeVie, total, restants: total - p.desDeVieDepenses, modCon: modificateur(valeurs(p).con) }
+  const dep = depensesParFaces(p)
+  const groupes: GroupeDes[] = []
+  for (const n of p.niveaux) {
+    const f = classes[n.classe]?.deDeVie ?? 8
+    const g = groupes.find((x) => x.faces === f)
+    if (g) g.total += n.niveau
+    else groupes.push({ faces: f, total: n.niveau, restants: 0 })
+  }
+  for (const g of groupes) g.restants = Math.max(0, g.total - (dep[String(g.faces)] ?? 0))
+  return { faces: groupes[0]?.faces ?? 8, total, restants: groupes.reduce((t, g) => t + g.restants, 0), modCon: modificateur(valeurs(p).con), groupes }
 }
+// « 4d8 + 1d10 »
+export const texteDesDeVie = (p: Personnage) => desDeVie(p).groupes.map((g) => `${g.total}d${g.faces}`).join(' + ')
 
 // Conduit divin : utilisations d'après la table, restantes = total − dépensées (p.ressources compte les dépenses).
-export function conduitDivin(p: Personnage) {
-  const r = ressources(p).find((x) => x.id === 'conduit-divin')
-  return { total: r?.total ?? 0, restants: r?.restants ?? 0 }
+// Lot 9 : `id` = la ressource (« conduit-divin », ou « paladin:conduit-divin » pour un clerc/paladin) ; `classe` = celle qui la donne.
+export function conduitDivin(p: Personnage, id = 'conduit-divin') {
+  const r = ressources(p).find((x) => x.id === id)
+  return { id, total: r?.total ?? 0, restants: r?.restants ?? 0, classe: r?.source.classe ?? (niveauDeClasse(p, 'clerc') ? 'clerc' : 'paladin') }
 }
+export const estConduitDivin = (id: string) => id === 'conduit-divin' || id.endsWith(':conduit-divin')
 
 // Un dé de vie dépensé pendant un repos court : résultat du dé + CON (au moins 0), sans dépasser le maximum.
-export function depenserDeDeVie(p: Personnage, resultat: number): Personnage | null {
+// Lot 9 : `faces` choisit le type de dé en multiclassage (par défaut, le premier groupe qui en a encore).
+export function depenserDeDeVie(p: Personnage, resultat: number, faces?: number): Personnage | null {
   const d = desDeVie(p)
-  if (d.restants <= 0) return null
+  const g = d.groupes.find((x) => (faces ? x.faces === faces : x.restants > 0))
+  if (!g || g.restants <= 0) return null
   const gain = Math.max(0, resultat + d.modCon)
-  return { ...p, desDeVieDepenses: p.desDeVieDepenses + 1, pv: { ...p.pv, actuels: Math.min(pvMax(p), p.pv.actuels + gain) } }
+  const dep = depensesParFaces(p)
+  return { ...p, desDeVieDepenses: p.desDeVieDepenses + 1, desDeVieParFaces: { ...dep, [String(g.faces)]: (dep[String(g.faces)] ?? 0) + 1 },
+    pv: { ...p.pv, actuels: Math.min(pvMax(p), p.pv.actuels + gain) } }
 }
 
 // RM9 : repos court. Les capacités « repos court » reviennent toutes ; celles qui en regagnent une partie
@@ -87,22 +108,22 @@ export function reposCourt(p: Personnage): Personnage {
 // RM10 : repos long. Tout revient ; épuisement −1 ; Ingénieux (humain) rend l'Inspiration héroïque.
 export function reposLong(p: Personnage): Personnage {
   const ingenieux = codeActif(p, 'inspiration-repos-long')
-  return {
+  // RM53 : le repos long rouvre la préparation, sauf pour les classes qui changent un sort par niveau (lot 9 : par classe).
+  return rouvrirPreparation({
     ...p,
     pv: { actuels: pvMax(p), temporaires: 0 },
     desDeVieDepenses: 0,
+    ...(p.desDeVieParFaces ? { desDeVieParFaces: {} } : {}),
     emplacementsDepenses: {},
     // Lot 8b : les emplacements créés avec des points de sorcellerie disparaissent.
     emplacementsCrees: {},
     ressources: {},
     modes: [],
     sortGratuitUtilise: false,
-    // RM53 : le repos long rouvre la préparation, sauf pour les classes qui changent un sort par niveau.
-    ...(modePreparation(classes[p.niveaux[0].classe]) === 'un-niveau' ? {} : { preparationOuverte: true, retraitsPrepares: 0 }),
     epuisement: Math.max(0, p.epuisement - 1),
     inspiration: ingenieux ? true : p.inspiration,
     jetsContreLaMort: { reussites: 0, echecs: 0 },
-  }
+  }, 'repos-long')
 }
 
 // Ce que le repos long change, pour l'écran « avant → après » : seules les valeurs qui bougent.
@@ -123,10 +144,12 @@ export function changementsReposLong(p: Personnage): { libelle: string; avant: s
 // Options du Conduit divin du clerc (SRD 5.2.1) avec les valeurs calculées pour ce personnage.
 export type OptionConduit = { id: string; nom: string; sous: string; resume: string; regle: Regle; des?: string }
 
-export function optionsConduit(p: Personnage, dd: number, modSag: number): OptionConduit[] {
-  const niv = niveauDeClasse(p, 'clerc')
+// Lot 9 : `classe` = la classe du Conduit divin ouvert (clerc ou paladin) ; par défaut, celle qui en a un.
+export function optionsConduit(p: Personnage, dd: number, modSag: number, classe?: string): OptionConduit[] {
+  const nivClerc = niveauDeClasse(p, 'clerc')
   const nivPaladin = niveauDeClasse(p, 'paladin')
-  if (niv === 0 && nivPaladin === 0) return []
+  if (nivClerc === 0 && nivPaladin === 0) return []
+  const niv = classe === 'paladin' ? 0 : nivClerc
   const nbDes = 1 + [7, 13, 18].filter((x) => niv >= x).length
   // Lot 8a : le Conduit divin du paladin commence par Perception divine.
   const res: OptionConduit[] = niv === 0 ? [
@@ -141,6 +164,7 @@ export function optionsConduit(p: Personnage, dd: number, modSag: number): Optio
   // Options apportées par une sous-classe : Survivance a son calcul, les autres (créées ou venues d'un pack) renvoient à leur règle.
   for (const { source } of effetsSpeciaux(p, 'option-conduit-divin')) {
     if (res.some((o) => o.id === source.id)) continue
+    if (source.classe && source.classe !== (niv ? 'clerc' : 'paladin')) continue
     if (source.id === 'survivance') {
       res.push({ id: 'survivance', nom: 'Survivance (Vie)', sous: 'Action · 9 m',
         resume: `${5 * niv} PV à répartir entre les alliés en péril, sans dépasser la moitié de leurs PV max.`, regle: { cle: 'domaine-de-la-vie:survivance' } })

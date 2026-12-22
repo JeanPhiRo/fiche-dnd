@@ -15,7 +15,11 @@ import { CARACS, maitriseDe, modificateur, NOM_CARAC, niveauTotal, signe, valeur
 import { bottesMax, critiqueSur, nombreAttaques } from '../../regles/combat'
 import { pvMax } from '../../regles/defense'
 import { conduitDivin } from '../../regles/repos'
-import { aPacte, estLanceur, incantation, preparation, sortsMineursMax, texteEmplacements } from '../../regles/sorts'
+import { aPacte, classesLanceuses, estLanceur, incantation, preparation, sortsMineursMax, texteEmplacements } from '../../regles/sorts'
+import { maitrisesEquipement } from '../../regles/defense'
+import { classesPourMontee, gainsMulticlasse } from '../../regles/multiclassage'
+import { libelleClasses } from '../../regles/identite'
+import { DESCRIPTION_CLASSE } from '../creation/descriptionsClasses'
 import {
   augmentationDuDon, besoinsMontee, choixVide, copieDe, deLEcole, etapesMontee, manqueMontee, monterNiveau, pvDuNiveau, sortsDeSousClasse,
   type Besoins, type ChoixMontee, type Etape,
@@ -24,7 +28,7 @@ import { Apercu, type Vu } from '../creation/Apercu'
 import '../creation/creation.css'
 import './montee.css'
 
-const TITRES: Record<Exclude<Etape, 'recap'>, string> = { pv: 'Points de vie', 'sous-classe': 'Sous-classe', amelioration: 'Amélioration', choix: 'Choix de classe', sorts: 'Sorts' }
+const TITRES: Record<Exclude<Etape, 'recap'>, string> = { classe: 'Classe', pv: 'Points de vie', 'sous-classe': 'Sous-classe', amelioration: 'Amélioration', choix: 'Choix de classe', sorts: 'Sorts' }
 const nomSort = (id: string) => sort(id)?.nom ?? id
 const nomDon = (id: string) => dons[id]?.nom ?? id
 const parNom = (nom: (id: string) => string) => (a: string, b: string) => nom(a).localeCompare(nom(b), 'fr')
@@ -63,6 +67,7 @@ export default function Montee() {
         {courante === 'pv' && <p className="doux">Choisis comment gagner tes points de vie.</p>}</>}>
       <div className="pile creation montee">
         {etape === -1 && <Annonce p={p} b={b} cible={cible} />}
+        {courante === 'classe' && <EtapeClasse p={p} b={b} ch={ch} changer={changer} choisir={(classe) => setCh({ ...choixVide(), classe })} />}
         {courante === 'pv' && <EtapePV p={p} b={b} ch={ch} changer={changer} />}
         {courante === 'sous-classe' && <EtapeSousClasse p={p} b={b} ch={ch} changer={changer} />}
         {courante === 'amelioration' && <EtapeAmelioration p={p} b={b} ch={ch} changer={changer} />}
@@ -79,14 +84,15 @@ export default function Montee() {
 function Annonce({ p, b, cible }: { p: Personnage; b: Besoins; cible: number }) {
   const [lire, setLire] = useState<string | null>(null)
   const c = classes[b.classe]
-  const etapes = etapesMontee(b).filter((e) => e !== 'pv' && e !== 'recap').map((e) => TITRES[e as Exclude<Etape, 'recap'>].toLowerCase())
+  const etapes = etapesMontee(b).filter((e) => e !== 'pv' && e !== 'recap' && e !== 'classe').map((e) => TITRES[e as Exclude<Etape, 'recap'>].toLowerCase())
+  // Lot 9 : avec le multiclassage, la classe se choisit d'abord ; l'annonce reste générale.
   return (
     <>
-      <Carte titre={`${c.nom} niveau ${b.niveauClasse}`} droite={cible > b.niveau ? `objectif : niveau ${cible}` : undefined}>
+      <Carte titre={b.choixClasse ? `Niveau ${b.niveau}` : `${c.nom} niveau ${b.niveauClasse}`} droite={cible > b.niveau ? `objectif : niveau ${cible}` : undefined}>
         <p>{p.nom} passe au niveau {b.niveau}.{maitriseDe(p) !== 2 + Math.floor((b.niveau - 1) / 4) ? ` Ton bonus de maîtrise passe à ${signe(2 + Math.floor((b.niveau - 1) / 4))}.` : ''}</p>
-        <p className="doux">Tu gagnes des points de vie{etapes.length ? `, puis tu choisis : ${etapes.join(', ')}` : ''}. Rien n’est enregistré avant le récapitulatif.</p>
+        <p className="doux">{b.choixClasse ? 'Tu choisis d’abord la classe qui progresse : une des tiennes, ou une nouvelle (multiclassage). Puis tu' : 'Tu'} gagnes des points de vie{!b.choixClasse && etapes.length ? `, puis tu choisis : ${etapes.join(', ')}` : ''}. Rien n’est enregistré avant le récapitulatif.</p>
       </Carte>
-      {b.aptitudes.length > 0 && (
+      {!b.choixClasse && b.aptitudes.length > 0 && (
         <Carte titre="Ce que le niveau t’apporte">
           {b.aptitudes.map((a) => (
             <div key={a.cle}>
@@ -94,6 +100,34 @@ function Annonce({ p, b, cible }: { p: Personnage; b: Besoins; cible: number }) 
               {lire === a.cle && <TexteRegle regle={{ cle: a.cle }} />}
             </div>
           ))}
+        </Carte>
+      )}
+    </>
+  )
+}
+
+// ---------- 21a Classe (lot 9, multiclassage) ----------
+// Tes classes d'abord, puis les autres. Une classe impossible est grisée avec sa raison (RM69).
+function EtapeClasse({ p, b, ch, choisir }: Props & { choisir: (classe: string) => void }) {
+  const choisie = ch.classe ?? p.niveaux[0].classe
+  const liste = classesPourMontee(p)
+  const possibles = liste.filter((x) => x.possible).sort((x, y) => Number(y.classe === choisie) - Number(x.classe === choisie))
+  const impossibles = liste.filter((x) => !x.possible)
+  return (
+    <>
+      {possibles.map((x) => (
+        <CarteOption key={x.classe} nom={x.actuelle ? `${x.nom} ${x.niveau} → ${x.niveau + 1}` : `${x.nom} (nouvelle classe)`} choisie={x.classe === choisie}
+          onClick={() => { if (x.classe !== choisie) { choisir(x.classe); window.scrollTo(0, 0) } }}
+          resume={x.actuelle ? 'Continuer cette classe.' : DESCRIPTION_CLASSE[x.classe]}
+          titreDonne={x.actuelle ? undefined : 'Ce que tu gagnes'} donne={x.actuelle ? undefined : gainsMulticlasse(x.classe)}
+          suite={x.classe === choisie && b.aptitudes.length > 0 && (
+            <ReglesALire nu titre={`Niveau ${b.niveauClasse} : ${x.nom}`} regles={b.aptitudes.map((a) => ({ nom: a.nom, famille: 'classes' as const, cle: a.cle }))} />
+          )} />
+      ))}
+      {impossibles.length > 0 && (
+        <Carte titre="Pas encore possible">
+          <ul className="liste-simple">{impossibles.map((x) => <li key={x.classe}><b>{x.nom}</b> : {x.raison}</li>)}</ul>
+          <p className="doux">Multiclassage : 13 dans la caractéristique principale de la nouvelle classe et de chacune de tes classes.</p>
         </Carte>
       )}
     </>
@@ -343,23 +377,43 @@ function Recapitulatif({ p, b, ch }: Props) {
   const lignes: { nom: string; aide?: ReactNode; avant: ReactNode; apres: ReactNode }[] = []
   const si = (nom: string, avant: ReactNode, apres: ReactNode, aide?: string) => { if (String(avant) !== String(apres)) lignes.push({ nom, avant, apres, aide }) }
   si('Niveau', niveauTotal(p), niveauTotal(q))
+  // Lot 9 : en multiclassage, les classes et les valeurs de sorts de chaque classe.
+  const multi = q.niveaux.length > 1
+  if (multi) si('Classes', libelleClasses(p), libelleClasses(q))
   si('PV max', pvMax(p), pvMax(q))
   si('Bonus de maîtrise', signe(maitriseDe(p)), signe(maitriseDe(q)))
   const v0 = valeurs(p), v1 = valeurs(q)
   for (const c of CARACS) si(NOM_CARAC[c], v0[c], v1[c])
   if (estLanceur(q)) {
-    const i0 = incantation(p), i1 = incantation(q)
-    si('DD des sorts', i0.dd, i1.dd)
-    si('Attaque des sorts', signe(i0.attaque), signe(i1.attaque))
-    si('Emplacements', texteEmplacements(p), texteEmplacements(q), aPacte(q) ? 'rendus au repos court' : 'par niveau de sort')
-    si('Sorts mineurs', sortsMineursMax(p), sortsMineursMax(q))
-    si('Sorts préparés', preparation(p).affiche, preparation(q).affiche, 'dont toujours préparés')
-    si('Conduit divin', conduitDivin(p).total, conduitDivin(q).total, 'utilisations')
+    const lanceurs = classesLanceuses(q)
+    const aussi = (cl: string) => classesLanceuses(p).some((n) => n.classe === cl)
+    for (const n of lanceurs) {
+      const nom = lanceurs.length > 1 ? ` (${classes[n.classe].nom})` : ''
+      const i0 = aussi(n.classe) ? incantation(p, n.classe) : null, i1 = incantation(q, n.classe)
+      si(`DD des sorts${nom}`, i0 ? i0.dd : '—', i1.dd)
+      si(`Attaque des sorts${nom}`, i0 ? signe(i0.attaque) : '—', signe(i1.attaque))
+    }
+    si('Emplacements', texteEmplacements(p) || '—', texteEmplacements(q), aPacte(q) ? 'rendus au repos court' : 'par niveau de sort')
+    for (const n of lanceurs) {
+      const nom = lanceurs.length > 1 ? ` (${classes[n.classe].nom})` : ''
+      si(`Sorts mineurs${nom}`, aussi(n.classe) ? sortsMineursMax(p, n.classe) : '—', sortsMineursMax(q, n.classe))
+      si(`Sorts préparés${nom}`, aussi(n.classe) ? preparation(p, n.classe).affiche : '—', preparation(q, n.classe).affiche, 'dont toujours préparés')
+    }
+    for (const r of ['conduit-divin', 'paladin:conduit-divin']) si(r === 'conduit-divin' ? 'Conduit divin' : 'Conduit divin (Paladin)', conduitDivin(p, r).total, conduitDivin(q, r).total, 'utilisations')
   }
   si('Attaques par action', nombreAttaques(p), nombreAttaques(q))
   si('Coup critique', `sur ${critiqueSur(p)}`, `sur ${critiqueSur(q)}`)
   si('Bottes d’arme', bottesMax(p), bottesMax(q))
+  // Lot 9 : maîtrises d'une nouvelle classe, nouvelles ou déjà acquises (« Ne change pas », maquette 21b).
+  const mc = b.nouvelle ? classes[b.classe].multiclassage : undefined
+  const deja = mc ? [...mc.armes.filter((x) => maitrisesEquipement(p, 'armes').includes(x)), ...mc.armures.filter((x) => maitrisesEquipement(p, 'armures').includes(x))] : []
+  const gagnees = mc ? [...mc.armes.filter((x) => !deja.includes(x)), ...mc.armures.filter((x) => !deja.includes(x))] : []
+  const NOMS_M: Record<string, string> = { guerre: 'armes de guerre', legere: 'armures légères', intermediaire: 'armures intermédiaires', lourde: 'armures lourdes', bouclier: 'boucliers' }
   const nouveaux = [
+    ...(b.nouvelle ? [`Nouvelle classe : ${classes[b.classe].nom} (dé de vie d${b.de})`] : []),
+    ...(gagnees.length ? [`Maîtrises : ${gagnees.map((x) => NOMS_M[x] ?? x).join(', ')}`] : []),
+    ...Object.values(ch.competences ?? {}).flat().length && b.competences.some((c) => c.source === 'multiclassage')
+      ? [`Compétence : ${(ch.competences?.multiclassage ?? []).map((x) => COMPETENCES.find((c) => c.id === x)?.nom ?? x).join(', ')}`] : [],
     ...(ch.sousClasse && b.sousClasse ? [`Sous-classe : ${sousClasses[ch.sousClasse]?.nom}`] : []),
     ...b.aptitudes.filter((a) => !['amelioration-de-caracteristique', 'faveur-epique'].includes(a.id)).map((a) => a.nom),
     ...(ch.amelioration && ch.amelioration.don !== 'amelioration-de-caracteristique' ? [`Don : ${nomDon(ch.amelioration.don)}`] : []),
@@ -377,6 +431,7 @@ function Recapitulatif({ p, b, ch }: Props) {
       <CarteAvantApres lignes={lignes} />
       {nouveaux.length > 0 && <Carte titre="Nouveau"><ul className="liste-simple">{nouveaux.map((n) => <li key={n}>{n}</li>)}</ul></Carte>}
       {sortsAjoutes.length > 0 && <Carte titre="Sorts ajoutés"><p>{sortsAjoutes.join(', ')}</p></Carte>}
+      {deja.length > 0 && <Carte titre="Ne change pas"><p>Déjà maîtrisé : {deja.map((x) => NOMS_M[x] ?? x).join(', ')}.</p></Carte>}
     </>
   )
 }

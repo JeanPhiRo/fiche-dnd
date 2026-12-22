@@ -8,7 +8,8 @@ import { pageDe, sort as sortRef, sourceDe, texteSort } from '../../referentiel'
 import type { TexteSort } from '../../referentiel/schemas'
 import type { Carac } from '../../referentiel/schemas'
 import { NOM_CARAC } from '../../regles/caracteristiques'
-import { aGrimoire, retirerDuGrimoire, CARACS_ORIGINE, caracOrigineFixee, choisirCaracOrigine, basculerPreparation, depenserEmplacement, effetSort, emplacements, estPrepare, gratuitDisponible, incantationPour, sortsDOrigine, utiliserGratuit } from '../../regles/sorts'
+import { aGrimoire, retirerDuGrimoire, CARACS_ORIGINE, caracOrigineFixee, choisirCaracOrigine, basculerPreparation, classeDuSort, classesPossibles, aDiscipleDeLaVie, depenserEmplacement, effetSort, emplacements, estMulticlasseLanceur, estPrepare, fixerPreparations, gratuitDisponible, incantationPour, preparation, sortsDOrigine, utiliserGratuit } from '../../regles/sorts'
+import { classes } from '../../referentiel'
 import { basculerEpingle } from '../../regles/combat'
 import { misEnForme } from '../../composants/TexteMisEnForme'
 
@@ -54,8 +55,18 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
   const origine = sortsDOrigine(p).find((x) => x.ref === id)
   const prepare = s.niveau === 0 || estPrepare(p, id) || !!origine
   const toujours = perso?.toujours || !!origine
+  // Lot 9 : un occultiste multiclassé a deux sortes d'emplacements au même niveau (clé « 3p » pour le pacte).
+  const cle = (e: { niveau: number; pacte?: boolean }) => `${e.niveau}${e.pacte ? 'p' : ''}`
   const dispo = emplacements(p).filter((e) => e.niveau >= s.niveau && e.restants > 0)
-  const [niv, setNiv] = useState(String(dispo[0]?.niveau ?? s.niveau))
+  const avecPacte = dispo.some((e) => e.pacte) && dispo.some((e) => !e.pacte)
+  const [nivCle, setNiv] = useState(dispo[0] ? cle(dispo[0]) : String(s.niveau))
+  const niv = String(parseInt(nivCle, 10))
+  const pacteChoisi = avecPacte ? nivCle.endsWith('p') : undefined
+  // Lot 9 (RM70) : un sort des listes de deux classes se prépare pour l'une ou l'autre ; par défaut, celle qui a de la place.
+  const multi = estMulticlasseLanceur(p)
+  const possibles = classesPossibles(p, id)
+  const [classePrep, setClassePrep] = useState(possibles.find((c) => { const x = preparation(p, c); return x.prepares < x.limite }) ?? possibles[0])
+  const classeSort = classeDuSort(p, id)
   const [lance, setLance] = useState<false | 'emplacement' | 'gratuit'>(false)
   const [info, setInfo] = useState<string | null>(null)
   const [infoAlerte, setInfoAlerte] = useState(false)
@@ -67,22 +78,21 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
   const idLigne = `sort:${id}`
   const epingle = p.favoris.epingles.includes(idLigne)
   const preparer = () => {
-    const r = basculerPreparation(p, id)
+    const r = basculerPreparation(p, id, estPrepare(p, id) ? undefined : classePrep)
     setMj(!r.ok && !!r.mj)
     setInfoAlerte(!r.ok)
     if (r.ok) { modifier(() => r.perso); setInfo(estPrepare(r.perso, id) ? 'Sort préparé.' : 'Sort retiré de tes sorts préparés.') }
     else setInfo(r.raison)
   }
   const lancerSort = (avecEmplacement: boolean) => {
+    // La journée commence : la liste des sorts préparés se fige jusqu'au prochain repos long (lot 9 : pour chaque classe).
     modifier((q0) => {
       const q = avecEmplacement ? q0 : utiliserGratuit(q0, id)
-      return {
+      return fixerPreparations({
       ...q,
-      emplacementsDepenses: avecEmplacement ? (depenserEmplacement(q, Number(niv)) ?? q.emplacementsDepenses) : q.emplacementsDepenses,
+      emplacementsDepenses: avecEmplacement ? (depenserEmplacement(q, Number(niv), pacteChoisi) ?? q.emplacementsDepenses) : q.emplacementsDepenses,
       concentration: s.concentration ? id : q.concentration,
-      // La journée commence : la liste des sorts préparés se fige jusqu'au prochain repos long.
-      preparationOuverte: false,
-    } })
+    }, false) })
     setLance(avecEmplacement ? 'emplacement' : 'gratuit')
   }
   return (
@@ -99,7 +109,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
         <div className={`info-ligne${infoAlerte ? ' info-alerte' : ''}`} role="status">
           <span>{info}
             {mj && (
-              <button className="lien" onClick={() => { modifier((q) => ({ ...q, preparationOuverte: true, retraitsPrepares: 0 })); setMj(false); setInfoAlerte(false); setInfo('Préparation ouverte : touche à nouveau le livre.') }}>
+              <button className="lien" onClick={() => { modifier((q) => fixerPreparations(q, true)); setMj(false); setInfoAlerte(false); setInfo('Préparation ouverte : touche à nouveau le livre.') }}>
                 Le MJ l’autorise : changer quand même
               </button>
             )}
@@ -114,6 +124,11 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
             options={CARACS_ORIGINE.map((c) => ({ id: c, libelle: NOM_CARAC[c] }))} />}
         </>
       )}
+      {multi && !origine && s.niveau > 0 && !prepare && possibles.length > 1 && (
+        <Segmente libelle="Préparer comme" valeur={classePrep} onChange={setClassePrep}
+          options={possibles.map((c) => ({ id: c, libelle: classes[c]?.nom ?? c }))} />
+      )}
+      {multi && !origine && classeSort && <p className="doux">Sort de {classes[classeSort]?.nom} : {NOM_CARAC[inc.carac]}, DD {inc.dd}, attaque {inc.attaque >= 0 ? '+' : '−'}{Math.abs(inc.attaque)}.</p>}
       <Calcul lignes={[
         { libelle: 'Incantation', valeur: libelleCout(s.incantation) }, { libelle: 'Portée', valeur: s.portee },
         { libelle: 'Composantes', valeur: s.composantes },
@@ -124,7 +139,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
       ]} leger />
       {s.calcul.type === 'sauvegarde' && <p>La cible fait un jet de sauvegarde de <b>{NOM_CARAC[s.calcul.carac as Carac]}</b> contre ton <b>DD {inc.dd}</b>.</p>}
       {prepare && s.niveau > 0 && !lance && dispo.length > 1 && (
-        <Segmente libelle="Niveau d’emplacement" valeur={niv} onChange={setNiv} options={dispo.map((d) => ({ id: String(d.niveau), libelle: <>Niv. {d.niveau}<small className="segmente-detail">{d.restants} restant{d.restants > 1 ? 's' : ''}</small></> }))} />
+        <Segmente libelle="Niveau d’emplacement" valeur={nivCle} onChange={setNiv} options={dispo.map((d) => ({ id: cle(d), libelle: <>Niv. {d.niveau}{avecPacte && d.pacte ? ' (pacte)' : ''}<small className="segmente-detail">{d.restants} restant{d.restants > 1 ? 's' : ''}</small></> }))} />
       )}
       {!prepare ? null : lance || s.niveau === 0 ? (
         <>
@@ -142,7 +157,7 @@ export function FeuilleSort({ id, onFermer }: Fermer & { id: string }) {
           )}
           {origine?.gratuit && !gratuit && <p className="doux">Lancer gratuit déjà utilisé : il revient au prochain repos long.</p>}
           {gratuit && <Bouton large variante={origine?.aVolonte ? 'plein' : undefined} onClick={() => lancerSort(false)}>{origine?.aVolonte ? 'Lancer (à volonté, sans emplacement)' : 'Lancer gratuitement (1 fois par repos long)'}</Bouton>}
-          {(e.soins || e.degats) && <p className="doux">Effet au niveau {niv} : {e.soins ? `${e.soins} PV` : `${e.rayons ? `${e.rayons} rayons de ` : ''}${e.degats} ${e.typeDegats}`}{e.soins && p.niveaux[0].sousClasse ? ' (Disciple de la Vie compris)' : ''}.</p>}
+          {(e.soins || e.degats) && <p className="doux">Effet au niveau {niv} : {e.soins ? `${e.soins} PV` : `${e.rayons ? `${e.rayons} rayons de ` : ''}${e.degats} ${e.typeDegats}`}{e.soins && aDiscipleDeLaVie(p) ? ' (Disciple de la Vie compris)' : ''}.</p>}
         </div>
       )}
       <TexteDuSort t={texte} id={id} />

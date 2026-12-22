@@ -1,6 +1,6 @@
 // Repos court et long (RM9 à RM12).
 import { useState } from 'react'
-import { Bouton, Carte } from '../../../composants/ui'
+import { Bouton, Carte, Segmente } from '../../../composants/ui'
 import { depot, lancer, noterLancer, useModifier, usePerso } from '../../../etat/magasin'
 import { pvMax } from '../../../regles/defense'
 import { changementsReposLong, depenserDeDeVie, desDeVie, gainsReposCourt, reposCourt, reposLong, ressources } from '../../../regles/repos'
@@ -14,13 +14,17 @@ export function Repos({ retour }: { retour: () => void }) {
   const [etape, setEtape] = useState<'choix' | 'court' | 'long'>('choix')
   const [jets, setJets] = useState<{ de: number; gain: number }[]>([])
   const [saisie, setSaisie] = useState('')
-  const d = desDeVie(p)
+  const tous = desDeVie(p)
+  // Lot 9 : en multiclassage, on choisit le type de dé à dépenser (d8, d10…).
+  const [faces, setFaces] = useState<number | null>(null)
+  const groupe = tous.groupes.find((g) => g.faces === faces) ?? tous.groupes.find((g) => g.restants > 0) ?? tous.groupes[0]
+  const d = { ...tous, faces: groupe.faces, total: groupe.total, restants: groupe.restants }
   const gains = gainsReposCourt(p)
   const res = ressources(p)
   const max = pvMax(p)
   const e1 = emplacements(p)[0]
   const depenser = (de: number) => {
-    const q = depenserDeDeVie(p, de)
+    const q = depenserDeDeVie(p, de, d.faces)
     if (!q) return
     setJets([...jets, { de, gain: q.pv.actuels - p.pv.actuels }])
     modifier(() => q)
@@ -32,6 +36,8 @@ export function Repos({ retour }: { retour: () => void }) {
       <SousEcran perso titre="Repos court" onRetour={() => setEtape('choix')}>
         <div className="pile">
           <Carte titre="Dés de vie" droite={`${d.restants} sur ${d.total} · d${d.faces} ${d.modCon >= 0 ? '+' : '−'} ${Math.abs(d.modCon)}`}>
+            {tous.groupes.length > 1 && <Segmente libelle="Type de dé" valeur={String(d.faces)} onChange={(f) => setFaces(Number(f))}
+              options={tous.groupes.map((g) => ({ id: String(g.faces), libelle: `d${g.faces} (${g.restants})` }))} />}
             <p className="pv-chiffres"><span className="chiffre-xl">{p.pv.actuels}</span><span className="chiffre-m doux">/ {max} PV</span></p>
             {jets.map((j, i) => <p key={i} className="doux">Dé {i + 1} : {j.de} {d.modCon >= 0 ? '+' : '−'} {Math.abs(d.modCon)} → +{j.gain} PV</p>)}
             {d.restants > 0 && p.pv.actuels < max ? (
@@ -43,7 +49,7 @@ export function Repos({ retour }: { retour: () => void }) {
                   <Bouton desactive={!(Number(saisie) >= 1 && Number(saisie) <= d.faces)} onClick={() => depenser(Number(saisie))}>J’ai lancé mon vrai dé</Bouton>
                 </div>
               </div>
-            ) : <p className="doux">{d.restants === 0 ? 'Plus de dé de vie : ils reviennent au repos long.' : 'Tes PV sont au maximum.'}</p>}
+            ) : <p className="doux">{tous.restants === 0 ? 'Plus de dé de vie : ils reviennent au repos long.' : d.restants === 0 ? `Plus de d${d.faces} : choisis un autre type de dé.` : 'Tes PV sont au maximum.'}</p>}
           </Carte>
           <Bouton variante="plein" large onClick={() => { modifier(reposCourt); retour() }}>Terminer le repos court{gains.length ? ` (${gains.map((g) => g.nom.toLowerCase()).join(', ')})` : ''}</Bouton>
         </div>
