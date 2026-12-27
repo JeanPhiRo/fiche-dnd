@@ -17,7 +17,8 @@ export const moyenneDe = (faces: number) => faces / 2 + 1
 // Maîtrises d'armes ou d'armures : celles des classes, plus celles des options choisies (ex. Ordre divin : Protecteur).
 export function maitrisesEquipement(p: Personnage, domaine: 'armes' | 'armures'): string[] {
   const f = new Set<string>()
-  for (const n of p.niveaux) for (const x of classes[n.classe]?.maitrises[domaine] ?? []) f.add(x)
+  // Lot 9 (RM40) : une classe prise en multiclassage ne donne qu'une partie de ses maîtrises.
+  p.niveaux.forEach((n, i) => { const c = classes[n.classe]; for (const x of (i === 0 ? c?.maitrises : c?.multiclassage ?? c?.maitrises)?.[domaine] ?? []) f.add(x) })
   for (const { effet: e } of effetsActifs(p)) if (e.type === 'maitrise' && e.domaine === domaine) for (const v of e.valeurs ?? []) f.add(v)
   return [...f]
 }

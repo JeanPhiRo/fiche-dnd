@@ -145,6 +145,8 @@ export const Classe = z.object({
   sauvegardes: z.array(Carac).length(2),
   competences: z.object({ nombre: z.number().int(), parmi: z.array(z.string()) }),
   maitrises: z.object({ armes: z.array(z.string()), armures: z.array(z.string()), outils: z.array(z.string()) }),
+  // Lot 9 (RM40) : ce que la classe donne quand on la prend en multiclassage (SRD 5.2.1) ; competences = nombre au choix.
+  multiclassage: z.object({ armes: z.array(z.string()), armures: z.array(z.string()), outils: z.array(z.string()), competences: z.number().int().optional() }).optional(),
   // Moine : un outil d'artisan ou un instrument de musique au choix (maîtrise et équipement A).
   outilAuChoix: z.literal('artisan-ou-instrument').optional(),
   equipement: Equipement,

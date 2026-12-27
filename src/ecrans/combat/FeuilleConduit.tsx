@@ -6,23 +6,25 @@ import { basculerRegle, TexteRegle } from '../../composants/TexteRegle'
 import { useModifier, usePerso } from '../../etat/magasin'
 import { conduitDivin, optionsConduit } from '../../regles/repos'
 import { incantation } from '../../regles/sorts'
+import { modificateur, valeurs } from '../../regles/caracteristiques'
 import { useAnnuler } from './FeuilleCapacite'
 
-export function FeuilleConduit({ onFermer }: Fermer) {
+export function FeuilleConduit({ onFermer, id = 'conduit-divin' }: Fermer & { id?: string }) {
   const p = usePerso()
   const modifier = useModifier()
-  const cd = conduitDivin(p)
-  const inc = incantation(p)
+  const cd = conduitDivin(p, id)
+  // Lot 9 : DD de la classe qui donne ce Conduit divin (clerc ou paladin).
+  const inc = incantation(p, cd.classe)
   const [utilise, setUtilise] = useState<string | null>(null)
   const [lire, setLire] = useState<string | null>(null)
   const a = useAnnuler()
-  const changer = (restants: number) => modifier((q) => ({ ...q, ressources: { ...q.ressources, 'conduit-divin': cd.total - restants } }))
+  const changer = (restants: number) => modifier((q) => ({ ...q, ressources: { ...q.ressources, [id]: cd.total - restants } }))
   return (
-    <Feuille titre="Conduit divin" sousTitre={`${cd.restants} sur ${cd.total} · +1 au repos court, tout au repos long`} onFermer={onFermer}>
+    <Feuille titre={id === 'conduit-divin' ? 'Conduit divin' : `Conduit divin (${cd.classe === 'paladin' ? 'Paladin' : 'Clerc'})`} sousTitre={`${cd.restants} sur ${cd.total} · +1 au repos court, tout au repos long`} onFermer={onFermer}>
       <div className="champ-ligne"><span className="etiquette">Charges</span><Pastilles libelle="Conduit divin" total={cd.total} restants={cd.restants} /></div>
       {/* Retour JeanPhi du 2026-12-18 : la consigne en haut, sous les charges. */}
       <p className="doux">Tu choisis l’effet à chaque utilisation. « Utiliser » dépense une charge.{cd.restants === 0 ? ' Plus de charge : repos court ou long.' : ''}</p>
-      {optionsConduit(p, inc.dd, inc.mod).map((o) => (
+      {optionsConduit(p, inc.dd, modificateur(valeurs(p).sag), cd.classe).map((o) => (
         <div key={o.id} className="option-conduit">
           <div className="option-tete">
             <span><b>{o.nom}</b><small>{o.sous}</small></span>

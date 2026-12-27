@@ -18,7 +18,8 @@ const Referentiel = lazy(() => Promise.all([import('./ecrans/referentiel/Referen
 const Capacites = lazy(() => import('./ecrans/plus/capacites/Capacites'))
 const Plus = lazy(() => import('./ecrans/plus/Plus').then((m) => ({ default: m.Plus })))
 // Lot 4 : l'assistant de montée de niveau, chargé quand on l'ouvre.
-const Montee = lazy(() => import('./ecrans/montee/Montee'))
+// Lot 9 : la montée propose toutes les classes (multiclassage) : on les charge avec l'assistant.
+const Montee = lazy(() => Promise.all([import('./ecrans/montee/Montee'), import('./referentiel').then((r) => r.chargerClasses())]).then(([m]) => m))
 const useAncre = () => {
   const [h, setH] = useState(location.hash)
   useEffect(() => { const f = () => setH(location.hash); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])

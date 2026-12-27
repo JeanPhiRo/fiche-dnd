@@ -11,6 +11,9 @@ test('monter Demir au niveau 4 puis annuler', async ({ page }) => {
   await page.getByRole('button', { name: 'Ajouter' }).click()
   await page.getByRole('button', { name: /Monter au niveau 4/ }).click()
   await page.getByRole('button', { name: 'Commencer' }).click()
+  // Lot 9 : Demir peut se multiclasser, l'étape « Classe » vient en tête ; il continue sa classe de clerc.
+  await accessible(page, 'montée : classe')
+  await continuer(page)
   await accessible(page, 'montée : PV')
   await continuer(page)
   await page.locator('.carte-option', { hasText: 'Amélioration' }).click()
@@ -78,5 +81,40 @@ test('exporter puis réimporter un personnage', async ({ page }) => {
   await accessible(page, 'import : doublon')
   await page.getByRole('button', { name: 'Garder les deux' }).click()
   await expect(page.getByText('Demir (import)', { exact: true })).toBeVisible()
+  expect(erreurs).toEqual([])
+})
+
+// Lot 9 : multiclassage (maquettes 21). Demir Clerc 3 → Paladin 1 : deux incantations, dés de vie d8 et d10.
+test('multiclasser Demir en paladin', async ({ page }) => {
+  const erreurs = await ouvrir(page)
+  await page.locator('.niveau-bloc').click()
+  await page.getByLabel('XP gagnés').fill('1800')
+  await page.getByRole('button', { name: 'Ajouter' }).click()
+  await page.getByRole('button', { name: /Monter au niveau 4/ }).click()
+  await page.getByRole('button', { name: 'Commencer' }).click()
+  await page.locator('.carte-option', { hasText: 'Paladin (nouvelle classe)' }).click()
+  await expect(page.getByText('Pas encore possible')).toBeVisible()
+  await accessible(page, 'montée : classe paladin')
+  await continuer(page)
+  await continuer(page) // PV : moyenne du d10
+  const remplir = async () => {
+    const blocs = page.locator('.bloc-choix')
+    for (let i = 0; i < await blocs.count(); i++) {
+      const n = Number((await blocs.nth(i).innerText()).match(/0 \/ (\d+)/)?.[1] ?? 0)
+      for (let k = 0; k < n; k++) await blocs.nth(i).locator('.puce-choix.puce-libre').first().click()
+    }
+  }
+  await remplir() // bottes d'arme
+  await continuer(page)
+  await remplir() // sorts de paladin
+  await continuer(page)
+  await accessible(page, 'montée multiclassée : récapitulatif')
+  await expect(page.getByText(/Nouvelle classe : Paladin/)).toBeVisible()
+  await page.getByRole('button', { name: /Valider le niveau 4/ }).first().click()
+  await expect(page.locator('.entete-identite')).toContainText('Paladin 1')
+  await expect(page.getByText('Dés de vie (d10)')).toBeVisible()
+  await onglet(page, 'Sorts')
+  await expect(page.locator('.carte-incantation')).toHaveCount(2)
+  await accessible(page, 'Sorts multiclassé')
   expect(erreurs).toEqual([])
 })

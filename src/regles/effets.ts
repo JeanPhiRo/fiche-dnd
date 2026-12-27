@@ -84,7 +84,10 @@ export type Ressource = { id: string; nom: string; total: number; restants: numb
 export function ressources(p: Personnage, bonusMaitrise: number, mods?: Partial<Record<Carac, number>>): Ressource[] {
   const res: Ressource[] = []
   for (const { effet: e, source } of effetsActifs(p)) {
-    if (e.type !== 'utilisations' || res.some((r) => r.id === source.id)) continue
+    if (e.type !== 'utilisations') continue
+    // Lot 9 : la même aptitude venue d'une autre classe (Conduit divin du clerc et du paladin) est une ressource à part.
+    const id = !res.some((r) => r.id === source.id) ? source.id : res.some((r) => r.id === source.id && r.source.classe !== source.classe) ? `${source.classe}:${source.id}` : null
+    if (!id || res.some((r) => r.id === id)) continue
     const niv = source.classe ? niveauDeClasse(p, source.classe) : 0
     const n = e.nombre
     const total = typeof n === 'number' ? n
@@ -93,7 +96,7 @@ export function ressources(p: Personnage, bonusMaitrise: number, mods?: Partial<
       : 'colonne' in n ? colonne(source.classe ?? '', niv, n.colonne)
       : Object.entries(n.parNiveau).filter(([k]) => niv >= Number(k)).reduce((m, [, v]) => Math.max(m, v), 0)
     if (total <= 0) continue
-    res.push({ id: source.id, nom: source.nom, total, restants: Math.max(0, total - (p.ressources[source.id] ?? 0)), recharge: e.courtDesNiveau && niv >= e.courtDesNiveau ? 'repos-court' : e.recharge, reposCourt: e.reposCourt ?? 0, source })
+    res.push({ id, nom: id === source.id ? source.nom : `${source.nom} (${classes[source.classe ?? '']?.nom ?? source.classe})`, total, restants: Math.max(0, total - (p.ressources[id] ?? 0)), recharge: e.courtDesNiveau && niv >= e.courtDesNiveau ? 'repos-court' : e.recharge, reposCourt: e.reposCourt ?? 0, source })
   }
   return res
 }

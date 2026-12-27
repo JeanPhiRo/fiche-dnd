@@ -9,7 +9,8 @@ import { sort as sortRef, sousClasses } from '../../referentiel'
 import type { Personnage } from '../../donnees/personnage'
 import type { Sort } from '../../referentiel/schemas'
 import { maitriseDe, NOM_CARAC, signe } from '../../regles/caracteristiques'
-import { aGrimoire, ajouterAuGrimoire, cout, effetSort, emplacements, estLanceur, estPrepare, incantation, incantationPour, preparation, sortsDeClasse, sortsDOrigine, sortsPourGrimoire } from '../../regles/sorts'
+import { aGrimoire, ajouterAuGrimoire, classeDeLEntree, classesLanceuses, cout, effetSort, emplacements, estLanceur, estPrepare, incantation, incantationPour, preparation, sortsDOrigine, sortsParClasse, sortsPourGrimoire } from '../../regles/sorts'
+import { classes } from '../../referentiel'
 import { EnTete } from '../../composants/EnTete'
 import { FeuilleSort } from './FeuilleSort'
 
@@ -31,17 +32,20 @@ export function Sorts() {
   const modifier = useModifier()
   const [ouvert, setOuvert] = useState<string | null>(null)
   const [niveauChoisi, setNiveauVu] = useState<string | null>(null)
-  const inc = incantation(p)
-  const prep = preparation(p)
+  // Lot 9 (RM70) : une carte d'incantation et un compteur de préparés par classe lanceuse.
+  const lanceurs = classesLanceuses(p)
+  const multi = lanceurs.length > 1
+  const [classeInc, setClasseInc] = useState<string | undefined>(undefined)
+  const inc = incantation(p, classeInc)
   const conc = p.concentration ? sortRef(p.concentration) : null
   const emp = emplacements(p)
-  const niveauMax = emp.length
+  const niveauMax = Math.max(0, ...emp.map((e) => e.niveau))
   const grimoire = aGrimoire(p)
   // Lot 8b : l'occultiste n'a des emplacements qu'au niveau de pacte ; le magicien voit son grimoire.
-  const texteEmp = (n: number) => {
-    const e = emp[n - 1]
-    return e && e.total > 0 ? ` · ${e.restants}/${e.total} emplacements${e.pacte ? ' de pacte' : ''}` : ''
-  }
+  // Lot 9 : un occultiste multiclassé peut avoir les deux au même niveau.
+  const texteEmp = (n: number) => emp.filter((e) => e.niveau === n && e.total > 0).map((e) => ` · ${e.restants}/${e.total} emplacements${e.pacte ? ' de pacte' : ''}`).join('')
+  const nomClasse = (c?: string) => (c ? classes[c]?.nom ?? c : undefined)
+  const listes = sortsParClasse(p)
 
   // Chaque niveau : d'abord les sorts préparés (marqués), puis le reste de la liste de clerc, en retrait.
   // Les sorts d'origine (espèce, Initié à la magie) sont rangés avec leur niveau, étiquetés par leur source
@@ -49,8 +53,11 @@ export function Sorts() {
   type Entree = { r: Sort; etiquette?: string; gratuit?: boolean; aVolonte?: boolean; prepare: boolean; toujours?: boolean }
   const origine = sortsDOrigine(p)
   const estOrigine = (ref: string) => origine.some((o) => o.ref === ref)
-  const connus: Entree[] = p.sorts.filter((s) => s.prepare && !estOrigine(s.ref)).map((s) => ({ r: sortRef(s.ref)!, etiquette: s.source === 'domaine' ? etiquetteSousClasse(p, s.ref) : SOURCE[s.source], prepare: true, toujours: s.toujours })).filter((x) => x.r)
-  const autres: Entree[] = sortsDeClasse(p).filter((s) => !estPrepare(p, s.id) && !estOrigine(s.id)).map((r) => ({ r, prepare: false }))
+  const connus: Entree[] = p.sorts.filter((s) => s.prepare && !estOrigine(s.ref)).map((s) => ({ r: sortRef(s.ref)!,
+    etiquette: s.source === 'domaine' ? etiquetteSousClasse(p, s.ref) : SOURCE[s.source] ?? (multi ? nomClasse(classeDeLEntree(p, s)) : undefined), prepare: true, toujours: s.toujours })).filter((x) => x.r)
+  const vus = new Set<string>()
+  const autres: Entree[] = listes.flatMap((l) => l.sorts).filter((s) => !vus.has(s.id) && !!vus.add(s.id) && !estPrepare(p, s.id) && !estOrigine(s.id))
+    .map((r) => ({ r, prepare: false, ...(multi ? { etiquette: listes.filter((l) => l.sorts.some((x) => x.id === r.id)).map((l) => nomClasse(l.classe)).join(', ') } : {}) }))
   const parNom = (a: Entree, b: Entree) => a.r.nom.localeCompare(b.r.nom, 'fr')
   const sortsOrigine: Entree[] = origine.map((o) => ({ r: sortRef(o.ref)!, etiquette: o.nomSource, gratuit: o.gratuit, aVolonte: o.aVolonte, prepare: true, toujours: true }))
     .filter((x) => x.r).sort((a, b) => a.r.niveau - b.r.niveau || parNom(a, b))
@@ -115,12 +122,17 @@ export function Sorts() {
           </div>
         )}
         {/* Retour JeanPhi du 2026-12-18 : une carte compacte au-dessus des niveaux (incantation, DD, attaque, préparés) ; elle ouvre la feuille Incantation. */}
-        <button className="carte-incantation" onClick={() => setOuvert('#incantation')}>
-          <span><small>Incantation</small><b>{NOM_CARAC[inc.carac]}{(estModifie(p, 'dd-sorts') || estModifie(p, 'attaque-sorts')) && <span className="crayon-ligne" aria-hidden="true"><Icone nom="crayon" taille={12} /></span>}</b></span>
-          <span><small>DD</small><b>{inc.dd}</b></span>
-          <span><small>Attaque</small><b>{signe(inc.attaque)}</b></span>
-          <span className={prep.depassement ? 'trop' : ''}><small>Préparés</small><b>{prep.affiche}</b></span>
-        </button>
+        {lanceurs.map((n) => {
+          const i = incantation(p, n.classe), prep = preparation(p, n.classe)
+          return (
+            <button key={n.classe} className="carte-incantation" onClick={() => { setClasseInc(n.classe); setOuvert('#incantation') }}>
+              <span><small>{multi ? classes[n.classe].nom : 'Incantation'}</small><b>{NOM_CARAC[i.carac]}{(estModifie(p, 'dd-sorts') || estModifie(p, 'attaque-sorts')) && <span className="crayon-ligne" aria-hidden="true"><Icone nom="crayon" taille={12} /></span>}</b></span>
+              <span><small>DD</small><b>{i.dd}</b></span>
+              <span><small>Attaque</small><b>{signe(i.attaque)}</b></span>
+              <span className={prep.depassement ? 'trop' : ''}><small>Préparés</small><b>{prep.affiche}</b></span>
+            </button>
+          )
+        })}
         <Segmente libelle="Niveau des sorts" valeur={niveauVu} onChange={setNiveauVu}
           options={groupes.flatMap((_, n) => (n === 0 && sansMineurs ? [] : [{ id: String(n), libelle: n === 0 ? 'Mineurs' : `Niv. ${n}` }]))} />
         {groupes.map((g, n) => String(n) === niveauVu && (
@@ -133,7 +145,7 @@ export function Sorts() {
         <p className="legende"><span className="cle cout-action" />Action <span className="cle cout-bonus" />Action bonus <span className="cle cout-reaction" />Réaction</p>
       </main>
       {ouvert === '#incantation' && (
-        <Feuille titre="Incantation" sousTitre={`Caractéristique : ${NOM_CARAC[inc.carac]}`} onFermer={() => setOuvert(null)}>
+        <Feuille titre={multi ? `Incantation (${nomClasse(classeInc)})` : 'Incantation'} sousTitre={`Caractéristique : ${NOM_CARAC[inc.carac]}`} onFermer={() => setOuvert(null)}>
           <Calcul lignes={[{ libelle: 'Base', valeur: '8' }, { libelle: NOM_CARAC[inc.carac], valeur: signe(inc.mod) }, { libelle: 'Maîtrise', valeur: signe(maitriseDe(p)) }]}
             total={{ libelle: 'DD des sorts', valeur: String(inc.dd) }} />
           <p className="doux">La cible d’un sort à sauvegarde doit atteindre ce DD. Ton bonus d’attaque de sort vaut {NOM_CARAC[inc.carac]} + maîtrise : {signe(inc.attaque)}.</p>
