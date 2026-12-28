@@ -43,6 +43,16 @@
       "instrument-de-musique"
     ]
   },
+  "multiclassage": {
+    "armes": [],
+    "armures": [
+      "legere"
+    ],
+    "outils": [
+      "instrument-de-musique"
+    ],
+    "competences": 1
+  },
   "equipement": {
     "A": [
       {

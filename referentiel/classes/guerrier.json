@@ -38,6 +38,17 @@
     ],
     "outils": []
   },
+  "multiclassage": {
+    "armes": [
+      "guerre"
+    ],
+    "armures": [
+      "legere",
+      "intermediaire",
+      "bouclier"
+    ],
+    "outils": []
+  },
   "equipement": {
     "A": [
       {

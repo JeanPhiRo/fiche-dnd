@@ -7,6 +7,10 @@ import { useMagasin, useModifier, usePerso } from '../../etat/magasin'
 import { niveauTotal } from '../../regles/caracteristiques'
 import { peutMonter, seuilXp } from '../../regles/progression'
 import { libelleClasses, libelleHistorique, libelleSousClasses } from '../../regles/identite'
+import { classes, sousClasses } from '../../referentiel'
+import { classesLanceuses, incantation, niveauLanceur, texteEmplacements } from '../../regles/sorts'
+import { texteDesDeVie } from '../../regles/repos'
+import { signe } from '../../regles/caracteristiques'
 
 const nb = (n: number) => n.toLocaleString('fr-BE')
 
@@ -44,9 +48,35 @@ export default function FeuilleXP({ onFermer }: { onFermer: () => void }) {
       )}
       {jalons && niv < 20 && <p className="doux">Le MJ te dit quand tu passes au niveau suivant : touche le bouton à ce moment-là.</p>}
       {niv === 20 && <p className="doux">Niveau maximum atteint.</p>}
+      {p.niveaux.length > 1 && <NiveauxDeClasse />}
       <Interrupteur titre="Progression par jalons" actif={jalons}
         consequence={jalons ? 'L’XP n’est plus suivie.' : 'Si ton MJ fait monter tout le groupe à des moments clés, sans XP.'}
         onChange={(v) => modifier((q) => ({ ...q, progression: v ? 'jalons' : 'xp' }))} />
     </Feuille>
+  )
+}
+
+// Lot 9 (maquette 21c) : les niveaux de classe d'un personnage multiclassé, avec le DD de chaque classe lanceuse
+// et le niveau de lanceur qui donne les emplacements (table commune, RM71).
+function NiveauxDeClasse() {
+  const p = usePerso()
+  const lanceurs = classesLanceuses(p)
+  const nl = niveauLanceur(p)
+  return (
+    <div className="pile">
+      <h3>Niveaux de classe</h3>
+      <ul className="liste-simple">
+        {p.niveaux.map((n) => {
+          const c = classes[n.classe]
+          const inc = c?.incantation ? incantation(p, n.classe) : null
+          return (
+            <li key={n.classe}><b>{c?.nom ?? n.classe} {n.niveau}</b>{n.sousClasse ? ` · ${sousClasses[n.sousClasse]?.nom ?? n.sousClasse}` : ''} · d{c?.deDeVie}
+              {inc && <span className="doux"> · sorts : DD {inc.dd}, attaque {signe(inc.attaque)}</span>}</li>
+          )
+        })}
+      </ul>
+      <p className="doux">Dés de vie : {texteDesDeVie(p)}. Bonus de maîtrise et seuils d’XP suivent le niveau total.</p>
+      {lanceurs.length > 0 && <p className="doux">{nl > 0 && lanceurs.length > 1 ? `Niveau de lanceur ${nl} : ` : 'Emplacements : '}{texteEmplacements(p)}.</p>}
+    </div>
   )
 }

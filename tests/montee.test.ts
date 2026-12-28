@@ -120,13 +120,14 @@ describe('Demir du niveau 1 au niveau 20 par montées successives', () => {
     expect(p.niveaux[0]).toMatchObject({ classe: 'clerc', niveau: 20, sousClasse: 'domaine-de-la-vie' })
     expect(p.niveaux[0].pvGagnes).toEqual([8, ...Array(19).fill(5)])
   })
+  // Lot 9 : Demir (SAG 17, FOR 13, CHA 13…) peut se multiclasser : l'étape « Classe » vient en tête.
   it('l’assistant n’affiche que les étapes du niveau atteint', () => {
-    expect(etapesMontee(besoinsMontee(demir(1)))).toEqual(['pv', 'sorts', 'recap'])
-    expect(etapesMontee(besoinsMontee(demir(2)))).toEqual(['pv', 'sous-classe', 'sorts', 'recap'])
-    expect(etapesMontee(besoinsMontee(demir(3)))).toEqual(['pv', 'amelioration', 'sorts', 'recap'])
-    expect(etapesMontee(besoinsMontee(demir(6)))).toEqual(['pv', 'choix', 'sorts', 'recap'])
-    expect(etapesMontee(besoinsMontee(demir(11)))).toEqual(['pv', 'amelioration', 'recap'])
-    expect(etapesMontee(besoinsMontee(demir(13)))).toEqual(['pv', 'recap']) // niveau 14 : rien à choisir
+    expect(etapesMontee(besoinsMontee(demir(1)))).toEqual(['classe', 'pv', 'sorts', 'recap'])
+    expect(etapesMontee(besoinsMontee(demir(2)))).toEqual(['classe', 'pv', 'sous-classe', 'sorts', 'recap'])
+    expect(etapesMontee(besoinsMontee(demir(3)))).toEqual(['classe', 'pv', 'amelioration', 'sorts', 'recap'])
+    expect(etapesMontee(besoinsMontee(demir(6)))).toEqual(['classe', 'pv', 'choix', 'sorts', 'recap'])
+    expect(etapesMontee(besoinsMontee(demir(11)))).toEqual(['classe', 'pv', 'amelioration', 'recap'])
+    expect(etapesMontee(besoinsMontee(demir(13)))).toEqual(['classe', 'pv', 'recap']) // niveau 14 : rien à choisir
     expect(besoinsMontee(demir(6)).options[0].options.map((o) => o.nom)).toEqual(['Impact divin', 'Incantation puissante'])
   })
 })

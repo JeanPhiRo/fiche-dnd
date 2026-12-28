@@ -9,7 +9,7 @@ import { classeArmure, initiative, jetContreLaMort, pvMax } from '../../regles/d
 import { alertes, formatMetres, vitesse } from '../../regles/inventaire'
 import { signe } from '../../regles/caracteristiques'
 import { emplacements } from '../../regles/sorts'
-import { desDeVie, ressources } from '../../regles/repos'
+import { desDeVie, estConduitDivin, ressources } from '../../regles/repos'
 import { rappelCapacite, rechargeTexte } from '../../regles/capacites'
 import { contrainteJet, EPUISEMENT_MORTEL, etatsInclus, nomEtat } from '../../regles/etats'
 const FeuilleCapacite = lazy(() => import('./FeuilleCapacite').then((m) => ({ default: m.FeuilleCapacite })))
@@ -27,7 +27,7 @@ import { FeuillePV } from './FeuillePV'
 import { FeuilleVitesse } from './FeuilleVitesse'
 import { sonVingt } from '../../composants/son'
 
-type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | 'conduit' | 'inspiration' | 'etats' | 'concentration' | { etat: string } | { resistance: string } | { capacite: string } | { ligne: TypeLigne }
+type Ouvert = null | 'ca' | 'ini' | 'vit' | 'degats' | 'soins' | { conduit: string } | 'inspiration' | 'etats' | 'concentration' | { etat: string } | { resistance: string } | { capacite: string } | { ligne: TypeLigne }
 
 export function Combat({ versSac }: { versSac: () => void }) {
   const p = usePerso()
@@ -102,13 +102,16 @@ export function Combat({ versSac }: { versSac: () => void }) {
 
         <Carte titre="Ressources">
           {/* Retour JeanPhi du 2026-12-18 : les dés de vie en tête de liste. */}
-          <div className="ressource">
-            <span><b>Dés de vie (d{ddv.faces})</b><small>À dépenser au repos court</small></span>
-            <Pastilles libelle="Dés de vie" total={ddv.total} restants={ddv.restants} couleur="soin" />
-          </div>
-          {emp.filter((e) => e.total > 0).map((e) => <PastillesSort key={e.niveau} niveau={e.niveau} total={e.total} restants={e.restants} pacte={e.pacte} />)}
+          {/* Lot 9 : une ligne par type de dé en multiclassage (d8, d10). */}
+          {ddv.groupes.map((g) => (
+            <div className="ressource" key={g.faces}>
+              <span><b>Dés de vie (d{g.faces})</b><small>À dépenser au repos court</small></span>
+              <Pastilles libelle={`Dés de vie (d${g.faces})`} total={g.total} restants={g.restants} couleur="soin" />
+            </div>
+          ))}
+          {emp.filter((e) => e.total > 0).map((e) => <PastillesSort key={`${e.niveau}${e.pacte ? 'p' : ''}`} niveau={e.niveau} total={e.total} restants={e.restants} pacte={e.pacte} />)}
           {res.map((r) => (
-            <button className="ressource" key={r.id} onClick={() => setOuvert(r.id === 'conduit-divin' ? 'conduit' : { capacite: r.id })}>
+            <button className="ressource" key={r.id} onClick={() => setOuvert(estConduitDivin(r.id) ? { conduit: r.id } : { capacite: r.id })}>
               <span><b>{r.nom}</b><small>{rappelCapacite(p, r) ?? rechargeTexte(r)}</small></span>
               <Pastilles libelle={r.nom} total={r.total} restants={r.restants} />
             </button>
@@ -122,7 +125,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
 
       {ouvert === 'ca' && <FeuilleCA onFermer={fermer} />}
       <Suspense fallback={null}>
-        {ouvert === 'conduit' && <FeuilleConduit onFermer={fermer} />}
+        {typeof ouvert === 'object' && ouvert && 'conduit' in ouvert && <FeuilleConduit id={ouvert.conduit} onFermer={fermer} />}
         {ouvert === 'inspiration' && <FeuilleInspiration onFermer={fermer} />}
         {ouvert === 'etats' && <FeuilleAjouterEtat onFermer={fermer} />}
         {ouvert === 'concentration' && <FeuilleConcentration onFermer={fermer} />}

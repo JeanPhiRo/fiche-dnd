@@ -70,7 +70,7 @@ describe('RM4-RM8 défense', () => {
 describe('RM13-RM16 sorts', () => {
   it('DD 13 et attaque de sort +5', () => expect(incantation(p)).toMatchObject({ dd: 13, attaque: 5 }))
   it('emplacements 4 et 2, 1 dépensé au niveau 1', () => expect(emplacements(p)).toEqual([{ niveau: 1, total: 4, restants: 3 }, { niveau: 2, total: 2, restants: 2 }]))
-  it('RM14 6 sorts préparés sur 6, hors domaine et don', () => expect(preparation(p)).toEqual({ limite: 6, prepares: 6, depassement: false, toujours: 5, affiche: '11/11' }))
+  it('RM14 6 sorts préparés sur 6, hors domaine et don', () => expect(preparation(p)).toEqual({ classe: 'clerc', limite: 6, prepares: 6, depassement: false, toujours: 5, affiche: '11/11' }))
   it('RM14 préparation fermée tant qu’il n’y a pas eu de repos long', () => {
     expect(basculerPreparation(p, 'injonction')).toMatchObject({ ok: false, raison: expect.stringContaining('repos long') })
     const apres = reposLong(p)
@@ -135,14 +135,14 @@ describe('RM19 / RM38 charge et alertes', () => {
 })
 
 describe('RM9-RM10 repos', () => {
-  it('dés de vie : 3 d8, CON +2', () => expect(desDeVie(p)).toEqual({ faces: 8, total: 3, restants: 3, modCon: 2 }))
+  it('dés de vie : 3 d8, CON +2', () => expect(desDeVie(p)).toEqual({ faces: 8, total: 3, restants: 3, modCon: 2, groupes: [{ faces: 8, total: 3, restants: 3 }] }))
   it('dépenser un dé de vie soigne dé + CON', () => {
     const q = depenserDeDeVie(p, 5)!
     expect(q.pv.actuels).toBe(24)
     expect(q.desDeVieDepenses).toBe(1)
   })
   it('RM9 repos court : conduit divin +1', () => {
-    expect(conduitDivin(p)).toEqual({ total: 2, restants: 1 })
+    expect(conduitDivin(p)).toEqual({ id: 'conduit-divin', total: 2, restants: 1, classe: 'clerc' })
     expect(conduitDivin(reposCourt(p)).restants).toBe(2)
   })
   it('RM10 repos long : tout revient, épuisement −1, inspiration (Ingénieux)', () => {
