@@ -2,11 +2,15 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { BarreOnglets, type Onglet } from './composants/BarreOnglets'
 import { useMagasin } from './etat/magasin'
 import { Combat } from './ecrans/combat/Combat'
-import { Fiche } from './ecrans/fiche/Fiche'
 import { VersBio } from './etat/navigation'
 import type { SousPlus } from './ecrans/plus/Plus'
-import { Sac } from './ecrans/sac/Sac'
-import { Sorts } from './ecrans/sorts/Sorts'
+// Onglets hors du premier écran : chargés à la demande, puis préchargés une fois Combat affiché (allègement du 28/12/2026).
+const chargerFiche = () => import('./ecrans/fiche/Fiche')
+const chargerSorts = () => import('./ecrans/sorts/Sorts')
+const chargerSac = () => import('./ecrans/sac/Sac')
+const Fiche = lazy(() => chargerFiche().then((m) => ({ default: m.Fiche })))
+const Sorts = lazy(() => chargerSorts().then((m) => ({ default: m.Sorts })))
+const Sac = lazy(() => chargerSac().then((m) => ({ default: m.Sac })))
 import './App.css'
 
 // Page cachée du design system, chargée seulement si on ouvre …/#composants.
@@ -38,6 +42,14 @@ export function App() {
     else r.dataset.theme = parametres.theme
   }, [parametres.theme])
   useEffect(() => { window.scrollTo(0, 0) }, [onglet, sousPlus, montee])
+  // Préchargement quand le téléphone ne fait rien : le premier toucher sur un onglet reste immédiat.
+  useEffect(() => {
+    if (!pret) return
+    const prechargement = () => { void chargerFiche(); void chargerSorts(); void chargerSac() }
+    if ('requestIdleCallback' in window) { const id = requestIdleCallback(prechargement, { timeout: 2000 }); return () => cancelIdleCallback(id) }
+    const id = setTimeout(prechargement, 500)
+    return () => clearTimeout(id)
+  }, [pret])
   const ancre = useAncre()
 
   if (!pret) return <div className="chargement" aria-busy="true">Fiche D&amp;D</div>
@@ -61,10 +73,10 @@ export function App() {
       {__ESSAI__ && <p className="bandeau-essai">Version d'essai · données séparées de ton app</p>}
       {erreur && <p className="erreur-globale" role="alert">{erreur}</p>}
       {onglet === 'combat' && <Combat versSac={() => setOnglet('sac')} />}
-      {onglet === 'fiche' && <Fiche />}
+      {onglet === 'fiche' && <Suspense fallback={null}><Fiche /></Suspense>}
       {onglet === 'capacites' && <Suspense fallback={null}><Capacites /></Suspense>}
-      {onglet === 'sorts' && <Sorts />}
-      {onglet === 'sac' && <Sac />}
+      {onglet === 'sorts' && <Suspense fallback={null}><Sorts /></Suspense>}
+      {onglet === 'sac' && <Suspense fallback={null}><Sac /></Suspense>}
       {onglet === 'plus' && <Suspense fallback={null}><Plus ecran={sousPlus} aller={setSousPlus} versCombat={() => setOnglet('combat')} /></Suspense>}
       <BarreOnglets actif={onglet} onChange={changer} />
     </div>
