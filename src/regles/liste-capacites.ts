@@ -3,7 +3,7 @@
 import { classes, dons, especes, langues, sort, sousClasses } from '../referentiel'
 import type { Effet } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
-import { bonus, degatsAscendance, ressources as ressourcesBrutes } from './effets'
+import { bonus, degatsAscendance, languesConnues, ressources as ressourcesBrutes } from './effets'
 import { maitriseDe, maitrisesOutils, modificateur, NOM_CARAC, sauvegardesMaitrisees, valeurs } from './caracteristiques'
 import { maitrisesEquipement } from './defense'
 import { formatMetres } from './inventaire'
@@ -40,6 +40,7 @@ const CODES: Record<string, string> = {
   critique: 'Coup critique élargi : déjà compté sur tes armes',
   'bottes-d-arme': 'Bottes d’arme affichées sur tes armes, avec leur DD',
   'incantation-puissante': 'Ta Sagesse s’ajoute aux dégâts de tes sorts mineurs de Clerc : déjà compté',
+  druidique: 'Le druidique est ajouté à tes langues',
   'don-origine': 'Don choisi à la création',
   'don-general': 'Choisie à la montée de niveau',
   'don-style': 'Style choisi',
@@ -111,7 +112,7 @@ export function listeCapacites(p: Personnage): Groupe[] {
     { id: 'm-armures', nom: 'Armures', applique: [maitrisesEquipement(p, 'armures').join(', ') || 'Aucune'] },
     { id: 'm-sauvegardes', nom: 'Sauvegardes', applique: [sauvegardesMaitrisees(p).map((c) => NOM_CARAC[c]).join(', ')] },
     { id: 'm-outils', nom: 'Outils', applique: [maitrisesOutils(p).join(', ') || 'Aucun'] },
-    { id: 'm-langues', nom: 'Langues', applique: [p.origine.langues.map(nomLangue).join(', ')] },
+    { id: 'm-langues', nom: 'Langues', applique: [languesConnues(p).map(nomLangue).join(', ')] },
   ] })
   return groupes
 }

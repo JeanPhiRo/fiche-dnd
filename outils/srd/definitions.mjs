@@ -248,7 +248,7 @@ export const DRUIDE = {
   incantation: { caracteristique: 'sag', focaliseur: 'focaliseur-druidique', preparation: 'repos-long', liste: 'druide' },
   colonnes: [{ id: 'forme-sauvage', nom: 'Forme sauvage' }, { id: 'sorts-mineurs', nom: 'Sorts mineurs' }, { id: 'sorts-prepares', nom: 'Sorts préparés' }],
   aptitudes: {
-    druidique: { caracteristiqueIncantation: ['sag'], effets: [sort('communication-avec-les-animaux')] },
+    druidique: { caracteristiqueIncantation: ['sag'], effets: [sort('communication-avec-les-animaux'), { type: 'special', code: 'druidique' }] },
     'ordre-primitif': {
       options: [
         { id: 'mage', nom: 'Mage', effets: [{ type: 'special', code: 'sort-mineur-en-plus' }, { type: 'special', code: 'mage-primitif-competences' }] },

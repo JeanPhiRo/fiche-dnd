@@ -41,6 +41,7 @@
     }
   },
   "agrandissement-rapetissement": {
+    "nom": "Agrandissement / rapetissement",
     "calcul": {
       "type": "sauvegarde",
       "carac": "con"

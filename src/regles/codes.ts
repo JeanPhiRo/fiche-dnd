@@ -37,6 +37,7 @@ export const CODES: Record<string, { traitement: 'calcul' | 'choix' | 'texte'; o
   'de-bardique': { traitement: 'calcul', ou: 'capacites.ts : rappel de l’Inspiration bardique (dé de la colonne)' },
   'touche-a-tout': { traitement: 'calcul', ou: 'caracteristiques.ts : competencesCalculees et defense.ts : initiative (moitié de la maîtrise)' },
   'secrets-magiques': { traitement: 'calcul', ou: 'sorts.ts : sortsDeClasse (listes du Barde, du Clerc, du Druide et du Magicien)' },
+  druidique: { traitement: 'calcul', ou: 'effets.ts : languesConnues (le druidique s’ajoute aux langues)' },
   'mage-primitif-competences': { traitement: 'calcul', ou: 'caracteristiques.ts : competencesCalculees (Arcanes, Nature)' },
   // Lot 8b : magicien, ensorceleur, occultiste.
   'restauration-magique': { traitement: 'calcul', ou: 'feuille de ressource : emplacements récupérés (somme ≤ moitié du niveau, arrondie au supérieur, pas de 6e+)' },

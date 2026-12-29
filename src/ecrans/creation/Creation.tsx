@@ -17,6 +17,7 @@ import type { Carac, LigneEquipement, Objet } from '../../referentiel/schemas'
 import { CARACS, competencesCalculees, modificateur, NOM_CARAC, sauvegardes, signe, valeurs } from '../../regles/caracteristiques'
 import { attaques, epinglesParDefaut } from '../../regles/combat'
 import { classeArmure, initiative, pvMax } from '../../regles/defense'
+import { languesConnues } from '../../regles/effets'
 import { formatMetres, vitesse } from '../../regles/inventaire'
 import { incantation } from '../../regles/sorts'
 import { seuilXp } from '../../regles/progression'
@@ -550,7 +551,7 @@ function Recapitulatif({ b, catalogue }: { b: Brouillon; catalogue: Objet[] }) {
         {ligne('Sauvegardes', CARACS.filter((c) => js[c].maitrise).map((c) => `${NOM_CARAC[c]} ${signe(js[c].bonus)}`).join(', '))}
         {ligne('Compétences', competencesCalculees(p).filter((c) => c.maitrise).map((c) => `${nomComp(c.id)} ${signe(c.bonus)}`).join(', '))}
         {inc.lanceur && ligne('Sorts', `DD ${inc.dd} · attaque ${signe(inc.attaque)} · ${p.sorts.map((s) => nomSort(s.ref)).join(', ')}`)}
-        {ligne('Langues', p.origine.langues.map(nomLangue).join(', '))}
+        {ligne('Langues', languesConnues(p).map(nomLangue).join(', '))}
       </Carte>
       <Carte titre="Sur l’écran Combat">
         {attaques(p).favoris.map((l) => <div key={l.id} className="recap-ligne"><span><b>{l.nom}</b> <small>{l.sous}</small></span><span className="chiffre-m">{l.annonce}</span></div>)}

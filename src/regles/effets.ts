@@ -53,6 +53,9 @@ export const sourceRelance1 = (p: Personnage) => effetsSpeciaux(p, 'relance-1-so
 export const bonus = (p: Personnage, cible: string) =>
   effetsActifs(p).reduce((s, x) => s + (x.effet.type === 'bonus' && x.effet.cible === cible ? x.effet.valeur : 0), 0)
 
+// Langues choisies à la création, plus le druidique du Druide (aussi en multiclassage et pour les personnages déjà créés).
+export const languesConnues = (p: Personnage) => [...new Set([...p.origine.langues, ...(codeActif(p, 'druidique') ? ['druidique'] : [])])]
+
 // Drakéide : la résistance suit l'ascendance draconique choisie (table du SRD).
 const ASCENDANCE: Record<string, string> = { airain: 'feu', argent: 'froid', blanc: 'froid', bleu: 'foudre', bronze: 'foudre', cuivre: 'acide', noir: 'acide', or: 'feu', rouge: 'feu', vert: 'poison' }
 export const degatsAscendance = (p: Personnage) => ASCENDANCE[p.choix.find((c) => c.type === 'option' && c.source === 'ascendance-draconique')?.ref ?? '']

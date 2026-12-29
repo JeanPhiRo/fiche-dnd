@@ -563,6 +563,10 @@
           "type": "sort",
           "sort": "communication-avec-les-animaux",
           "toujoursPrepare": true
+        },
+        {
+          "type": "special",
+          "code": "druidique"
         }
       ]
     },
