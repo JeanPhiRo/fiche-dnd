@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { lancer, noterLancer, usePerso } from '../etat/magasin'
 import { signe } from '../regles/caracteristiques'
 import { formuleCritique, lancerD20, lancerFormule, relancerLesUns, type Mode } from '../regles/des'
-import { contrainteJet, type TypeJet } from '../regles/etats'
+import { contrainteJet, modeImpose, type TypeJet } from '../regles/etats'
 import { Bouton, Segmente } from './ui'
 import { sonVingt } from './son'
 
@@ -41,11 +41,11 @@ export function De({ valeur, faces, roule, className = '' }: { valeur: number; f
   )
 }
 
-// Lot 5 (point 4 de l'analyse) : un état qui impose le désavantage règle le lanceur tout seul ; l'avantage reste à choisir.
+// RM28 : un état qui donne l'avantage ou le désavantage règle le lanceur tout seul ; le mode reste modifiable à la main.
 export function JetD20({ libelle, bonus, jet = 'libre', carac, nom }: { libelle: string; bonus: number; jet?: TypeJet; carac?: string; nom?: string }) {
   const p = usePerso()
   const contrainte = contrainteJet(p, jet, carac)
-  const [mode, setMode] = useState<Mode>(contrainte.desavantage.length ? 'desavantage' : 'normal')
+  const [mode, setMode] = useState<Mode>(modeImpose(contrainte))
   const [res, setRes] = useState<{ des: number[]; garde: number } | null>(null)
   const { roule, tour, demarrer } = useRoulement()
   const garde = res ? res.des[res.garde] : 0
@@ -53,7 +53,9 @@ export function JetD20({ libelle, bonus, jet = 'libre', carac, nom }: { libelle:
     <div className="lanceur">
       <Segmente libelle="Mode du jet" valeur={mode} onChange={(m) => { setMode(m); setRes(null) }}
         options={[{ id: 'normal', libelle: 'Normal' }, { id: 'avantage', libelle: 'Avantage' }, { id: 'desavantage', libelle: 'Désavantage' }]} />
+      {contrainte.avantage.length > 0 && <p className="note-etat favorable">Avantage : {contrainte.avantage.join(', ')}.</p>}
       {contrainte.desavantage.length > 0 && <p className="note-etat">Désavantage : {contrainte.desavantage.join(', ')}.</p>}
+      {contrainte.avantage.length > 0 && contrainte.desavantage.length > 0 && <p className="doux">Les deux s’annulent : jet normal.</p>}
       {contrainte.echec.length > 0 && <p className="note-etat">Échec d’office : {contrainte.echec.join(', ')}. Pas besoin de lancer.</p>}
       {res && (
         <div className="resultat" aria-live="polite" key={tour}>

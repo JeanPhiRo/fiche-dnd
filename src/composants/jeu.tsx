@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { annoncer } from './annonce'
 import type { LigneAttaque as Ligne_ } from '../regles/combat'
+import type { Mode } from '../regles/des'
 import { Icone } from './Icone'
 import { Ligne, Pastilles } from './ui'
 import './composants.css'
@@ -26,11 +27,11 @@ export function JaugePV({ actuels, max, temporaires = 0, onClick }: { actuels: n
 const iconeLigne = (l: Ligne_) =>
   l.sort ? (l.badge === 'Soins' ? 'coeur' : l.typeDegats === 'radiants' || l.typeDegats === 'feu' ? 'flamme' : 'etincelle') : 'epee'
 
-export function LigneAttaque({ l, onClick, desavantage }: { l: Ligne_; onClick: () => void; desavantage?: boolean }) {
+export function LigneAttaque({ l, onClick, mode }: { l: Ligne_; onClick: () => void; mode?: Mode }) {
   const dessous = l.degats ? `${l.degats}${l.sort && l.typeDegats ? ` ${l.typeDegats.replace(/s$/, '')}` : ''}` : l.badge === 'Soins' ? 'soins' : 'voir le sort'
   return (
     <Ligne icone={iconeLigne(l)} cout={l.cout} onClick={onClick}
-      titre={<>{l.nom}<span className="badge">{l.badge}</span>{l.botte && <span className="badge badge-botte">{l.botte.nom}</span>}{desavantage && <span className="badge badge-desav">désav.</span>}</>} sous={l.sous}
+      titre={<>{l.nom}<span className="badge">{l.badge}</span>{l.botte && <span className="badge badge-botte">{l.botte.nom}</span>}{mode === 'avantage' && <span className="badge badge-av">avantage</span>}{mode === 'desavantage' && <span className="badge badge-desav">désav.</span>}</>} sous={l.sous}
       droite={<><span className="chiffre-m">{l.annonce}</span><small>{dessous}</small></>} />
   )
 }
