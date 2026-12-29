@@ -9,7 +9,7 @@ import { competencesCalculees, malusEpuisement, sauvegardes, valeurs } from '../
 import { attaques, epinglesParDefaut, ligneArme, ligneSort } from '../src/regles/combat'
 import { classeArmure, initiative, pvMax } from '../src/regles/defense'
 import { estModifie, poserAjustement, resistances } from '../src/regles/effets'
-import { ceQueLAppFait, contrainteJet, NOMS_ETATS, appliquerEtat } from '../src/regles/etats'
+import { ceQueLAppFait, contrainteJet, modeImpose, NOMS_ETATS, appliquerEtat } from '../src/regles/etats'
 import { vitesse } from '../src/regles/inventaire'
 import { listeCapacites } from '../src/regles/liste-capacites'
 import { reposCourt, reposLong } from '../src/regles/repos'
@@ -21,11 +21,11 @@ const avec = (p: Personnage, ...etats: string[]) => etats.reduce(appliquerEtat, 
 
 // Inconscient coche aussi À terre (retour du 2026-12-18), d'où le désavantage aux attaques.
 describe('États (RM28) : un test par état', () => {
-  const attendu: Record<string, { attaque?: boolean; test?: boolean; jsDex?: boolean; vitesse0?: boolean; neutralise?: boolean }> = {
+  const attendu: Record<string, { attaque?: boolean; test?: boolean; jsDex?: boolean; init?: 'avantage' | 'desavantage'; avAttaque?: boolean; desavDex?: boolean; vitesse0?: boolean; neutralise?: boolean }> = {
     'a-terre': { attaque: true }, agrippe: { vitesse0: true }, assourdi: {}, aveugle: { attaque: true }, charme: {},
-    effraye: { attaque: true, test: true }, empoisonne: { attaque: true, test: true }, entrave: { attaque: true, vitesse0: true },
-    etourdi: { jsDex: true, neutralise: true }, inconscient: { attaque: true, jsDex: true, vitesse0: true, neutralise: true }, invisible: {},
-    neutralise: { neutralise: true }, paralyse: { jsDex: true, vitesse0: true, neutralise: true }, petrifie: { jsDex: true, vitesse0: true, neutralise: true },
+    effraye: { attaque: true, test: true, init: 'desavantage' }, empoisonne: { attaque: true, test: true, init: 'desavantage' }, entrave: { attaque: true, desavDex: true, vitesse0: true },
+    etourdi: { init: 'desavantage', jsDex: true, neutralise: true }, inconscient: { init: 'desavantage', attaque: true, jsDex: true, vitesse0: true, neutralise: true }, invisible: { init: 'avantage', avAttaque: true },
+    neutralise: { init: 'desavantage', neutralise: true }, paralyse: { init: 'desavantage', jsDex: true, vitesse0: true, neutralise: true }, petrifie: { init: 'desavantage', jsDex: true, vitesse0: true, neutralise: true },
   }
   it('les 14 états du SRD', () => expect(Object.keys(NOMS_ETATS).sort()).toEqual(Object.keys(attendu).sort()))
   for (const [etat, a] of Object.entries(attendu))
@@ -34,13 +34,22 @@ describe('États (RM28) : un test par état', () => {
       expect(contrainteJet(p, 'attaque').desavantage.length > 0).toBe(!!a.attaque)
       expect(contrainteJet(p, 'test').desavantage.length > 0).toBe(!!a.test)
       expect(contrainteJet(p, 'sauvegarde', 'dex').echec.length > 0).toBe(!!a.jsDex)
-      expect(contrainteJet(p, 'sauvegarde', 'sag').echec).toEqual([])
+      expect(contrainteJet(p, 'sauvegarde', 'sag')).toEqual({ avantage: [], desavantage: [], echec: [] })
+      expect(contrainteJet(p, 'attaque').avantage.length > 0).toBe(!!a.avAttaque)
+      expect(modeImpose(contrainteJet(p, 'sauvegarde', 'dex'))).toBe(a.desavDex ? 'desavantage' : 'normal')
+      expect(contrainteJet(p, 'sauvegarde', 'for').desavantage).toEqual([])
+      expect(modeImpose(contrainteJet(p, 'initiative'))).toBe(a.init ?? 'normal')
       expect(vitesse(p).metres === 0).toBe(!!a.vitesse0)
       expect(p.concentration === null).toBe(!!a.neutralise)
       expect(ceQueLAppFait(etat).length > 0).toBe(Object.values(a).some(Boolean))
     })
   it('deux états qui donnent le désavantage : les deux sont nommés', () =>
     expect(contrainteJet(avec(DEMIR, 'aveugle', 'empoisonne'), 'attaque').desavantage).toEqual(['Aveuglé', 'Empoisonné']))
+  it('avantage et désavantage s’annulent, même à un contre deux', () => {
+    const c = contrainteJet(avec(DEMIR, 'invisible', 'empoisonne', 'neutralise'), 'initiative')
+    expect(c).toEqual({ avantage: ['Invisible'], desavantage: ['Empoisonné', 'Neutralisé'], echec: [] })
+    expect(modeImpose(c)).toBe('normal')
+  })
 })
 
 describe('Épuisement (RM11)', () => {
