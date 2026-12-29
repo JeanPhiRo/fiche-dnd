@@ -17,6 +17,7 @@ import type { Carac, LigneEquipement, Objet } from '../../referentiel/schemas'
 import { CARACS, competencesCalculees, modificateur, NOM_CARAC, sauvegardes, signe, valeurs } from '../../regles/caracteristiques'
 import { attaques, epinglesParDefaut } from '../../regles/combat'
 import { classeArmure, initiative, pvMax } from '../../regles/defense'
+import { languesConnues } from '../../regles/effets'
 import { formatMetres, vitesse } from '../../regles/inventaire'
 import { incantation } from '../../regles/sorts'
 import { seuilXp } from '../../regles/progression'
@@ -138,7 +139,7 @@ const NOM_SECTION: Record<OngletChoix, string> = { capacites: 'Capacités', mait
 const sectionDuBloc = (x: BlocDeChoix): OngletChoix =>
   x.type === 'equipement' ? 'equipement'
     : ['mineurs', 'prepares', 'grimoire', 'initie'].includes(x.type) ? 'sorts'
-      : ['competences', 'outil', 'expertise', 'langues'].includes(x.type) ? 'maitrises' : 'capacites'
+      : ['competences', 'outil', 'expertise', 'langues', 'langue-classe'].includes(x.type) ? 'maitrises' : 'capacites'
 // Les sections dans l'ordre, seulement celles qui ont au moins un bloc ; « complet » = plus rien à choisir.
 function sectionsDeChoix(b: Brouillon, blocs: BlocDeChoix[]) {
   return (Object.keys(NOM_SECTION) as OngletChoix[]).flatMap((id) => {
@@ -158,7 +159,7 @@ function EtapeClasse({ b, changer }: Etape) {
         <CarteOption key={c.id} nom={c.nom} choisie={b.classe === c.id}
           suite={<ReglesALire nu titre={`Niveau 1 : ${c.nom}`}
             regles={c.aptitudes.filter((a) => a.niveau === 1).map((a) => ({ nom: a.nom, famille: 'classes' as const, cle: `${c.id}:${a.id}` }))} />}
-          onClick={() => changer({ classe: c.id, options: {}, competences: {}, bottes: [], expertises: [], mineurs: [], prepares: [], donStyle: null, equipementClasse: null,
+          onClick={() => changer({ classe: c.id, options: {}, competences: {}, bottes: [], expertises: [], mineurs: [], prepares: [], donStyle: null, langueClasse: null, equipementClasse: null,
             outils: Object.fromEntries(Object.entries(b.outils).filter(([k]) => !classes[k])) })}
           resume={DESCRIPTION_CLASSE[c.id]}
           titreDonne="Traits de base"
@@ -491,7 +492,13 @@ function Bloc({ b, bloc, changer, nomObjet, outilsConnus }: Etape & { bloc: Bloc
     case 'langues':
       return (
         <BlocChoix titre="Langues : le commun, plus 2 au choix" choisis={b.langues.length} max={2} aide={aide}>
-          {bloc.parmi.map((x) => <PuceChoix key={x} libelle={nomLangue(x)} etat={b.langues.includes(x) ? 'cochee' : 'libre'} onClick={() => changer({ langues: basculer(b.langues, x, 2) })} />)}
+          {bloc.parmi.map((x) => <PuceChoix key={x} libelle={nomLangue(x)} etat={b.langues.includes(x) ? 'cochee' : b.langueClasse === x ? 'acquise' : 'libre'} raison="déjà choisie" onClick={() => changer({ langues: basculer(b.langues, x, 2) })} />)}
+        </BlocChoix>
+      )
+    case 'langue-classe':
+      return (
+        <BlocChoix titre={bloc.titre} choisis={1 - n} max={1} aide="En plus de l’argot des voleurs, que tu connais déjà. Une langue rare est permise.">
+          {[...bloc.parmi].sort(parNom(nomLangue)).map((x) => <PuceChoix key={x} libelle={nomLangue(x)} etat={b.langues.includes(x) ? 'acquise' : b.langueClasse === x ? 'cochee' : 'libre'} raison="déjà choisie" onClick={() => changer({ langueClasse: b.langueClasse === x ? null : x })} />)}
         </BlocChoix>
       )
     case 'equipement': {
@@ -550,7 +557,7 @@ function Recapitulatif({ b, catalogue }: { b: Brouillon; catalogue: Objet[] }) {
         {ligne('Sauvegardes', CARACS.filter((c) => js[c].maitrise).map((c) => `${NOM_CARAC[c]} ${signe(js[c].bonus)}`).join(', '))}
         {ligne('Compétences', competencesCalculees(p).filter((c) => c.maitrise).map((c) => `${nomComp(c.id)} ${signe(c.bonus)}`).join(', '))}
         {inc.lanceur && ligne('Sorts', `DD ${inc.dd} · attaque ${signe(inc.attaque)} · ${p.sorts.map((s) => nomSort(s.ref)).join(', ')}`)}
-        {ligne('Langues', p.origine.langues.map(nomLangue).join(', '))}
+        {ligne('Langues', languesConnues(p).map(nomLangue).join(', '))}
       </Carte>
       <Carte titre="Sur l’écran Combat">
         {attaques(p).favoris.map((l) => <div key={l.id} className="recap-ligne"><span><b>{l.nom}</b> <small>{l.sous}</small></span><span className="chiffre-m">{l.annonce}</span></div>)}

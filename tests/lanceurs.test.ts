@@ -6,7 +6,9 @@ import { competencesCalculees, maitrisesOutils, sauvegardes } from '../src/regle
 import { bottesMax, ligneArme } from '../src/regles/combat'
 import { blocsDeChoix, brouillonVide, type Brouillon } from '../src/regles/creation'
 import { classeArmure, initiative, pvMax } from '../src/regles/defense'
+import { languesConnues } from '../src/regles/effets'
 import { vitesse } from '../src/regles/inventaire'
+import { listeCapacites } from '../src/regles/liste-capacites'
 import { besoinsMontee, choixVide, monterNiveau } from '../src/regles/montee'
 import { optionsConduit, reposLong, ressources, utiliserRessource } from '../src/regles/repos'
 import { basculerPreparation, caracOrigine, emplacements, preparation, sortsDeClasse, sortsDOrigine, sortsMineursMax } from '../src/regles/sorts'
@@ -97,6 +99,12 @@ describe('Druide (Orla, naine, Cercle de la Terre)', () => {
     const arcanes = competencesCalculees(ORLA).find((c) => c.id === 'arcanes')!
     expect(arcanes.bonus).toBe(1 + 4)
     expect(arcanes.autres).toEqual([{ libelle: 'Mage (Sagesse)', valeur: 4 }])
+  })
+  it('Druidique : ajouté aux langues du Druide (aussi en multiclassage), à personne d’autre', () => {
+    expect(languesConnues(ORLA)).toEqual([...ORLA.origine.langues, 'druidique'])
+    expect(languesConnues({ ...VESNA, niveaux: [...VESNA.niveaux, { classe: 'druide', niveau: 1 } as (typeof VESNA.niveaux)[number]] })).toContain('druidique')
+    expect(languesConnues(VESNA)).toEqual(VESNA.origine.langues)
+    expect(listeCapacites(ORLA).flatMap((g) => g.capacites).find((c) => c.id === 'm-langues')?.applique[0]).toMatch(/, Druidique$/)
   })
   it('Gardien : armes de guerre et armures intermédiaires', () => {
     const g = { ...ORLA, choix: ORLA.choix.map((c) => (c.source === 'ordre-primitif' ? { ...c, ref: 'gardien' } : c)) }

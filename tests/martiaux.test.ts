@@ -1,5 +1,6 @@
 // Lot 7a : roublard, barbare et moine du SRD (règles, création, montée).
 import { describe, expect, it } from 'vitest'
+import { langueAChoisir, languesConnues } from '../src/regles/effets'
 import { Personnage } from '../src/donnees/personnage'
 import { classes } from '../src/referentiel'
 import { competencesCalculees, sauvegardes, valeurs } from '../src/regles/caracteristiques'
@@ -166,6 +167,20 @@ describe('Création des martiaux', () => {
     expect(manque({ ...c, competences: { roublard: ['acrobaties'] } }, bloc)).toBe(1)
     const p = creerPersonnage(c, [], 'p', '2026-12-16')
     expect(p.expertises).toEqual(['discretion', 'perception'])
+  })
+  it('roublard : argot des voleurs et une langue de plus au choix', () => {
+    const b = { ...brouillon('roublard'), langues: ['elfique', 'nain'] }
+    const bloc = blocsDeChoix(b).find((x) => x.type === 'langue-classe')!
+    expect(manque(b, bloc)).toBe(1)
+    expect(manque({ ...b, langueClasse: 'nain' }, bloc)).toBe(1) // déjà connue
+    expect(manque({ ...b, langueClasse: 'infernal' }, bloc)).toBe(0)
+    const p = creerPersonnage({ ...b, langueClasse: 'infernal', nom: 'Sacha' }, [], 'p', '2026-12-29')
+    expect(languesConnues(p)).toEqual(['commun', 'elfique', 'nain', 'infernal', 'argot-des-voleurs'])
+    expect(langueAChoisir(p)).toBe(false)
+    // Une fiche d'avant garde ses 3 langues, a l'argot, et peut encore choisir.
+    expect(languesConnues(SACHA)).toContain('argot-des-voleurs')
+    expect(langueAChoisir(SACHA)).toBe(true)
+    expect(blocsDeChoix(brouillon('moine')).some((x) => x.type === 'langue-classe')).toBe(false)
   })
   it('moine : outil ou instrument au choix, rangé dans le sac (équipement A)', async () => {
     const b = { ...brouillon('moine', 'sage', 'humain') }

@@ -1,7 +1,7 @@
 // Lot 2 : tout ce qui s'applique à un personnage, avec sa source. Tous les calculs partent d'ici :
 // aptitudes de classe et de sous-classe jusqu'à son niveau (et options choisies), traits d'espèce
 // (et option choisie), dons, objets équipés. Les états sont traités à part (etats.ts).
-import { classes, colonne, dons, especes, sousClasses } from '../referentiel'
+import { classes, colonne, dons, especes, langues, sousClasses } from '../referentiel'
 import type { Carac, Effet } from '../referentiel/schemas'
 import type { Ajustement, Personnage } from '../donnees/personnage'
 
@@ -52,6 +52,13 @@ export const sourceRelance1 = (p: Personnage) => effetsSpeciaux(p, 'relance-1-so
 // Somme des bonus chiffrés d'une cible (« vitesse », « ca-en-armure », « pv-max-par-niveau »…).
 export const bonus = (p: Personnage, cible: string) =>
   effetsActifs(p).reduce((s, x) => s + (x.effet.type === 'bonus' && x.effet.cible === cible ? x.effet.valeur : 0), 0)
+
+// Langues choisies, plus celles des classes : druidique, argot des voleurs (aussi en multiclassage et pour les personnages déjà créés).
+export const languesConnues = (p: Personnage) => [...new Set([...p.origine.langues, ...['druidique', 'argot-des-voleurs'].filter((l) => codeActif(p, l))])]
+// Le Roublard connaît une langue de plus, au choix, rangée avec les autres : commun + 2 + 1. Vrai tant qu'elle n'est pas choisie.
+export const langueAChoisir = (p: Personnage) => codeActif(p, 'argot-des-voleurs') && p.origine.langues.length < 4
+// La langue au choix du Roublard : courante ou rare, sauf ce qu'il connaît déjà.
+export const languesDeRoublard = () => langues.filter((l) => l.id !== 'commun' && l.id !== 'argot-des-voleurs').map((l) => l.id)
 
 // Drakéide : la résistance suit l'ascendance draconique choisie (table du SRD).
 const ASCENDANCE: Record<string, string> = { airain: 'feu', argent: 'froid', blanc: 'froid', bleu: 'foudre', bronze: 'foudre', cuivre: 'acide', noir: 'acide', or: 'feu', rouge: 'feu', vert: 'poison' }
