@@ -118,3 +118,39 @@ test('multiclasser Demir en paladin', async ({ page }) => {
   await accessible(page, 'Sorts multiclassé')
   expect(erreurs).toEqual([])
 })
+
+// RM28 : Entravé et Invisible règlent le lanceur ; un avantage et un désavantage s'annulent.
+test('les états règlent le lanceur de d20', async ({ page }) => {
+  const erreurs = await ouvrir(page)
+  const basculer = async (...noms: string[]) => {
+    await onglet(page, 'Combat')
+    await page.locator('.puce-ajout').click()
+    for (const n of noms) await page.locator('.puce-choix', { hasText: n }).click()
+    await page.keyboard.press('Escape')
+  }
+  const mode = (nom: string) => page.getByRole('radiogroup', { name: 'Mode du jet' }).getByRole('radio', { name: nom, exact: true, checked: true })
+
+  await basculer('Invisible')
+  await expect(page.locator('.badge-av').first()).toBeVisible()
+  await accessible(page, 'Combat, Invisible')
+  await page.getByText('Initiative', { exact: true }).click()
+  await expect(mode('Avantage')).toBeVisible()
+  await expect(page.getByText('Avantage : Invisible.')).toBeVisible()
+  await accessible(page, 'Initiative, Invisible')
+  await page.keyboard.press('Escape')
+
+  await basculer('Entravé')
+  await expect(page.locator('.badge-av, .badge-desav')).toHaveCount(0)
+  await onglet(page, 'Fiche')
+  await page.locator('button.carac', { hasText: /dex/i }).click()
+  await page.getByRole('radio', { name: /^Sauvegarde/ }).click()
+  await expect(mode('Désavantage')).toBeVisible()
+  await expect(page.getByText('Désavantage : Entravé.')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await basculer('Empoisonné')
+  await page.getByText('Initiative', { exact: true }).click()
+  await expect(mode('Normal')).toBeVisible()
+  await expect(page.getByText('Les deux s’annulent : jet normal.')).toBeVisible()
+  expect(erreurs).toEqual([])
+})

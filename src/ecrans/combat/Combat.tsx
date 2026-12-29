@@ -11,7 +11,7 @@ import { signe } from '../../regles/caracteristiques'
 import { emplacements } from '../../regles/sorts'
 import { desDeVie, estConduitDivin, ressources } from '../../regles/repos'
 import { rappelCapacite, rechargeTexte } from '../../regles/capacites'
-import { contrainteJet, EPUISEMENT_MORTEL, etatsInclus, nomEtat } from '../../regles/etats'
+import { contrainteJet, EPUISEMENT_MORTEL, etatsInclus, modeImpose, nomEtat } from '../../regles/etats'
 const FeuilleCapacite = lazy(() => import('./FeuilleCapacite').then((m) => ({ default: m.FeuilleCapacite })))
 const FeuilleInspiration = lazy(() => import('./FeuilleCapacite').then((m) => ({ default: m.FeuilleInspiration })))
 const FeuilleAjouterEtat = lazy(() => import('./FeuilleEtats').then((m) => ({ default: m.FeuilleAjouterEtat })))
@@ -44,7 +44,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
   const conc = p.concentration ? sortRef(p.concentration) : null
   // Les résistances données seulement par la Rage restent dans la puce « En rage ».
   const resist = resistancesDetaillees(p).filter((r) => r.sources.some((x) => x.type !== 'mode'))
-  const desavAttaque = contrainteJet(p, 'attaque').desavantage.length > 0
+  const modeAttaque = modeImpose(contrainteJet(p, 'attaque'))
 
   return (
     <>
@@ -95,7 +95,7 @@ export function Combat({ versSac }: { versSac: () => void }) {
         </div>
 
         <Carte titre="Attaques">
-          {favoris.map((l) => <LigneAttaque key={l.id} l={l} desavantage={desavAttaque && l.genre === 'Attaque'} onClick={() => setOuvert({ ligne: l })} />)}
+          {favoris.map((l) => <LigneAttaque key={l.id} l={l} mode={l.genre === 'Attaque' ? modeAttaque : 'normal'} onClick={() => setOuvert({ ligne: l })} />)}
           {favoris.length === 0 && <p className="doux">Rien d’épinglé. Épingle tes sorts préparés dans Sorts et tes armes équipées dans le Sac pour les retrouver ici.</p>}
           <LegendeCouts />
         </Carte>
