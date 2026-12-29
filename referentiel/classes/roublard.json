@@ -436,7 +436,13 @@
     {
       "id": "argot-des-voleurs",
       "niveau": 1,
-      "nom": "Argot des voleurs"
+      "nom": "Argot des voleurs",
+      "effets": [
+        {
+          "type": "special",
+          "code": "argot-des-voleurs"
+        }
+      ]
     },
     {
       "id": "bottes-d-arme",

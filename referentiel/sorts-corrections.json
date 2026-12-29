@@ -40,6 +40,12 @@
       "parNiveau": "1d6"
     }
   },
+  "aversion-attirance": {
+    "nom": "Aversion / attirance"
+  },
+  "cecite-surdite": {
+    "nom": "Cécité / surdité"
+  },
   "agrandissement-rapetissement": {
     "nom": "Agrandissement / rapetissement",
     "calcul": {

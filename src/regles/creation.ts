@@ -7,7 +7,7 @@ import type { Carac, LigneEquipement, Objet } from '../referentiel/schemas'
 import { CARACS } from './caracteristiques'
 import { seuilXp } from './progression'
 import { pvMax } from './defense'
-import { codeActif } from './effets'
+import { codeActif, languesDeRoublard } from './effets'
 import { armeDansCategories } from './categories-armes'
 import { besoinOptions, type OptionChoix } from './options'
 
@@ -61,6 +61,7 @@ export type Brouillon = {
   grimoire?: string[]
   initie: Record<string, ChoixInitie> // source du don Initié à la magie (historique, humain) → ses sorts
   langues: string[] // en plus du commun
+  langueClasse?: string | null // roublard : une langue de plus, dans toutes les tables
   equipementClasse: 'A' | 'B' | null
   equipementHistorique: 'A' | 'B' | null
   nom: string
@@ -113,6 +114,7 @@ export type BlocDeChoix =
   | { type: 'mineurs' | 'prepares' | 'grimoire'; titre: string; nombre: number; parmi: string[] }
   | { type: 'multiples'; id: string; titre: string; nombre: number; options: OptionChoix[] }
   | { type: 'initie'; source: string; titre: string; liste: string | null }
+  | { type: 'langue-classe'; titre: string; parmi: string[] }
   | { type: 'langues'; titre: string; nombre: number; parmi: string[] }
   | { type: 'equipement'; source: 'classe' | 'historique'; titre: string; options: { id: 'A' | 'B'; lignes: LigneEquipement[] }[] }
 
@@ -122,6 +124,8 @@ const COMPETENCES_TOUTES = ['acrobaties', 'arcanes', 'athletisme', 'discretion',
 const idListe = (nom: string) => nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 export const sortsDeListe = (liste: string, niveau: number) => SORTS.filter((s) => s.niveau === niveau && s.classes.some((c) => idListe(c) === liste)).map((s) => s.id)
 export const LISTES_INITIE = ['clerc', 'druide', 'magicien']
+
+const codeDeClasse = (c: (typeof classes)[string], code: string) => c.aptitudes.some((a) => a.niveau === 1 && a.effets?.some((x) => x.type === 'special' && x.code === code))
 
 export function blocsDeChoix(b: Brouillon, outilsConnus: string[] = []): BlocDeChoix[] {
   const c = b.classe ? classes[b.classe] : undefined
@@ -175,6 +179,8 @@ export function blocsDeChoix(b: Brouillon, outilsConnus: string[] = []): BlocDeC
   const expertise = c.aptitudes.filter((a) => a.niveau === 1).flatMap((a) => a.effets ?? []).find((x) => x.type === 'special' && x.code === 'expertise')
   if (expertise?.type === 'special') blocs.push({ type: 'expertise', titre: 'Expertise', nombre: expertise.nombre ?? 2 })
   blocs.push({ type: 'langues', titre: 'Langues', nombre: 2, parmi: langues.filter((l) => l.rarete === 'courante' && l.id !== 'commun').map((l) => l.id) })
+  if (codeDeClasse(c, 'argot-des-voleurs'))
+    blocs.push({ type: 'langue-classe', titre: `Une langue de plus (${c.nom})`, parmi: languesDeRoublard() })
   blocs.push({ type: 'equipement', source: 'classe', titre: `Équipement ${/^[aeéiouy]/i.test(c.nom) ? 'd’' : 'de '}${c.nom.toLowerCase()}`, options: (['A', 'B'] as const).flatMap((k) => (c.equipement[k] ? [{ id: k, lignes: c.equipement[k]! }] : [])) })
   blocs.push({ type: 'equipement', source: 'historique', titre: `Équipement (${h.nom})`, options: (['A', 'B'] as const).flatMap((k) => (h.equipement[k] ? [{ id: k, lignes: h.equipement[k]! }] : [])) })
   return blocs
@@ -218,6 +224,7 @@ export function manque(b: Brouillon, bloc: BlocDeChoix): number {
     case 'grimoire': return Math.max(0, bloc.nombre - (b.grimoire?.length ?? 0))
     case 'multiples': { const l = b.multiples?.[bloc.id] ?? []; return Math.max(0, bloc.nombre - l.filter((x) => !bloc.options.find((o) => o.id === x)?.grise).length) }
     case 'initie': { const i = b.initie[bloc.source]; return !i?.liste ? 3 : Math.max(0, 2 - i.mineurs.length) + (i.sort ? 0 : 1) }
+    case 'langue-classe': return b.langueClasse && !b.langues.includes(b.langueClasse) ? 0 : 1
     case 'langues': return Math.max(0, bloc.nombre - b.langues.length)
     case 'equipement': return (bloc.source === 'classe' ? b.equipementClasse : b.equipementHistorique) ? 0 : 1
   }
@@ -303,7 +310,7 @@ export function creerPersonnage(b: Brouillon, catalogue: Objet[], id: string, ma
     caracteristiques: Object.fromEntries(CARACS.map((x) => [x, b.base[x] ?? 8])) as Personnage['caracteristiques'],
     origine: {
       historique: h.id, espece: e.id, taille: b.taille ?? (e.tailles.includes('P') && !e.tailles.includes('M') ? 'P' : 'M'),
-      bonus: Object.fromEntries(Object.entries(b.bonus).filter(([, x]) => x)), langues: ['commun', ...b.langues],
+      bonus: Object.fromEntries(Object.entries(b.bonus).filter(([, x]) => x)), langues: ['commun', ...b.langues, ...(b.langueClasse && codeDeClasse(c, 'argot-des-voleurs') ? [b.langueClasse] : [])],
     },
     niveaux: [{ classe: c.id, niveau: 1, sousClasse: null, pvGagnes: [c.deDeVie] }],
     choix, expertises: expertisesValides(b), bottes: b.bottes,

@@ -543,7 +543,7 @@
   },
   {
     "id": "aversion-attirance",
-    "nom": "Aversion/attirance",
+    "nom": "Aversion / attirance",
     "niveau": 8,
     "ecole": "Enchantement",
     "classes": [
@@ -943,7 +943,7 @@
   },
   {
     "id": "cecite-surdite",
-    "nom": "Cécité/surdité",
+    "nom": "Cécité / surdité",
     "niveau": 2,
     "ecole": "Transmutation",
     "classes": [

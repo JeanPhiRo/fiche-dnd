@@ -153,6 +153,7 @@ export const ROUBLARD = {
   colonnes: [{ id: 'attaque-sournoise', nom: 'Attaque sournoise' }],
   aptitudes: {
     expertise: { effets: [{ type: 'special', code: 'expertise', nombre: 2 }] },
+    'argot-des-voleurs': don('argot-des-voleurs'),
     'attaque-sournoise': don('attaque-sournoise'),
     'bottes-d-arme': don('bottes-d-arme'),
     'amelioration-de-caracteristique': don('don-general'),

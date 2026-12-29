@@ -49,6 +49,10 @@ test('roublard : expertise à la création, attaque sournoise dans la feuille d�
   await page.keyboard.press('Escape')
   await onglet(page, 'Fiche')
   await expect(page.locator('.marque.expertise').first()).toBeVisible()
+  // Capacités : l'argot des voleurs s'ajoute aux langues ; une fiche d'avant (3 langues) choisit la quatrième.
+  await onglet(page, 'Capacités')
+  await expect(page.getByText(/^Commun, .*Argot des voleurs$/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Choisir ma langue de roublard' })).toHaveCount(0)
   expect(erreurs).toEqual([])
 })
 

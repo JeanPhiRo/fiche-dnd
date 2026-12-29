@@ -40,6 +40,7 @@ const CODES: Record<string, string> = {
   critique: 'Coup critique élargi : déjà compté sur tes armes',
   'bottes-d-arme': 'Bottes d’arme affichées sur tes armes, avec leur DD',
   'incantation-puissante': 'Ta Sagesse s’ajoute aux dégâts de tes sorts mineurs de Clerc : déjà compté',
+  'argot-des-voleurs': 'L’argot des voleurs est ajouté à tes langues, avec une autre langue au choix',
   druidique: 'Le druidique est ajouté à tes langues',
   'don-origine': 'Don choisi à la création',
   'don-general': 'Choisie à la montée de niveau',
