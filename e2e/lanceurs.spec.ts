@@ -16,7 +16,6 @@ async function creer(page: Page, classe: string, historique: string, plus2: stri
   await page.getByRole('button', { name: 'Choisir l’espèce' }).click()
   await page.locator('.carte-option', { hasText: espece }).first().click()
   await continuer(page)
-  await page.getByRole('radio', { name: 'Tableau standard' }).click().catch(() => {})
   await page.getByRole('radio', { name: '27 points' }).click()
   await continuer(page)
   // Les choix sont rangés en onglets (Capacités, Maîtrises, Sorts, Équipement) : on les parcourt tous.
