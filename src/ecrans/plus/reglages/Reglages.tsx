@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Bouton, Carte, Segmente } from '../../../composants/ui'
 import { Installer } from '../../../composants/Installer'
 import { Interrupteur } from '../../../composants/formulaires'
-import { jouerFanfare } from '../../../composants/son'
+import { jouerFanfare, jouerTrombone } from '../../../composants/son'
 import { depot, useMagasin, useModifier, usePerso } from '../../../etat/magasin'
 import { SousEcran } from '../../../composants/EnTete'
 import { ilYa, partager, useImport } from '../sauvegarde'
@@ -26,9 +26,11 @@ export function Reglages({ versContenus }: { versContenus: () => void }) {
           <p className="etiquette">Thème</p>
           <Segmente libelle="Thème" valeur={prm.theme} onChange={(theme) => void regler({ theme })}
             options={[{ id: 'systeme', libelle: 'Automatique' }, { id: 'clair', libelle: 'Clair' }, { id: 'sombre', libelle: 'Sombre' }]} />
-          <div className="espace-haut">
-            <Interrupteur titre="Son du 20 naturel" consequence="Une petite fanfare quand le dé tombe sur 20" actif={prm.sonVingt !== false}
+          <div className="grille-1 espace-haut">
+            <Interrupteur titre="Son du 20 naturel" consequence="Une petite fanfare quand une attaque tombe sur 20" actif={prm.sonVingt !== false}
               onChange={(v) => { void regler({ sonVingt: v }); if (v) jouerFanfare() }} />
+            <Interrupteur titre="Son du 1 naturel" consequence="Un trombone triste quand une attaque tombe sur 1" actif={prm.sonUn !== false}
+              onChange={(v) => { void regler({ sonUn: v }); if (v) jouerTrombone() }} />
           </div>
         </Carte>
         <Carte titre="Règles de jeu">
