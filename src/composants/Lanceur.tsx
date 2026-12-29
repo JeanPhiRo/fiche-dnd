@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react'
 import { lancer, noterLancer, usePerso } from '../etat/magasin'
 import { signe } from '../regles/caracteristiques'
 import { formuleCritique, lancerD20, lancerFormule, relancerLesUns, type Mode } from '../regles/des'
-import { contrainteJet, type TypeJet } from '../regles/etats'
+import { contrainteJet, modeImpose, type TypeJet } from '../regles/etats'
 import { Bouton, Segmente } from './ui'
-import { sonVingt } from './son'
+import { sonAttaque } from './son'
 
 const DUREE = 1200 // durée du roulement, en ms (charte : animations marquées mais bridées)
 const mouvementReduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -18,14 +18,14 @@ export function useRoulement() {
   const [, setTic] = useState(0)
   const minuteur = useRef<number[]>([])
   useEffect(() => () => minuteur.current.forEach(clearTimeout), [])
-  // `apres` renvoie true quand le d20 gardé est un 20 naturel : la fanfare joue quand le dé se pose.
-  const demarrer = (apres: () => void | boolean) => {
+  // `apres` renvoie la valeur du d20 gardé d'une attaque (rien pour les autres jets) : le son du 20 ou du 1 joue quand le dé se pose.
+  const demarrer = (apres: () => void | number) => {
     minuteur.current.forEach(clearTimeout)
-    const vingt = apres() === true
+    const naturel = apres() ?? 0
     setTour((t) => t + 1)
-    if (mouvementReduit()) { if (vingt) sonVingt(); return }
+    if (mouvementReduit()) { sonAttaque(naturel); return }
     setRoule(true)
-    if (vingt) minuteur.current.push(window.setTimeout(sonVingt, DUREE))
+    minuteur.current.push(window.setTimeout(() => sonAttaque(naturel), DUREE))
     // Les faces changent de moins en moins vite, comme un dé qui ralentit avant de s'arrêter.
     for (let t = 140, pas = 140; t < DUREE - 100; pas *= 1.18, t += pas) minuteur.current.push(window.setTimeout(() => setTic((x) => x + 1), t))
     minuteur.current.push(window.setTimeout(() => { setRoule(false); navigator.vibrate?.(25) }, DUREE))
@@ -41,11 +41,11 @@ export function De({ valeur, faces, roule, className = '' }: { valeur: number; f
   )
 }
 
-// Lot 5 (point 4 de l'analyse) : un état qui impose le désavantage règle le lanceur tout seul ; l'avantage reste à choisir.
+// RM28 : un état qui donne l'avantage ou le désavantage règle le lanceur tout seul ; le mode reste modifiable à la main.
 export function JetD20({ libelle, bonus, jet = 'libre', carac, nom }: { libelle: string; bonus: number; jet?: TypeJet; carac?: string; nom?: string }) {
   const p = usePerso()
   const contrainte = contrainteJet(p, jet, carac)
-  const [mode, setMode] = useState<Mode>(contrainte.desavantage.length ? 'desavantage' : 'normal')
+  const [mode, setMode] = useState<Mode>(modeImpose(contrainte))
   const [res, setRes] = useState<{ des: number[]; garde: number } | null>(null)
   const { roule, tour, demarrer } = useRoulement()
   const garde = res ? res.des[res.garde] : 0
@@ -53,7 +53,9 @@ export function JetD20({ libelle, bonus, jet = 'libre', carac, nom }: { libelle:
     <div className="lanceur">
       <Segmente libelle="Mode du jet" valeur={mode} onChange={(m) => { setMode(m); setRes(null) }}
         options={[{ id: 'normal', libelle: 'Normal' }, { id: 'avantage', libelle: 'Avantage' }, { id: 'desavantage', libelle: 'Désavantage' }]} />
+      {contrainte.avantage.length > 0 && <p className="note-etat favorable">Avantage : {contrainte.avantage.join(', ')}.</p>}
       {contrainte.desavantage.length > 0 && <p className="note-etat">Désavantage : {contrainte.desavantage.join(', ')}.</p>}
+      {contrainte.avantage.length > 0 && contrainte.desavantage.length > 0 && <p className="doux">Les deux s’annulent : jet normal.</p>}
       {contrainte.echec.length > 0 && <p className="note-etat">Échec d’office : {contrainte.echec.join(', ')}. Pas besoin de lancer.</p>}
       {res && (
         <div className="resultat" aria-live="polite" key={tour}>
@@ -72,7 +74,7 @@ export function JetD20({ libelle, bonus, jet = 'libre', carac, nom }: { libelle:
         const r = lancerD20(mode, lancer)
         setRes(r)
         noterLancer(`${nom ? `${nom} · ` : ''}${libelle} : d20 ${signe(bonus)}${mode === 'normal' ? '' : mode === 'avantage' ? ' (avantage)' : ' (désavantage)'}`, r.des, r.des[r.garde] + bonus, r.garde)
-        return r.des[r.garde] === 20
+        return jet === 'attaque' ? r.des[r.garde] : undefined
       })}>
         {res ? 'Relancer' : `Lancer le d20 ${signe(bonus)}`}
       </Bouton>
