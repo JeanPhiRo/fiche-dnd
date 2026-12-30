@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { ouvrir, onglet, accessible } from './outils'
+import { ORLA } from '../tests/persos/lanceurs'
 
 const continuer = (page: Page) => page.getByRole('button', { name: 'Continuer' }).first().click()
 
@@ -113,5 +114,38 @@ test('occultiste : manifestation à la création, emplacement de pacte', async (
   await accessible(page, 'combat de l’occultiste')
   await onglet(page, 'Capacités')
   await expect(page.getByText('Manifestations occultes').first()).toBeVisible()
+  expect(erreurs).toEqual([])
+})
+
+// Cercle de la Terre : le terrain se rechoisit en terminant un repos long ; un repos interrompu n'y touche pas.
+test('druide : changer de terrain au repos long', async ({ page }) => {
+  const erreurs = await ouvrir(page)
+  await onglet(page, 'Plus')
+  await page.getByText('Mes personnages', { exact: true }).first().click()
+  const sauvegarde = { format: 'fiche-dnd', versionSchema: 1, exporteLe: '2026-12-30T00:00:00.000Z', personnages: [ORLA] }
+  await page.locator('input[type=file]').first().setInputFiles({ name: 'orla.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sauvegarde)) })
+  await page.getByText('Orla', { exact: true }).first().click()
+  await expect(page.locator('.entete h1')).toHaveText('Orla')
+  const reposLong = async () => {
+    await onglet(page, 'Plus')
+    await page.getByText('Repos', { exact: true }).click()
+    await page.getByRole('button', { name: 'Commencer' }).nth(1).click()
+  }
+  const terrain = page.locator('.bloc-choix', { hasText: 'Terrain du cercle' })
+  await reposLong()
+  await expect(terrain.locator('.puce-cochee')).toHaveText('Terres tempérées')
+  await terrain.locator('.puce-choix', { hasText: 'Terres arides' }).click()
+  await expect(terrain.getByText('Boule de feu')).toBeVisible()
+  await accessible(page, 'repos long : terrain')
+  await page.getByRole('button', { name: /Repos interrompu/ }).click()
+  await page.getByRole('button', { name: /Terminer le repos court/ }).click()
+  await reposLong()
+  await expect(terrain.locator('.puce-cochee')).toHaveText('Terres tempérées')
+  await terrain.locator('.puce-choix', { hasText: 'Terres arides' }).click()
+  await page.getByRole('button', { name: 'Terminer le repos long' }).click()
+  await onglet(page, 'Sorts')
+  await page.getByRole('radio', { name: 'Niv. 3', exact: true }).click()
+  await expect(page.locator('.sort-prepare', { hasText: 'Boule de feu' })).toBeVisible()
+  await expect(page.locator('.sort-prepare', { hasText: 'Éclair' })).toHaveCount(0)
   expect(erreurs).toEqual([])
 })

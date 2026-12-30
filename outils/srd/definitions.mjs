@@ -279,6 +279,7 @@ export const DRUIDE = {
       },
       'aval-de-la-terre': {},
       ressourcement: { effets: [utilisations(1, 'repos-long')] },
+      'protege-de-dame-nature': { effets: [{ type: 'resistance', degats: 'terrain' }] },
     },
   },
 }

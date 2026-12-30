@@ -63,13 +63,21 @@ export const languesDeRoublard = () => langues.filter((l) => l.id !== 'commun' &
 // Drakéide : la résistance suit l'ascendance draconique choisie (table du SRD).
 const ASCENDANCE: Record<string, string> = { airain: 'feu', argent: 'froid', blanc: 'froid', bleu: 'foudre', bronze: 'foudre', cuivre: 'acide', noir: 'acide', or: 'feu', rouge: 'feu', vert: 'poison' }
 export const degatsAscendance = (p: Personnage) => ASCENDANCE[p.choix.find((c) => c.type === 'option' && c.source === 'ascendance-draconique')?.ref ?? '']
+// Protégé de dame Nature (Cercle de la Terre, niveau 10) : la résistance suit le terrain actuel.
+const TERRAIN: Record<string, string> = { 'terres-arides': 'feu', 'terres-polaires': 'froid', 'terres-temperees': 'foudre', 'terres-tropicales': 'poison' }
+// Le type de dégâts d'une résistance, quand il dépend d'un autre choix.
+export function degatsResistance(p: Personnage, degats: string): string {
+  if (degats === 'ascendance') return degatsAscendance(p) ?? 'selon ton ascendance'
+  if (degats === 'terrain') return TERRAIN[p.choix.find((c) => c.type === 'option' && c.source === 'sorts-du-cercle-de-la-terre')?.ref ?? ''] ?? 'selon ton terrain'
+  return degats
+}
 // Lot 7 : un mode activé à la main (« rage »).
 export const enMode = (p: Personnage, mode: string) => !!p.modes?.includes(mode)
 // Rage : résistance aux dégâts contondants, perforants et tranchants.
 export const RESISTANCES_RAGE = ['contondants', 'perforants', 'tranchants']
 export const resistances = (p: Personnage) =>
   [...new Set([
-    ...effetsActifs(p).flatMap((x) => (x.effet.type !== 'resistance' ? [] : x.effet.degats === 'ascendance' ? [degatsAscendance(p) ?? 'selon ton ascendance'] : [x.effet.degats])),
+    ...effetsActifs(p).flatMap((x) => (x.effet.type === 'resistance' ? [degatsResistance(p, x.effet.degats)] : [])),
     ...(enMode(p, 'rage') && codeActif(p, 'rage') ? RESISTANCES_RAGE : []),
   ])]
 
@@ -78,7 +86,7 @@ export function resistancesDetaillees(p: Personnage): { degats: string; sources:
   const m = new Map<string, { nom: string; type: Source['type'] | 'mode' }[]>()
   const ajouter = (d: string, src: { nom: string; type: Source['type'] | 'mode' }) => m.set(d, [...(m.get(d) ?? []), src])
   for (const x of effetsActifs(p)) if (x.effet.type === 'resistance')
-    ajouter(x.effet.degats === 'ascendance' ? degatsAscendance(p) ?? 'selon ton ascendance' : x.effet.degats, { nom: x.source.nom, type: x.source.type })
+    ajouter(degatsResistance(p, x.effet.degats), { nom: x.source.nom, type: x.source.type })
   if (enMode(p, 'rage') && codeActif(p, 'rage')) for (const d of RESISTANCES_RAGE) ajouter(d, { nom: 'Rage', type: 'mode' })
   return [...m].map(([degats, sources]) => ({ degats, sources }))
 }

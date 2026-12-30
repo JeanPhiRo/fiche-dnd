@@ -103,6 +103,9 @@ export function sortsMineursMax(p: Personnage, classe?: string): number {
   return ns.reduce((t, n) => t + colonne(n.classe, n.niveau, 'sorts-mineurs') + (plus.some((x) => (x.source.classe ?? n.classe) === n.classe) ? 1 : 0), 0)
 }
 
+// Un sort donné par une aptitude arrive selon le niveau de SA classe ; par un trait ou un don, selon le niveau total.
+const sortArrive = (p: Personnage, niveau: number | undefined, source: { niveau?: number }) => (source.niveau ?? niveauTotal(p)) >= (niveau ?? 1)
+
 // Sorts toujours préparés accordés par la sous-classe (selon le niveau de classe) et par les traits ou dons.
 export function sortsAccordes(p: Personnage): { ref: string; source: string; gratuit?: string }[] {
   const res: { ref: string; source: string; gratuit?: string }[] = []
@@ -110,9 +113,8 @@ export function sortsAccordes(p: Personnage): { ref: string; source: string; gra
     const sc = n.sousClasse ? sousClasses[n.sousClasse] : undefined
     for (const [niv, ids] of Object.entries(sc?.sortsToujoursPrepares ?? {})) if (n.niveau >= Number(niv)) for (const ref of ids) res.push({ ref, source: sc!.id })
   }
-  const total = niveauTotal(p)
   for (const { effet: e, source } of effetsActifs(p))
-    if (e.type === 'sort' && total >= (e.niveau ?? 1)) res.push({ ref: e.sort, source: source.id, ...(e.gratuit ? { gratuit: e.gratuit } : {}) })
+    if (e.type === 'sort' && sortArrive(p, e.niveau, source)) res.push({ ref: e.sort, source: source.id, ...(e.gratuit ? { gratuit: e.gratuit } : {}) })
   return res
 }
 
@@ -175,8 +177,9 @@ export function preparation(p: Personnage, classe?: string) {
   const limite = n ? colonne(n.classe, n.niveau, 'sorts-prepares') : 0
   const premiere = cl === classeLanceur(p)?.classe
   const deLaClasse = (s: Personnage['sorts'][number]) => (s.source === 'don' ? premiere : classeDeLEntree(p, s) === cl)
-  // Un sort préparé qui est aussi toujours préparé (ex. choisi deux fois : classe et Initié à la magie) ne coûte rien.
-  const toujoursRefs = new Set(p.sorts.filter((s) => s.toujours).map((s) => s.ref))
+  // Un sort préparé qui est aussi toujours préparé (ex. choisi deux fois : classe et Initié à la magie,
+  // ou donné aussi par le terrain du druide) ne coûte rien.
+  const toujoursRefs = new Set([...p.sorts.filter((s) => s.toujours).map((s) => s.ref), ...sortsAccordes(p).map((s) => s.ref)])
   const prepares = p.sorts.filter((s) => deLaClasse(s) && s.prepare && !s.toujours && !toujoursRefs.has(s.ref) && (sortRef(s.ref)?.niveau ?? 0) > 0).length
   // Sorts de niveau 1+ toujours préparés (domaine, don) : hors limite, mais comptés dans l'affichage.
   const toujours = p.sorts.filter((s) => deLaClasse(s) && s.toujours && (sortRef(s.ref)?.niveau ?? 0) > 0).length
@@ -335,9 +338,8 @@ export const niveauOccultiste = (p: Personnage) => niveauDeClasse(p, 'occultiste
 
 export function sortsDOrigine(p: Personnage): SortOrigine[] {
   const res: SortOrigine[] = []
-  const total = niveauTotal(p)
   for (const { effet: e, source } of effetsActifs(p))
-    if (e.type === 'sort' && total >= (e.niveau ?? 1) && !res.some((x) => x.ref === e.sort))
+    if (e.type === 'sort' && sortArrive(p, e.niveau, source) && !res.some((x) => x.ref === e.sort))
       res.push({ ref: e.sort, cle: source.id, nomSource: source.nom.split(' : ').pop()!, gratuit: !!e.gratuit && (sortRef(e.sort)?.niveau ?? 0) > 0, ...(e.gratuit === 'a-volonte' ? { aVolonte: true } : {}) })
   // Lot 8b : Arcanum mystique (occultiste 11, 13, 15, 17) : un sort de niveau 6 à 9 choisi, gratuit 1 fois par repos long.
   for (const c of p.choix) if (c.type === 'option' && c.source.startsWith(ARCANUM) && c.ref && !res.some((x) => x.ref === c.ref))

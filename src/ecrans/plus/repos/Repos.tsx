@@ -6,6 +6,9 @@ import { pvMax } from '../../../regles/defense'
 import { changementsReposLong, depenserDeDeVie, desDeVie, gainsReposCourt, reposCourt, reposLong, ressources } from '../../../regles/repos'
 import { emplacements } from '../../../regles/sorts'
 import { codeActif } from '../../../regles/effets'
+import { changerTerrain, terrains } from '../../../regles/terrain'
+import { BlocChoix, PuceChoix } from '../../../composants/formulaires'
+import { SortsParNiveau } from '../../../composants/SortsParNiveau'
 import { SousEcran } from '../../../composants/EnTete'
 
 export function Repos({ retour }: { retour: () => void }) {
@@ -14,6 +17,9 @@ export function Repos({ retour }: { retour: () => void }) {
   const [etape, setEtape] = useState<'choix' | 'court' | 'long'>('choix')
   const [jets, setJets] = useState<{ de: number; gain: number }[]>([])
   const [saisie, setSaisie] = useState('')
+  // Cercle de la Terre : terrain retenu pour ce repos long, appliqué seulement en le terminant.
+  const [terrainChoisi, setTerrain] = useState<string | null>(null)
+  const terre = terrains(p)
   const tous = desDeVie(p)
   // Lot 9 : en multiclassage, on choisit le type de dé à dépenser (d8, d10…).
   const [faces, setFaces] = useState<number | null>(null)
@@ -58,6 +64,7 @@ export function Repos({ retour }: { retour: () => void }) {
 
   if (etape === 'long') {
     const ch = changementsReposLong(p)
+    const terrain = terrainChoisi ?? terre?.actuel
     return (
       <SousEcran perso titre="Repos long" onRetour={() => setEtape('choix')}>
         <div className="pile">
@@ -67,8 +74,14 @@ export function Repos({ retour }: { retour: () => void }) {
               <div className="avant-apres" key={c.libelle}><span>{c.libelle}</span><span><span className="doux">{c.avant}</span> → <b>{c.apres}</b></span></div>
             ))}
           </Carte>
+          {terre && (
+            <BlocChoix titre="Terrain du cercle" choisis={terrain ? 1 : 0} max={1} aide="Garde ton terrain ou choisis-en un autre : ses sorts sont toujours préparés."
+              pied={<SortsParNiveau sorts={terre.options.find((o) => o.id === terrain)?.sorts ?? []} />}>
+              {terre.options.map((o) => <PuceChoix key={o.id} libelle={o.nom} etat={terrain === o.id ? 'cochee' : 'libre'} onClick={() => setTerrain(o.id)} />)}
+            </BlocChoix>
+          )}
           <p className="doux">Tu pourras aussi changer tes sorts préparés (onglet Sorts).</p>
-          <Bouton variante="plein" large onClick={() => { modifier(reposLong); void depot.viderLanceur(p.id); retour() }}>Terminer le repos long</Bouton>
+          <Bouton variante="plein" large onClick={() => { modifier((q) => reposLong(terrain ? changerTerrain(q, terrain) : q)); void depot.viderLanceur(p.id); retour() }}>Terminer le repos long</Bouton>
           <Bouton large onClick={() => setEtape('court')}>Repos interrompu : seulement les bénéfices d’un repos court</Bouton>
         </div>
       </SousEcran>
@@ -92,9 +105,10 @@ export function Repos({ retour }: { retour: () => void }) {
             {res.length > 0 && <li>{res.map((r) => r.nom).join(', ')} au maximum</li>}
             {p.sorts.some((s) => s.source === 'don') && <li>Sort gratuit d’Initié à la magie à nouveau</li>}
             {codeActif(p, 'inspiration-repos-long') && <li>Inspiration héroïque (Ingénieux)</li>}
+            {terre && <li>Changer de terrain, si tu veux</li>}
             {p.epuisement > 0 && <li>Épuisement −1</li>}
           </ul>
-          <Bouton variante="plein" large desactive={p.pv.actuels === 0} onClick={() => setEtape('long')}>Commencer</Bouton>
+          <Bouton variante="plein" large desactive={p.pv.actuels === 0} onClick={() => { setTerrain(null); setEtape('long') }}>Commencer</Bouton>
         </Carte>
         <p className="doux">Un repos est interrompu si tu joues l’initiative, lances un sort autre qu’un sort mineur ou subis des dégâts. Il faut au moins 1 PV pour commencer.</p>
       </div>

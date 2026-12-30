@@ -201,7 +201,13 @@
     {
       "id": "protege-de-dame-nature",
       "niveau": 10,
-      "nom": "Protégé de dame Nature"
+      "nom": "Protégé de dame Nature",
+      "effets": [
+        {
+          "type": "resistance",
+          "degats": "terrain"
+        }
+      ]
     },
     {
       "id": "sanctuaire-de-dame-nature",

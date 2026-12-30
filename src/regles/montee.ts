@@ -3,15 +3,16 @@
 // L'assistant n'affiche que les étapes du niveau atteint. Lot 9 (multiclassage) : on monte la classe choisie
 // (ChoixMontee.classe, par défaut la première), ou on en prend une nouvelle.
 import { classes, competences as COMPETENCES, dons, sort as sortRef, sousClasses } from '../referentiel'
-import type { Aptitude, Carac, Don, Effet } from '../referentiel/schemas'
+import type { Aptitude, Carac, Don } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
 import { CARACS, maitrisesCompetences, modificateur, niveauTotal, valeurs } from './caracteristiques'
 import { armesMaitrisees, sortsDeListe } from './creation'
 import { maitrisesEquipement, moyenneDe, pvMax } from './defense'
 import { effetsActifs } from './effets'
-import { classeDeLEntree, classesLanceuses, estLanceur, niveauSortMax as sortMaxClasse, niveauxArcanum, rouvrirPreparation } from './sorts'
+import { sortsAccordes, classeDeLEntree, classesLanceuses, estLanceur, niveauSortMax as sortMaxClasse, niveauxArcanum, rouvrirPreparation } from './sorts'
 import { choixDeClasse } from './multiclassage'
 import { optionsMultiples, type BesoinOptions } from './options'
+import { sortsDeLOption, type SortsParNiveau } from './terrain'
 // Le léger (seuils d'XP, copies) est dans progression.ts, chargé au démarrage ; ce fichier ne l'est qu'avec l'assistant.
 export * from './progression'
 
@@ -33,7 +34,7 @@ export type Besoins = {
   sousClasse: string[] | null
   amelioration: { epique: boolean; parmi: string[] } | null
   // cle : où lire la règle (classe ou sous-classe) ; sorts : ceux que l'option donne, par niveau de classe (terrains du druide).
-  options: { id: string; nom: string; cle: string; options: { id: string; nom: string; sorts: { niveau: number; ids: string[] }[] }[] }[]
+  options: { id: string; nom: string; cle: string; options: { id: string; nom: string; sorts: SortsParNiveau }[] }[]
   donStyle: string[] | null
   bottes: Liste | null
   // Lot 7 : compétences au choix (Savoir primal) et Expertise (roublard niveau 6).
@@ -94,13 +95,6 @@ const sortsConnus = (p: Personnage) => new Set(p.sorts.map((s) => s.ref))
 export function sortsDeSousClasse(sousClasse: string | null | undefined, avant: number, apres: number): string[] {
   const sc = sousClasse ? sousClasses[sousClasse] : undefined
   return Object.entries(sc?.sortsToujoursPrepares ?? {}).filter(([n]) => Number(n) > avant && Number(n) <= apres).flatMap(([, ids]) => ids)
-}
-
-// Sorts donnés par une option d'aptitude, rangés par niveau de classe où ils arrivent.
-function sortsDeLOption(effets: Effet[] | undefined, niveau: number): { niveau: number; ids: string[] }[] {
-  const parNiveau = new Map<number, string[]>()
-  for (const e of effets ?? []) if (e.type === 'sort') parNiveau.set(e.niveau ?? niveau, [...(parNiveau.get(e.niveau ?? niveau) ?? []), e.sort])
-  return [...parNiveau].sort(([x], [y]) => x - y).map(([n, ids]) => ({ niveau: n, ids }))
 }
 
 // La classe qui monte : une classe du personnage, ou une nouvelle (niveau 0, multiclassage).
@@ -178,7 +172,8 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
     // Lot 9 (RM70) : seuls les sorts préparés de CETTE classe comptent (les sorts de don vont avec la première classe lanceuse).
     const premiere = classesLanceuses(p)[0]?.classe ?? c.id
     const deLaClasse = (s: Personnage['sorts'][number]) => (s.source === 'don' ? premiere === c.id : (classeDeLEntree(p, s) ?? c.id) === c.id)
-    const dejaPrepares = nouvelle ? 0 : p.sorts.filter((s) => deLaClasse(s) && s.prepare && !s.toujours && !domaine.has(s.ref) && (sortRef(s.ref)?.niveau ?? 0) > 0).length
+    const donnes = new Set(sortsAccordes(p).map((s) => s.ref)) // déjà donnés par un trait ou le terrain : hors limite
+    const dejaPrepares = nouvelle ? 0 : p.sorts.filter((s) => deLaClasse(s) && s.prepare && !s.toujours && !domaine.has(s.ref) && !donnes.has(s.ref) && (sortRef(s.ref)?.niveau ?? 0) > 0).length
     const plus = (prog.colonnes['sorts-prepares'] ?? 0) - dejaPrepares
     // RM54 : le magicien prépare depuis son grimoire (y compris les sorts qu'il vient d'y ajouter).
     const source = c.incantation.grimoire ? new Set([...(p.grimoire ?? []), ...(choix.grimoire ?? [])]) : null

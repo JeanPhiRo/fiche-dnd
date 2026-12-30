@@ -5,6 +5,7 @@ import { Bouton, Calcul, Carte, Compteur, Ligne, Segmente } from '../../composan
 import { AssistantEtapes, BarreAction, CarteAvantApres } from '../../composants/structure'
 import { BlocChoix, CarteOption, PuceChoix } from '../../composants/formulaires'
 import { SousEcran } from '../../composants/EnTete'
+import { SortsParNiveau } from '../../composants/SortsParNiveau'
 import { basculerRegle, ReglesALire, TexteRegle, useTexte } from '../../composants/TexteRegle'
 import DESCRIPTIONS from '../../../referentiel/textes/descriptions-creation.json'
 import { depot, lancer, noterLancer, useMagasin, useModifier, usePerso } from '../../etat/magasin'
@@ -259,7 +260,7 @@ function EtapeChoix({ b, ch, changer }: Props) {
           </BlocChoix>
           {o.options.filter((x) => x.id === ch.options[o.id] && x.sorts.length > 0).map((x) => (
             <Carte key={x.id} titre={`${x.nom} : sorts toujours préparés`}>
-              {x.sorts.map((s) => <p key={s.niveau}><b>Niveau {s.niveau} :</b> {s.ids.map(nomSort).join(', ')}</p>)}
+              <SortsParNiveau sorts={x.sorts} />
             </Carte>
           ))}
           <TexteRegle regle={{ cle: o.cle }} />
