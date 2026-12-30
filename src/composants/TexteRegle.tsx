@@ -8,7 +8,7 @@ export function useTexte(famille: FamilleTextes, cle: string) {
   const [texte, setTexte] = useState(() => texteCharge(famille, cle))
   useEffect(() => {
     let actif = true
-    chargerTextes(famille).then((t) => { if (actif) setTexte(t[cle]) })
+    chargerTextes(famille).then((t) => { if (actif) setTexte(t[cle] ?? '') }) // '' : pas de texte (undefined veut dire « en cours »)
     return () => { actif = false }
   }, [famille, cle])
   return texte

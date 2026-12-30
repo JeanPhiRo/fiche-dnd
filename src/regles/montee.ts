@@ -3,7 +3,7 @@
 // L'assistant n'affiche que les étapes du niveau atteint. Lot 9 (multiclassage) : on monte la classe choisie
 // (ChoixMontee.classe, par défaut la première), ou on en prend une nouvelle.
 import { classes, competences as COMPETENCES, dons, sort as sortRef, sousClasses } from '../referentiel'
-import type { Carac, Don } from '../referentiel/schemas'
+import type { Aptitude, Carac, Don, Effet } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
 import { CARACS, maitrisesCompetences, modificateur, niveauTotal, valeurs } from './caracteristiques'
 import { armesMaitrisees, sortsDeListe } from './creation'
@@ -32,11 +32,12 @@ export type Besoins = {
   aptitudes: { id: string; nom: string; cle: string }[] // ce que le niveau apporte, pour l'annonce (cle : texte du SRD)
   sousClasse: string[] | null
   amelioration: { epique: boolean; parmi: string[] } | null
-  options: { id: string; nom: string; options: { id: string; nom: string }[] }[]
+  // cle : où lire la règle (classe ou sous-classe) ; sorts : ceux que l'option donne, par niveau de classe (terrains du druide).
+  options: { id: string; nom: string; cle: string; options: { id: string; nom: string; sorts: { niveau: number; ids: string[] }[] }[] }[]
   donStyle: string[] | null
   bottes: Liste | null
   // Lot 7 : compétences au choix (Savoir primal) et Expertise (roublard niveau 6).
-  competences: (Liste & { source: string; nom: string })[]
+  competences: (Liste & { source: string; nom: string; cle?: string })[]
   expertise: Liste | null
   mineurs: Liste | null
   prepares: Liste | null
@@ -95,6 +96,13 @@ export function sortsDeSousClasse(sousClasse: string | null | undefined, avant: 
   return Object.entries(sc?.sortsToujoursPrepares ?? {}).filter(([n]) => Number(n) > avant && Number(n) <= apres).flatMap(([, ids]) => ids)
 }
 
+// Sorts donnés par une option d'aptitude, rangés par niveau de classe où ils arrivent.
+function sortsDeLOption(effets: Effet[] | undefined, niveau: number): { niveau: number; ids: string[] }[] {
+  const parNiveau = new Map<number, string[]>()
+  for (const e of effets ?? []) if (e.type === 'sort') parNiveau.set(e.niveau ?? niveau, [...(parNiveau.get(e.niveau ?? niveau) ?? []), e.sort])
+  return [...parNiveau].sort(([x], [y]) => x - y).map(([n, ids]) => ({ niveau: n, ids }))
+}
+
 // La classe qui monte : une classe du personnage, ou une nouvelle (niveau 0, multiclassage).
 function classeQuiMonte(p: Personnage, classe?: string): Personnage['niveaux'][number] {
   const id = classe ?? p.niveaux[0].classe
@@ -113,6 +121,7 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
   const aptsClasse = prog.aptitudes.flatMap((x) => c.aptitudes.filter((a) => a.id === x.id))
   const aptsSc = sc ? (sousClasses[sc]?.aptitudes ?? []).filter((a) => a.niveau === nc) : []
   const aptitudes = [...aptsClasse, ...aptsSc]
+  const cleTexte = (a: Aptitude) => `${aptsSc.includes(a) ? sc : c.id}:${a.id}`
   const pris = donsPris(p)
   const libre = (d: Don) => d.repetable || !pris.has(d.id)
   // Amélioration de caractéristique en tête, puis les dons par ordre alphabétique (SRD, pack et Mes contenus mêlés).
@@ -124,7 +133,7 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
   const amelioration = epique
     ? { epique: true, parmi: [...Object.values(dons).filter((d) => d.categorie === 'epique' && libre(d) && prerequisRemplis(p, d, niveau)).sort(alpha).map((d) => d.id), ...general] }
     : asi ? { epique: false, parmi: general } : null
-  const options = aptitudes.filter((a) => a.options?.length).map((a) => ({ id: a.id, nom: a.nom, options: a.options!.map((o) => ({ id: o.id, nom: o.nom })) }))
+  const options = aptitudes.filter((a) => a.options?.length).map((a) => ({ id: a.id, nom: a.nom, cle: cleTexte(a), options: a.options!.map((o) => ({ id: o.id, nom: o.nom, sorts: sortsDeLOption(o.effets, a.niveau) })) }))
   const donStyle = aptitudes.some((a) => aCode(a.effets, 'don-style'))
     ? Object.values(dons).filter((d) => d.categorie === 'style' && !pris.has(d.id)).map((d) => d.id) : null
   const plusBottes = (prog.colonnes['bottes-d-arme'] ?? 0) - (avant.colonnes['bottes-d-arme'] ?? 0)
@@ -136,7 +145,7 @@ export function besoinsMontee(p: Personnage, choix: Partial<ChoixMontee> = {}): 
     ...(nouvelle && c.multiclassage?.competences
       ? [{ source: 'multiclassage', nom: `${c.nom} (multiclassage)`, nombre: c.multiclassage.competences, parmi: c.competences.parmi.filter((x) => !maitrisees.has(x)) }] : []),
     ...aptitudes.flatMap((a) => (a.effets ?? []).flatMap((e) => (e.type === 'maitrise' && e.domaine === 'competence' && e.choix
-      ? [{ source: a.id, nom: a.nom, nombre: e.choix, parmi: (e.parmi ?? COMPETENCES.map((x) => x.id)).filter((x) => !maitrisees.has(x)) }] : []))),
+      ? [{ source: a.id, nom: a.nom, cle: cleTexte(a), nombre: e.choix, parmi: (e.parmi ?? COMPETENCES.map((x) => x.id)).filter((x) => !maitrisees.has(x)) }] : []))),
   ]
   const nbExpertise = aptitudes.flatMap((a) => a.effets ?? []).reduce((s, e) => s + (e.type === 'special' && e.code === 'expertise' ? e.nombre ?? 2 : 0), 0)
   const expertise = nbExpertise ? { nombre: nbExpertise, parmi: [...maitrisees].filter((x) => !p.expertises.includes(x)) } : null

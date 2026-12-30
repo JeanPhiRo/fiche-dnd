@@ -257,7 +257,12 @@ function EtapeChoix({ b, ch, changer }: Props) {
           <BlocChoix titre={o.nom} choisis={ch.options[o.id] ? 1 : 0} max={1}>
             {o.options.map((x) => <PuceChoix key={x.id} libelle={x.nom} etat={ch.options[o.id] === x.id ? 'cochee' : 'libre'} onClick={() => changer({ options: { ...ch.options, [o.id]: x.id } })} />)}
           </BlocChoix>
-          <TexteRegle regle={{ cle: `${b.classe}:${o.id}` }} />
+          {o.options.filter((x) => x.id === ch.options[o.id] && x.sorts.length > 0).map((x) => (
+            <Carte key={x.id} titre={`${x.nom} : sorts toujours préparés`}>
+              {x.sorts.map((s) => <p key={s.niveau}><b>Niveau {s.niveau} :</b> {s.ids.map(nomSort).join(', ')}</p>)}
+            </Carte>
+          ))}
+          <TexteRegle regle={{ cle: o.cle }} />
         </div>
       ))}
       {b.donStyle && (
@@ -279,7 +284,7 @@ function EtapeChoix({ b, ch, changer }: Props) {
               {[...c.parmi].sort(parNom(nomCompetence)).map((x) => <PuceChoix key={x} libelle={nomCompetence(x)} etat={pris.includes(x) ? 'cochee' : 'libre'}
                 onClick={() => changer({ competences: { ...ch.competences, [c.source]: basculer(pris, x, c.nombre) } })} />)}
             </BlocChoix>
-            <TexteRegle regle={{ cle: `${b.classe}:${c.source}` }} />
+            {c.cle && <TexteRegle regle={{ cle: c.cle }} />}
           </div>
         )
       })}
