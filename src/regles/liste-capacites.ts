@@ -3,7 +3,7 @@
 import { classes, dons, especes, langues, sort, sousClasses } from '../referentiel'
 import type { Effet } from '../referentiel/schemas'
 import type { Personnage } from '../donnees/personnage'
-import { bonus, degatsAscendance, languesConnues, ressources as ressourcesBrutes } from './effets'
+import { bonus, degatsResistance, languesConnues, ressources as ressourcesBrutes } from './effets'
 import { maitriseDe, maitrisesOutils, modificateur, NOM_CARAC, sauvegardesMaitrisees, valeurs } from './caracteristiques'
 import { maitrisesEquipement } from './defense'
 import { formatMetres } from './inventaire'
@@ -57,7 +57,7 @@ function phrases(p: Personnage, effets: Effet[] | undefined): string[] {
       case 'bonus': res.push(CIBLES[e.cible]?.(e.valeur) ?? `${e.cible} +${e.valeur}`); break
       case 'maitrise': res.push(e.valeurs?.length ? `Maîtrise (${DOMAINES[e.domaine]}) : ${e.valeurs.join(', ')}` : `Maîtrise (${DOMAINES[e.domaine]}) au choix`); break
       case 'sort': res.push(`Sort : ${sort(e.sort)?.nom ?? e.sort}${e.niveau && e.niveau > 1 ? ` (dès le niveau ${e.niveau})` : ''}${e.gratuit ? ', gratuit une fois par repos long' : ''} — dans l’écran Sorts`); break
-      case 'resistance': res.push(`Résistance aux dégâts ${e.degats === 'ascendance' ? `de ${degatsAscendance(p) ?? 'ton ascendance'}` : `de ${e.degats}`}`); break
+      case 'resistance': res.push(`Résistance aux dégâts de ${degatsResistance(p, e.degats)}`); break
       case 'utilisations': res.push('Utilisations suivies dans Ressources (Combat)'); break
       case 'caracteristique': break
       case 'special': if (CODES[e.code]) res.push(CODES[e.code]); break
@@ -88,9 +88,9 @@ export function listeCapacites(p: Personnage): Groupe[] {
     }
     groupes.push({ titre: `${c.nom} ${n.niveau}`, capacites: caps })
     const sc = n.sousClasse ? sousClasses[n.sousClasse] : undefined
-    if (sc) groupes.push({ titre: sc.nom, capacites: sc.aptitudes.filter((a) => a.niveau <= n.niveau).map((a) => ({
-      id: a.id, nom: a.nom, niveau: a.niveau, texte: { famille: 'classes', cle: `${sc.id}:${a.id}` }, applique: [...(/^sorts-du-/.test(a.id) && sc.sortsToujoursPrepares ? ['Toujours préparés, dans l’écran Sorts'] : []), ...phrases(p, a.effets)], ressource: ress.has(a.id) ? a.id : undefined,
-    })) })
+    if (sc) groupes.push({ titre: sc.nom, capacites: sc.aptitudes.filter((a) => a.niveau <= n.niveau).map((a) => { const o = a.options?.find((x) => x.id === options.get(a.id)); return ({
+      id: a.id, nom: a.nom, option: o?.nom, niveau: a.niveau, texte: { famille: 'classes', cle: `${sc.id}:${a.id}` }, applique: [...(/^sorts-du-/.test(a.id) && sc.sortsToujoursPrepares ? ['Toujours préparés, dans l’écran Sorts'] : []), ...phrases(p, a.effets), ...phrases(p, o?.effets)], ressource: ress.has(a.id) ? a.id : undefined,
+    }) }) })
   }
   const e = especes[p.origine.espece]
   if (e) groupes.push({ titre: e.nom, capacites: e.traits.map((t) => {
