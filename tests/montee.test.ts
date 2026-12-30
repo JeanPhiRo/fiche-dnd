@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import equipementJson from '../referentiel/equipement.json'
 import { Personnage } from '../src/donnees/personnage'
-import { dons } from '../src/referentiel'
+import { chargerTextes, classes, dons } from '../src/referentiel'
 import type { Carac, Objet } from '../src/referentiel/schemas'
 import { maitriseDe, niveauTotal, valeurs } from '../src/regles/caracteristiques'
 import { bottesMax, critiqueSur, nombreAttaques } from '../src/regles/combat'
@@ -254,5 +254,26 @@ describe('Règles de la montée', () => {
     expect(joursRestants(c, new Date('2026-12-15T10:00:00.000Z'))).toBe(16)
     expect(copieValide(c, new Date('2026-12-31T09:00:00.000Z'))).toBe(true)
     expect(copieValide(c, new Date('2026-12-31T11:00:00.000Z'))).toBe(false)
+  })
+})
+
+describe('Options de sous-classe : texte et sorts (terrains du druide)', () => {
+  const aNiveau = (classe: string, sousClasse: string | null, niveau: number) => ({ ...BRANN, choix: [], niveaux: [{ classe, niveau, sousClasse, pvGagnes: [] }] }) as typeof BRANN
+  it('chaque choix de montée du SRD a un texte de règle', async () => {
+    const t = await chargerTextes('classes')
+    const sansTexte: string[] = [], vus: string[] = []
+    for (const c of Object.values(classes)) for (const sc of c.sousClasses) for (let n = 1; n < 20; n++) {
+      const b = besoinsMontee(aNiveau(c.id, n >= c.sousClasseNiveau ? sc : null, n), { sousClasse: sc })
+      for (const cle of [...b.options, ...b.competences].map((o) => o.cle)) { vus.push(cle!); if (!t[cle!]) sansTexte.push(cle!) }
+    }
+    expect(sansTexte).toEqual([])
+    expect(vus).toEqual(expect.arrayContaining(['druide:fureur-elementaire', 'cercle-de-la-terre:sorts-du-cercle-de-la-terre', 'chasseur:proie-du-chasseur', 'sorcellerie-draconique:affinite-elementaire']))
+  })
+  it('Terres arides : les sorts sont rangés par niveau', () => {
+    const b = besoinsMontee(aNiveau('druide', null, 2), { sousClasse: 'cercle-de-la-terre' })
+    expect(b.options[0].options.find((o) => o.id === 'terres-arides')?.sorts).toEqual([
+      { niveau: 3, ids: ['flou', 'mains-brulantes', 'trait-de-feu'] }, { niveau: 5, ids: ['boule-de-feu'] },
+      { niveau: 7, ids: ['fletrissement'] }, { niveau: 9, ids: ['mur-de-pierre'] },
+    ])
   })
 })
